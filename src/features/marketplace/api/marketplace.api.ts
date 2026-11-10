@@ -1,0 +1,294 @@
+import { authorizedFetch } from "@/features/auth/api/auth.api";
+import { API_BASE_URL, apiError } from "@/shared/api/client";
+
+export type InquiryRecord = {
+  id: string;
+  listing_id: string;
+  buyer_id: string;
+  seller_id: string;
+  message: string;
+  status: InquiryStatus;
+  created_at: string;
+};
+
+export type InquiryStatus = "New" | "Responded" | "Resolved" | "Closed";
+
+/** Inquiry lists also say which listing it concerns and who both parties are. */
+export type InquiryWithContext = InquiryRecord & {
+  listing_reference: string | null;
+  listing_product: string | null;
+  buyer_name: string | null;
+  seller_name: string | null;
+};
+
+export type InquiryCreatedEvent = {
+  id: string;
+  event_type: "inquiry.created";
+  recipient_user_id: string;
+  inquiry: InquiryRecord;
+  occurred_at: string;
+};
+
+export type ListingRecord = {
+  id: string;
+  owner_id: string;
+  reference: string;
+  intent: "buy" | "sell";
+  category: string;
+  product: string;
+  quantity: string | null;
+  price_amount: number | null;
+  price_currency: string;
+  available_from: string | null;
+  description: string | null;
+  image_url: string | null;
+  region: string | null;
+  grade: string | null;
+  process: string | null;
+  transaction_type: string | null;
+  source: string;
+  source_reference: string | null;
+  status: string;
+  created_at: string;
+  owner_name: string | null;
+  owner_verified: boolean;
+  /** The catalog's current name for `product`, which holds the product key. */
+  product_name?: string | null;
+  /** Why staff rejected the listing, shown to its owner. */
+  review_note?: string | null;
+  reviewed_at?: string | null;
+  /** Available in owner listing records. */
+  views?: number;
+  inquiries_count?: number;
+};
+
+export type CreateListingInput = Pick<ListingRecord, "intent" | "category" | "product"> & {
+  quantity?: string;
+  price_amount?: number | null;
+  price_currency?: string;
+  available_from?: string;
+  description?: string;
+  image_url?: string;
+  region?: string;
+  grade?: string;
+  process?: string;
+  transaction_type?: string;
+};
+
+export type TelegramImportResult = {
+  listing: ListingRecord;
+  duplicate: boolean;
+};
+
+/** The API's page size limit; a page this long may have more after it. */
+const PAGE_LIMIT = 100;
+
+/**
+ * Follows the API's `X-Next-Cursor` header until there are no more pages, or
+ * until `maxPages`, so a busy market does not load without bound.
+ */
+async function fetchAllPages<T>(
+  load: (query: string) => Promise<Response>,
+  fallback: string,
+  maxPages = 5,
+): Promise<T[]> {
+  const items: T[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < maxPages; page++) {
+    const query = new URLSearchParams({ limit: String(PAGE_LIMIT) });
+    if (cursor) query.set("cursor", cursor);
+    const response = await load(query.toString());
+    if (!response.ok) throw await apiError(response, fallback);
+    items.push(...((await response.json()) as T[]));
+    cursor = response.headers.get("x-next-cursor");
+    if (!cursor) break;
+  }
+  return items;
+}
+
+/** Live listings on the public market, newest first. */
+export function fetchListings(): Promise<ListingRecord[]> {
+  return fetchAllPages(
+    (query) => fetch(`${API_BASE_URL}/api/listings?${query}`),
+    "Unable to load listings",
+  );
+}
+
+/** A live listing, or null when it does not exist or is no longer live. */
+export async function fetchListing(listingId: string): Promise<ListingRecord | null> {
+  const response = await fetch(`${API_BASE_URL}/api/listings/${encodeURIComponent(listingId)}`);
+  if (response.status === 404) return null;
+  if (!response.ok) throw await apiError(response, "Unable to load listing");
+  return (await response.json()) as ListingRecord;
+}
+
+export async function createListing(input: CreateListingInput): Promise<ListingRecord> {
+  const response = await authorizedFetch("/api/listings", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) throw await apiError(response, "Unable to create listing");
+  return (await response.json()) as ListingRecord;
+}
+
+/** The signed-in trader's listings in every status. */
+export function fetchMyListings(): Promise<ListingRecord[]> {
+  return fetchAllPages(
+    (query) => authorizedFetch(`/api/my-listings?${query}`),
+    "Unable to load your listings",
+  );
+}
+
+export async function publishMyListing(listingId: string): Promise<ListingRecord> {
+  const response = await authorizedFetch(
+    `/api/my-listings/${encodeURIComponent(listingId)}/publish`,
+    { method: "POST" },
+  );
+  if (!response.ok) throw await apiError(response, "Unable to publish listing");
+  return (await response.json()) as ListingRecord;
+}
+
+/** Replaces a listing's details; a submitted listing goes back to staff review. */
+export async function updateMyListing(
+  listingId: string,
+  input: CreateListingInput,
+): Promise<ListingRecord> {
+  const response = await authorizedFetch(`/api/my-listings/${encodeURIComponent(listingId)}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) throw await apiError(response, "Unable to update listing");
+  return (await response.json()) as ListingRecord;
+}
+
+/** Takes a listing off the market for good. */
+export async function closeMyListing(listingId: string): Promise<ListingRecord> {
+  const response = await authorizedFetch(
+    `/api/my-listings/${encodeURIComponent(listingId)}/close`,
+    { method: "POST" },
+  );
+  if (!response.ok) throw await apiError(response, "Unable to close listing");
+  return (await response.json()) as ListingRecord;
+}
+
+/** Deletes a draft or rejected listing that has no inquiries. */
+export async function deleteMyListing(listingId: string): Promise<void> {
+  const response = await authorizedFetch(`/api/my-listings/${encodeURIComponent(listingId)}`, {
+    method: "DELETE",
+  });
+  if (!response.ok) throw await apiError(response, "Unable to delete listing");
+}
+
+/**
+ * Submits a copied Telegram trade post for review. The service holds imported
+ * posts as Pending Review, so external chat content never goes live directly.
+ */
+export async function importTelegramListing(
+  messageId: string,
+  text: string,
+): Promise<TelegramImportResult> {
+  const response = await authorizedFetch("/api/imports/telegram", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ message_id: messageId, text }),
+  });
+  if (!response.ok) throw await apiError(response, "Unable to import Telegram post");
+  return (await response.json()) as TelegramImportResult;
+}
+
+export async function createInquiry(listingId: string, message: string): Promise<InquiryRecord> {
+  const response = await authorizedFetch(
+    `/api/listings/${encodeURIComponent(listingId)}/inquiries`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ message }),
+    },
+  );
+
+  if (!response.ok) {
+    throw await apiError(response, "Unable to send inquiry");
+  }
+
+  return (await response.json()) as InquiryRecord;
+}
+
+/** Inquiries the signed-in trader sent or received, newest first. */
+export function fetchInquiries(): Promise<InquiryWithContext[]> {
+  return fetchAllPages(
+    (query) => authorizedFetch(`/api/inquiries?${query}`),
+    "Unable to load inquiries",
+  );
+}
+
+export async function updateInquiryStatus(
+  inquiryId: string,
+  status: InquiryStatus,
+): Promise<InquiryRecord> {
+  const response = await authorizedFetch(`/api/inquiries/${encodeURIComponent(inquiryId)}`, {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  if (!response.ok) throw await apiError(response, "Unable to update inquiry");
+  return (await response.json()) as InquiryRecord;
+}
+
+function handleEventFrame(frame: string, onEvent: (event: InquiryCreatedEvent) => void) {
+  const data = frame
+    .split("\n")
+    .filter((line) => line.startsWith("data:"))
+    .map((line) => line.slice(5).trimStart())
+    .join("\n");
+  if (!data) return;
+  try {
+    const event = JSON.parse(data) as InquiryCreatedEvent;
+    if (event.event_type === "inquiry.created") onEvent(event);
+  } catch {
+    // Ignore malformed events and keep the realtime connection alive.
+  }
+}
+
+/**
+ * Streams server-sent events from the API. This reads the stream with fetch
+ * rather than EventSource so it can send identity headers. It reconnects after
+ * network failures and stops if the session is rejected.
+ */
+export function subscribeToRealtime(onEvent: (event: InquiryCreatedEvent) => void): () => void {
+  const controller = new AbortController();
+  const { signal } = controller;
+
+  void (async () => {
+    while (!signal.aborted) {
+      try {
+        const response = await authorizedFetch("/api/events", {
+          headers: { accept: "text/event-stream" },
+          signal,
+        });
+        if (response.status === 401 || response.status === 403) return;
+        if (response.ok && response.body) {
+          const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+          let buffer = "";
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            buffer += value.replaceAll("\r\n", "\n");
+            let end;
+            while ((end = buffer.indexOf("\n\n")) >= 0) {
+              handleEventFrame(buffer.slice(0, end), onEvent);
+              buffer = buffer.slice(end + 2);
+            }
+          }
+        }
+      } catch {
+        // Network failure or abort; the loop condition decides whether to retry.
+      }
+      if (signal.aborted) return;
+      await new Promise((resolve) => setTimeout(resolve, 5000));
+    }
+  })();
+
+  return () => controller.abort();
+}

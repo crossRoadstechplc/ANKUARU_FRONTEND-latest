@@ -1,0 +1,198 @@
+import { authorizedFetch } from "@/features/auth/api/auth.api";
+import type { NewsItem } from "@/features/marketplace/data/news";
+import { API_BASE_URL, apiError } from "@/shared/api/client";
+
+export type AdminNewsPost = {
+  id: string;
+  title: string;
+  title_am: string | null;
+  summary: string;
+  body: string;
+  category: NewsItem["category"];
+  source: string;
+  image_url: string | null;
+  featured: boolean;
+  published_at: string | null;
+  status: "Draft" | "Published";
+  created_at: string;
+  updated_at: string;
+};
+
+export type ExchangeRate = {
+  id: string;
+  base_currency: string;
+  quote_currency: string;
+  rate: string;
+  effective_at: string;
+  created_at: string;
+};
+
+export type CreateNewsPostInput = {
+  title: string;
+  title_am: string | null;
+  summary: string;
+  body: string;
+  category: NewsItem["category"];
+  source: string;
+  image_url: string | null;
+  featured: boolean;
+  status: "Draft" | "Published";
+};
+
+export type CreateExchangeRateInput = {
+  base_currency: string;
+  quote_currency: string;
+  rate: string;
+  effective_at: string;
+};
+
+async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await authorizedFetch(path, {
+    ...init,
+    headers: { "content-type": "application/json", ...init?.headers },
+  });
+  if (!response.ok) throw await apiError(response, "Content management request failed");
+  return (await response.json()) as T;
+}
+
+export async function fetchPublicNews(): Promise<NewsItem[]> {
+  const response = await fetch(`${API_BASE_URL}/api/content/news`);
+  if (!response.ok) throw await apiError(response, "Unable to load news");
+  return (await response.json()) as NewsItem[];
+}
+
+export const fetchAdminPosts = () => adminRequest<AdminNewsPost[]>("/api/content/admin/posts");
+
+export const createAdminPost = (input: CreateNewsPostInput) =>
+  adminRequest<AdminNewsPost>("/api/content/admin/posts", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+
+export const updateAdminPostStatus = (id: string, status: AdminNewsPost["status"]) =>
+  adminRequest<AdminNewsPost>(`/api/content/admin/posts/${encodeURIComponent(id)}/status`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+
+export const fetchAdminExchangeRates = () =>
+  adminRequest<ExchangeRate[]>("/api/content/admin/exchange-rates");
+
+export const createAdminExchangeRate = (input: CreateExchangeRateInput) =>
+  adminRequest<ExchangeRate>("/api/content/admin/exchange-rates", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+
+/* ------------------------------------------------------------------ */
+/* News readership                                                     */
+/* ------------------------------------------------------------------ */
+
+export type NewsPostStats = {
+  id: string;
+  title: string;
+  category: AdminNewsPost["category"];
+  published_at: string | null;
+  views: number;
+  readers: number;
+  shares: number;
+  avg_read_seconds: number;
+};
+
+export type NewsStatistics = {
+  days: number;
+  totals: { views: number; readers: number; shares: number };
+  posts: NewsPostStats[];
+  daily: { day: string; views: number; readers: number }[];
+};
+
+/** Views, unique readers, shares and reading time per published post. */
+export const fetchNewsStatistics = (days: number, postId?: string) =>
+  adminRequest<NewsStatistics>(
+    `/api/content/admin/news-statistics?days=${days}${postId ? `&post_id=${encodeURIComponent(postId)}` : ""}`,
+  );
+
+const VISITOR_KEY = "ankuaru-reader";
+
+/** A random id this browser keeps, so unique readers can be counted without accounts. */
+function visitorId() {
+  try {
+    const existing = localStorage.getItem(VISITOR_KEY);
+    if (existing) return existing;
+    const id = crypto.randomUUID();
+    localStorage.setItem(VISITOR_KEY, id);
+    return id;
+  } catch {
+    // Private mode or blocked storage: count this visit on its own.
+    return crypto.randomUUID();
+  }
+}
+
+/**
+ * Reports a view (with how long it was read) or a share of a published story.
+ * Best effort: it never throws, and `keepalive` lets it finish as the page closes.
+ */
+export function recordNewsEvent(
+  postId: string,
+  kind: "view" | "share",
+  readSeconds?: number,
+): void {
+  try {
+    void fetch(`${API_BASE_URL}/api/content/news/${encodeURIComponent(postId)}/events`, {
+      method: "POST",
+      keepalive: true,
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({
+        kind,
+        visitor: visitorId(),
+        ...(readSeconds === undefined
+          ? {}
+          : { read_seconds: Math.min(7200, Math.round(readSeconds)) }),
+      }),
+    }).catch(() => undefined);
+  } catch {
+    // Reporting must never break reading.
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Resources                                                           */
+/* ------------------------------------------------------------------ */
+
+export type ResourceType = "Guide" | "Report" | "Regulation" | "Video";
+
+export type Resource = {
+  id: string;
+  title: string;
+  type: ResourceType;
+  /** A commodity id, or "all". */
+  category_id: string;
+  summary: string;
+  body: string;
+  link: string;
+  status: "Draft" | "Published";
+  created_at: string;
+  updated_at: string;
+};
+
+export type ResourceInput = Omit<Resource, "id" | "created_at" | "updated_at">;
+
+export const fetchAdminResources = () => adminRequest<Resource[]>("/api/content/admin/resources");
+
+export const createResource = (input: ResourceInput) =>
+  adminRequest<Resource>("/api/content/admin/resources", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+
+export const updateResource = (id: string, input: ResourceInput) =>
+  adminRequest<Resource>(`/api/content/admin/resources/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+
+export const deleteResource = (id: string) =>
+  adminRequest<{ id: string; deleted: true }>(
+    `/api/content/admin/resources/${encodeURIComponent(id)}`,
+    { method: "DELETE" },
+  );

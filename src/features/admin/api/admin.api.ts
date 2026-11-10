@@ -1,0 +1,265 @@
+import { authorizedFetch } from "@/features/auth/api/auth.api";
+import type { AccountUser } from "@/features/auth/lib/session";
+import type { InquiryRecord, ListingRecord } from "@/features/marketplace/api/marketplace.api";
+import type { Permission, StaffRole } from "@/features/admin/lib/roles";
+import { apiError } from "@/shared/api/client";
+
+export type AdminOverview = {
+  traders: number;
+  active_listings: number;
+  pending_review: number;
+  /** Sell offers waiting for review. */
+  pending_offers: number;
+  /** Buy inquiries (requests) waiting for review. */
+  pending_inquiries: number;
+  flagged: number;
+  open_inquiries: number;
+  pending_verifications: number;
+};
+
+export type AdminTrader = {
+  id: string;
+  display_name: string;
+  role: "buyer" | "seller" | "both";
+  verified: boolean;
+  status: "Active" | "Pending" | "Suspended";
+  active_listings: number;
+  last_active: string;
+};
+
+export type VerificationRequest = {
+  id: string;
+  trader_id: string;
+  trader_name: string;
+  verification_type: "individual" | "business";
+  details: Record<string, string>;
+  document_summary: string;
+  status: "Pending" | "Approved" | "Declined";
+  created_at: string;
+};
+
+export type AdminInquiry = Omit<InquiryRecord, "listing_id" | "message" | "created_at"> & {
+  listing_reference: string;
+  received_at: string;
+};
+
+export type PlatformSetting = {
+  setting_key: "marketplace" | "notifications";
+  setting_value: Record<string, boolean>;
+  updated_at: string;
+};
+
+/** An account as the admin users list shows it. */
+export type AdminUser = Pick<
+  AccountUser,
+  "id" | "email" | "display_name" | "role" | "account_role" | "verified" | "status"
+> & {
+  created_at: string;
+  active_listings: number;
+  last_sign_in_at: string | null;
+};
+
+export type AdminUserFilters = {
+  q?: string | undefined;
+  /** One role, or "staff" for every staff role. */
+  account_role?: AdminUser["account_role"] | "staff" | undefined;
+  status?: AdminUser["status"] | undefined;
+};
+
+export type CreateTraderInput = {
+  email: string;
+  display_name: string;
+  password: string;
+  role: AdminUser["role"];
+};
+
+export type Page<T> = { items: T[]; nextCursor: string | null };
+
+/** The signed-in staff member's role and what it may do. */
+export type AdminAccess = { id: string; role: StaffRole; permissions: Permission[] };
+
+export type RoleSummary = {
+  role: StaffRole;
+  label: string;
+  description: string;
+  /** False for super admins, who always hold every permission. */
+  configurable: boolean;
+  permissions: Permission[];
+  member_count: number;
+};
+
+export type PermissionInfo = {
+  key: Permission;
+  label: string;
+  description: string;
+  group: string;
+  /** Only super admins hold it; it cannot be given to other roles. */
+  reserved: boolean;
+};
+
+export type RolesOverview = { roles: RoleSummary[]; permissions: PermissionInfo[] };
+
+/** Admin requests carry the signed-in administrator's session. */
+async function send(path: string, init?: RequestInit) {
+  const response = await authorizedFetch(path, {
+    ...init,
+    headers: { "content-type": "application/json", ...init?.headers },
+  });
+  if (!response.ok) throw await apiError(response, "Admin request failed");
+  return response;
+}
+
+async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  return (await (await send(path, init)).json()) as T;
+}
+
+export const fetchAdminOverview = () => request<AdminOverview>("/api/admin/overview");
+/** A listing as staff see it: its owner's standing and the last review. */
+export type AdminListing = ListingRecord & {
+  owner_status: "Active" | "Pending" | "Suspended" | null;
+  reviewed_by: string | null;
+  /** Opens of the public detail page. */
+  views: number;
+};
+
+/** A listing staff post for a trader; same fields as a trader's own post. */
+export type NewAdminListing = {
+  owner_id: string;
+  status: "Active" | "Pending Review";
+  intent: "sell" | "buy";
+  category: string;
+  product: string;
+  quantity?: string | null;
+  price_amount?: number | null;
+  price_currency?: string;
+  region?: string | null;
+  description?: string | null;
+};
+
+/**
+ * Every listing (optionally one intent), newest first, following the API's
+ * page cursor so tables can search, sort and count all of them.
+ */
+export async function fetchAllAdminListings(intent?: "sell" | "buy", maxPages = 50) {
+  const all: AdminListing[] = [];
+  let cursor: string | null = null;
+  for (let page = 0; page < maxPages; page += 1) {
+    const query = new URLSearchParams({ limit: "100" });
+    if (intent) query.set("intent", intent);
+    if (cursor) query.set("cursor", cursor);
+    const response = await send(`/api/admin/listings?${query}`);
+    all.push(...((await response.json()) as AdminListing[]));
+    cursor = response.headers.get("x-next-cursor");
+    if (!cursor) break;
+  }
+  return all;
+}
+
+/** Posts a listing on a trader's behalf. */
+export const createAdminListing = (input: NewAdminListing) =>
+  request<AdminListing>("/api/admin/listings", { method: "POST", body: JSON.stringify(input) });
+
+/** Deletes a listing nobody has inquired about. */
+export const deleteAdminListing = (id: string) =>
+  request<{ id: string; deleted: true }>(`/api/admin/listings/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
+
+/** Listings newest first, optionally in one status such as "Pending Review". */
+export const fetchAdminListings = (status?: string) =>
+  request<AdminListing[]>(
+    `/api/admin/listings${status ? `?${new URLSearchParams({ status, limit: "100" })}` : ""}`,
+  );
+
+/** Puts a listing awaiting review on the market. */
+export const approveAdminListing = (id: string) =>
+  request<AdminListing>(`/api/admin/listings/${encodeURIComponent(id)}/approve`, {
+    method: "POST",
+  });
+
+/** Declines a listing awaiting review; the owner sees `reason`. */
+export const rejectAdminListing = (id: string, reason: string) =>
+  request<AdminListing>(`/api/admin/listings/${encodeURIComponent(id)}/reject`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+  });
+export const fetchAdminTraders = () => request<AdminTrader[]>("/api/admin/traders");
+export const fetchAdminVerifications = () =>
+  request<VerificationRequest[]>("/api/admin/verifications");
+export const fetchAdminInquiries = () => request<AdminInquiry[]>("/api/admin/inquiries");
+export const fetchAdminSettings = () => request<PlatformSetting[]>("/api/admin/settings");
+
+export const updateAdminListingStatus = (id: string, status: string) =>
+  request<ListingRecord>(`/api/admin/listings/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+
+export const updateAdminTrader = (
+  id: string,
+  update: Partial<Pick<AdminTrader, "status" | "verified">>,
+) =>
+  request<AdminTrader>(`/api/admin/traders/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify(update),
+  });
+
+export const reviewVerification = (id: string, status: "Approved" | "Declined") =>
+  request<VerificationRequest>(`/api/admin/verifications/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+
+export const updateAdminInquiryStatus = (
+  id: string,
+  status: "New" | "Responded" | "Resolved" | "Closed",
+) =>
+  request<InquiryRecord>(`/api/admin/inquiries/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
+
+/** One page of accounts, newest first; pass the previous page's cursor for the next. */
+export async function fetchAdminUsers(
+  filters: AdminUserFilters,
+  cursor?: string | null,
+): Promise<Page<AdminUser>> {
+  const query = new URLSearchParams({ limit: "25" });
+  for (const [key, value] of Object.entries(filters)) if (value) query.set(key, value);
+  if (cursor) query.set("cursor", cursor);
+  const response = await send(`/api/admin/users?${query}`);
+  return {
+    items: (await response.json()) as AdminUser[],
+    nextCursor: response.headers.get("x-next-cursor"),
+  };
+}
+
+/** Gives a registered account a staff role (or changes it), found by email or id. */
+export const setStaffRole = (target: { email: string } | { user_id: string }, role: StaffRole) =>
+  request<AdminUser>("/api/admin/admins", {
+    method: "POST",
+    body: JSON.stringify({ ...target, role }),
+  });
+
+export const createAdminTrader = (input: CreateTraderInput) =>
+  request<AdminUser>("/api/admin/users", { method: "POST", body: JSON.stringify(input) });
+
+/** Returns a staff account to a regular trader account. */
+export const revokeStaffRole = (userId: string) =>
+  request<AdminUser>(`/api/admin/admins/${encodeURIComponent(userId)}`, { method: "DELETE" });
+
+export const updateAdminSetting = (key: PlatformSetting["setting_key"], value: object) =>
+  request<PlatformSetting>(`/api/admin/settings/${key}`, {
+    method: "PATCH",
+    body: JSON.stringify({ value }),
+  });
+
+export const fetchAdminAccess = () => request<AdminAccess>("/api/admin/access");
+export const fetchRoles = () => request<RolesOverview>("/api/admin/roles");
+
+/** Replaces what a configurable staff role may do. */
+export const updateRolePermissions = (role: StaffRole, permissions: Permission[]) =>
+  request<RoleSummary>(`/api/admin/roles/${role}`, {
+    method: "PUT",
+    body: JSON.stringify({ permissions }),
+  });

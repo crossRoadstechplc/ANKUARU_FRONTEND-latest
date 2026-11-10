@@ -1,0 +1,753 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap");
+@import "tailwindcss" source(none);
+@source "../src";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Design system definition.
+ *
+ * The @theme inline block maps CSS custom properties to Tailwind utility
+ * classes (e.g. --color-primary -> bg-primary, text-primary).
+ *
+ * The :root and .dark blocks define the actual color values using oklch.
+ * All colors MUST use oklch format.
+ *
+ * To add a new semantic color:
+ * 1. Add the variable to :root (light value) and .dark (dark value)
+ * 2. Register it in @theme inline as --color-<name>: var(--<name>)
+ */
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-ring-offset-background: var(--background);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+}
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.129 0.042 264.695);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.129 0.042 264.695);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.129 0.042 264.695);
+  --primary: oklch(0.208 0.042 265.755);
+  --primary-foreground: oklch(0.984 0.003 247.858);
+  --secondary: oklch(0.968 0.007 247.896);
+  --secondary-foreground: oklch(0.208 0.042 265.755);
+  --muted: oklch(0.968 0.007 247.896);
+  --muted-foreground: oklch(0.554 0.046 257.417);
+  --accent: oklch(0.968 0.007 247.896);
+  --accent-foreground: oklch(0.208 0.042 265.755);
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(0.929 0.013 255.508);
+  --input: oklch(0.929 0.013 255.508);
+  --ring: oklch(0.704 0.04 256.788);
+  --chart-1: oklch(0.646 0.222 41.116);
+  --chart-2: oklch(0.6 0.118 184.704);
+  --chart-3: oklch(0.398 0.07 227.392);
+  --chart-4: oklch(0.828 0.189 84.429);
+  --chart-5: oklch(0.769 0.188 70.08);
+  --sidebar: oklch(0.984 0.003 247.858);
+  --sidebar-foreground: oklch(0.129 0.042 264.695);
+  --sidebar-primary: oklch(0.208 0.042 265.755);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.968 0.007 247.896);
+  --sidebar-accent-foreground: oklch(0.208 0.042 265.755);
+  --sidebar-border: oklch(0.929 0.013 255.508);
+  --sidebar-ring: oklch(0.704 0.04 256.788);
+}
+
+.dark {
+  --background: oklch(0.129 0.042 264.695);
+  --foreground: oklch(0.984 0.003 247.858);
+  --card: oklch(0.208 0.042 265.755);
+  --card-foreground: oklch(0.984 0.003 247.858);
+  --popover: oklch(0.208 0.042 265.755);
+  --popover-foreground: oklch(0.984 0.003 247.858);
+  --primary: oklch(0.929 0.013 255.508);
+  --primary-foreground: oklch(0.208 0.042 265.755);
+  --secondary: oklch(0.279 0.041 260.031);
+  --secondary-foreground: oklch(0.984 0.003 247.858);
+  --muted: oklch(0.279 0.041 260.031);
+  --muted-foreground: oklch(0.704 0.04 256.788);
+  --accent: oklch(0.279 0.041 260.031);
+  --accent-foreground: oklch(0.984 0.003 247.858);
+  --destructive: oklch(0.704 0.191 22.216);
+  --destructive-foreground: oklch(0.984 0.003 247.858);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.551 0.027 264.364);
+  --chart-1: oklch(0.488 0.243 264.376);
+  --chart-2: oklch(0.696 0.17 162.48);
+  --chart-3: oklch(0.769 0.188 70.08);
+  --chart-4: oklch(0.627 0.265 303.9);
+  --chart-5: oklch(0.645 0.246 16.439);
+  --sidebar: oklch(0.208 0.042 265.755);
+  --sidebar-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-accent: oklch(0.279 0.041 260.031);
+  --sidebar-accent-foreground: oklch(0.984 0.003 247.858);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.551 0.027 264.364);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+
+  * {
+    border-color: var(--color-border);
+  }
+
+  body,
+  button,
+  input,
+  select,
+  textarea {
+    @apply font-sans;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+  }
+}
+
+/* ===== Marketplace theme explorations (scoped) ===== */
+.theme-bazaar {
+  --t-bg: oklch(0.97 0.015 85);
+  --t-surface: oklch(0.99 0.008 85);
+  --t-primary: oklch(0.36 0.12 270);
+  --t-cta: oklch(0.78 0.16 70);
+  --t-success: oklch(0.7 0.13 165);
+  --t-border: oklch(0.72 0.07 45);
+  --t-money: oklch(0.68 0.12 80);
+  --t-ink: oklch(0.22 0.04 270);
+}
+.theme-trade {
+  --t-bg: oklch(0.96 0.012 95);
+  --t-surface: oklch(0.99 0.004 95);
+  --t-primary: oklch(0.42 0.15 25);
+  --t-cta: oklch(0.65 0.21 35);
+  --t-success: oklch(0.58 0.14 150);
+  --t-border: oklch(0.55 0.02 250);
+  --t-money: oklch(0.8 0.15 75);
+  --t-ink: oklch(0.2 0.02 250);
+}
+/* Digital — fresh light-green marketplace palette (src/shared/lib/ankuaru-theme.ts). */
+.theme-digital {
+  --t-bg: oklch(0.975 0.02 150);
+  --t-surface: oklch(1 0 0);
+  --t-primary: oklch(0.5 0.14 152);
+  --t-cta: oklch(0.65 0.19 45);
+  --t-success: oklch(0.62 0.16 145);
+  --t-border: oklch(0.9 0.035 150);
+  --t-money: oklch(0.9 0.15 115);
+  --t-ink: oklch(0.24 0.04 160);
+  --t-muted: oklch(0.49 0.03 160);
+  /* Hero, footer and banner backgrounds */
+  --t-deep: oklch(0.33 0.07 158);
+  /* Light green wash for highlights and active chips */
+  --t-soft: oklch(0.94 0.06 145);
+  --ank-elev: 0 1px 2px oklch(0.4 0.08 155 / 0.05), 0 10px 28px -14px oklch(0.35 0.1 155 / 0.2);
+  --ank-elev-hover:
+    0 2px 4px oklch(0.4 0.08 155 / 0.07), 0 18px 40px -16px oklch(0.35 0.12 155 / 0.3);
+}
+/*
+ * Trader workspace: an Ant Design-style console (neutral grey page, white
+ * cards, hairline borders) with orange as the primary accent.
+ */
+.theme-digital.trader-console {
+  /* The workspace keeps Plus Jakarta Sans even if the site font changes. */
+  font-family: "Plus Jakarta Sans", "Noto Sans Ethiopic", sans-serif;
+  --t-ink: oklch(0.21 0 0);
+  --t-muted: oklch(0.52 0 0);
+  --t-primary: oklch(0.65 0.19 45);
+  --t-cta: oklch(0.65 0.19 45);
+  --t-bg: oklch(0.97 0 0);
+  --t-surface: oklch(1 0 0);
+  --t-soft: oklch(0.955 0.035 48);
+  --t-deep: oklch(0.35 0.09 42);
+  --t-border: oklch(0.93 0 0);
+  --t-chart-2: oklch(0.62 0.13 245);
+  --t-chart-3: oklch(0.7 0.15 65);
+}
+
+[data-marketplace-theme="dark"] .theme-digital.trader-console {
+  --t-ink: oklch(0.93 0 0);
+  --t-muted: oklch(0.68 0 0);
+  --t-surface: oklch(0.235 0 0);
+  --t-primary: oklch(0.65 0.19 45);
+  --t-cta: oklch(0.65 0.19 45);
+  --t-bg: oklch(0.17 0 0);
+  --t-soft: oklch(0.3 0.045 42);
+  --t-deep: oklch(0.28 0.07 42);
+  --t-border: oklch(0.31 0 0);
+  --t-chart-2: oklch(0.72 0.12 245);
+  --t-chart-3: oklch(0.78 0.14 65);
+}
+
+/* Trader dashboard panels stay flat and clearly separated from the page. */
+.trader-console .dash-panel {
+  border-color: var(--t-border);
+  box-shadow: none;
+}
+
+.trader-console {
+  font-family: "Plus Jakarta Sans", "Noto Sans Ethiopic", sans-serif;
+}
+
+/* Table header band and row hover, as in an Ant Design table (wide screens;
+   narrow screens stack rows as cards through .responsive-table). */
+@media (min-width: 640px) {
+  .trader-console .ws-table thead th {
+    background: color-mix(in oklch, var(--t-bg) 70%, var(--t-surface));
+    border-bottom: 1px solid var(--t-border);
+  }
+  .trader-console .ws-table tbody tr {
+    border-bottom: 1px solid var(--t-border);
+  }
+  .trader-console .ws-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .trader-console .ws-table tbody tr:hover {
+    background: color-mix(in oklch, var(--t-bg) 60%, var(--t-surface));
+  }
+}
+
+/* Tags keep their hue in dark mode but drop the light tint. */
+[data-marketplace-theme="dark"] .trader-console .ws-tag:not([data-tone="default"]) {
+  background: color-mix(in oklch, currentColor 14%, transparent);
+  border-color: color-mix(in oklch, currentColor 35%, transparent);
+}
+[data-marketplace-theme="dark"] .trader-console .ws-tag[data-tone="green"] {
+  color: oklch(0.8 0.13 160);
+}
+[data-marketplace-theme="dark"] .trader-console .ws-tag[data-tone="blue"] {
+  color: oklch(0.8 0.1 240);
+}
+[data-marketplace-theme="dark"] .trader-console .ws-tag[data-tone="gold"] {
+  color: oklch(0.85 0.13 80);
+}
+[data-marketplace-theme="dark"] .trader-console .ws-tag[data-tone="red"] {
+  color: oklch(0.78 0.14 25);
+}
+[data-marketplace-theme="dark"] .trader-console .ws-tag[data-tone="purple"] {
+  color: oklch(0.8 0.11 300);
+}
+
+/* Admin console: warm neutrals, a forest-green sidebar and an amber accent. */
+.theme-digital.admin-console {
+  font-family: "Plus Jakarta Sans", "Noto Sans Ethiopic", sans-serif;
+  /* Ankuaru green on warm neutrals, in the Colony layout. */
+  --t-ink: #1c2620;
+  --t-muted: #6b726c;
+  --t-primary: #1f6b45;
+  --t-on-primary: #ffffff;
+  --t-cta: #e9a23b;
+  --t-bg: #f6f4ef;
+  --t-surface: #ffffff;
+  --t-soft: #eef4ef;
+  --t-accent-soft: #fbefd9;
+  --t-accent-ink: #9a5b0b;
+  --t-border: #e8e4db;
+  --t-success: #1f7a4d;
+  /* Chart series, checked for colour-blind separation (dataviz validator). */
+  --viz-1: #2e7d55;
+  --viz-2: #c97f06;
+  --viz-3: #5b6bb5;
+  --viz-grid: #ece8e0;
+}
+
+.admin-sidebar {
+  /* A deep green panel with white text, in Ankuaru's brand colours. */
+  --as-bg: #15301f;
+  --as-fg: #ffffff;
+  --as-text: rgb(255 255 255 / 0.8);
+  --as-label: rgb(255 255 255 / 0.55);
+  --as-disabled: rgb(255 255 255 / 0.35);
+  --as-hover: rgb(255 255 255 / 0.07);
+  --as-section: rgb(0 0 0 / 0.16);
+  --as-active: rgb(255 255 255 / 0.13);
+  --as-active-soft: rgb(255 255 255 / 0.07);
+  --as-active-fg: #ffffff;
+  --as-border: rgb(255 255 255 / 0.09);
+  --as-indicator: #edaa4a;
+}
+
+[data-marketplace-theme="dark"] .admin-sidebar {
+  --as-bg: #0c1a11;
+}
+
+/* A thin, quiet scrollbar for the sidebar menu: faint until the sidebar is hovered. */
+.admin-sidebar-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  overscroll-behavior: contain;
+}
+.admin-sidebar:hover .admin-sidebar-scroll,
+.admin-sidebar-scroll:focus-within {
+  scrollbar-color: rgb(255 255 255 / 0.22) transparent;
+}
+.admin-sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.admin-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: transparent;
+}
+.admin-sidebar:hover .admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgb(255 255 255 / 0.22);
+}
+.admin-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(255 255 255 / 0.4);
+}
+.admin-sidebar-scroll::-webkit-scrollbar-button {
+  display: none;
+}
+
+[data-marketplace-theme="dark"] .theme-digital.admin-console {
+  --t-ink: #eef1ec;
+  --t-muted: #9da89f;
+  --t-surface: #18221c;
+  --t-primary: #5dbb8a;
+  --t-on-primary: #0f1a13;
+  --t-cta: #edaa4a;
+  --t-bg: #101813;
+  --t-soft: #1f2e25;
+  --t-accent-soft: #3a2d16;
+  --t-accent-ink: #f2c27e;
+  --t-border: #2b3830;
+  --t-success: #5dbb8a;
+  --viz-1: #4fa878;
+  --viz-2: #c48211;
+  --viz-3: #6f8fe0;
+  --viz-grid: #2b3830;
+}
+
+
+/* Older admin pages use the shared dashboard panel; give it the console's style. */
+.admin-console .dash-panel {
+  border-radius: 0.5rem;
+  border-color: var(--t-border);
+  box-shadow: 0 1px 2px oklch(0.3 0.02 260 / 0.05);
+}
+
+.admin-console .dash-panel:hover {
+  box-shadow: 0 1px 2px oklch(0.3 0.02 260 / 0.05);
+}
+
+.admin-console .dash-panel > :first-child h2 {
+  font-family: inherit;
+  font-size: 0.875rem;
+  letter-spacing: normal;
+}
+
+/* Keep admin pages readable at a glance and comfortable to use. */
+.admin-console main {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+.admin-console main form {
+  gap: 1rem;
+}
+
+.admin-console
+  main
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
+  min-height: 2.75rem;
+  font-size: 0.9375rem;
+}
+
+.admin-console main textarea {
+  min-height: 7rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+
+/* Table toolbars and pagination use compact 32px controls. */
+.admin-console
+  main
+  .admin-table-bar
+  :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
+  min-height: 0;
+  font-size: 0.875rem;
+}
+
+.admin-console main button:not([data-compact]) {
+  min-height: 2.5rem;
+  min-width: 2.5rem;
+}
+
+.admin-console main table th {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  color: color-mix(in oklch, var(--t-ink) 80%, transparent);
+  background: var(--t-bg);
+}
+
+.admin-console main table td {
+  padding: 0.875rem 1rem;
+  line-height: 1.45;
+  border-bottom: 1px solid color-mix(in oklch, var(--t-border) 60%, transparent);
+}
+
+.admin-console main table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-console main table tbody tr:hover td {
+  background: var(--t-soft);
+}
+
+[data-marketplace-theme="dark"] .theme-digital {
+  color-scheme: dark;
+  --t-bg: oklch(0.18 0.025 160);
+  --t-surface: oklch(0.23 0.03 160);
+  --t-primary: oklch(0.62 0.15 150);
+  --t-border: oklch(0.35 0.04 160);
+  --t-ink: oklch(0.96 0.01 150);
+  --t-muted: oklch(0.75 0.03 155);
+  --t-deep: oklch(0.26 0.05 160);
+  --t-soft: oklch(0.3 0.06 150);
+}
+/* Plain home hero: deep green easing into the brand green, with a light-green glow. */
+.ank-hero-glow {
+  background:
+    radial-gradient(
+      circle at 82% 18%,
+      color-mix(in oklch, var(--t-success) 55%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 10% 110%,
+      color-mix(in oklch, var(--t-soft) 22%, transparent),
+      transparent 40%
+    ),
+    linear-gradient(
+      135deg,
+      var(--t-deep) 0%,
+      color-mix(in oklch, var(--t-primary) 65%, var(--t-deep)) 100%
+    );
+}
+/* Scrims over hero and banner photos, fading from the deep theme colour. */
+.ank-hero-scrim {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--t-deep) 94%, black 6%) 0%,
+    color-mix(in oklch, var(--t-deep) 80%, transparent) 42%,
+    color-mix(in oklch, var(--t-deep) 18%, transparent) 78%,
+    color-mix(in oklch, var(--t-deep) 6%, transparent) 100%
+  );
+}
+.ank-banner-scrim {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklch, var(--t-deep) 98%, black 2%) 0%,
+    color-mix(in oklch, var(--t-deep) 94%, transparent) 52%,
+    color-mix(in oklch, var(--t-deep) 20%, transparent) 100%
+  );
+}
+
+.theme-merkato {
+  --t-bg: oklch(0.95 0.025 75);
+  --t-surface: oklch(0.97 0.03 85);
+  --t-primary: oklch(0.35 0.07 40);
+  --t-cta: oklch(0.76 0.15 75);
+  --t-success: oklch(0.6 0.14 135);
+  --t-border: oklch(0.8 0.04 65);
+  --t-money: oklch(0.6 0.13 50);
+  --t-ink: oklch(0.22 0.04 45);
+}
+.dark .theme-bazaar,
+.theme-bazaar.dark {
+  --t-bg: oklch(0.2 0.03 270);
+  --t-surface: oklch(0.26 0.04 270);
+  --t-ink: oklch(0.95 0.01 85);
+}
+@theme inline {
+  --color-t-bg: var(--t-bg);
+  --color-t-surface: var(--t-surface);
+  --color-t-primary: var(--t-primary);
+  --color-t-cta: var(--t-cta);
+  --color-t-success: var(--t-success);
+  --color-t-border: var(--t-border);
+  --color-t-money: var(--t-money);
+  --color-t-ink: var(--t-ink);
+  --color-t-muted: var(--t-muted);
+  --color-t-deep: var(--t-deep);
+  --color-t-soft: var(--t-soft);
+  /* Noto Sans Ethiopic draws the Amharic (Ge'ez) letters Plus Jakarta Sans lacks. */
+  --font-display: "Plus Jakarta Sans", "Noto Sans Ethiopic", sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Ethiopic", sans-serif;
+}
+
+/* Premium interaction system — hotel-app smoothness (Hestia-style) */
+.theme-digital {
+  scroll-behavior: smooth;
+}
+.ank-ease {
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ank-btn {
+  cursor: pointer;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 180ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ank-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.theme-digital .ank-btn.bg-t-primary:hover:not(:disabled) {
+  background-color: color-mix(in oklch, var(--t-primary) 88%, black);
+  box-shadow: 0 10px 22px -12px color-mix(in oklch, var(--t-primary) 70%, transparent);
+}
+.theme-digital .ank-btn.bg-t-primary:active:not(:disabled) {
+  background-color: color-mix(in oklch, var(--t-primary) 76%, black);
+}
+.ank-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.ank-btn svg {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ank-btn:hover svg.ank-arrow {
+  transform: translateX(3px);
+}
+.ank-card {
+  cursor: pointer;
+  box-shadow: var(--ank-elev);
+  transition:
+    transform 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 280ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ank-card:hover {
+  box-shadow: var(--ank-elev-hover);
+  transform: translateY(-4px);
+}
+.ank-card:active {
+  transform: translateY(0) scale(0.99);
+  box-shadow: var(--ank-elev);
+}
+.ank-chip {
+  cursor: pointer;
+  min-height: 2.75rem;
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 180ms ease,
+    color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 220ms ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.ank-chip:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.ank-chip:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.ank-surface {
+  background: var(--t-surface);
+  border: 1px solid color-mix(in oklch, var(--t-border) 88%, transparent);
+  box-shadow: var(--ank-elev);
+  transition:
+    transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms ease;
+}
+.ank-surface:hover {
+  box-shadow: var(--ank-elev-hover);
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--t-primary) 28%, var(--t-border));
+}
+.ank-rail {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  scroll-behavior: smooth;
+}
+.ank-rail::-webkit-scrollbar {
+  display: none;
+}
+.transition-visibility {
+  transition-property: visibility;
+}
+
+@keyframes ank-hero-progress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.ank-hero-progress {
+  animation: ank-hero-progress 7s linear both;
+}
+.ank-hero:hover .ank-hero-progress,
+.ank-hero:focus-within .ank-hero-progress {
+  animation-play-state: paused;
+}
+
+/* Scroll / mount reveals */
+.ank-reveal {
+  --ank-reveal-delay: 0ms;
+  opacity: 0;
+  transform: translateY(18px);
+  filter: blur(4px);
+  transition:
+    opacity 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 620ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 620ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--ank-reveal-delay);
+  will-change: opacity, transform;
+}
+.ank-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+  filter: blur(0);
+}
+
+/* Soft focus ring for discovery search */
+.ank-search-shell {
+  transition:
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease,
+    transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ank-search-shell:focus-within {
+  border-color: color-mix(in oklch, var(--t-primary) 45%, var(--t-border));
+  box-shadow:
+    0 0 0 4px oklch(0.4 0.14 255 / 0.12),
+    0 12px 32px -16px oklch(0.35 0.12 255 / 0.28);
+  transform: translateY(-1px);
+}
+
+.theme-digital .font-display {
+  font-optical-sizing: auto;
+  letter-spacing: -0.02em;
+}
+/* Orange CTAs use white labels */
+.theme-digital :where(a, button).bg-t-cta {
+  color: #fff;
+}
+@media (max-width: 639px) {
+  .responsive-table {
+    min-width: 0;
+  }
+  .responsive-table thead {
+    display: none;
+  }
+  .responsive-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .responsive-table tr {
+    display: grid;
+    gap: 0.5rem;
+    border: 1px solid var(--t-border);
+    border-radius: 1rem;
+    padding: 0.875rem;
+  }
+  .responsive-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0;
+    text-align: right;
+  }
+  .responsive-table td::before {
+    content: attr(data-label);
+    color: var(--t-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-align: left;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-digital {
+    scroll-behavior: auto;
+  }
+  .ank-btn,
+  .ank-card,
+  .ank-chip,
+  .ank-surface,
+  .ank-search-shell,
+  .ank-reveal {
+    transition: none !important;
+    filter: none !important;
+  }
+  .ank-hero-progress {
+    animation: none !important;
+  }
+  .ank-reveal {
+    opacity: 1;
+    transform: none;
+  }
+  .ank-btn:hover:not(:disabled),
+  .ank-btn:active:not(:disabled),
+  .ank-card:hover,
+  .ank-card:active,
+  .ank-chip:hover:not(:disabled),
+  .ank-chip:active:not(:disabled),
+  .ank-surface:hover,
+  .ank-search-shell:focus-within {
+    transform: none;
+  }
+}
+

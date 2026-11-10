@@ -1,0 +1,70 @@
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+
+import {
+  browserStorage,
+  registerPersistedStore,
+  type Hydratable,
+} from "@/shared/lib/persisted-store";
+
+/** The signed-in trader, as returned by the API's /api/auth endpoints. */
+export type AccountUser = {
+  id: string;
+  email: string;
+  display_name: string;
+  business_name?: string | null;
+  /** Optional while refreshing sessions created before KYC fields were added. */
+  phone?: string | null;
+  city?: string | null;
+  phone_verified?: boolean;
+  verification_tier?: "registered" | "individual" | "business";
+  role: "buyer" | "seller" | "both";
+  /** "user" for traders; staff accounts hold one of the staff roles. */
+  account_role: "user" | "moderator" | "content_manager" | "platform_admin" | "super_admin";
+  verified: boolean;
+  status: "Active" | "Pending" | "Suspended";
+};
+
+export type StoredSession = {
+  token: string;
+  expiresAt: string;
+  user: AccountUser;
+};
+
+type SessionState = Hydratable & {
+  session: StoredSession | null;
+  start: (session: StoredSession) => void;
+  /** Replaces the stored account details, e.g. after an admin changed this account's role. */
+  updateUser: (user: AccountUser) => void;
+  end: () => void;
+};
+
+export const useSessionStore = registerPersistedStore(
+  create<SessionState>()(
+    persist(
+      (set) => ({
+        session: null,
+        hydrated: false,
+        start: (session) => set({ session }),
+        updateUser: (user) =>
+          set(({ session }) => (session ? { session: { ...session, user } } : {})),
+        end: () => set({ session: null }),
+      }),
+      {
+        name: "ankuaru-session",
+        // Before the store, the key held the session object itself.
+        storage: browserStorage<Pick<SessionState, "session">>((raw) =>
+          raw ? { session: JSON.parse(raw) as StoredSession } : undefined,
+        ),
+        partialize: ({ session }) => ({ session }),
+        skipHydration: true,
+        onRehydrateStorage: () => () => useSessionStore.setState({ hydrated: true }),
+      },
+    ),
+  ),
+);
+
+/** The session while it is unexpired, or null. */
+export function activeSession({ session }: Pick<SessionState, "session">) {
+  return session?.token && new Date(session.expiresAt).getTime() > Date.now() ? session : null;
+}

@@ -1,0 +1,97 @@
+import type { ReactNode } from "react";
+
+import { IntentTag, StatusTag } from "@/features/dashboard/components/ui/workspace";
+import { formatDashDate, type UserIoiRow } from "@/features/dashboard/data/dashboard";
+
+/**
+ * The trader's listings as an Ant Design-style table. Rows open the listing's
+ * details; `action` adds a last column (publish, verify, and so on).
+ */
+export function ListingsTable({
+  rows,
+  onOpen,
+  action,
+  compact = false,
+}: {
+  rows: UserIoiRow[];
+  onOpen: (row: UserIoiRow) => void;
+  action?: (row: UserIoiRow) => ReactNode;
+  /** Fewer columns, for the overview card. */
+  compact?: boolean;
+}) {
+  return (
+    <div className="overflow-x-auto">
+      <table
+        className={`ws-table responsive-table w-full text-left text-sm ${compact ? "min-w-[520px]" : "min-w-[760px]"}`}
+      >
+        <thead>
+          <tr className="text-xs text-t-muted">
+            <th className="px-5 py-3 font-medium">Reference</th>
+            <th className="px-3 py-3 font-medium">Product</th>
+            <th className="px-3 py-3 font-medium">Intent</th>
+            {!compact && <th className="px-3 py-3 font-medium">Quantity</th>}
+            <th className="px-3 py-3 font-medium">Status</th>
+            <th className="px-3 py-3 text-right font-medium">Inquiries</th>
+            {!compact && <th className="px-3 py-3 text-right font-medium">Posted</th>}
+            {action && <th className="px-5 py-3 text-right font-medium">Action</th>}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.id} className="cursor-pointer" onClick={() => onOpen(row)}>
+              <td data-label="Reference" className="px-5 py-3 sm:py-2.5">
+                <button
+                  type="button"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onOpen(row);
+                  }}
+                  className="font-medium text-t-primary hover:underline"
+                >
+                  {row.reference}
+                </button>
+              </td>
+              <td data-label="Product" className="px-3 py-3 text-t-ink sm:py-2.5">
+                {row.product}
+              </td>
+              <td data-label="Intent" className="px-3 py-3 sm:py-2.5">
+                <IntentTag intent={row.intent} />
+              </td>
+              {!compact && (
+                <td data-label="Quantity" className="px-3 py-3 tabular-nums text-t-ink sm:py-2.5">
+                  {row.quantity}
+                </td>
+              )}
+              <td data-label="Status" className="px-3 py-3 sm:py-2.5">
+                <StatusTag status={row.status} />
+              </td>
+              <td
+                data-label="Inquiries"
+                className="px-3 py-3 text-right tabular-nums text-t-ink sm:py-2.5"
+              >
+                {row.inquiries}
+              </td>
+              {!compact && (
+                <td
+                  data-label="Posted"
+                  className="whitespace-nowrap px-3 py-3 text-right text-xs text-t-muted sm:py-2.5"
+                >
+                  {formatDashDate(row.postedAt)}
+                </td>
+              )}
+              {action && (
+                <td
+                  data-label="Action"
+                  className="px-5 py-3 text-right sm:py-2.5"
+                  onClick={(event) => event.stopPropagation()}
+                >
+                  {action(row)}
+                </td>
+              )}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}

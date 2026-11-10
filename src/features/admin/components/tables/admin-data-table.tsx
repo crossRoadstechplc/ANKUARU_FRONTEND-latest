@@ -1,0 +1,690 @@
+import {
+  flexRender,
+  getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
+  getSortedRowModel,
+  type ColumnDef,
+  type Row,
+  type RowData,
+  type RowSelectionState,
+  type SortingState,
+  type VisibilityState,
+  useReactTable,
+} from "@tanstack/react-table";
+import {
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  ChevronUp,
+  Download,
+  Maximize2,
+  Minimize2,
+  RefreshCw,
+  Rows3,
+  Search,
+  Settings2,
+  X,
+} from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+
+import {
+  DropdownMenu,
+  DropdownMenuCheckboxItem,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
+import { Skeleton } from "@/shared/components/ui/skeleton";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/shared/components/ui/tooltip";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/shared/components/ui/table";
+import { cn } from "@/shared/lib/utils";
+
+declare module "@tanstack/react-table" {
+  interface ColumnMeta<TData extends RowData, TValue> {
+    /** Right-align numbers and actions. */
+    align?: "right";
+    /** The column's name in the column menu, when the header is not plain text. */
+    label?: string;
+    /** Extra classes for this column's header and cells. */
+    className?: string;
+  }
+}
+
+// TanStack columns have different accessor value types within one column array.
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type AdminColumnDef<TData extends RowData> = ColumnDef<TData, any>;
+
+export type TableTab<T extends string> = { value: T; label: string; count?: number };
+
+type Density = "comfortable" | "compact";
+
+const PAGE_SIZES = [8, 10, 20, 50, 100];
+
+/** A select in the table toolbar's style, for filters. */
+export const toolbarSelectClass =
+  "h-8 min-w-36 rounded-md border border-t-border bg-t-surface px-2.5 pr-7 text-sm text-t-ink outline-none transition-colors hover:border-t-primary/60 focus-visible:border-t-primary focus-visible:ring-2 focus-visible:ring-t-primary/20";
+
+const toolIcon =
+  "grid h-8 w-8 place-items-center rounded-md text-t-ink/70 transition-colors hover:bg-t-bg hover:text-t-ink disabled:opacity-40";
+
+const pageButton =
+  "inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-sm text-t-ink transition-colors hover:bg-t-bg disabled:pointer-events-none disabled:text-t-muted/50";
+
+const checkboxClass = "h-4 w-4 cursor-pointer rounded accent-[var(--t-primary)]";
+
+/**
+ * The admin console's table, in the style of a pro admin table: TanStack Table
+ * on shadcn/ui table parts. A toolbar with search and filters on the left and
+ * table tools on the right (refresh, export, density, columns, full screen);
+ * sortable headers; optional tabs, row selection with bulk actions, and
+ * pagination.
+ */
+export function AdminDataTable<TData extends RowData, TTab extends string = string>({
+  ariaLabel,
+  columns,
+  data,
+  emptyMessage,
+  getRowId,
+  initialSorting,
+  minWidth = "640px",
+  title,
+  search,
+  filters,
+  actions,
+  tabs,
+  selectable = false,
+  bulkActions,
+  itemNoun = "results",
+  pageSize,
+  columnMenu = false,
+  loading = false,
+  rowClassName,
+  className,
+  hiddenColumns,
+  onRefresh,
+  onExport,
+}: {
+  ariaLabel: string;
+  columns: AdminColumnDef<TData>[];
+  data: TData[];
+  emptyMessage?: string;
+  getRowId?: (row: TData) => string;
+  initialSorting?: SortingState;
+  minWidth?: string;
+  /** Shown at the left of the toolbar, with the matching row count. */
+  title?: string;
+  /** Adds a search box; `text` is what a row is searched by. */
+  search?: { placeholder: string; text: (row: TData) => string };
+  /** Filter controls (e.g. selects) shown in the toolbar. */
+  filters?: ReactNode;
+  /** Buttons before the table tools at the right of the toolbar. */
+  actions?: ReactNode;
+  /** Tabs under the toolbar, e.g. All / Active / Inactive with counts. */
+  tabs?: { value: TTab; onChange: (value: TTab) => void; items: TableTab<TTab>[] } | undefined;
+  /** Adds a checkbox per row and a select-all checkbox. */
+  selectable?: boolean;
+  /** Shown in a bar while rows are selected; `clear` deselects them. */
+  bulkActions?: (selected: TData[], clear: () => void) => ReactNode;
+  /** What the rows are, for "1–10 of 240 products". */
+  itemNoun?: string;
+  /** Paginate at this many rows a page; omit to show every row. */
+  pageSize?: number;
+  /** Adds the column settings tool. */
+  columnMenu?: boolean;
+  loading?: boolean;
+  rowClassName?: (row: TData) => string | false | undefined;
+  className?: string;
+  /** Columns hidden until turned on in the column settings. */
+  hiddenColumns?: string[];
+  /** Adds a refresh tool, e.g. to refetch from the API. */
+  onRefresh?: () => void;
+  /** Adds a download tool; receives the rows that match search and filters. */
+  onExport?: (rows: TData[]) => void;
+}) {
+  const [sorting, setSorting] = useState<SortingState>(initialSorting ?? []);
+  const [query, setQuery] = useState("");
+  const [visibility, setVisibility] = useState<VisibilityState>(() =>
+    Object.fromEntries((hiddenColumns ?? []).map((id) => [id, false])),
+  );
+  const [selection, setSelection] = useState<RowSelectionState>({});
+  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: pageSize ?? 10 });
+  const [density, setDensity] = useState<Density>("comfortable");
+  const [fullscreen, setFullscreen] = useState(false);
+
+  // Escape leaves full screen, like a dialog.
+  useEffect(() => {
+    if (!fullscreen) return;
+    const onKey = (event: KeyboardEvent) => event.key === "Escape" && setFullscreen(false);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [fullscreen]);
+
+  const selectColumn: AdminColumnDef<TData> = {
+    id: "select",
+    enableSorting: false,
+    enableHiding: false,
+    meta: { className: "w-12 pr-0" },
+    header: ({ table }) => (
+      <input
+        type="checkbox"
+        aria-label="Select all rows on this page"
+        checked={table.getIsAllPageRowsSelected()}
+        ref={(input) => {
+          if (input)
+            input.indeterminate =
+              table.getIsSomePageRowsSelected() && !table.getIsAllPageRowsSelected();
+        }}
+        onChange={(event) => table.toggleAllPageRowsSelected(event.target.checked)}
+        className={checkboxClass}
+      />
+    ),
+    cell: ({ row }) => (
+      <input
+        type="checkbox"
+        aria-label="Select row"
+        checked={row.getIsSelected()}
+        onChange={(event) => row.toggleSelected(event.target.checked)}
+        className={checkboxClass}
+      />
+    ),
+  };
+
+  const table = useReactTable({
+    data,
+    columns: selectable ? [selectColumn, ...columns] : columns,
+    state: {
+      sorting,
+      globalFilter: query,
+      columnVisibility: visibility,
+      rowSelection: selection,
+      ...(pageSize ? { pagination } : {}),
+    },
+    enableRowSelection: selectable,
+    onRowSelectionChange: setSelection,
+    onSortingChange: setSorting,
+    onGlobalFilterChange: setQuery,
+    onColumnVisibilityChange: setVisibility,
+    ...(pageSize
+      ? { onPaginationChange: setPagination, getPaginationRowModel: getPaginationRowModel() }
+      : {}),
+    globalFilterFn: (row: Row<TData>, _id, value: string) =>
+      !search || search.text(row.original).toLowerCase().includes(value.trim().toLowerCase()),
+    getCoreRowModel: getCoreRowModel(),
+    getSortedRowModel: getSortedRowModel(),
+    getFilteredRowModel: getFilteredRowModel(),
+    ...(getRowId ? { getRowId } : {}),
+  });
+
+  const matching = table.getFilteredRowModel().rows.length;
+  const rows = table.getRowModel().rows;
+  const leafColumns = table.getVisibleLeafColumns().length;
+  const selected = table.getSelectedRowModel().rows.map((row) => row.original);
+  const tools = Boolean(onRefresh || onExport || columnMenu || pageSize);
+  const hasToolbar = Boolean(title || search || filters || actions || tools);
+  const { pageIndex } = table.getState().pagination;
+  const pageCount = Math.max(1, table.getPageCount());
+  const first = matching ? pageIndex * pagination.pageSize + 1 : 0;
+  const last = pageSize ? Math.min(matching, (pageIndex + 1) * pagination.pageSize) : matching;
+  const sizes = [...new Set([...PAGE_SIZES, pageSize ?? 10])].sort((a, b) => a - b);
+  const cellPadding = density === "compact" ? "py-2" : "py-3";
+
+  return (
+    <TooltipProvider delayDuration={300}>
+      <div
+        className={cn(
+          "overflow-hidden rounded-lg border border-t-border bg-t-surface",
+          fullscreen && "fixed inset-3 z-50 flex flex-col shadow-2xl",
+          className,
+        )}
+        {...(fullscreen ? { role: "dialog", "aria-modal": true, "aria-label": ariaLabel } : {})}
+      >
+        {hasToolbar && (
+          <div className="admin-table-bar flex flex-wrap items-center gap-2 px-4 py-3">
+            {title && (
+              <h2 className="mr-2 text-[15px] font-semibold text-t-ink" role="status">
+                {title}{" "}
+                <span className="font-normal text-t-muted">
+                  ({loading ? "…" : matching.toLocaleString()})
+                </span>
+              </h2>
+            )}
+            {search && (
+              <div className="flex h-8 w-full min-w-48 overflow-hidden rounded-md border border-t-border transition-colors focus-within:border-t-primary focus-within:ring-2 focus-within:ring-t-primary/20 hover:border-t-primary/60 sm:w-64">
+                <input
+                  value={query}
+                  onChange={(event) => setQuery(event.target.value)}
+                  placeholder={search.placeholder}
+                  aria-label={search.placeholder}
+                  className="min-w-0 flex-1 bg-t-surface px-2.5 text-sm text-t-ink outline-none placeholder:text-t-muted/80"
+                />
+                {query && (
+                  <button
+                    type="button"
+                    data-compact
+                    onClick={() => setQuery("")}
+                    aria-label="Clear search"
+                    className="grid w-7 place-items-center bg-t-surface text-t-muted hover:text-t-ink"
+                  >
+                    <X className="h-3.5 w-3.5" aria-hidden />
+                  </button>
+                )}
+                <span
+                  aria-hidden
+                  className="grid w-8 place-items-center border-l border-t-border bg-t-surface text-t-ink/70"
+                >
+                  <Search className="h-4 w-4" />
+                </span>
+              </div>
+            )}
+            {filters}
+            <div className="ml-auto flex items-center gap-1">
+              {actions}
+              {onRefresh && (
+                <Tool label="Refresh" onClick={onRefresh}>
+                  <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} aria-hidden />
+                </Tool>
+              )}
+              {onExport && (
+                <Tool
+                  label="Download CSV"
+                  onClick={() =>
+                    onExport(table.getSortedRowModel().rows.map((row) => row.original))
+                  }
+                >
+                  <Download className="h-4 w-4" aria-hidden />
+                </Tool>
+              )}
+              {tools && (
+                <DropdownMenu>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          data-compact
+                          aria-label="Row density"
+                          className={toolIcon}
+                        >
+                          <Rows3 className="h-4 w-4" aria-hidden />
+                        </button>
+                      </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>Row density</TooltipContent>
+                  </Tooltip>
+                  <DropdownMenuContent
+                    align="end"
+                    className="theme-digital admin-console w-40 border-t-border bg-t-surface text-t-ink"
+                  >
+                    <DropdownMenuRadioGroup
+                      value={density}
+                      onValueChange={(value) => setDensity(value as Density)}
+                    >
+                      <DropdownMenuRadioItem value="comfortable">Comfortable</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="compact">Compact</DropdownMenuRadioItem>
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+              {columnMenu && (
+                <DropdownMenu>
+                  <Tooltip>
+                    <TooltipTrigger asChild>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          data-compact
+                          aria-label="Column settings"
+                          className={toolIcon}
+                        >
+                          <Settings2 className="h-4 w-4" aria-hidden />
+                        </button>
+                      </DropdownMenuTrigger>
+                    </TooltipTrigger>
+                    <TooltipContent>Column settings</TooltipContent>
+                  </Tooltip>
+                  <DropdownMenuContent
+                    align="end"
+                    className="theme-digital admin-console w-48 border-t-border bg-t-surface text-t-ink"
+                  >
+                    <DropdownMenuLabel className="text-xs text-t-muted">
+                      Show columns
+                    </DropdownMenuLabel>
+                    <DropdownMenuSeparator />
+                    {table
+                      .getAllLeafColumns()
+                      .filter((column) => column.getCanHide())
+                      .map((column) => (
+                        <DropdownMenuCheckboxItem
+                          key={column.id}
+                          checked={column.getIsVisible()}
+                          onCheckedChange={(value) => column.toggleVisibility(Boolean(value))}
+                          onSelect={(event) => event.preventDefault()}
+                        >
+                          {columnName(column.columnDef, column.id)}
+                        </DropdownMenuCheckboxItem>
+                      ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
+              {tools && (
+                <Tool
+                  label={fullscreen ? "Exit full screen" : "Full screen"}
+                  onClick={() => setFullscreen((value) => !value)}
+                >
+                  {fullscreen ? (
+                    <Minimize2 className="h-4 w-4" aria-hidden />
+                  ) : (
+                    <Maximize2 className="h-4 w-4" aria-hidden />
+                  )}
+                </Tool>
+              )}
+            </div>
+          </div>
+        )}
+
+        {tabs && (
+          <div
+            role="tablist"
+            aria-label={`${ariaLabel} views`}
+            className="flex gap-6 border-b border-t-border px-4"
+          >
+            {tabs.items.map((tab) => {
+              const active = tab.value === tabs.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  role="tab"
+                  data-compact
+                  aria-selected={active}
+                  onClick={() => {
+                    // A different tab is a different list: drop the old selection.
+                    setSelection({});
+                    tabs.onChange(tab.value);
+                  }}
+                  className={cn(
+                    "-mb-px inline-flex items-center gap-1.5 border-b-2 py-2.5 text-sm transition-colors",
+                    active
+                      ? "border-t-primary font-medium text-t-primary"
+                      : "border-transparent text-t-ink/70 hover:text-t-primary",
+                  )}
+                >
+                  {tab.label}
+                  {tab.count !== undefined && (
+                    <span className="tabular-nums text-t-muted">
+                      ({tab.count.toLocaleString()})
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
+
+        {selectable && selected.length > 0 && bulkActions && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-3 border-b border-t-border bg-t-soft px-4 py-2 text-sm text-t-ink"
+          >
+            <span>
+              <span className="font-semibold text-t-primary">{selected.length}</span> selected
+            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              {bulkActions(selected, () => setSelection({}))}
+            </div>
+            <button
+              type="button"
+              data-compact
+              onClick={() => setSelection({})}
+              className="ml-auto text-sm text-t-primary hover:underline"
+            >
+              Clear selection
+            </button>
+          </div>
+        )}
+
+        <div className={cn(fullscreen && "min-h-0 flex-1 overflow-auto")}>
+          <Table aria-label={ariaLabel} style={{ minWidth }} className="text-left">
+            <TableHeader className={cn(fullscreen && "sticky top-0 z-10")}>
+              {table.getHeaderGroups().map((headerGroup) => (
+                <TableRow key={headerGroup.id} className="border-t-border bg-t-bg hover:bg-t-bg">
+                  {headerGroup.headers.map((header) => {
+                    const meta = header.column.columnDef.meta;
+                    const sorted = header.column.getIsSorted();
+                    const sortable = header.column.getCanSort();
+                    return (
+                      <TableHead
+                        key={header.id}
+                        scope="col"
+                        aria-sort={
+                          sorted === "asc" ? "ascending" : sorted === "desc" ? "descending" : "none"
+                        }
+                        className={cn(
+                          "h-11 px-4 text-sm font-semibold text-t-ink",
+                          meta?.align === "right" && "text-right",
+                          meta?.className,
+                        )}
+                      >
+                        {header.isPlaceholder ? null : sortable ? (
+                          <button
+                            type="button"
+                            data-compact
+                            onClick={header.column.getToggleSortingHandler()}
+                            className={cn(
+                              "inline-flex items-center gap-2 font-semibold text-t-ink",
+                              meta?.align === "right" && "flex-row",
+                            )}
+                            aria-label={`Sort by ${header.column.id}`}
+                          >
+                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            <span className="flex flex-col leading-none" aria-hidden>
+                              <ChevronUp
+                                className={cn(
+                                  "-mb-1 h-3 w-3",
+                                  sorted === "asc" ? "text-t-primary" : "text-t-muted/50",
+                                )}
+                                strokeWidth={3}
+                              />
+                              <ChevronDown
+                                className={cn(
+                                  "h-3 w-3",
+                                  sorted === "desc" ? "text-t-primary" : "text-t-muted/50",
+                                )}
+                                strokeWidth={3}
+                              />
+                            </span>
+                          </button>
+                        ) : (
+                          flexRender(header.column.columnDef.header, header.getContext())
+                        )}
+                      </TableHead>
+                    );
+                  })}
+                </TableRow>
+              ))}
+            </TableHeader>
+            <TableBody>
+              {loading ? (
+                Array.from({ length: 5 }, (_, index) => (
+                  <TableRow key={index} className="border-t-border hover:bg-transparent">
+                    {Array.from({ length: leafColumns }, (_, cell) => (
+                      <TableCell key={cell} className={cn("px-4", cellPadding)}>
+                        <Skeleton className="h-4 w-full max-w-40" />
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                ))
+              ) : rows.length ? (
+                rows.map((row) => (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() ? "selected" : undefined}
+                    className={cn(
+                      "group border-t-border transition-colors hover:bg-t-bg/70 data-[state=selected]:bg-t-soft",
+                      rowClassName?.(row.original) || undefined,
+                    )}
+                  >
+                    {row.getVisibleCells().map((cell) => {
+                      const meta = cell.column.columnDef.meta;
+                      return (
+                        <TableCell
+                          key={cell.id}
+                          className={cn(
+                            "px-4 align-middle text-sm text-t-ink",
+                            cellPadding,
+                            meta?.align === "right" && "text-right tabular-nums",
+                            meta?.className,
+                          )}
+                        >
+                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                        </TableCell>
+                      );
+                    })}
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell
+                    colSpan={leafColumns}
+                    className="px-4 py-14 text-center text-sm text-t-muted"
+                  >
+                    {query ? `Nothing matches "${query}".` : (emptyMessage ?? "No data.")}
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        </div>
+
+        {pageSize && !loading && matching > 0 && (
+          <div className="admin-table-bar flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-t-border px-4 py-3 text-sm text-t-ink">
+            <p className="tabular-nums text-t-ink/80">
+              {first}–{last} of {matching.toLocaleString()} {itemNoun}
+            </p>
+            <nav aria-label="Pagination" className="flex items-center gap-1">
+              <button
+                type="button"
+                data-compact
+                onClick={() => table.previousPage()}
+                disabled={!table.getCanPreviousPage()}
+                aria-label="Previous page"
+                className={pageButton}
+              >
+                <ChevronLeft className="h-4 w-4" aria-hidden />
+              </button>
+              {pageNumbers(pageIndex, pageCount).map((page, index) =>
+                page === null ? (
+                  <span key={`gap-${index}`} className="px-1 text-t-muted" aria-hidden>
+                    •••
+                  </span>
+                ) : (
+                  <button
+                    key={page}
+                    type="button"
+                    data-compact
+                    onClick={() => table.setPageIndex(page)}
+                    aria-current={page === pageIndex ? "page" : undefined}
+                    aria-label={`Page ${page + 1}`}
+                    className={cn(
+                      pageButton,
+                      page === pageIndex &&
+                        "border border-t-primary font-medium text-t-primary hover:bg-t-surface",
+                    )}
+                  >
+                    {page + 1}
+                  </button>
+                ),
+              )}
+              <button
+                type="button"
+                data-compact
+                onClick={() => table.nextPage()}
+                disabled={!table.getCanNextPage()}
+                aria-label="Next page"
+                className={pageButton}
+              >
+                <ChevronRight className="h-4 w-4" aria-hidden />
+              </button>
+            </nav>
+            <select
+              aria-label="Rows per page"
+              value={pagination.pageSize}
+              onChange={(event) => table.setPageSize(Number(event.target.value))}
+              className={cn(toolbarSelectClass, "min-w-0")}
+            >
+              {sizes.map((size) => (
+                <option key={size} value={size}>
+                  {size} / page
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+      </div>
+    </TooltipProvider>
+  );
+}
+
+/** An icon button in the table tools, with a tooltip. */
+function Tool({
+  label,
+  onClick,
+  children,
+}: {
+  label: string;
+  onClick: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          data-compact
+          aria-label={label}
+          onClick={onClick}
+          className={toolIcon}
+        >
+          {children}
+        </button>
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+/** Up to five page numbers around the current one, with gaps (null) to the ends. */
+function pageNumbers(current: number, count: number): (number | null)[] {
+  if (count <= 7) return Array.from({ length: count }, (_, index) => index);
+  const start = Math.max(1, Math.min(current - 1, count - 4));
+  const end = Math.min(count - 2, start + 2);
+  const middle = Array.from({ length: end - start + 1 }, (_, index) => start + index);
+  return [
+    0,
+    ...(start > 1 ? [null] : []),
+    ...middle,
+    ...(end < count - 2 ? [null] : []),
+    count - 1,
+  ];
+}
+
+function columnName<TData extends RowData>(column: AdminColumnDef<TData>, id: string) {
+  if (column.meta?.label) return column.meta.label;
+  return typeof column.header === "string" ? column.header : id;
+}

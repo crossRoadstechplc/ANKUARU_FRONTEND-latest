@@ -1,0 +1,115 @@
+import { API_BASE_URL, apiError } from "@/shared/api/client";
+import {
+  authHeaders,
+  clearSession,
+  readSession,
+  saveSession,
+  type AccountUser,
+} from "@/features/auth/lib/session";
+import { useSessionStore } from "@/features/auth/stores/session-store";
+
+type SessionResponse = {
+  user: AccountUser;
+  access_token: string;
+  expires_at: string;
+};
+
+export type Registration = {
+  email: string;
+  password: string;
+  display_name: string;
+  role: AccountUser["role"];
+  phone: string;
+  city: string;
+  phone_otp: string;
+};
+
+export type PhoneOtpResponse = {
+  phone: string;
+  expires_at: string;
+  development_code?: string;
+};
+
+async function startSession(path: string, body: object, fallback: string) {
+  const response = await fetch(`${API_BASE_URL}/api/auth/${path}`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) throw await apiError(response, fallback);
+  const result = (await response.json()) as SessionResponse;
+  saveSession({ token: result.access_token, expiresAt: result.expires_at, user: result.user });
+  return result.user;
+}
+
+export function signIn(email: string, password: string) {
+  return startSession("login", { email, password }, "Unable to sign in");
+}
+
+export function register(input: Registration) {
+  return startSession("register", input, "Unable to create your account");
+}
+
+export async function requestPhoneOtp(phone: string): Promise<PhoneOtpResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/phone-otp`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ phone }),
+  });
+  if (!response.ok) throw await apiError(response, "Unable to send a phone verification code");
+  return (await response.json()) as PhoneOtpResponse;
+}
+
+export async function verifyPhoneOtp(phone: string, phoneOtp: string) {
+  const response = await authorizedFetch("/api/auth/phone-otp/verify", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ phone, phone_otp: phoneOtp }),
+  });
+  if (!response.ok) throw await apiError(response, "Unable to verify phone number");
+  const { user } = (await response.json()) as { user: AccountUser };
+  useSessionStore.getState().updateUser(user);
+  return user;
+}
+
+/** Saves the editable trader profile fields supported by the API. */
+export async function updateProfile(input: Pick<AccountUser, "display_name" | "role" | "city">) {
+  const response = await authorizedFetch("/api/auth/me", {
+    method: "PATCH",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) throw await apiError(response, "Unable to update your profile");
+  const { user } = (await response.json()) as { user: AccountUser };
+  useSessionStore.getState().updateUser(user);
+  return user;
+}
+
+/** Ends the session locally even when the API cannot be reached. */
+export async function signOut() {
+  const headers = authHeaders();
+  clearSession();
+  if (!headers["authorization"]) return;
+  await fetch(`${API_BASE_URL}/api/auth/logout`, { method: "POST", headers }).catch(() => {});
+}
+
+/** Re-reads the signed-in account, so role and status changes show without signing in again. */
+export async function refreshAccount() {
+  if (!readSession()) return null;
+  const response = await authorizedFetch("/api/auth/me");
+  if (!response.ok) return null;
+  const { user } = (await response.json()) as { user: AccountUser };
+  useSessionStore.getState().updateUser(user);
+  return user;
+}
+
+/**
+ * `fetch` against the API with the session's Bearer token. A 401 means the
+ * session was revoked or expired, so it is cleared and the UI signs out.
+ */
+export async function authorizedFetch(path: string, init: RequestInit = {}) {
+  const headers = { ...authHeaders(), ...(init.headers as Record<string, string> | undefined) };
+  const response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  if (response.status === 401 && readSession()) clearSession();
+  return response;
+}

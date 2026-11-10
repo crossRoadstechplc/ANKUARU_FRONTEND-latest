@@ -1,0 +1,171 @@
+import { MoreHorizontal } from "lucide-react";
+import { useState } from "react";
+
+import type { AdminUser } from "@/features/admin/api/admin.api";
+import type { UserChange } from "@/features/admin/hooks/use-admin-users";
+import {
+  isStaffRole,
+  STAFF_ROLE_DESCRIPTIONS,
+  STAFF_ROLE_LABELS,
+  STAFF_ROLES,
+} from "@/features/admin/lib/roles";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/components/ui/alert-dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuRadioGroup,
+  DropdownMenuRadioItem,
+  DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuTrigger,
+} from "@/shared/components/ui/dropdown-menu";
+
+type Confirmation = { change: UserChange; title: string; description: string; action: string };
+
+/** The actions an admin can take on one account; risky ones ask first. */
+export function UserActions({
+  user,
+  isSelf,
+  pending,
+  canManageStaff = false,
+  onChange,
+}: {
+  user: AdminUser;
+  /** The signed-in admin's own row: no suspending or demoting yourself. */
+  isSelf: boolean;
+  pending: boolean;
+  /** Super admins change staff roles; only they may act on staff accounts. */
+  canManageStaff?: boolean;
+  onChange: (change: UserChange) => void;
+}) {
+  const [confirming, setConfirming] = useState<Confirmation | null>(null);
+  const name = user.display_name;
+  const suspended = user.status === "Suspended";
+  const staff = isStaffRole(user.account_role);
+  // Staff accounts are managed by super admins only.
+  const canManageAccount = !staff || canManageStaff;
+
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          disabled={pending}
+          aria-label={`Actions for ${name}`}
+          className="grid h-8 w-8 place-items-center rounded-lg text-t-muted hover:bg-t-bg disabled:opacity-50"
+        >
+          <MoreHorizontal className="h-4 w-4" aria-hidden />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end" className="theme-digital admin-console w-52">
+          {canManageAccount ? (
+            <>
+              <DropdownMenuItem
+                onSelect={() => onChange({ kind: "verified", verified: !user.verified })}
+              >
+                {user.verified ? "Remove verification" : "Mark as verified"}
+              </DropdownMenuItem>
+              {user.status === "Pending" && (
+                <DropdownMenuItem onSelect={() => onChange({ kind: "status", status: "Active" })}>
+                  Activate account
+                </DropdownMenuItem>
+              )}
+            </>
+          ) : (
+            <DropdownMenuItem disabled>
+              Only a super admin can change staff accounts
+            </DropdownMenuItem>
+          )}
+          {!isSelf && (canManageStaff || canManageAccount) && (
+            <>
+              <DropdownMenuSeparator />
+              {canManageStaff && !suspended && (
+                <DropdownMenuSub>
+                  <DropdownMenuSubTrigger>Staff role</DropdownMenuSubTrigger>
+                  <DropdownMenuSubContent className="theme-digital admin-console w-52">
+                    <DropdownMenuRadioGroup
+                      value={user.account_role}
+                      onValueChange={(value) => {
+                        if (value === user.account_role) return;
+                        if (value === "user") {
+                          setConfirming({
+                            change: { kind: "revoke-staff" },
+                            title: `Remove staff access for ${name}?`,
+                            description:
+                              "They keep their trading account but lose the admin console.",
+                            action: "Remove staff access",
+                          });
+                          return;
+                        }
+                        if (!isStaffRole(value)) return;
+                        setConfirming({
+                          change: { kind: "staff-role", role: value },
+                          title: `Make ${name} a ${STAFF_ROLE_LABELS[value]}?`,
+                          description: STAFF_ROLE_DESCRIPTIONS[value],
+                          action: `Make ${STAFF_ROLE_LABELS[value]}`,
+                        });
+                      }}
+                    >
+                      <DropdownMenuRadioItem value="user">No staff role</DropdownMenuRadioItem>
+                      {STAFF_ROLES.map((role) => (
+                        <DropdownMenuRadioItem key={role} value={role}>
+                          {STAFF_ROLE_LABELS[role]}
+                        </DropdownMenuRadioItem>
+                      ))}
+                    </DropdownMenuRadioGroup>
+                  </DropdownMenuSubContent>
+                </DropdownMenuSub>
+              )}
+              {canManageAccount &&
+                (suspended ? (
+                  <DropdownMenuItem onSelect={() => onChange({ kind: "status", status: "Active" })}>
+                    Restore account
+                  </DropdownMenuItem>
+                ) : (
+                  <DropdownMenuItem
+                    className="text-red-700 focus:text-red-700"
+                    onSelect={() =>
+                      setConfirming({
+                        change: { kind: "status", status: "Suspended" },
+                        title: `Suspend ${name}?`,
+                        description:
+                          "They are signed out everywhere and cannot sign in until the account is restored.",
+                        action: "Suspend",
+                      })
+                    }
+                  >
+                    Suspend account
+                  </DropdownMenuItem>
+                ))}
+            </>
+          )}
+        </DropdownMenuContent>
+      </DropdownMenu>
+
+      <AlertDialog open={confirming !== null} onOpenChange={(open) => !open && setConfirming(null)}>
+        <AlertDialogContent className="theme-digital admin-console">
+          <AlertDialogHeader>
+            <AlertDialogTitle>{confirming?.title}</AlertDialogTitle>
+            <AlertDialogDescription>{confirming?.description}</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction onClick={() => confirming && onChange(confirming.change)}>
+              {confirming?.action}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

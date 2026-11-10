@@ -1,0 +1,96 @@
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+
+import { createInquiry } from "@/features/marketplace/api/marketplace.api";
+import { inquirySchema, type InquiryValues } from "@/features/marketplace/schemas/inquiry.schema";
+import type { MarketPost } from "@/features/marketplace/types/commodity";
+import { queryKeys } from "@/shared/api/query-keys";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
+
+/** Sends the trader an inquiry about this listing. */
+export function InquiryDialog({
+  post,
+  title,
+  open,
+  onOpenChange,
+}: {
+  post: MarketPost;
+  title: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const queryClient = useQueryClient();
+  const form = useForm<InquiryValues>({
+    resolver: zodResolver(inquirySchema),
+    defaultValues: {
+      message: `Hello, I am interested in your ${post.productName} listing. Please share availability and commercial terms.`,
+    },
+  });
+  const send = useMutation({
+    mutationFn: ({ message }: InquiryValues) => createInquiry(post.id, message),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.me.inquiries });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboardAll });
+    },
+  });
+  const error = form.formState.errors.message?.message ?? send.error?.message;
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="theme-digital max-w-sm rounded-2xl border-t-border bg-t-surface text-t-ink">
+        <DialogHeader>
+          <DialogTitle>{send.isSuccess ? "Inquiry sent" : title}</DialogTitle>
+          <DialogDescription className="text-t-muted">
+            {send.isSuccess
+              ? "Your message has been sent. Follow the conversation from your dashboard."
+              : "Ask about availability, delivery, or pricing."}
+          </DialogDescription>
+        </DialogHeader>
+        {send.isSuccess ? (
+          <button
+            type="button"
+            onClick={() => onOpenChange(false)}
+            className="ank-btn h-11 rounded-xl bg-t-primary text-sm font-semibold text-white"
+          >
+            Done
+          </button>
+        ) : (
+          <form
+            className="space-y-3"
+            noValidate
+            onSubmit={(event) => void form.handleSubmit((values) => send.mutate(values))(event)}
+          >
+            <label className="block text-sm font-semibold">
+              Message
+              <textarea
+                rows={5}
+                aria-invalid={Boolean(form.formState.errors.message)}
+                className="mt-2 w-full resize-none rounded-xl border border-t-border bg-t-bg p-3 text-sm font-normal outline-none focus:ring-2 focus:ring-t-primary/30"
+                {...form.register("message")}
+              />
+            </label>
+            {error && (
+              <p className="text-xs font-semibold text-red-600" role="alert">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={send.isPending}
+              className="ank-btn h-11 w-full rounded-xl bg-t-cta text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
+            >
+              {send.isPending ? "Sending…" : "Send inquiry"}
+            </button>
+          </form>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -1,0 +1,750 @@
+import { getRouteApi, Link, useNavigate } from "@tanstack/react-router";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+  Archive,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  LayoutGrid,
+  List,
+  MessageSquare,
+  PackagePlus,
+  Pencil,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+  Upload,
+  X,
+} from "lucide-react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+
+import { useSession } from "@/features/auth/hooks/use-session";
+import { ListingsTable } from "@/features/dashboard/components/listings-table";
+import { TableRowsSkeleton } from "@/features/dashboard/components/skeletons/dashboard-skeletons";
+import {
+  IntentTag,
+  PageHeader,
+  Segmented,
+  StatusTag,
+  WsCard,
+} from "@/features/dashboard/components/ui/workspace";
+import { wsButton, wsInput } from "@/features/dashboard/components/ui/workspace-styles";
+import { formatDashDate, type UserIoiRow } from "@/features/dashboard/data/dashboard";
+import {
+  counterpartName,
+  useMyInquiries,
+  useMyListingRows,
+} from "@/features/dashboard/hooks/use-trader-desk";
+import { useTraderUiStore } from "@/features/dashboard/stores/trader-ui-store";
+import { EditListingDialog } from "@/features/dashboard/components/edit-listing-dialog";
+import {
+  closeMyListing,
+  deleteMyListing,
+  publishMyListing,
+  type ListingRecord,
+} from "@/features/marketplace/api/marketplace.api";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/shared/components/ui/alert-dialog";
+import { EmptyHint, emptyHintActionClass } from "@/features/marketplace/components/empty-state";
+import { PostingForm } from "@/features/marketplace/components/posting-form";
+import type { PostIntent } from "@/features/marketplace/types/commodity";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/shared/components/ui/sheet";
+import { queryKeys } from "@/shared/api/query-keys";
+import { downloadCsv, toCsv } from "@/shared/lib/csv";
+import { cn } from "@/shared/lib/utils";
+
+const route = getRouteApi("/dashboard/iois");
+
+type StatusGroup = "all" | "live" | "review" | "ended";
+const PAGE_SIZE = 10;
+
+const GROUPS: Record<Exclude<StatusGroup, "all">, string[]> = {
+  live: ["Active", "Closing Soon"],
+  review: ["Draft", "Pending Review", "Flagged", "Rejected"],
+  ended: ["Closed", "Expired"],
+};
+
+const inGroup = (row: UserIoiRow, group: StatusGroup) =>
+  group === "all" || GROUPS[group].includes(row.status);
+
+export function MyListingsPage() {
+  const { rows, listings, isPending, isFetching, error, refetch } = useMyListingRows();
+  const user = useSession().user;
+  const canPublish = Boolean(user?.verified && user.phone_verified);
+  const queryClient = useQueryClient();
+  const publishMutation = useMutation({
+    mutationFn: publishMyListing,
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.me.listings });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboardAll });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.listings.all });
+    },
+  });
+  const search = route.useSearch();
+  const navigate = useNavigate({ from: "/dashboard/iois" });
+  const view = useTraderUiStore((state) => state.listingsView);
+  const setView = useTraderUiStore((state) => state.setListingsView);
+  const [query, setQuery] = useState("");
+  const [group, setGroup] = useState<StatusGroup>("all");
+  const [intent, setIntent] = useState<"all" | PostIntent>("all");
+  const [page, setPage] = useState(1);
+
+  /** Keeps the details drawer in the URL, so it can be linked to. */
+  const setSearch = (next: { listing?: string | null }) =>
+    void navigate({
+      search: (previous) => {
+        const listing = next.listing === undefined ? previous.listing : next.listing;
+        return {
+          ...(previous.intent ? { intent: previous.intent } : {}),
+          ...(listing ? { listing } : {}),
+        };
+      },
+      replace: true,
+    });
+
+  const openListing = (row: UserIoiRow) => setSearch({ listing: row.id });
+
+  const filteredRows = useMemo(() => {
+    const needle = query.trim().toLocaleLowerCase();
+    return rows
+      .filter(
+        (row) =>
+          (!needle ||
+            row.product.toLocaleLowerCase().includes(needle) ||
+            row.reference.toLocaleLowerCase().includes(needle)) &&
+          inGroup(row, group) &&
+          (intent === "all" || row.intent === intent),
+      )
+      .sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
+  }, [rows, query, group, intent]);
+
+  const count = (g: StatusGroup) => rows.filter((row) => inGroup(row, g)).length;
+  const hasFilters = query.trim() !== "" || group !== "all" || intent !== "all";
+  const pageCount = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageRows = filteredRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const clearFilters = () => {
+    setQuery("");
+    setGroup("all");
+    setIntent("all");
+    setPage(1);
+  };
+
+  const exportCsv = () =>
+    downloadCsv(
+      "my-listings.csv",
+      toCsv(filteredRows, [
+        { header: "Reference", value: (row) => row.reference },
+        { header: "Intent", value: (row) => row.intent },
+        { header: "Product", value: (row) => row.product },
+        { header: "Quantity", value: (row) => row.quantity },
+        { header: "Status", value: (row) => row.status },
+        { header: "Inquiries", value: (row) => row.inquiries },
+        { header: "Posted", value: (row) => row.postedAt },
+      ]),
+    );
+
+  /** What the owner can do next: submit a draft, resubmit after a rejection, or wait. */
+  const publishAction = (row: UserIoiRow) => {
+    if (row.status === "Pending Review")
+      return <span className="text-xs font-medium text-sky-700">Awaiting approval</span>;
+    if (row.status !== "Draft" && row.status !== "Rejected")
+      return <span className="text-xs text-t-muted">—</span>;
+    if (!canPublish)
+      return (
+        <Link to="/dashboard/profile" className={cn(wsButton.link, "text-xs")}>
+          Verify to submit
+        </Link>
+      );
+    return (
+      <button
+        type="button"
+        onClick={() => publishMutation.mutate(row.id)}
+        disabled={publishMutation.isPending}
+        className={cn(wsButton.primary, "h-7 px-2.5 text-xs")}
+      >
+        <Upload className="h-3.5 w-3.5" aria-hidden />{" "}
+        {row.status === "Rejected" ? "Resubmit" : "Submit for review"}
+      </button>
+    );
+  };
+
+  const selected = listings.find((listing) => listing.id === search.listing);
+  const selectedRow = rows.find((row) => row.id === search.listing);
+
+  return (
+    <>
+      <PageHeader
+        title="My IOIs & RFQs"
+        subtitle="Track your listings and start a new post. Our team reviews each listing before it goes live."
+        extra={
+          <>
+            <button
+              type="button"
+              onClick={exportCsv}
+              disabled={filteredRows.length === 0}
+              className={wsButton.default}
+            >
+              <Download className="h-4 w-4" aria-hidden /> Export
+            </button>
+            <Link
+              to="/dashboard/post-listing"
+              search={search.intent ? { intent: search.intent } : {}}
+              className={wsButton.primary}
+            >
+              <Plus className="h-4 w-4" aria-hidden /> New listing
+            </Link>
+          </>
+        }
+      />
+
+      {user && !canPublish && (
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-sky-300/60 bg-sky-50 px-4 py-3 text-sky-900 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-100">
+          <p className="max-w-2xl text-sm leading-6">
+            Your registered account can prepare IOIs and RFQs as drafts. Verify your phone and
+            identity to submit them for approval and negotiate.
+          </p>
+          <Link to="/dashboard/profile" className={wsButton.primary}>
+            Continue verification
+          </Link>
+        </div>
+      )}
+
+      <WsCard flush>
+        {rows.length > 0 && (
+          <div className="flex flex-col gap-3 border-b border-t-border p-4 xl:flex-row xl:items-center">
+            <div className="overflow-x-auto">
+              <Segmented
+                label="Filter by status"
+                value={group}
+                onChange={(value) => {
+                  setGroup(value);
+                  setPage(1);
+                }}
+                options={[
+                  { value: "all", label: `All (${count("all")})` },
+                  { value: "live", label: `Active (${count("live")})` },
+                  { value: "review", label: `In review (${count("review")})` },
+                  { value: "ended", label: `Ended (${count("ended")})` },
+                ]}
+              />
+            </div>
+            <div className="flex flex-1 flex-col gap-2 sm:flex-row xl:justify-end">
+              <label className="relative sm:w-64">
+                <span className="sr-only">Search listings</span>
+                <Search
+                  className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-t-muted"
+                  aria-hidden
+                />
+                <input
+                  type="search"
+                  value={query}
+                  onChange={(event) => {
+                    setQuery(event.target.value);
+                    setPage(1);
+                  }}
+                  placeholder="Search product or reference"
+                  className={`${wsInput} w-full pl-8`}
+                />
+              </label>
+              <label>
+                <span className="sr-only">Filter by intent</span>
+                <select
+                  value={intent}
+                  onChange={(event) => {
+                    setIntent(event.target.value as "all" | PostIntent);
+                    setPage(1);
+                  }}
+                  className={`${wsInput} w-full sm:w-36`}
+                >
+                  <option value="all">Buy and sell</option>
+                  <option value="buy">Buying</option>
+                  <option value="sell">Selling</option>
+                </select>
+              </label>
+              {hasFilters && (
+                <button type="button" onClick={clearFilters} className={wsButton.default}>
+                  <X className="h-4 w-4" aria-hidden /> Reset
+                </button>
+              )}
+              <Segmented
+                label="Layout"
+                value={view}
+                onChange={setView}
+                options={[
+                  { value: "table", label: <span className="sr-only">Table</span>, icon: List },
+                  {
+                    value: "cards",
+                    label: <span className="sr-only">Cards</span>,
+                    icon: LayoutGrid,
+                  },
+                ]}
+              />
+            </div>
+          </div>
+        )}
+
+        {isPending ? (
+          <div className="p-5">
+            <TableRowsSkeleton rows={4} label="Loading your listings" />
+          </div>
+        ) : error ? (
+          <div className="p-8 text-center">
+            <p className="text-sm font-medium text-red-600" role="alert">
+              {error.message}
+            </p>
+            <button
+              type="button"
+              onClick={() => void refetch()}
+              className={cn(wsButton.default, "mt-3")}
+            >
+              <RefreshCw className="h-4 w-4" aria-hidden /> Try again
+            </button>
+          </div>
+        ) : rows.length === 0 ? (
+          <div className="p-5">
+            <EmptyHint
+              icon={PackagePlus}
+              title="You haven't posted a listing yet"
+              description="Post what you're selling or what you need. Your listings will show here so you can track them."
+              action={
+                <Link
+                  to="/dashboard/post-listing"
+                  search={search.intent ? { intent: search.intent } : {}}
+                  className={emptyHintActionClass}
+                >
+                  Post a listing
+                </Link>
+              }
+            />
+          </div>
+        ) : filteredRows.length === 0 ? (
+          <div className="px-4 py-10 text-center">
+            <p className="font-medium text-t-ink">No listings match those filters</p>
+            <p className="mt-1 text-sm text-t-muted">
+              Try a different search or clear the filters.
+            </p>
+            <button type="button" onClick={clearFilters} className={cn(wsButton.default, "mt-3")}>
+              Clear filters
+            </button>
+          </div>
+        ) : view === "cards" ? (
+          <ListingCards rows={pageRows} onOpen={openListing} action={publishAction} />
+        ) : (
+          <ListingsTable rows={pageRows} onOpen={openListing} action={publishAction} />
+        )}
+
+        {rows.length > 0 && !isPending && !error && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-t-border px-5 py-3 text-xs text-t-muted">
+            <span>
+              Showing {filteredRows.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1}-
+              {Math.min(currentPage * PAGE_SIZE, filteredRows.length)} of {filteredRows.length}
+              {hasFilters ? ` filtered` : ""} {filteredRows.length === 1 ? "listing" : "listings"}
+            </span>
+            <div className="flex items-center gap-3">
+              {pageCount > 1 && (
+                <nav aria-label="Listings pagination" className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setPage(currentPage - 1)}
+                    disabled={currentPage === 1}
+                    aria-label="Previous page"
+                    className="grid h-8 w-8 place-items-center rounded-md border border-t-border hover:text-t-primary disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden />
+                  </button>
+                  <span aria-live="polite">
+                    Page {currentPage} of {pageCount}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setPage(currentPage + 1)}
+                    disabled={currentPage === pageCount}
+                    aria-label="Next page"
+                    className="grid h-8 w-8 place-items-center rounded-md border border-t-border hover:text-t-primary disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden />
+                  </button>
+                </nav>
+              )}
+              <button
+                type="button"
+                onClick={() => void refetch()}
+                disabled={isFetching}
+                className="inline-flex items-center gap-1.5 hover:text-t-primary disabled:opacity-60"
+              >
+                <RefreshCw className={cn("h-3.5 w-3.5", isFetching && "animate-spin")} aria-hidden />
+                {isFetching ? "Refreshing" : "Refresh"}
+              </button>
+            </div>
+          </div>
+        )}
+      </WsCard>
+      {publishMutation.error && (
+        <p className="mt-3 text-sm text-red-600" role="alert">
+          {publishMutation.error.message}
+        </p>
+      )}
+
+      <ListingDrawer
+        listing={selected}
+        row={selectedRow}
+        open={Boolean(search.listing) && !isPending}
+        onOpenChange={(open) => !open && setSearch({ listing: null })}
+        publish={selectedRow ? publishAction(selectedRow) : null}
+      />
+    </>
+  );
+}
+
+/** Listings as a card grid, the alternative to the table. */
+function ListingCards({
+  rows,
+  onOpen,
+  action,
+}: {
+  rows: UserIoiRow[];
+  onOpen: (row: UserIoiRow) => void;
+  action: (row: UserIoiRow) => ReactNode;
+}) {
+  return (
+    <ul className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+      {rows.map((row) => (
+        <li
+          key={row.id}
+          className="flex flex-col rounded-lg border border-t-border bg-t-surface transition hover:shadow-md"
+        >
+          <button
+            type="button"
+            onClick={() => onOpen(row)}
+            className="flex flex-1 flex-col gap-3 p-4 text-left"
+          >
+            <span className="flex items-center justify-between gap-2">
+              <IntentTag intent={row.intent} />
+              <StatusTag status={row.status} />
+            </span>
+            <span>
+              <span className="block text-base font-semibold text-t-ink">{row.product}</span>
+              <span className="block text-xs text-t-muted">{row.reference}</span>
+            </span>
+            <span className="mt-auto grid grid-cols-2 gap-2 text-sm">
+              <span>
+                <span className="block text-xs text-t-muted">Quantity</span>
+                <span className="tabular-nums text-t-ink">{row.quantity}</span>
+              </span>
+              <span>
+                <span className="block text-xs text-t-muted">Inquiries</span>
+                <span className="tabular-nums text-t-ink">{row.inquiries}</span>
+              </span>
+            </span>
+          </button>
+          <div className="flex items-center justify-between gap-2 border-t border-t-border px-4 py-2.5">
+            <span className="text-xs text-t-muted">{formatDashDate(row.postedAt)}</span>
+            {action(row)}
+          </div>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** A listing's details and its inquiries, in a drawer from the right. */
+function ListingDrawer({
+  listing,
+  row,
+  open,
+  onOpenChange,
+  publish,
+}: {
+  listing: ListingRecord | undefined;
+  row: UserIoiRow | undefined;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  publish: ReactNode;
+}) {
+  const { user } = useSession();
+  const { inquiries } = useMyInquiries();
+  const related = listing ? inquiries.filter((inquiry) => inquiry.listing_id === listing.id) : [];
+  const live = listing?.status === "Active" || listing?.status === "Closing Soon";
+  const queryClient = useQueryClient();
+  const [editing, setEditing] = useState(false);
+  const [confirming, setConfirming] = useState<"close" | "delete" | null>(null);
+  const [notice, setNotice] = useState("");
+  const ended = listing?.status === "Closed" || listing?.status === "Expired";
+  // Listings that reached others keep their history: close them instead.
+  const deletable =
+    (listing?.status === "Draft" || listing?.status === "Rejected") && related.length === 0;
+  const refresh = async () => {
+    await queryClient.invalidateQueries({ queryKey: queryKeys.me.listings });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboardAll });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.listings.all });
+  };
+  const close = useMutation({
+    mutationFn: (id: string) => closeMyListing(id),
+    onSuccess: async () => {
+      await refresh();
+      setNotice("Listing closed. It no longer appears on the market.");
+    },
+  });
+  const remove = useMutation({
+    mutationFn: (id: string) => deleteMyListing(id),
+    onSuccess: async () => {
+      onOpenChange(false);
+      await refresh();
+    },
+  });
+  const actionError = close.error ?? remove.error;
+
+  useEffect(() => {
+    if (!open) {
+      setNotice("");
+      close.reset();
+      remove.reset();
+    }
+    // Reset only when the drawer closes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+  const price =
+    listing?.price_amount != null
+      ? `${listing.price_amount.toLocaleString()} ${listing.price_currency}`
+      : null;
+  const details: [string, string | null | undefined][] = listing
+    ? [
+        ["Product", row?.product ?? listing.product],
+        ["Category", listing.category],
+        ["Quantity", listing.quantity],
+        ["Price", price],
+        ["Available from", listing.available_from],
+        ["Region", listing.region],
+        ["Grade", listing.grade],
+        ["Process", listing.process],
+        ["Transaction", listing.transaction_type],
+        ["Source", listing.source],
+        ["Posted", formatDashDate(listing.created_at)],
+      ]
+    : [];
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent
+        side="right"
+        className="theme-digital trader-console flex w-full flex-col gap-0 border-t-border bg-t-surface p-0 text-t-ink sm:max-w-md"
+      >
+        {!listing ? (
+          <>
+            <SheetHeader className="border-b border-t-border p-5">
+              <SheetTitle className="text-t-ink">Listing not found</SheetTitle>
+              <SheetDescription>It may have been removed from your account.</SheetDescription>
+            </SheetHeader>
+          </>
+        ) : (
+          <>
+            <SheetHeader className="space-y-2 border-b border-t-border p-5 pr-12 text-left">
+              <div className="flex flex-wrap items-center gap-2">
+                <IntentTag intent={listing.intent} />
+                <StatusTag status={listing.status} />
+              </div>
+              <SheetTitle className="text-lg text-t-ink">
+                {row?.product ?? listing.product}
+              </SheetTitle>
+              <SheetDescription>{listing.reference}</SheetDescription>
+            </SheetHeader>
+            <div className="flex-1 space-y-6 overflow-y-auto p-5">
+              {listing.status === "Rejected" && (
+                <div
+                  role="note"
+                  className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
+                >
+                  <p className="font-semibold">Not approved</p>
+                  <p className="mt-1">
+                    {listing.review_note ?? "Our team did not approve this listing."}
+                  </p>
+                  <p className="mt-2 text-xs text-red-800">
+                    Resolve the issue, then resubmit it, or post a corrected listing.
+                  </p>
+                </div>
+              )}
+              {listing.status === "Pending Review" && (
+                <p
+                  role="note"
+                  className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900"
+                >
+                  Our team is reviewing this listing. It goes live on the market once approved.
+                </p>
+              )}
+              {listing.status === "Draft" && (
+                <p
+                  role="note"
+                  className="rounded-lg border border-t-border bg-t-bg px-4 py-3 text-sm text-t-ink"
+                >
+                  Draft: submit it for review to put it on the market.
+                </p>
+              )}
+              <dl className="divide-y divide-t-border rounded-lg border border-t-border text-sm">
+                {details
+                  .filter(([, value]) => value)
+                  .map(([label, value]) => (
+                    <div key={label} className="grid grid-cols-[8rem_1fr] gap-3 px-4 py-2.5">
+                      <dt className="text-t-muted">{label}</dt>
+                      <dd className="break-words text-t-ink">{value}</dd>
+                    </div>
+                  ))}
+              </dl>
+              {listing.description && (
+                <section>
+                  <h3 className="mb-2 text-sm font-semibold">Description</h3>
+                  <p className="whitespace-pre-line text-sm leading-6 text-t-ink/85">
+                    {listing.description}
+                  </p>
+                </section>
+              )}
+              <section>
+                <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
+                  <MessageSquare className="h-4 w-4 text-t-primary" aria-hidden />
+                  Inquiries ({related.length})
+                </h3>
+                {related.length === 0 ? (
+                  <p className="text-sm text-t-muted">No inquiries on this listing yet.</p>
+                ) : (
+                  <ul className="divide-y divide-t-border rounded-lg border border-t-border">
+                    {related.map((inquiry) => (
+                      <li key={inquiry.id}>
+                        <Link
+                          to="/dashboard/inquiries/$inquiryId"
+                          params={{ inquiryId: inquiry.id }}
+                          className="flex items-center justify-between gap-3 px-4 py-2.5 text-sm hover:bg-t-bg"
+                        >
+                          <span className="min-w-0">
+                            <span className="block truncate text-t-ink">
+                              {counterpartName(inquiry, user?.id)}
+                            </span>
+                            <span className="block truncate text-xs text-t-muted">
+                              {formatDashDate(inquiry.created_at)}
+                            </span>
+                          </span>
+                          <StatusTag status={inquiry.status} />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+            </div>
+            <div className="space-y-3 border-t border-t-border p-4">
+              {(notice || actionError) && (
+                <p
+                  role={actionError ? "alert" : "status"}
+                  className={cn(
+                    "text-sm font-medium",
+                    actionError ? "text-red-700" : "text-t-success",
+                  )}
+                >
+                  {actionError?.message ?? notice}
+                </p>
+              )}
+              <div className="flex flex-wrap items-center justify-end gap-2">
+                {deletable && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirming("delete")}
+                    className={cn(wsButton.default, "text-red-700")}
+                  >
+                    <Trash2 className="h-4 w-4" aria-hidden /> Delete
+                  </button>
+                )}
+                {!ended && !deletable && (
+                  <button
+                    type="button"
+                    onClick={() => setConfirming("close")}
+                    className={wsButton.default}
+                  >
+                    <Archive className="h-4 w-4" aria-hidden /> Close listing
+                  </button>
+                )}
+                {!ended && (
+                  <button
+                    type="button"
+                    onClick={() => setEditing(true)}
+                    className={wsButton.default}
+                  >
+                    <Pencil className="h-4 w-4" aria-hidden /> Edit
+                  </button>
+                )}
+                {live && (
+                  <Link
+                    to="/explore/offers/$postId"
+                    params={{ postId: listing.id }}
+                    className={wsButton.default}
+                  >
+                    <ExternalLink className="h-4 w-4" aria-hidden /> View on market
+                  </Link>
+                )}
+                {(listing.status === "Draft" ||
+                  listing.status === "Rejected" ||
+                  listing.status === "Pending Review") &&
+                  publish}
+              </div>
+            </div>
+            <EditListingDialog
+              listing={listing}
+              open={editing}
+              onOpenChange={setEditing}
+              onSaved={(saved) =>
+                setNotice(
+                  saved.status === "Draft"
+                    ? "Draft saved."
+                    : saved.status === "Active"
+                      ? "Changes saved and live."
+                      : "Changes saved and sent for review.",
+                )
+              }
+            />
+            <AlertDialog
+              open={confirming !== null}
+              onOpenChange={(next) => !next && setConfirming(null)}
+            >
+              <AlertDialogContent className="theme-digital trader-console">
+                <AlertDialogHeader>
+                  <AlertDialogTitle>
+                    {confirming === "delete" ? "Delete this listing?" : "Close this listing?"}
+                  </AlertDialogTitle>
+                  <AlertDialogDescription>
+                    {confirming === "delete"
+                      ? "It is removed from your account. This cannot be undone."
+                      : "It leaves the market for good and stops receiving inquiries. Existing conversations stay in your inquiries."}
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogAction
+                    onClick={() =>
+                      confirming === "delete" ? remove.mutate(listing.id) : close.mutate(listing.id)
+                    }
+                  >
+                    {confirming === "delete" ? "Delete listing" : "Close listing"}
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+          </>
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}

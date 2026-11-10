@@ -1,0 +1,2 @@
+Built-in imagegen prompt:
+Use case: product-mockup. Asset type: agricultural marketplace listing photo. Photorealistic close-up product photography of dried red chili peppers and brown Ethiopian korarima cardamom pods arranged in shallow woven baskets on a rustic market table. Wide horizontal composition, 3:2 aspect ratio, overhead three-quarter angle, the spices fill the frame, rich natural red and brown colors, soft daylight, crisp textures. No people, packaging, text, logos, or watermarks.

@@ -1,0 +1,146 @@
+import { createColumnHelper } from "@tanstack/react-table";
+import { BadgeCheck } from "lucide-react";
+import type { ReactNode } from "react";
+
+import type { AdminUser } from "@/features/admin/api/admin.api";
+import { AdminDataTable } from "@/features/admin/components/tables/admin-data-table";
+import type { UserChange } from "@/features/admin/hooks/use-admin-users";
+import { STAFF_ROLE_LABELS, TRADER_ROLE_LABELS, isStaffRole } from "@/features/admin/lib/roles";
+import { formatDashDate } from "@/features/dashboard/data/dashboard";
+
+import { StaffRoleBadge, StatusPill } from "./status-badges";
+import { UserActions } from "./user-actions";
+
+const column = createColumnHelper<AdminUser>();
+
+/** Accounts in the admin table style; filters and paging are done by the server. */
+export function UsersTable({
+  users,
+  currentUserId,
+  pendingUserId,
+  canManageStaff = false,
+  onChange,
+  filters,
+  loading = false,
+  onRefresh,
+  onExport,
+  emptyMessage = "No accounts match your filters.",
+}: {
+  users: AdminUser[];
+  currentUserId: string | undefined;
+  /** The account a change is being saved for. */
+  pendingUserId: string | null;
+  /** Super admins may change staff roles and act on staff accounts. */
+  canManageStaff?: boolean;
+  onChange: (user: AdminUser, change: UserChange) => void;
+  /** The search and filter controls, shown in the table toolbar. */
+  filters?: ReactNode;
+  loading?: boolean;
+  onRefresh?: () => void;
+  onExport?: (users: AdminUser[]) => void;
+  emptyMessage?: string;
+}) {
+  const columns = [
+    column.accessor("display_name", {
+      header: "Account",
+      enableHiding: false,
+      cell: ({ row }) => {
+        const user = row.original;
+        return (
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-1.5 text-t-ink">
+              {user.display_name}
+              {user.verified && (
+                <BadgeCheck className="h-4 w-4 text-t-success" aria-label="Verified" />
+              )}
+              {user.id === currentUserId && <span className="text-xs text-t-muted">(you)</span>}
+            </div>
+            <p className="truncate text-xs text-t-muted">{user.email}</p>
+          </div>
+        );
+      },
+    }),
+    column.accessor(
+      (user) => (isStaffRole(user.account_role) ? STAFF_ROLE_LABELS[user.account_role] : ""),
+      {
+        id: "access",
+        header: "Access",
+        cell: ({ row }) =>
+          isStaffRole(row.original.account_role) ? (
+            <StaffRoleBadge role={row.original.account_role} />
+          ) : (
+            <span className="text-t-muted">Trader</span>
+          ),
+      },
+    ),
+    column.accessor("role", {
+      header: "Trades as",
+      cell: ({ getValue }) => TRADER_ROLE_LABELS[getValue()],
+    }),
+    column.accessor("status", {
+      header: "Status",
+      cell: ({ getValue }) => <StatusPill status={getValue()} />,
+    }),
+    column.accessor("active_listings", {
+      header: "Live listings",
+      meta: { align: "right" },
+    }),
+    column.accessor("created_at", {
+      header: "Joined",
+      cell: ({ getValue }) => (
+        <span className="whitespace-nowrap">{formatDashDate(getValue())}</span>
+      ),
+    }),
+    column.accessor("last_sign_in_at", {
+      header: "Last sign-in",
+      enableSorting: false,
+      cell: ({ getValue }) => {
+        const date = getValue();
+        return (
+          <span className="whitespace-nowrap text-t-muted">
+            {date ? formatDashDate(date) : "Never"}
+          </span>
+        );
+      },
+    }),
+    column.display({
+      id: "actions",
+      header: "",
+      enableSorting: false,
+      enableHiding: false,
+      meta: { label: "Actions" },
+      cell: ({ row }) => {
+        const user = row.original;
+        return (
+          <div className="flex justify-end">
+            <UserActions
+              user={user}
+              isSelf={user.id === currentUserId}
+              pending={pendingUserId === user.id}
+              canManageStaff={canManageStaff}
+              onChange={(change) => onChange(user, change)}
+            />
+          </div>
+        );
+      },
+    }),
+  ];
+
+  return (
+    <AdminDataTable
+      ariaLabel="Accounts"
+      columns={columns}
+      data={users}
+      getRowId={(user) => user.id}
+      initialSorting={[{ id: "created_at", desc: true }]}
+      minWidth="900px"
+      filters={filters}
+      loading={loading}
+      {...(onRefresh ? { onRefresh } : {})}
+      {...(onExport ? { onExport } : {})}
+      columnMenu
+      hiddenColumns={["last_sign_in_at"]}
+      emptyMessage={emptyMessage}
+    />
+  );
+}
