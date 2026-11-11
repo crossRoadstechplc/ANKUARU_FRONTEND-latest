@@ -128,6 +128,80 @@ describe("Listing detail routes", () => {
   });
 });
 
+describe("Published tender and event detail routes", () => {
+  const tender = {
+    id: "tender-live",
+    title: "Live tender",
+    summary: "A real procurement opportunity.",
+    body: "Full tender details.",
+    category: "Export",
+    publishedAt: "2026-11-01T08:00:00.000Z",
+    source: "Coffee Authority",
+    imageUrl: null,
+  };
+  const event = {
+    id: "event-live",
+    title: "Live event",
+    summary: "A real trade event.",
+    body: "Full event details.",
+    category: "Market",
+    publishedAt: "2026-11-02T08:00:00.000Z",
+    source: "Trade Association",
+    imageUrl: null,
+  };
+
+  beforeEach(() => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (url: string) => {
+        if (url.endsWith(`/api/content/tenders/${tender.id}`)) return Response.json(tender);
+        if (url.endsWith(`/api/content/events/${event.id}`)) return Response.json(event);
+        return Response.json([]);
+      }),
+    );
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it.each([
+    ["/tenders/tender-live", "/tenders_/$tenderId", "tenders", tender],
+    ["/events/event-live", "/events_/$eventId", "events", event],
+  ])("loads the published item for %s", async (path, routeId, kind, expected) => {
+    const router = createRouter({
+      routeTree,
+      history: createMemoryHistory({ initialEntries: [path] }),
+      context: { queryClient: new QueryClient() },
+    });
+
+    await router.load();
+
+    const match = router.state.matches.at(-1);
+    expect(match?.routeId).toBe(routeId);
+    expect(match?.loaderData).toEqual({ item: expected });
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining(`/api/content/${kind}/${expected.id}`),
+    );
+  });
+
+  it.each(["/tenders/unknown", "/events/unknown"])(
+    "returns not found for an unpublished item at %s",
+    async (path) => {
+      vi.stubGlobal(
+        "fetch",
+        vi.fn(async () => Response.json([])),
+      );
+      const router = createRouter({
+        routeTree,
+        history: createMemoryHistory({ initialEntries: [path] }),
+        context: { queryClient: new QueryClient() },
+      });
+
+      await router.load();
+
+      expect(router.state.matches.some((match) => isNotFound(match.error))).toBe(true);
+    },
+  );
+});
+
 describe("Legacy posting links", () => {
   it.each([
     ["/post", {}],

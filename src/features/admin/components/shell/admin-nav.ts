@@ -215,6 +215,18 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         permission: "content.manage",
       },
       {
+        label: "Tenders",
+        to: "/admin/content/tenders",
+        description: "Procurement notices; add, preview and publish tenders",
+        permission: "content.manage",
+      },
+      {
+        label: "Events",
+        to: "/admin/content/events",
+        description: "Trade forums and expos; add, preview and publish events",
+        permission: "content.manage",
+      },
+      {
         label: "Exchange rates",
         to: "/admin/content/rates",
         description: "Record currency exchange rates",
@@ -244,6 +256,13 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         to: "/admin/users",
         exact: true,
         description: "Accounts, verification and suspensions",
+        permission: "users.manage",
+      },
+      {
+        label: "Unclaimed profiles",
+        to: "/admin/users/unclaimed",
+        exact: true,
+        description: "Imported trader profiles waiting for a phone-verified claim",
         permission: "users.manage",
       },
       {

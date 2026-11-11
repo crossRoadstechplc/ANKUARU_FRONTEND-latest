@@ -55,7 +55,7 @@ export function UsersToolbar({
           })
         }
       >
-        <option value="">All accounts</option>
+        <option value="">All users and profiles</option>
         <option value="user">Traders</option>
         <option value="staff">All staff</option>
         {STAFF_ROLES.map((role) => (

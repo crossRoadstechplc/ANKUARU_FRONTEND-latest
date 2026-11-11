@@ -22,7 +22,12 @@ export function useAdminUsers(filters: AdminUserFilters, { enabled = true } = {}
     initialPageParam: null as string | null,
     getNextPageParam: (page) => page.nextCursor,
   });
-  return { ...query, users: query.data?.pages.flatMap((page) => page.items) ?? [] };
+  return {
+    ...query,
+    users: query.data?.pages.flatMap((page) => page.items) ?? [],
+    totalCount: query.data?.pages[0]?.totalCount,
+    totalListings: query.data?.pages[0]?.totalListings,
+  };
 }
 
 export type UserChange =

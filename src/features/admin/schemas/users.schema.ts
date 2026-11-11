@@ -4,7 +4,7 @@ import type { AdminUserFilters } from "@/features/admin/api/admin.api";
 import { STAFF_ROLES } from "@/features/admin/lib/roles";
 import { oneOf } from "@/shared/lib/validation";
 
-/** /admin/users?q=&account_role=&status= — filters that survive reloads and links. */
+/** User-list filters that survive reloads and links. */
 const usersSearchSchema: z.ZodType<AdminUserFilters, z.ZodTypeDef, unknown> = z.object({
   q: z
     .string()
@@ -15,6 +15,7 @@ const usersSearchSchema: z.ZodType<AdminUserFilters, z.ZodTypeDef, unknown> = z.
     .transform((value) => value || undefined),
   account_role: oneOf(["user", "staff", ...STAFF_ROLES] as const, undefined),
   status: oneOf(["Active", "Pending", "Suspended"] as const, undefined),
+  profile: oneOf(["unclaimed"] as const, undefined),
 });
 
 export const validateUsersSearch = (search: Record<string, unknown>): AdminUserFilters =>

@@ -9,6 +9,7 @@ export type AdminNewsPost = {
   summary: string;
   body: string;
   category: NewsItem["category"];
+  kind: "News" | "Tender" | "Event";
   source: string;
   image_url: string | null;
   featured: boolean;
@@ -33,6 +34,7 @@ export type CreateNewsPostInput = {
   summary: string;
   body: string;
   category: NewsItem["category"];
+  kind: "News" | "Tender" | "Event";
   source: string;
   image_url: string | null;
   featured: boolean;
@@ -46,6 +48,14 @@ export type CreateExchangeRateInput = {
   effective_at: string;
 };
 
+export const HOME_CONTENT_LIMIT = 6;
+export const CONTENT_PAGE_SIZE = 12;
+
+export type PublicContentPage = {
+  items: NewsItem[];
+  nextCursor: string | null;
+};
+
 async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await authorizedFetch(path, {
     ...init,
@@ -55,13 +65,66 @@ async function adminRequest<T>(path: string, init?: RequestInit): Promise<T> {
   return (await response.json()) as T;
 }
 
-export async function fetchPublicNews(): Promise<NewsItem[]> {
-  const response = await fetch(`${API_BASE_URL}/api/content/news`);
+function publicContentUrl(kind: "news" | "tenders" | "events", limit?: number): string {
+  const url = new URL(`/api/content/${kind}`, API_BASE_URL);
+  if (limit !== undefined) url.searchParams.set("limit", String(limit));
+  return url.toString();
+}
+
+async function fetchPublicContentPage(
+  kind: "news" | "tenders" | "events",
+  limit: number,
+  cursor?: string,
+): Promise<PublicContentPage> {
+  const url = new URL(publicContentUrl(kind, limit));
+  if (cursor) url.searchParams.set("cursor", cursor);
+  const response = await fetch(url);
+  if (!response.ok) throw await apiError(response, `Unable to load ${kind}`);
+  return {
+    items: (await response.json()) as NewsItem[],
+    nextCursor: response.headers.get("X-Next-Cursor"),
+  };
+}
+
+export async function fetchPublicNews(limit?: number): Promise<NewsItem[]> {
+  const response = await fetch(publicContentUrl("news", limit));
   if (!response.ok) throw await apiError(response, "Unable to load news");
   return (await response.json()) as NewsItem[];
 }
 
-export const fetchAdminPosts = () => adminRequest<AdminNewsPost[]>("/api/content/admin/posts");
+export const fetchPublicNewsPage = (limit: number, cursor?: string) =>
+  fetchPublicContentPage("news", limit, cursor);
+
+export async function fetchPublicTenders(limit?: number): Promise<NewsItem[]> {
+  const response = await fetch(publicContentUrl("tenders", limit));
+  if (!response.ok) throw await apiError(response, "Unable to load tenders");
+  return (await response.json()) as NewsItem[];
+}
+
+export const fetchPublicTendersPage = (limit: number, cursor?: string) =>
+  fetchPublicContentPage("tenders", limit, cursor);
+
+export async function fetchPublicEvents(limit?: number): Promise<NewsItem[]> {
+  const response = await fetch(publicContentUrl("events", limit));
+  if (!response.ok) throw await apiError(response, "Unable to load events");
+  return (await response.json()) as NewsItem[];
+}
+
+export const fetchPublicEventsPage = (limit: number, cursor?: string) =>
+  fetchPublicContentPage("events", limit, cursor);
+
+export async function fetchPublicPost(
+  kind: "news" | "tenders" | "events",
+  id: string,
+): Promise<NewsItem> {
+  const response = await fetch(`${API_BASE_URL}/api/content/${kind}/${encodeURIComponent(id)}`);
+  const label = kind === "news" ? "news story" : kind === "tenders" ? "tender" : "event";
+  if (!response.ok) throw await apiError(response, `Unable to load ${label}`);
+  return (await response.json()) as NewsItem;
+}
+
+export const fetchAdminPosts = (kind: AdminNewsPost["kind"] = "News") =>
+  adminRequest<AdminNewsPost[]>(`/api/content/admin/posts?kind=${encodeURIComponent(kind)}`);
 
 export const createAdminPost = (input: CreateNewsPostInput) =>
   adminRequest<AdminNewsPost>("/api/content/admin/posts", {

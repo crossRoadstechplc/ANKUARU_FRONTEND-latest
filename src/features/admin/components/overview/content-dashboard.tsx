@@ -33,8 +33,8 @@ export function ContentDashboard() {
   const access = useAdminAccess();
   const canContent = access.can("content.manage");
   const posts = useQuery({
-    queryKey: queryKeys.content.posts,
-    queryFn: fetchAdminPosts,
+    queryKey: queryKeys.content.posts("News"),
+    queryFn: () => fetchAdminPosts("News"),
     enabled: canContent,
   });
   const rates = useQuery({

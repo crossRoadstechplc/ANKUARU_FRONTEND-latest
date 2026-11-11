@@ -17,6 +17,9 @@ type NewsFeedProps = {
   items?: NewsItem[];
   loading?: boolean;
   loadError?: string | null;
+  hasMore?: boolean;
+  loadingMore?: boolean;
+  onLoadMore?: () => void;
 };
 
 const CATEGORY_EMOJI: Record<NewsCategory, string> = {
@@ -34,6 +37,9 @@ export function NewsFeed({
   items: sourceItems = newsItems,
   loading = false,
   loadError,
+  hasMore = false,
+  loadingMore = false,
+  onLoadMore,
 }: NewsFeedProps) {
   const [query, setQuery] = useState("");
   const searchTerm = query.trim().toLowerCase();
@@ -161,6 +167,18 @@ export function NewsFeed({
             </div>
           )}
         </>
+      )}
+      {!loading && hasMore && (
+        <div className="mt-8 text-center">
+          <button
+            type="button"
+            onClick={onLoadMore}
+            disabled={loadingMore}
+            className="rounded-full border border-t-border bg-t-surface px-6 py-3 text-sm font-semibold text-t-ink transition-colors hover:border-t-primary hover:text-t-primary disabled:cursor-wait disabled:opacity-60"
+          >
+            {loadingMore ? "Loading stories…" : "Load more stories"}
+          </button>
+        </div>
       )}
     </section>
   );

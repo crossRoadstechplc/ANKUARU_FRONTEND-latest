@@ -13,7 +13,7 @@ import { UserActions } from "./user-actions";
 
 const column = createColumnHelper<AdminUser>();
 
-/** Accounts in the admin table style; filters and paging are done by the server. */
+/** Accounts and imported profiles in the admin table; filters and paging are server-side. */
 export function UsersTable({
   users,
   currentUserId,
@@ -24,7 +24,7 @@ export function UsersTable({
   loading = false,
   onRefresh,
   onExport,
-  emptyMessage = "No accounts match your filters.",
+  emptyMessage = "No users or imported profiles match your filters.",
 }: {
   users: AdminUser[];
   currentUserId: string | undefined;
@@ -55,7 +55,9 @@ export function UsersTable({
               )}
               {user.id === currentUserId && <span className="text-xs text-t-muted">(you)</span>}
             </div>
-            <p className="truncate text-xs text-t-muted">{user.email}</p>
+            <p className="truncate text-xs text-t-muted">
+              {user.email ?? "Legacy profile · not claimed"}
+            </p>
           </div>
         );
       },
@@ -66,7 +68,9 @@ export function UsersTable({
         id: "access",
         header: "Access",
         cell: ({ row }) =>
-          isStaffRole(row.original.account_role) ? (
+          !row.original.has_account ? (
+            <span className="text-t-muted">Unclaimed profile</span>
+          ) : isStaffRole(row.original.account_role) ? (
             <StaffRoleBadge role={row.original.account_role} />
           ) : (
             <span className="text-t-muted">Trader</span>
@@ -82,7 +86,7 @@ export function UsersTable({
       cell: ({ getValue }) => <StatusPill status={getValue()} />,
     }),
     column.accessor("active_listings", {
-      header: "Live listings",
+      header: "Visible listings",
       meta: { align: "right" },
     }),
     column.accessor("created_at", {
@@ -94,11 +98,15 @@ export function UsersTable({
     column.accessor("last_sign_in_at", {
       header: "Last sign-in",
       enableSorting: false,
-      cell: ({ getValue }) => {
+      cell: ({ getValue, row }) => {
         const date = getValue();
         return (
           <span className="whitespace-nowrap text-t-muted">
-            {date ? formatDashDate(date) : "Never"}
+            {date
+              ? formatDashDate(date)
+              : row.original.has_account
+                ? "Never"
+                : "Not claimed"}
           </span>
         );
       },
@@ -128,7 +136,7 @@ export function UsersTable({
 
   return (
     <AdminDataTable
-      ariaLabel="Accounts"
+      ariaLabel="Users and imported profiles"
       columns={columns}
       data={users}
       getRowId={(user) => user.id}

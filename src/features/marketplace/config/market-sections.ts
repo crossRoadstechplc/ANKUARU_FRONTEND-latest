@@ -1,4 +1,4 @@
-import { Gavel, LayoutGrid, Newspaper, Store, type LucideIcon } from "lucide-react";
+import { CalendarDays, FileText, Gavel, LayoutGrid, Newspaper, Store, type LucideIcon } from "lucide-react";
 
 /**
  * How far along a marketplace section is:
@@ -9,13 +9,13 @@ import { Gavel, LayoutGrid, Newspaper, Store, type LucideIcon } from "lucide-rea
 export type SectionStatus = "live" | "preview" | "planned";
 
 export type MarketSection = {
-  id: "market" | "auctions" | "insights" | "suppliers";
+  id: "market" | "auctions" | "insights" | "suppliers" | "tenders" | "events";
   label: string;
   /** One line for menus and the homepage. */
   description: string;
   icon: LucideIcon;
   /** Where the section starts. Planned sections have none yet. */
-  to?: "/explore/offers" | "/explore/auctions" | "/news";
+  to?: "/explore/offers" | "/explore/auctions" | "/news" | "/tenders" | "/events";
   /** Paths that belong to the section, for highlighting it. */
   match: string[];
   status: SectionStatus;
@@ -53,6 +53,24 @@ export const MARKET_SECTIONS: MarketSection[] = [
     to: "/news",
     match: ["/news"],
     status: "live",
+  },
+  {
+    id: "tenders",
+    label: "Tenders",
+    description: "Open procurement opportunities across the market",
+    icon: FileText,
+    to: "/tenders",
+    match: ["/tenders"],
+    status: "preview",
+  },
+  {
+    id: "events",
+    label: "Events",
+    description: "Trade forums, expos and industry events",
+    icon: CalendarDays,
+    to: "/events",
+    match: ["/events"],
+    status: "preview",
   },
   {
     id: "suppliers",

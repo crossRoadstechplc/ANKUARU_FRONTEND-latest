@@ -77,7 +77,7 @@ export function UserActions({
               </DropdownMenuItem>
               {user.status === "Pending" && (
                 <DropdownMenuItem onSelect={() => onChange({ kind: "status", status: "Active" })}>
-                  Activate account
+                  Activate {user.has_account ? "account" : "profile"}
                 </DropdownMenuItem>
               )}
             </>
@@ -89,12 +89,12 @@ export function UserActions({
           {!isSelf && (canManageStaff || canManageAccount) && (
             <>
               <DropdownMenuSeparator />
-              {canManageStaff && !suspended && (
+              {canManageStaff && user.has_account && !suspended && (
                 <DropdownMenuSub>
                   <DropdownMenuSubTrigger>Staff role</DropdownMenuSubTrigger>
                   <DropdownMenuSubContent className="theme-digital admin-console w-52">
                     <DropdownMenuRadioGroup
-                      value={user.account_role}
+                      value={user.account_role ?? "user"}
                       onValueChange={(value) => {
                         if (value === user.account_role) return;
                         if (value === "user") {
@@ -129,7 +129,7 @@ export function UserActions({
               {canManageAccount &&
                 (suspended ? (
                   <DropdownMenuItem onSelect={() => onChange({ kind: "status", status: "Active" })}>
-                    Restore account
+                    Restore {user.has_account ? "account" : "profile"}
                   </DropdownMenuItem>
                 ) : (
                   <DropdownMenuItem
@@ -139,12 +139,14 @@ export function UserActions({
                         change: { kind: "status", status: "Suspended" },
                         title: `Suspend ${name}?`,
                         description:
-                          "They are signed out everywhere and cannot sign in until the account is restored.",
+                          user.has_account
+                            ? "They are signed out everywhere and cannot sign in until the account is restored."
+                            : "This imported profile will be suspended and its listings will remain unavailable.",
                         action: "Suspend",
                       })
                     }
                   >
-                    Suspend account
+                    Suspend {user.has_account ? "account" : "profile"}
                   </DropdownMenuItem>
                 ))}
             </>

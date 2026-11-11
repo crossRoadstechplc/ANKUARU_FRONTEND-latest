@@ -48,10 +48,10 @@ function quantityParts(quantity: string | null) {
 
 /**
  * Adapts an API listing to the marketplace's display shape. Returns null for a
- * unverified owner or a category the marketplace cannot filter or label.
+ * non-legacy unverified owner or a category the marketplace cannot filter or label.
  */
 export function listingToPost(listing: ListingRecord): MarketPost | null {
-  if (!listing.owner_verified) return null;
+  if (!listing.owner_verified && listing.source !== "legacy-ankuaru") return null;
   const category = CATEGORIES.find((c) => c.id === listing.category);
   if (!category) return null;
   const categoryId: CategoryId = category.id;

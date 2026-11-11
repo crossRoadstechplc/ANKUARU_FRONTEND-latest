@@ -13,10 +13,12 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DigitalRouteImport } from './routes/digital'
+import { Route as EventsRouteImport } from './routes/events'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as PostRouteImport } from './routes/post'
+import { Route as TendersRouteImport } from './routes/tenders'
 import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as TradeRouteImport } from './routes/trade'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -35,14 +37,18 @@ import { Route as DashboardPostListingRouteImport } from './routes/dashboard.pos
 import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
 import { Route as DashboardSavedRouteImport } from './routes/dashboard.saved'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
+import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
 import { Route as ExploreOffersRouteImport } from './routes/explore.offers'
 import { Route as NewsNewsIdRouteImport } from './routes/news_.$newsId'
+import { Route as TendersTenderIdRouteImport } from './routes/tenders_.$tenderId'
 import { Route as AdminAnalyticsIndexRouteImport } from './routes/admin.analytics.index'
 import { Route as AdminAnalyticsSectionRouteImport } from './routes/admin.analytics.$section'
 import { Route as AdminAnalyticsUsersNewsRouteImport } from './routes/admin.analytics.users-news'
 import { Route as AdminContentIndexRouteImport } from './routes/admin.content.index'
+import { Route as AdminContentEventsRouteImport } from './routes/admin.content.events'
 import { Route as AdminContentRatesRouteImport } from './routes/admin.content.rates'
 import { Route as AdminContentStatisticsRouteImport } from './routes/admin.content.statistics'
+import { Route as AdminContentTendersRouteImport } from './routes/admin.content.tenders'
 import { Route as AdminOffersIndexRouteImport } from './routes/admin.offers.index'
 import { Route as AdminOffersInquiriesRouteImport } from './routes/admin.offers.inquiries'
 import { Route as AdminProductsIndexRouteImport } from './routes/admin.products.index'
@@ -58,6 +64,7 @@ import { Route as AdminTrendsViewsRouteImport } from './routes/admin.trends.view
 import { Route as AdminUsersIndexRouteImport } from './routes/admin.users.index'
 import { Route as AdminUsersAddAdminRouteImport } from './routes/admin.users.add-admin'
 import { Route as AdminUsersRemoveAdminRouteImport } from './routes/admin.users.remove-admin'
+import { Route as AdminUsersUnclaimedRouteImport } from './routes/admin.users.unclaimed'
 import { Route as DashboardInquiriesInquiryIdRouteImport } from './routes/dashboard.inquiries_.$inquiryId'
 import { Route as ExploreOffersIndexRouteImport } from './routes/explore.offers.index'
 import { Route as ExploreOffersPostIdRouteImport } from './routes/explore.offers.$postId'
@@ -83,6 +90,11 @@ const DigitalRoute = DigitalRouteImport.update({
   path: '/digital',
   getParentRoute: () => rootRouteImport,
 } as any)
+const EventsRoute = EventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
@@ -101,6 +113,11 @@ const NewsRoute = NewsRouteImport.update({
 const PostRoute = PostRouteImport.update({
   id: '/post',
   path: '/post',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TendersRoute = TendersRouteImport.update({
+  id: '/tenders',
+  path: '/tenders',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ThemesRoute = ThemesRouteImport.update({
@@ -193,6 +210,11 @@ const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   path: '/settings',
   getParentRoute: () => DashboardRoute,
 } as any)
+const EventsEventIdRoute = EventsEventIdRouteImport.update({
+  id: '/events_/$eventId',
+  path: '/events/$eventId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ExploreOffersRoute = ExploreOffersRouteImport.update({
   id: '/offers',
   path: '/offers',
@@ -201,6 +223,11 @@ const ExploreOffersRoute = ExploreOffersRouteImport.update({
 const NewsNewsIdRoute = NewsNewsIdRouteImport.update({
   id: '/news_/$newsId',
   path: '/news/$newsId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TendersTenderIdRoute = TendersTenderIdRouteImport.update({
+  id: '/tenders_/$tenderId',
+  path: '/tenders/$tenderId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminAnalyticsIndexRoute = AdminAnalyticsIndexRouteImport.update({
@@ -223,6 +250,11 @@ const AdminContentIndexRoute = AdminContentIndexRouteImport.update({
   path: '/content/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminContentEventsRoute = AdminContentEventsRouteImport.update({
+  id: '/content/events',
+  path: '/content/events',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminContentRatesRoute = AdminContentRatesRouteImport.update({
   id: '/content/rates',
   path: '/content/rates',
@@ -231,6 +263,11 @@ const AdminContentRatesRoute = AdminContentRatesRouteImport.update({
 const AdminContentStatisticsRoute = AdminContentStatisticsRouteImport.update({
   id: '/content/statistics',
   path: '/content/statistics',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminContentTendersRoute = AdminContentTendersRouteImport.update({
+  id: '/content/tenders',
+  path: '/content/tenders',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminOffersIndexRoute = AdminOffersIndexRouteImport.update({
@@ -308,6 +345,11 @@ const AdminUsersRemoveAdminRoute = AdminUsersRemoveAdminRouteImport.update({
   path: '/users/remove-admin',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminUsersUnclaimedRoute = AdminUsersUnclaimedRouteImport.update({
+  id: '/users/unclaimed',
+  path: '/users/unclaimed',
+  getParentRoute: () => AdminRoute,
+} as any)
 const DashboardInquiriesInquiryIdRoute =
   DashboardInquiriesInquiryIdRouteImport.update({
     id: '/inquiries_/$inquiryId',
@@ -336,10 +378,12 @@ export interface FileRoutesByFullPath {
   '/admin': typeof AdminRouteWithChildren
   '/dashboard': typeof DashboardRouteWithChildren
   '/digital': typeof DigitalRoute
+  '/events': typeof EventsRoute
   '/explore': typeof ExploreRouteWithChildren
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
+  '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
@@ -356,14 +400,18 @@ export interface FileRoutesByFullPath {
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/saved': typeof DashboardSavedRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/events/$eventId': typeof EventsEventIdRoute
   '/explore/offers': typeof ExploreOffersRouteWithChildren
   '/news/$newsId': typeof NewsNewsIdRoute
+  '/tenders/$tenderId': typeof TendersTenderIdRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/admin/analytics/$section': typeof AdminAnalyticsSectionRoute
   '/admin/analytics/users-news': typeof AdminAnalyticsUsersNewsRoute
+  '/admin/content/events': typeof AdminContentEventsRoute
   '/admin/content/rates': typeof AdminContentRatesRoute
   '/admin/content/statistics': typeof AdminContentStatisticsRoute
+  '/admin/content/tenders': typeof AdminContentTendersRoute
   '/admin/offers/inquiries': typeof AdminOffersInquiriesRoute
   '/admin/products/prices': typeof AdminProductsPricesRoute
   '/admin/products/properties': typeof AdminProductsPropertiesRoute
@@ -376,6 +424,7 @@ export interface FileRoutesByFullPath {
   '/admin/trends/views': typeof AdminTrendsViewsRoute
   '/admin/users/add-admin': typeof AdminUsersAddAdminRoute
   '/admin/users/remove-admin': typeof AdminUsersRemoveAdminRoute
+  '/admin/users/unclaimed': typeof AdminUsersUnclaimedRoute
   '/dashboard/inquiries/$inquiryId': typeof DashboardInquiriesInquiryIdRoute
   '/explore/offers/$postId': typeof ExploreOffersPostIdRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
@@ -389,10 +438,12 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/digital': typeof DigitalRoute
+  '/events': typeof EventsRoute
   '/explore': typeof ExploreRouteWithChildren
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
+  '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
@@ -409,13 +460,17 @@ export interface FileRoutesByTo {
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/saved': typeof DashboardSavedRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/events/$eventId': typeof EventsEventIdRoute
   '/news/$newsId': typeof NewsNewsIdRoute
+  '/tenders/$tenderId': typeof TendersTenderIdRoute
   '/admin': typeof AdminIndexRoute
   '/dashboard': typeof DashboardIndexRoute
   '/admin/analytics/$section': typeof AdminAnalyticsSectionRoute
   '/admin/analytics/users-news': typeof AdminAnalyticsUsersNewsRoute
+  '/admin/content/events': typeof AdminContentEventsRoute
   '/admin/content/rates': typeof AdminContentRatesRoute
   '/admin/content/statistics': typeof AdminContentStatisticsRoute
+  '/admin/content/tenders': typeof AdminContentTendersRoute
   '/admin/offers/inquiries': typeof AdminOffersInquiriesRoute
   '/admin/products/prices': typeof AdminProductsPricesRoute
   '/admin/products/properties': typeof AdminProductsPropertiesRoute
@@ -428,6 +483,7 @@ export interface FileRoutesByTo {
   '/admin/trends/views': typeof AdminTrendsViewsRoute
   '/admin/users/add-admin': typeof AdminUsersAddAdminRoute
   '/admin/users/remove-admin': typeof AdminUsersRemoveAdminRoute
+  '/admin/users/unclaimed': typeof AdminUsersUnclaimedRoute
   '/dashboard/inquiries/$inquiryId': typeof DashboardInquiriesInquiryIdRoute
   '/explore/offers/$postId': typeof ExploreOffersPostIdRoute
   '/admin/analytics': typeof AdminAnalyticsIndexRoute
@@ -444,10 +500,12 @@ export interface FileRoutesById {
   '/admin': typeof AdminRouteWithChildren
   '/dashboard': typeof DashboardRouteWithChildren
   '/digital': typeof DigitalRoute
+  '/events': typeof EventsRoute
   '/explore': typeof ExploreRouteWithChildren
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
+  '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
@@ -464,14 +522,18 @@ export interface FileRoutesById {
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/saved': typeof DashboardSavedRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/events_/$eventId': typeof EventsEventIdRoute
   '/explore/offers': typeof ExploreOffersRouteWithChildren
   '/news_/$newsId': typeof NewsNewsIdRoute
+  '/tenders_/$tenderId': typeof TendersTenderIdRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
   '/admin/analytics/$section': typeof AdminAnalyticsSectionRoute
   '/admin/analytics/users-news': typeof AdminAnalyticsUsersNewsRoute
+  '/admin/content/events': typeof AdminContentEventsRoute
   '/admin/content/rates': typeof AdminContentRatesRoute
   '/admin/content/statistics': typeof AdminContentStatisticsRoute
+  '/admin/content/tenders': typeof AdminContentTendersRoute
   '/admin/offers/inquiries': typeof AdminOffersInquiriesRoute
   '/admin/products/prices': typeof AdminProductsPricesRoute
   '/admin/products/properties': typeof AdminProductsPropertiesRoute
@@ -484,6 +546,7 @@ export interface FileRoutesById {
   '/admin/trends/views': typeof AdminTrendsViewsRoute
   '/admin/users/add-admin': typeof AdminUsersAddAdminRoute
   '/admin/users/remove-admin': typeof AdminUsersRemoveAdminRoute
+  '/admin/users/unclaimed': typeof AdminUsersUnclaimedRoute
   '/dashboard/inquiries_/$inquiryId': typeof DashboardInquiriesInquiryIdRoute
   '/explore/offers/$postId': typeof ExploreOffersPostIdRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
@@ -501,10 +564,12 @@ export interface FileRouteTypes {
     | '/admin'
     | '/dashboard'
     | '/digital'
+    | '/events'
     | '/explore'
     | '/login'
     | '/news'
     | '/post'
+    | '/tenders'
     | '/themes'
     | '/trade'
     | '/admin/inquiries'
@@ -521,14 +586,18 @@ export interface FileRouteTypes {
     | '/dashboard/profile'
     | '/dashboard/saved'
     | '/dashboard/settings'
+    | '/events/$eventId'
     | '/explore/offers'
     | '/news/$newsId'
+    | '/tenders/$tenderId'
     | '/admin/'
     | '/dashboard/'
     | '/admin/analytics/$section'
     | '/admin/analytics/users-news'
+    | '/admin/content/events'
     | '/admin/content/rates'
     | '/admin/content/statistics'
+    | '/admin/content/tenders'
     | '/admin/offers/inquiries'
     | '/admin/products/prices'
     | '/admin/products/properties'
@@ -541,6 +610,7 @@ export interface FileRouteTypes {
     | '/admin/trends/views'
     | '/admin/users/add-admin'
     | '/admin/users/remove-admin'
+    | '/admin/users/unclaimed'
     | '/dashboard/inquiries/$inquiryId'
     | '/explore/offers/$postId'
     | '/admin/analytics/'
@@ -554,10 +624,12 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/digital'
+    | '/events'
     | '/explore'
     | '/login'
     | '/news'
     | '/post'
+    | '/tenders'
     | '/themes'
     | '/trade'
     | '/admin/inquiries'
@@ -574,13 +646,17 @@ export interface FileRouteTypes {
     | '/dashboard/profile'
     | '/dashboard/saved'
     | '/dashboard/settings'
+    | '/events/$eventId'
     | '/news/$newsId'
+    | '/tenders/$tenderId'
     | '/admin'
     | '/dashboard'
     | '/admin/analytics/$section'
     | '/admin/analytics/users-news'
+    | '/admin/content/events'
     | '/admin/content/rates'
     | '/admin/content/statistics'
+    | '/admin/content/tenders'
     | '/admin/offers/inquiries'
     | '/admin/products/prices'
     | '/admin/products/properties'
@@ -593,6 +669,7 @@ export interface FileRouteTypes {
     | '/admin/trends/views'
     | '/admin/users/add-admin'
     | '/admin/users/remove-admin'
+    | '/admin/users/unclaimed'
     | '/dashboard/inquiries/$inquiryId'
     | '/explore/offers/$postId'
     | '/admin/analytics'
@@ -608,10 +685,12 @@ export interface FileRouteTypes {
     | '/admin'
     | '/dashboard'
     | '/digital'
+    | '/events'
     | '/explore'
     | '/login'
     | '/news'
     | '/post'
+    | '/tenders'
     | '/themes'
     | '/trade'
     | '/admin/inquiries'
@@ -628,14 +707,18 @@ export interface FileRouteTypes {
     | '/dashboard/profile'
     | '/dashboard/saved'
     | '/dashboard/settings'
+    | '/events_/$eventId'
     | '/explore/offers'
     | '/news_/$newsId'
+    | '/tenders_/$tenderId'
     | '/admin/'
     | '/dashboard/'
     | '/admin/analytics/$section'
     | '/admin/analytics/users-news'
+    | '/admin/content/events'
     | '/admin/content/rates'
     | '/admin/content/statistics'
+    | '/admin/content/tenders'
     | '/admin/offers/inquiries'
     | '/admin/products/prices'
     | '/admin/products/properties'
@@ -648,6 +731,7 @@ export interface FileRouteTypes {
     | '/admin/trends/views'
     | '/admin/users/add-admin'
     | '/admin/users/remove-admin'
+    | '/admin/users/unclaimed'
     | '/dashboard/inquiries_/$inquiryId'
     | '/explore/offers/$postId'
     | '/admin/analytics/'
@@ -664,13 +748,17 @@ export interface RootRouteChildren {
   AdminRoute: typeof AdminRouteWithChildren
   DashboardRoute: typeof DashboardRouteWithChildren
   DigitalRoute: typeof DigitalRoute
+  EventsRoute: typeof EventsRoute
   ExploreRoute: typeof ExploreRouteWithChildren
   LoginRoute: typeof LoginRoute
   NewsRoute: typeof NewsRoute
   PostRoute: typeof PostRoute
+  TendersRoute: typeof TendersRoute
   ThemesRoute: typeof ThemesRoute
   TradeRoute: typeof TradeRoute
+  EventsEventIdRoute: typeof EventsEventIdRoute
   NewsNewsIdRoute: typeof NewsNewsIdRoute
+  TendersTenderIdRoute: typeof TendersTenderIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -703,6 +791,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DigitalRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/events': {
+      id: '/events'
+      path: '/events'
+      fullPath: '/events'
+      preLoaderRoute: typeof EventsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/explore': {
       id: '/explore'
       path: '/explore'
@@ -729,6 +824,13 @@ declare module '@tanstack/react-router' {
       path: '/post'
       fullPath: '/post'
       preLoaderRoute: typeof PostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tenders': {
+      id: '/tenders'
+      path: '/tenders'
+      fullPath: '/tenders'
+      preLoaderRoute: typeof TendersRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/themes': {
@@ -857,6 +959,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardSettingsRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/events_/$eventId': {
+      id: '/events_/$eventId'
+      path: '/events/$eventId'
+      fullPath: '/events/$eventId'
+      preLoaderRoute: typeof EventsEventIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/explore/offers': {
       id: '/explore/offers'
       path: '/offers'
@@ -869,6 +978,13 @@ declare module '@tanstack/react-router' {
       path: '/news/$newsId'
       fullPath: '/news/$newsId'
       preLoaderRoute: typeof NewsNewsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tenders_/$tenderId': {
+      id: '/tenders_/$tenderId'
+      path: '/tenders/$tenderId'
+      fullPath: '/tenders/$tenderId'
+      preLoaderRoute: typeof TendersTenderIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/analytics/': {
@@ -899,6 +1015,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContentIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/content/events': {
+      id: '/admin/content/events'
+      path: '/content/events'
+      fullPath: '/admin/content/events'
+      preLoaderRoute: typeof AdminContentEventsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/content/rates': {
       id: '/admin/content/rates'
       path: '/content/rates'
@@ -911,6 +1034,13 @@ declare module '@tanstack/react-router' {
       path: '/content/statistics'
       fullPath: '/admin/content/statistics'
       preLoaderRoute: typeof AdminContentStatisticsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/content/tenders': {
+      id: '/admin/content/tenders'
+      path: '/content/tenders'
+      fullPath: '/admin/content/tenders'
+      preLoaderRoute: typeof AdminContentTendersRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/offers/': {
@@ -1018,6 +1148,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersRemoveAdminRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/users/unclaimed': {
+      id: '/admin/users/unclaimed'
+      path: '/users/unclaimed'
+      fullPath: '/admin/users/unclaimed'
+      preLoaderRoute: typeof AdminUsersUnclaimedRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/dashboard/inquiries_/$inquiryId': {
       id: '/dashboard/inquiries_/$inquiryId'
       path: '/inquiries/$inquiryId'
@@ -1060,8 +1197,10 @@ interface AdminRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   AdminAnalyticsSectionRoute: typeof AdminAnalyticsSectionRoute
   AdminAnalyticsUsersNewsRoute: typeof AdminAnalyticsUsersNewsRoute
+  AdminContentEventsRoute: typeof AdminContentEventsRoute
   AdminContentRatesRoute: typeof AdminContentRatesRoute
   AdminContentStatisticsRoute: typeof AdminContentStatisticsRoute
+  AdminContentTendersRoute: typeof AdminContentTendersRoute
   AdminOffersInquiriesRoute: typeof AdminOffersInquiriesRoute
   AdminProductsPricesRoute: typeof AdminProductsPricesRoute
   AdminProductsPropertiesRoute: typeof AdminProductsPropertiesRoute
@@ -1074,6 +1213,7 @@ interface AdminRouteChildren {
   AdminTrendsViewsRoute: typeof AdminTrendsViewsRoute
   AdminUsersAddAdminRoute: typeof AdminUsersAddAdminRoute
   AdminUsersRemoveAdminRoute: typeof AdminUsersRemoveAdminRoute
+  AdminUsersUnclaimedRoute: typeof AdminUsersUnclaimedRoute
   AdminAnalyticsIndexRoute: typeof AdminAnalyticsIndexRoute
   AdminContentIndexRoute: typeof AdminContentIndexRoute
   AdminOffersIndexRoute: typeof AdminOffersIndexRoute
@@ -1093,8 +1233,10 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   AdminAnalyticsSectionRoute: AdminAnalyticsSectionRoute,
   AdminAnalyticsUsersNewsRoute: AdminAnalyticsUsersNewsRoute,
+  AdminContentEventsRoute: AdminContentEventsRoute,
   AdminContentRatesRoute: AdminContentRatesRoute,
   AdminContentStatisticsRoute: AdminContentStatisticsRoute,
+  AdminContentTendersRoute: AdminContentTendersRoute,
   AdminOffersInquiriesRoute: AdminOffersInquiriesRoute,
   AdminProductsPricesRoute: AdminProductsPricesRoute,
   AdminProductsPropertiesRoute: AdminProductsPropertiesRoute,
@@ -1107,6 +1249,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminTrendsViewsRoute: AdminTrendsViewsRoute,
   AdminUsersAddAdminRoute: AdminUsersAddAdminRoute,
   AdminUsersRemoveAdminRoute: AdminUsersRemoveAdminRoute,
+  AdminUsersUnclaimedRoute: AdminUsersUnclaimedRoute,
   AdminAnalyticsIndexRoute: AdminAnalyticsIndexRoute,
   AdminContentIndexRoute: AdminContentIndexRoute,
   AdminOffersIndexRoute: AdminOffersIndexRoute,
@@ -1175,13 +1318,17 @@ const rootRouteChildren: RootRouteChildren = {
   AdminRoute: AdminRouteWithChildren,
   DashboardRoute: DashboardRouteWithChildren,
   DigitalRoute: DigitalRoute,
+  EventsRoute: EventsRoute,
   ExploreRoute: ExploreRouteWithChildren,
   LoginRoute: LoginRoute,
   NewsRoute: NewsRoute,
   PostRoute: PostRoute,
+  TendersRoute: TendersRoute,
   ThemesRoute: ThemesRoute,
   TradeRoute: TradeRoute,
+  EventsEventIdRoute: EventsEventIdRoute,
   NewsNewsIdRoute: NewsNewsIdRoute,
+  TendersTenderIdRoute: TendersTenderIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

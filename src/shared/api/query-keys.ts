@@ -16,7 +16,16 @@ export const queryKeys = {
   prices: ["catalog", "staff", "prices"] as const,
   content: {
     news: ["content", "news"] as const,
-    posts: ["content", "admin", "posts"] as const,
+    newsPreview: (limit: number) => ["content", "news", "preview", limit] as const,
+    newsPages: ["content", "news", "pages"] as const,
+    tenders: ["content", "tenders"] as const,
+    tendersPreview: (limit: number) => ["content", "tenders", "preview", limit] as const,
+    tenderPages: ["content", "tenders", "pages"] as const,
+    events: ["content", "events"] as const,
+    eventsPreview: (limit: number) => ["content", "events", "preview", limit] as const,
+    eventPages: ["content", "events", "pages"] as const,
+    posts: (kind: "News" | "Tender" | "Event" = "News") =>
+      ["content", "admin", "posts", kind] as const,
     exchangeRates: ["content", "admin", "exchange-rates"] as const,
     newsStatistics: (days: number) => ["content", "admin", "news-statistics", days] as const,
     postStatistics: (days: number, postId: string) =>

@@ -342,13 +342,13 @@ function NewestAccounts() {
     data: list.users.slice(0, 5),
   };
   return (
-    <Panel title="Newest accounts" action={<ViewAll to="/admin/users" label="View all users" />}>
-      <SimpleList query={query} empty="No accounts yet.">
+    <Panel title="Newest users and profiles" action={<ViewAll to="/admin/users" label="View all users" />}>
+      <SimpleList query={query} empty="No users or profiles yet.">
         {(account) => (
           <Row
             key={account.id}
             title={account.display_name}
-            subtitle={account.email}
+            subtitle={account.email ?? "Legacy profile · not claimed"}
             side={
               <span className="text-xs text-t-muted">{formatDashDate(account.created_at)}</span>
             }

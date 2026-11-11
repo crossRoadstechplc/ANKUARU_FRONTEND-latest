@@ -317,7 +317,7 @@ function TraderPicker({
               )}
             </p>
             <p className="truncate text-xs text-t-muted">
-              {value.email} · {TRADER_ROLE_LABELS[value.role]}
+              {value.email ?? "Legacy profile"} · {TRADER_ROLE_LABELS[value.role]}
             </p>
           </div>
           <button
@@ -376,7 +376,9 @@ function TraderPicker({
                           />
                         )}
                       </span>
-                      <span className="block truncate text-xs text-t-muted">{user.email}</span>
+                      <span className="block truncate text-xs text-t-muted">
+                        {user.email ?? "Legacy profile · not claimed"}
+                      </span>
                     </span>
                     <span className="shrink-0 text-xs text-t-muted">
                       {TRADER_ROLE_LABELS[user.role]}

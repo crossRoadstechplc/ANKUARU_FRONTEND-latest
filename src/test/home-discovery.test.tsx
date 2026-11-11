@@ -49,6 +49,7 @@ import { PostAuthLink } from "@/features/marketplace/components/post-auth-link";
 import { HomeSearch } from "@/features/marketplace/components/home-search";
 import { HomeHero } from "@/features/marketplace/components/home-hero";
 import { FeaturedIois } from "@/features/marketplace/components/featured-iois";
+import { HomeTendersEvents } from "@/features/marketplace/components/simple-home/home-tenders-events";
 import { HomePage } from "@/features/marketplace/pages/home-page";
 import { discoveryIntent } from "@/features/marketplace/lib/marketplace-mode";
 
@@ -104,6 +105,59 @@ describe("Homepage carousels", () => {
       "href",
       `/login?next=${encodeURIComponent("/dashboard/post-listing?intent=buy")}`,
     );
+  });
+
+  it("shows published tenders and events from their public feeds without demo cards", async () => {
+    const tender = {
+      id: "tender-id",
+      title: "Published coffee tender",
+      summary: "Seeking qualified coffee suppliers.",
+      category: "Export",
+      publishedAt: "2026-10-12T00:00:00.000Z",
+      source: "Coffee Authority",
+    };
+    const event = {
+      id: "event-id",
+      title: "Published trade event",
+      summary: "Meet buyers and exporters.",
+      category: "Market",
+      publishedAt: "2026-10-14T00:00:00.000Z",
+      source: "Trade Association",
+    };
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input));
+      if (url.pathname.endsWith("/api/content/tenders")) return Response.json([tender]);
+      if (url.pathname.endsWith("/api/content/events")) return Response.json([event]);
+      return Response.json([]);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<HomeTendersEvents />);
+
+    expect(await screen.findByText(tender.title)).toBeVisible();
+    expect(screen.getByText(event.title)).toBeVisible();
+    expect(screen.getByText(tender.summary)).toBeVisible();
+    expect(screen.getByText(event.source)).toBeVisible();
+    expect(screen.queryByText("Demo")).not.toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Published coffee tender/ })).toHaveAttribute(
+      "href",
+      "/tenders/tender-id",
+    );
+    expect(screen.getByRole("link", { name: /Published trade event/ })).toHaveAttribute(
+      "href",
+      "/events/event-id",
+    );
+    const requestedUrls = fetchMock.mock.calls.map(([url]) => new URL(String(url)));
+    expect(
+      requestedUrls
+        .find((url) => url.pathname.endsWith("/api/content/tenders"))
+        ?.searchParams.get("limit"),
+    ).toBe("6");
+    expect(
+      requestedUrls
+        .find((url) => url.pathname.endsWith("/api/content/events"))
+        ?.searchParams.get("limit"),
+    ).toBe("6");
   });
 });
 

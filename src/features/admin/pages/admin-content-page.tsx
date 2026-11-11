@@ -40,6 +40,31 @@ import {
 import { cn } from "@/shared/lib/utils";
 
 export type ContentTab = "posts" | "rates";
+export type PostKind = "News" | "Tender" | "Event";
+
+const KIND_COPY: Record<PostKind, { title: string; description: string; newLabel: string; aria: string; publicPage: string }> = {
+  News: {
+    title: "News posts",
+    description: "Marketplace news. Published posts appear on the public news page.",
+    newLabel: "New post",
+    aria: "News posts",
+    publicPage: "news page",
+  },
+  Tender: {
+    title: "Tenders",
+    description: "Procurement notices. Published tenders appear on the public tenders page.",
+    newLabel: "New tender",
+    aria: "Tenders",
+    publicPage: "tenders page",
+  },
+  Event: {
+    title: "Events",
+    description: "Trade forums, expos and industry events. Published events appear on the public events page.",
+    newLabel: "New event",
+    aria: "Events",
+    publicPage: "events page",
+  },
+};
 
 const postColumn = createColumnHelper<AdminNewsPost>();
 const rateColumn = createColumnHelper<ExchangeRate>();
@@ -108,15 +133,16 @@ function displayDate(value: string | null) {
 }
 
 /** Live news posts or exchange rates in a table; adding opens a dialog on the page. */
-export function AdminContentPage({ tab = "posts" }: { tab?: ContentTab }) {
-  return tab === "rates" ? <RatesPage /> : <PostsPage />;
+export function AdminContentPage({ tab = "posts", kind = "News" }: { tab?: ContentTab; kind?: PostKind }) {
+  return tab === "rates" ? <RatesPage /> : <PostsPage kind={kind} />;
 }
 
 /* ------------------------------------------------------------------ */
 /* News posts                                                          */
 /* ------------------------------------------------------------------ */
 
-function PostsPage() {
+function PostsPage({ kind }: { kind: PostKind }) {
+  const copy = KIND_COPY[kind];
   const queryClient = useQueryClient();
   const [formOpen, setFormOpen] = useState(false);
   const [values, setValues] = useState<PostValues>(EMPTY_POST);
@@ -126,9 +152,12 @@ function PostsPage() {
   const [category, setCategory] = useState("all");
   const [notice, setNotice] = useState("");
 
-  const postsQuery = useQuery({ queryKey: queryKeys.content.posts, queryFn: fetchAdminPosts });
+  const postsQuery = useQuery({
+    queryKey: queryKeys.content.posts(kind),
+    queryFn: () => fetchAdminPosts(kind),
+  });
   const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: queryKeys.content.posts });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.content.posts(kind) });
     await queryClient.invalidateQueries({ queryKey: queryKeys.content.news });
   };
   const createPost = useMutation({
@@ -192,6 +221,7 @@ function PostsPage() {
       summary: values.summary.trim(),
       body: values.body.trim(),
       category: values.category,
+      kind,
       source: values.source.trim(),
       image_url: values.image_url.trim() || null,
       featured: values.featured,
@@ -281,10 +311,10 @@ function PostsPage() {
   return (
     <>
       <AdminPageHeader
-        title="News posts"
+        title={copy.title}
         count={postsQuery.data?.length}
-        description="Marketplace news. Published posts appear on the public news page."
-        actions={<NewButton label="New post" onClick={startNew} />}
+        description={copy.description}
+        actions={<NewButton label={copy.newLabel} onClick={startNew} />}
       />
       <Notice>{notice}</Notice>
       {setPostStatus.error && <RequestError error={setPostStatus.error} />}
@@ -292,8 +322,8 @@ function PostsPage() {
       <FormDialog
         open={formOpen}
         onOpenChange={setFormOpen}
-        title="New post"
-        description="Save a draft to finish later, or publish it to the news page."
+        title={copy.newLabel}
+        description={`Save a draft to finish later, or publish it to the ${copy.publicPage}.`}
       >
         <form noValidate onSubmit={submit} className="grid gap-4 md:grid-cols-2">
           {createPost.error && (
@@ -446,7 +476,7 @@ function PostsPage() {
 
       {postsQuery.error && <RequestError error={postsQuery.error} />}
       <AdminDataTable
-        ariaLabel="News posts"
+        ariaLabel={copy.aria}
         columns={postColumns}
         data={shown}
         loading={postsQuery.isPending}

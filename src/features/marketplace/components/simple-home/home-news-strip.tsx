@@ -2,14 +2,17 @@ import { useLanguage } from "@/shared/i18n/use-language";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
-import { fetchPublicNews } from "@/features/admin/api/content.api";
+import { fetchPublicNews, HOME_CONTENT_LIMIT } from "@/features/admin/api/content.api";
 import { formatNewsDate } from "@/features/marketplace/data/news";
 import { queryKeys } from "@/shared/api/query-keys";
 
 /** The three latest published stories; hidden when there is no news to show. */
 export function HomeNewsStrip() {
   const { t } = useLanguage();
-  const { data, error } = useQuery({ queryKey: queryKeys.content.news, queryFn: fetchPublicNews });
+  const { data, error } = useQuery({
+    queryKey: queryKeys.content.newsPreview(HOME_CONTENT_LIMIT),
+    queryFn: () => fetchPublicNews(HOME_CONTENT_LIMIT),
+  });
   const latest = (data ?? [])
     .slice()
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))

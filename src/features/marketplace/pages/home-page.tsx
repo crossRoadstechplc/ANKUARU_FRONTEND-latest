@@ -7,10 +7,11 @@ import { useLanguage } from "@/shared/i18n/use-language";
 import { SiteFooter } from "@/shared/components/layout/site-footer";
 import { SiteHeader } from "@/shared/components/layout/site-header";
 import { HomeNewsStrip } from "@/features/marketplace/components/simple-home/home-news-strip";
+import { HomeTendersEvents } from "@/features/marketplace/components/simple-home/home-tenders-events";
 import { LatestOffers } from "@/features/marketplace/components/simple-home/latest-offers";
 import { MarketBrowser } from "@/features/marketplace/components/simple-home/market-browser";
 import { ShowcaseHero } from "@/features/marketplace/components/simple-home/showcase-hero";
-import { fetchPublicNews } from "@/features/admin/api/content.api";
+import { fetchPublicNews, HOME_CONTENT_LIMIT } from "@/features/admin/api/content.api";
 import { queryKeys } from "@/shared/api/query-keys";
 import { useQuery } from "@tanstack/react-query";
 import { useMarketPosts } from "@/features/marketplace/hooks/use-market-posts";
@@ -26,7 +27,10 @@ export function HomePage() {
   const navigate = useNavigate({ from: "/" });
   const session = useSession().status;
   const { posts, isPending, error: marketPostsError } = useMarketPosts({ live: true });
-  const news = useQuery({ queryKey: queryKeys.content.news, queryFn: fetchPublicNews });
+  const news = useQuery({
+    queryKey: queryKeys.content.newsPreview(HOME_CONTENT_LIMIT),
+    queryFn: () => fetchPublicNews(HOME_CONTENT_LIMIT),
+  });
 
   const onModeChange = (next: MarketplaceMode) =>
     void navigate({ search: { mode: next }, replace: true, resetScroll: false });
@@ -54,6 +58,7 @@ export function HomePage() {
           <div className="mx-auto mt-14 h-64 max-w-6xl animate-pulse rounded-3xl bg-t-soft" />
         )}
 
+        <HomeTendersEvents />
         <HomeNewsStrip />
         <div className="h-14 sm:h-20" />
       </main>

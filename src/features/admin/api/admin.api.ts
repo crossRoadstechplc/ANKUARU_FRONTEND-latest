@@ -1,7 +1,6 @@
 import { authorizedFetch } from "@/features/auth/api/auth.api";
-import type { AccountUser } from "@/features/auth/lib/session";
 import type { InquiryRecord, ListingRecord } from "@/features/marketplace/api/marketplace.api";
-import type { Permission, StaffRole } from "@/features/admin/lib/roles";
+import type { AccountRole, Permission, StaffRole, TraderRole } from "@/features/admin/lib/roles";
 import { apiError } from "@/shared/api/client";
 
 export type AdminOverview = {
@@ -49,11 +48,16 @@ export type PlatformSetting = {
   updated_at: string;
 };
 
-/** An account as the admin users list shows it. */
-export type AdminUser = Pick<
-  AccountUser,
-  "id" | "email" | "display_name" | "role" | "account_role" | "verified" | "status"
-> & {
+/** An account or imported, unclaimed profile as shown in the admin users list. */
+export type AdminUser = {
+  id: string;
+  email: string | null;
+  display_name: string;
+  role: TraderRole;
+  account_role: AccountRole | null;
+  has_account: boolean;
+  verified: boolean;
+  status: "Active" | "Pending" | "Suspended";
   created_at: string;
   active_listings: number;
   last_sign_in_at: string | null;
@@ -62,8 +66,9 @@ export type AdminUser = Pick<
 export type AdminUserFilters = {
   q?: string | undefined;
   /** One role, or "staff" for every staff role. */
-  account_role?: AdminUser["account_role"] | "staff" | undefined;
+  account_role?: Exclude<AdminUser["account_role"], null> | "staff" | undefined;
   status?: AdminUser["status"] | undefined;
+  profile?: "unclaimed" | undefined;
 };
 
 export type CreateTraderInput = {
@@ -73,7 +78,12 @@ export type CreateTraderInput = {
   role: AdminUser["role"];
 };
 
-export type Page<T> = { items: T[]; nextCursor: string | null };
+export type Page<T> = {
+  items: T[];
+  nextCursor: string | null;
+  totalCount?: number;
+  totalListings?: number;
+};
 
 /** The signed-in staff member's role and what it may do. */
 export type AdminAccess = { id: string; role: StaffRole; permissions: Permission[] };
@@ -231,6 +241,12 @@ export async function fetchAdminUsers(
   return {
     items: (await response.json()) as AdminUser[],
     nextCursor: response.headers.get("x-next-cursor"),
+    ...(response.headers.has("x-total-count")
+      ? { totalCount: Number(response.headers.get("x-total-count")) }
+      : {}),
+    ...(response.headers.has("x-listings-count")
+      ? { totalListings: Number(response.headers.get("x-listings-count")) }
+      : {}),
   };
 }
 
