@@ -187,7 +187,12 @@ describe("Published tender and event detail routes", () => {
     async (path) => {
       vi.stubGlobal(
         "fetch",
-        vi.fn(async () => Response.json([])),
+        vi.fn(async () =>
+          Response.json(
+            { error: "content_not_found", message: "The requested content was not found." },
+            { status: 404 },
+          ),
+        ),
       );
       const router = createRouter({
         routeTree,
