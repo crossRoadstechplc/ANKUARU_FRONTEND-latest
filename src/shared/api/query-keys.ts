@@ -56,6 +56,7 @@ export const queryKeys = {
     dashboardAll: ["me", "dashboard"] as const,
     dashboard: (days: number) => ["me", "dashboard", days] as const,
     listings: ["me", "listings"] as const,
+    contentSubmissions: ["me", "content-submissions"] as const,
     inquiries: ["me", "inquiries"] as const,
     kyc: ["me", "kyc"] as const,
   },

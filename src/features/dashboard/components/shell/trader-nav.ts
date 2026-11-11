@@ -1,7 +1,9 @@
 import {
   Activity,
   Bookmark,
+  CalendarDays,
   ClipboardList,
+  FileText,
   LayoutDashboard,
   MessageSquare,
   Settings,
@@ -22,6 +24,8 @@ export const TRADER_NAV: { label: string; items: TraderNavItem[] }[] = [
     items: [
       { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
       { to: "/dashboard/iois", label: "My IOIs & RFQs", icon: ClipboardList },
+      { to: "/dashboard/tenders", label: "My tenders", icon: FileText },
+      { to: "/dashboard/events", label: "My events", icon: CalendarDays },
       { to: "/dashboard/inquiries", label: "Inquiries", icon: MessageSquare },
       { to: "/dashboard/saved", label: "Saved", icon: Bookmark },
     ],

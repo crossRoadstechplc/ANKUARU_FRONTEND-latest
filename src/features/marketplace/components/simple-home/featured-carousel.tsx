@@ -11,7 +11,6 @@ import {
 } from "@/features/marketplace/lib/commodity-labels";
 import type { MarketPost, OfferSearch } from "@/features/marketplace/types/commodity";
 import { cn } from "@/shared/lib/utils";
-import { CategoryGlyph } from "@/features/marketplace/components/category-icon";
 import { CATEGORY_PHOTO } from "@/features/marketplace/lib/category-emoji";
 import { useLanguage } from "@/shared/i18n/use-language";
 
@@ -234,14 +233,7 @@ function FeaturedSlide({
             active && !reduced ? "scale-110" : "scale-100",
           )}
         />
-      ) : (
-        <div
-          className="absolute inset-y-0 right-0 grid w-1/2 place-items-center text-7xl opacity-40"
-          aria-hidden
-        >
-          <CategoryGlyph id={post.categoryId} />
-        </div>
-      )}
+      ) : null}
       <div className="absolute inset-0 ank-hero-scrim" />
       {example && !failed && (
         <span className="absolute right-4 top-4 z-10 rounded-md bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur">

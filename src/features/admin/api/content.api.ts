@@ -14,7 +14,9 @@ export type AdminNewsPost = {
   image_url: string | null;
   featured: boolean;
   published_at: string | null;
-  status: "Draft" | "Published";
+  status: "Draft" | "Pending Review" | "Published" | "Rejected";
+  submitted_by: string | null;
+  submitter_name?: string | null;
   created_at: string;
   updated_at: string;
 };
@@ -132,7 +134,7 @@ export const createAdminPost = (input: CreateNewsPostInput) =>
     body: JSON.stringify(input),
   });
 
-export const updateAdminPostStatus = (id: string, status: AdminNewsPost["status"]) =>
+export const updateAdminPostStatus = (id: string, status: Exclude<AdminNewsPost["status"], "Pending Review">) =>
   adminRequest<AdminNewsPost>(`/api/content/admin/posts/${encodeURIComponent(id)}/status`, {
     method: "PATCH",
     body: JSON.stringify({ status }),

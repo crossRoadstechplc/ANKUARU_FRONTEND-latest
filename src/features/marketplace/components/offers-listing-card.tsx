@@ -2,8 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { BadgeCheck, ChevronRight, Clock, Eye, Heart, MapPin, Truck } from "lucide-react";
 import { useState } from "react";
 
-import { CategoryGlyph } from "@/features/marketplace/components/category-icon";
-
 import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import { isSampleRecordId } from "@/shared/lib/demo-mode";
 import {
@@ -80,9 +78,6 @@ export function OffersListingCard({
             />
           ) : (
             <div className="flex h-full min-h-28 flex-col items-center justify-center gap-2 bg-gradient-to-br from-t-primary/10 via-t-primary/5 to-t-cta/15 text-t-primary">
-              <span className="grid h-12 w-12 place-items-center rounded-full bg-t-surface/80 shadow-sm">
-                <CategoryGlyph id={post.categoryId} tinted className="text-2xl" />
-              </span>
               <span className="text-xs font-semibold">{categoryLabel(post.categoryId)}</span>
               <span className="sr-only">Product photo unavailable</span>
             </div>

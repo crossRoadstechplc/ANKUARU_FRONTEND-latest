@@ -6,9 +6,12 @@ import { heroSlides } from "@/features/marketplace/data/hero-slides";
 import { formatNewsDate, type NewsItem } from "@/features/marketplace/data/news";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
+import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
 
 /** The hero moves on to the next slide every 8 seconds. */
 const SLIDE_MS = 8000;
+const heroClassName =
+  "relative isolate -mt-[61px] h-[min(78vh,560px)] min-h-[460px] sm:h-[min(82vh,680px)] sm:min-h-[520px] overflow-hidden bg-t-deep text-white";
 
 type Slide = {
   id: string;
@@ -75,7 +78,39 @@ function useReducedMotion() {
 }
 
 /** Full-bleed hero under the transparent header: cross-fading slides of promises and news. */
-export function ShowcaseHero({ news }: { news: NewsItem[] }) {
+export function ShowcaseHero({
+  news,
+  isPending = false,
+}: {
+  news: NewsItem[];
+  isPending?: boolean;
+}) {
+  if (isPending) {
+    return (
+      <LoadingRegion label="Loading news…" className={heroClassName}>
+        <div className="mx-auto flex h-full max-w-6xl flex-col justify-end px-5 pb-20 pt-24 sm:justify-center sm:px-6 sm:pb-24">
+          <div className="w-full max-w-2xl">
+            <Skeleton className="h-10 w-full bg-white/20 sm:h-16" />
+            <Skeleton className="mt-3 h-10 w-3/4 bg-white/20 sm:h-16" />
+            <Skeleton className="mt-6 h-5 w-40 bg-white/20" />
+            <Skeleton className="mt-7 h-12 w-40 rounded-full bg-white/20" />
+          </div>
+        </div>
+        <div aria-hidden className="absolute inset-x-0 bottom-6 sm:bottom-10">
+          <div className="mx-auto flex max-w-6xl gap-2 px-5 sm:px-6">
+            <Skeleton className="h-1.5 w-12 rounded-full bg-white/20" />
+            <Skeleton className="h-1.5 w-6 rounded-full bg-white/20" />
+            <Skeleton className="h-1.5 w-6 rounded-full bg-white/20" />
+          </div>
+        </div>
+      </LoadingRegion>
+    );
+  }
+
+  return <ShowcaseSlides news={news} />;
+}
+
+function ShowcaseSlides({ news }: { news: NewsItem[] }) {
   const { t } = useLanguage();
   const slides = buildSlides(news);
   const count = slides.length;
@@ -103,7 +138,7 @@ export function ShowcaseHero({ news }: { news: NewsItem[] }) {
     <section
       aria-roledescription="carousel"
       aria-label="Highlights"
-      className="relative isolate -mt-[61px] h-[min(78vh,560px)] min-h-[460px] sm:h-[min(82vh,680px)] sm:min-h-[520px] overflow-hidden bg-t-deep text-white"
+      className={heroClassName}
       onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
       onTouchEnd={(e) => {
         const start = touchX.current;

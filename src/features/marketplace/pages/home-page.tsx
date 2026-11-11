@@ -40,7 +40,7 @@ export function HomePage() {
     <div className="theme-digital min-h-dvh overflow-x-clip bg-t-bg font-sans text-t-ink antialiased">
       <SiteHeader onDark />
       <main id="main-content">
-        <ShowcaseHero news={news.data ?? []} />
+        <ShowcaseHero news={news.data ?? []} isPending={news.isPending} />
         {session === "signed-in" ? (
           <>
             <MarketBrowser

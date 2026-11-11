@@ -31,12 +31,14 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardActivityRouteImport } from './routes/dashboard.activity'
+import { Route as DashboardEventsRouteImport } from './routes/dashboard.events'
 import { Route as DashboardInquiriesRouteImport } from './routes/dashboard.inquiries'
 import { Route as DashboardIoisRouteImport } from './routes/dashboard.iois'
 import { Route as DashboardPostListingRouteImport } from './routes/dashboard.post-listing'
 import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
 import { Route as DashboardSavedRouteImport } from './routes/dashboard.saved'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
+import { Route as DashboardTendersRouteImport } from './routes/dashboard.tenders'
 import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
 import { Route as ExploreOffersRouteImport } from './routes/explore.offers'
 import { Route as NewsNewsIdRouteImport } from './routes/news_.$newsId'
@@ -180,6 +182,11 @@ const DashboardActivityRoute = DashboardActivityRouteImport.update({
   path: '/activity',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardEventsRoute = DashboardEventsRouteImport.update({
+  id: '/events',
+  path: '/events',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardInquiriesRoute = DashboardInquiriesRouteImport.update({
   id: '/inquiries',
   path: '/inquiries',
@@ -208,6 +215,11 @@ const DashboardSavedRoute = DashboardSavedRouteImport.update({
 const DashboardSettingsRoute = DashboardSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardTendersRoute = DashboardTendersRouteImport.update({
+  id: '/tenders',
+  path: '/tenders',
   getParentRoute: () => DashboardRoute,
 } as any)
 const EventsEventIdRoute = EventsEventIdRouteImport.update({
@@ -394,12 +406,14 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/dashboard/activity': typeof DashboardActivityRoute
+  '/dashboard/events': typeof DashboardEventsRoute
   '/dashboard/inquiries': typeof DashboardInquiriesRoute
   '/dashboard/iois': typeof DashboardIoisRoute
   '/dashboard/post-listing': typeof DashboardPostListingRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/saved': typeof DashboardSavedRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/tenders': typeof DashboardTendersRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/explore/offers': typeof ExploreOffersRouteWithChildren
   '/news/$newsId': typeof NewsNewsIdRoute
@@ -454,12 +468,14 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/dashboard/activity': typeof DashboardActivityRoute
+  '/dashboard/events': typeof DashboardEventsRoute
   '/dashboard/inquiries': typeof DashboardInquiriesRoute
   '/dashboard/iois': typeof DashboardIoisRoute
   '/dashboard/post-listing': typeof DashboardPostListingRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/saved': typeof DashboardSavedRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/tenders': typeof DashboardTendersRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/news/$newsId': typeof NewsNewsIdRoute
   '/tenders/$tenderId': typeof TendersTenderIdRoute
@@ -516,12 +532,14 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/dashboard/activity': typeof DashboardActivityRoute
+  '/dashboard/events': typeof DashboardEventsRoute
   '/dashboard/inquiries': typeof DashboardInquiriesRoute
   '/dashboard/iois': typeof DashboardIoisRoute
   '/dashboard/post-listing': typeof DashboardPostListingRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/saved': typeof DashboardSavedRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
+  '/dashboard/tenders': typeof DashboardTendersRoute
   '/events_/$eventId': typeof EventsEventIdRoute
   '/explore/offers': typeof ExploreOffersRouteWithChildren
   '/news_/$newsId': typeof NewsNewsIdRoute
@@ -580,12 +598,14 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/verification'
     | '/dashboard/activity'
+    | '/dashboard/events'
     | '/dashboard/inquiries'
     | '/dashboard/iois'
     | '/dashboard/post-listing'
     | '/dashboard/profile'
     | '/dashboard/saved'
     | '/dashboard/settings'
+    | '/dashboard/tenders'
     | '/events/$eventId'
     | '/explore/offers'
     | '/news/$newsId'
@@ -640,12 +660,14 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/verification'
     | '/dashboard/activity'
+    | '/dashboard/events'
     | '/dashboard/inquiries'
     | '/dashboard/iois'
     | '/dashboard/post-listing'
     | '/dashboard/profile'
     | '/dashboard/saved'
     | '/dashboard/settings'
+    | '/dashboard/tenders'
     | '/events/$eventId'
     | '/news/$newsId'
     | '/tenders/$tenderId'
@@ -701,12 +723,14 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/verification'
     | '/dashboard/activity'
+    | '/dashboard/events'
     | '/dashboard/inquiries'
     | '/dashboard/iois'
     | '/dashboard/post-listing'
     | '/dashboard/profile'
     | '/dashboard/saved'
     | '/dashboard/settings'
+    | '/dashboard/tenders'
     | '/events_/$eventId'
     | '/explore/offers'
     | '/news_/$newsId'
@@ -917,6 +941,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardActivityRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/events': {
+      id: '/dashboard/events'
+      path: '/events'
+      fullPath: '/dashboard/events'
+      preLoaderRoute: typeof DashboardEventsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/inquiries': {
       id: '/dashboard/inquiries'
       path: '/inquiries'
@@ -957,6 +988,13 @@ declare module '@tanstack/react-router' {
       path: '/settings'
       fullPath: '/dashboard/settings'
       preLoaderRoute: typeof DashboardSettingsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/tenders': {
+      id: '/dashboard/tenders'
+      path: '/tenders'
+      fullPath: '/dashboard/tenders'
+      preLoaderRoute: typeof DashboardTendersRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/events_/$eventId': {
@@ -1262,24 +1300,28 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface DashboardRouteChildren {
   DashboardActivityRoute: typeof DashboardActivityRoute
+  DashboardEventsRoute: typeof DashboardEventsRoute
   DashboardInquiriesRoute: typeof DashboardInquiriesRoute
   DashboardIoisRoute: typeof DashboardIoisRoute
   DashboardPostListingRoute: typeof DashboardPostListingRoute
   DashboardProfileRoute: typeof DashboardProfileRoute
   DashboardSavedRoute: typeof DashboardSavedRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
+  DashboardTendersRoute: typeof DashboardTendersRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardInquiriesInquiryIdRoute: typeof DashboardInquiriesInquiryIdRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardActivityRoute: DashboardActivityRoute,
+  DashboardEventsRoute: DashboardEventsRoute,
   DashboardInquiriesRoute: DashboardInquiriesRoute,
   DashboardIoisRoute: DashboardIoisRoute,
   DashboardPostListingRoute: DashboardPostListingRoute,
   DashboardProfileRoute: DashboardProfileRoute,
   DashboardSavedRoute: DashboardSavedRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
+  DashboardTendersRoute: DashboardTendersRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardInquiriesInquiryIdRoute: DashboardInquiriesInquiryIdRoute,
 }

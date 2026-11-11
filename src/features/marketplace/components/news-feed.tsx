@@ -22,14 +22,6 @@ type NewsFeedProps = {
   onLoadMore?: () => void;
 };
 
-const CATEGORY_EMOJI: Record<NewsCategory, string> = {
-  Market: "📈",
-  Origins: "🌱",
-  Platform: "🧭",
-  Export: "🚢",
-  Policy: "📜",
-};
-
 /** The news page, kept simple: pick a topic, search, read. */
 export function NewsFeed({
   category,
@@ -84,7 +76,7 @@ export function NewsFeed({
                   : "border-t-border bg-t-surface text-t-ink hover:border-t-primary",
               )}
             >
-              {item === "All" ? "All" : `${CATEGORY_EMOJI[item]} ${item}`}
+              {item}
             </button>
           ))}
         </div>
@@ -256,11 +248,7 @@ function StoryImage({ item, className }: { item: NewsItem; className?: string })
           onError={() => setFailed(true)}
           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
         />
-      ) : (
-        <div className="absolute inset-0 grid place-items-center text-6xl opacity-70" aria-hidden>
-          {CATEGORY_EMOJI[item.category]}
-        </div>
-      )}
+      ) : null}
     </div>
   );
 }

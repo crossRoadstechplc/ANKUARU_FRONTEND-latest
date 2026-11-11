@@ -13,7 +13,6 @@ import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { CATEGORY_PHOTO } from "@/features/marketplace/lib/category-emoji";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
-import { CategoryGlyph } from "@/features/marketplace/components/category-icon";
 
 type CardProps = {
   post: MarketPost;
@@ -82,11 +81,7 @@ export function ListingPhotoCard({
                 ended && "grayscale-[60%]",
               )}
             />
-          ) : (
-            <div className="grid h-full place-items-center text-7xl opacity-80" aria-hidden>
-              <CategoryGlyph id={post.categoryId} tinted />
-            </div>
-          )}
+          ) : null}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 to-transparent" />
           <StatusBadge status={post.status} />
           {isExample && (
@@ -102,15 +97,6 @@ export function ListingPhotoCard({
             compact ? "px-4 pb-4" : "px-5 pb-5 sm:px-6 sm:pb-6",
           )}
         >
-          <span
-            className={cn(
-              "flex items-center justify-center rounded-2xl border-4 border-t-surface bg-t-soft shadow-sm transition-transform duration-300 group-hover:-rotate-6",
-              compact ? "-mt-6 h-11 w-11 text-xl" : "-mt-7 h-14 w-14 text-3xl",
-            )}
-            aria-hidden
-          >
-            <CategoryGlyph id={post.categoryId} tinted />
-          </span>
           <h3
             className={cn(
               "line-clamp-2 font-display font-bold text-t-ink",

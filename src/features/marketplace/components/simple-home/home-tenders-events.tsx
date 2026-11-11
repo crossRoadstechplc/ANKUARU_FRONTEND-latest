@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, CalendarDays, Clock3, FileText } from "lucide-react";
+import { ArrowRight, Clock3 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -17,10 +17,10 @@ import {
   CarouselPrevious,
 } from "@/shared/components/ui/carousel";
 import { queryKeys } from "@/shared/api/query-keys";
+import { ContentFeedSkeleton } from "@/features/marketplace/components/skeletons/content-feed-skeleton";
 
 function ContentCard({ item, kind }: { item: NewsItem; kind: "tender" | "event" }) {
   const isTender = kind === "tender";
-  const Icon = isTender ? FileText : CalendarDays;
 
   const card = (
     <>
@@ -34,10 +34,6 @@ function ContentCard({ item, kind }: { item: NewsItem; kind: "tender" | "event" 
           />
         )}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 to-transparent" />
-        <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/95 px-3 py-1 text-xs font-bold text-t-ink shadow-sm">
-          <Icon className="h-3.5 w-3.5 text-t-primary" aria-hidden />
-          {isTender ? "Tender" : "Event"}
-        </span>
       </div>
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
         <h3 className="line-clamp-2 font-display text-lg font-bold leading-snug text-t-ink">
@@ -87,11 +83,7 @@ function FeedContents({
   const heading = kind === "tender" ? "Tenders" : "Events";
 
   if (isPending) {
-    return (
-      <p role="status" className="text-sm text-t-muted">
-        Loading {label}…
-      </p>
-    );
+    return <ContentFeedSkeleton label={`Loading ${label}…`} carousel />;
   }
   if (error) {
     return (
@@ -148,10 +140,6 @@ export function HomeTendersEvents() {
               id="home-tenders"
               className="font-display text-2xl font-bold text-t-ink sm:text-4xl"
             >
-              <FileText
-                className="mr-2 inline-block h-6 w-6 text-t-primary sm:h-8 sm:w-8"
-                aria-hidden
-              />
               Tenders
             </h2>
             <p className="mt-1 text-sm text-t-muted">
@@ -177,10 +165,6 @@ export function HomeTendersEvents() {
         <div className="mb-6 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
           <div>
             <h2 id="home-events" className="font-display text-2xl font-bold text-t-ink sm:text-4xl">
-              <CalendarDays
-                className="mr-2 inline-block h-6 w-6 text-t-primary sm:h-8 sm:w-8"
-                aria-hidden
-              />
               Events
             </h2>
             <p className="mt-1 text-sm text-t-muted">

@@ -17,7 +17,6 @@ import {
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
-import { CategoryGlyph } from "@/features/marketplace/components/category-icon";
 
 const STATUS_STYLE: Record<MarketPost["status"], string> = {
   Active: "bg-t-success/10 text-t-success",
@@ -80,14 +79,7 @@ export function ListingRowCard({
                 ended && "grayscale-[60%]",
               )}
             />
-          ) : (
-            <div
-              className="absolute inset-0 grid place-items-center text-5xl opacity-80"
-              aria-hidden
-            >
-              <CategoryGlyph id={post.categoryId} tinted />
-            </div>
-          )}
+          ) : null}
           {!own && photo && (
             <span className="absolute bottom-2 left-2 rounded bg-black/50 px-1.5 py-0.5 text-[10px] text-white/90">
               {t("card.examplePhoto")}
@@ -107,7 +99,7 @@ export function ListingRowCard({
                 {t(`status.${post.status}`)}
               </span>
               <span className="rounded-full bg-t-soft px-2.5 py-0.5 font-semibold text-t-primary">
-                <CategoryGlyph id={post.categoryId} /> {categoryLabel(post.categoryId)}
+                {categoryLabel(post.categoryId)}
               </span>
             </div>
             <h3 className="mt-2 line-clamp-1 pr-20 font-display text-lg font-bold text-t-ink sm:text-xl">

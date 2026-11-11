@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
-import { Eye, EyeOff, LoaderCircle, Send, Star } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle, Send, Star, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import {
@@ -158,7 +158,8 @@ function PostsPage({ kind }: { kind: PostKind }) {
   });
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.content.posts(kind) });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.content.news });
+    await queryClient.invalidateQueries({ queryKey: kind === "Tender" ? queryKeys.content.tenders : kind === "Event" ? queryKeys.content.events : queryKeys.content.news });
+    await queryClient.invalidateQueries({ queryKey: queryKeys.me.contentSubmissions });
   };
   const createPost = useMutation({
     mutationFn: createAdminPost,
@@ -173,11 +174,11 @@ function PostsPage({ kind }: { kind: PostKind }) {
     },
   });
   const setPostStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: AdminNewsPost["status"] }) =>
+    mutationFn: ({ id, status }: { id: string; status: Exclude<AdminNewsPost["status"], "Pending Review"> }) =>
       updateAdminPostStatus(id, status),
     onSuccess: async (_, { status: next }) => {
       await refresh();
-      setNotice(next === "Published" ? "Post published." : "Post moved to drafts.");
+      setNotice(next === "Published" ? "Post published." : next === "Rejected" ? "Submission rejected." : "Post moved to drafts.");
     },
   });
 
@@ -254,6 +255,10 @@ function PostsPage({ kind }: { kind: PostKind }) {
       header: "Category",
       cell: (info) => <Chip>{info.getValue<string>()}</Chip>,
     }),
+    ...(kind !== "News" ? [postColumn.accessor("submitter_name", {
+      header: "Submitted by",
+      cell: ({ row: { original: post } }) => post.submitter_name ?? (post.submitted_by ? "Client" : "Staff"),
+    })] : []),
     postColumn.accessor("featured", {
       header: "Featured",
       cell: (info) =>
@@ -296,11 +301,17 @@ function PostsPage({ kind }: { kind: PostKind }) {
             items={[
               { label: "Preview", icon: Eye, onSelect: () => setPreviewing(post) },
               {
-                label: post.status === "Published" ? "Unpublish" : "Publish",
+                label: post.status === "Published" ? "Unpublish" : post.submitted_by ? "Approve and publish" : "Publish",
                 icon: post.status === "Published" ? EyeOff : Send,
                 disabled: setPostStatus.isPending,
                 onSelect: () => toggle(post),
               },
+              ...(post.submitted_by && post.status !== "Rejected" && post.status !== "Published" ? [{
+                label: "Reject submission",
+                icon: X,
+                disabled: setPostStatus.isPending,
+                onSelect: () => setPostStatus.mutate({ id: post.id, status: "Rejected" }),
+              }] : []),
             ]}
           />
         </RowActions>
@@ -488,6 +499,19 @@ function PostsPage({ kind }: { kind: PostKind }) {
           text: (post) => `${post.title} ${post.title_am ?? ""} ${post.category} ${post.source}`,
         }}
         filters={
+          <>
+          <select
+            aria-label="Status"
+            value={status}
+            onChange={(event) => setStatus(event.target.value as typeof status)}
+            className={toolbarSelectClass}
+          >
+            <option value="all">All statuses</option>
+            {kind !== "News" && <option value="Pending Review">Pending Review</option>}
+            <option value="Draft">Draft</option>
+            <option value="Published">Published</option>
+            {kind !== "News" && <option value="Rejected">Rejected</option>}
+          </select>
           <select
             aria-label="Category"
             value={category}
@@ -499,6 +523,7 @@ function PostsPage({ kind }: { kind: PostKind }) {
               <option key={item}>{item}</option>
             ))}
           </select>
+          </>
         }
         tabs={undefined}
         selectable
@@ -567,6 +592,18 @@ function PostsPage({ kind }: { kind: PostKind }) {
                 {previewing.source} ·{" "}
                 {displayDate(previewing.published_at ?? previewing.created_at)}
               </p>
+              {previewing.submitted_by && previewing.status !== "Published" && (
+                <div className="flex justify-end gap-2">
+                  <button type="button" disabled={setPostStatus.isPending || previewing.status === "Rejected"} className={btnGhost}
+                    onClick={() => setPostStatus.mutate({ id: previewing.id, status: "Rejected" }, { onSuccess: () => setPreviewing(null) })}>
+                    Reject submission
+                  </button>
+                  <button type="button" disabled={setPostStatus.isPending} className={btnPrimary}
+                    onClick={() => setPostStatus.mutate({ id: previewing.id, status: "Published" }, { onSuccess: () => setPreviewing(null) })}>
+                    Approve and publish
+                  </button>
+                </div>
+              )}
             </>
           )}
         </DialogContent>
