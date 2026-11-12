@@ -10,7 +10,7 @@ import {
   regionLabel,
 } from "@/features/marketplace/lib/commodity-labels";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
-import { CATEGORY_PHOTO } from "@/features/marketplace/lib/category-emoji";
+import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
@@ -45,9 +45,9 @@ export function ListingPhotoCard({
       : formatQuantity(post);
 
   const own = post.imageUrl && !failed.includes(post.imageUrl) ? post.imageUrl : undefined;
-  const fallback = CATEGORY_PHOTO[post.categoryId];
+  const fallback = listingFallback(post.categoryId);
   const photo = own ?? (fallback && !failed.includes(fallback) ? fallback : undefined);
-  const isExample = !own && Boolean(photo);
+  const isExample = !own && Boolean(photo) && photo !== FALLBACK_IMAGE.listing;
   const compact = size === "compact";
   const ended = post.status === "Expired" || post.status === "Closed";
 

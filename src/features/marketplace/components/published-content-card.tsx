@@ -1,0 +1,207 @@
+import { Link } from "@tanstack/react-router";
+import {
+  ArrowRight,
+  Building2,
+  CalendarClock,
+  Clock,
+  MapPin,
+  Package,
+  type LucideIcon,
+} from "lucide-react";
+
+import { formatNewsDate, type NewsItem } from "@/features/marketplace/data/news";
+import {
+  dateTile,
+  eventStatus,
+  formatContentDate,
+  formatEventWhen,
+  tenderStatus,
+  type ContentStatus,
+} from "@/features/marketplace/lib/content-details";
+import { contentFallback } from "@/features/marketplace/lib/fallback-images";
+import { FallbackImage } from "@/shared/components/ui/fallback-image";
+import { cn } from "@/shared/lib/utils";
+
+const statusTone: Record<ContentStatus["tone"], string> = {
+  open: "bg-emerald-500/10 text-emerald-700",
+  soon: "bg-amber-500/15 text-amber-800",
+  closed: "bg-t-bg text-t-muted",
+};
+
+const statusDot: Record<ContentStatus["tone"], string> = {
+  open: "bg-emerald-500",
+  soon: "bg-amber-500",
+  closed: "bg-t-muted/60",
+};
+
+/** Coloured "Open · 12 days left" / "Closed" pill, shared with the detail page. */
+export function StatusPill({ status, className }: { status: ContentStatus; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold",
+        statusTone[status.tone],
+        className,
+      )}
+    >
+      <span className={cn("size-1.5 rounded-full", statusDot[status.tone])} aria-hidden />
+      {status.label}
+    </span>
+  );
+}
+
+/** "Tue, 3 Mar · 9:00 AM – 5:00 PM" for one-day events; the full range otherwise. */
+function eventTime(startsAt?: string | null, endsAt?: string | null): string {
+  if (!startsAt) return "";
+  const start = new Date(startsAt);
+  const end = endsAt ? new Date(endsAt) : null;
+  if (Number.isNaN(start.getTime())) return "";
+  const day = new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short" });
+  const time = new Intl.DateTimeFormat("en", { timeStyle: "short" });
+  if (!end || start.toDateString() === end.toDateString()) {
+    return `${day.format(start)} · ${time.format(start)}${end ? ` – ${time.format(end)}` : ""}`;
+  }
+  return formatEventWhen(startsAt, endsAt);
+}
+
+export function PublishedContentCard({
+  item,
+  kind,
+  headingLevel: Heading = "h2",
+}: {
+  item: NewsItem;
+  kind: "tender" | "event";
+  headingLevel?: "h2" | "h3";
+}) {
+  const isTender = kind === "tender";
+  const status = isTender ? tenderStatus(item.deadlineAt) : eventStatus(item.startsAt, item.endsAt);
+  const closed = status?.tone === "closed";
+  const tile = isTender ? null : dateTile(item.startsAt);
+  const destination = isTender
+    ? { to: "/tenders/$tenderId" as const, params: { tenderId: item.id } }
+    : { to: "/events/$eventId" as const, params: { eventId: item.id } };
+
+  const facts: { icon: LucideIcon; label: string; value: string }[] = (
+    isTender
+      ? [
+          {
+            icon: CalendarClock,
+            label: "Deadline",
+            value: item.deadlineAt ? `Deadline ${formatContentDate(item.deadlineAt)}` : "",
+          },
+          { icon: MapPin, label: "Location", value: item.location ?? "" },
+          { icon: Package, label: "Quantity", value: item.quantity ?? "" },
+        ]
+      : [
+          { icon: Clock, label: "When", value: eventTime(item.startsAt, item.endsAt) },
+          { icon: MapPin, label: "Where", value: item.location ?? "" },
+        ]
+  ).filter((fact) => fact.value);
+
+  return (
+    <Link
+      {...destination}
+      className={cn(
+        "group @container flex h-full flex-col rounded-2xl border border-t-border/70 bg-t-surface p-4 transition-[border-color,box-shadow] duration-200 hover:border-t-primary/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary sm:p-5",
+        closed && "bg-t-surface/70",
+      )}
+    >
+      <div className="flex flex-1 items-start gap-4 @lg:gap-5">
+        {/* Events lead with when; tenders with the image or sector icon. */}
+        {tile ? (
+          <div
+            className={cn(
+              "flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-t-border bg-t-surface text-center @lg:w-20",
+              closed && "opacity-60",
+            )}
+            aria-hidden
+          >
+            <span className="w-full bg-t-primary py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+              {tile.month}
+            </span>
+            <span className="pt-1 font-display text-2xl font-bold leading-none text-t-ink @lg:text-3xl">
+              {tile.day}
+            </span>
+            <span className="pb-1.5 pt-0.5 text-[11px] font-medium text-t-muted">
+              {tile.weekday}
+            </span>
+          </div>
+        ) : (
+          <div
+            className={cn(
+              "flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-t-soft/60 text-t-primary @lg:size-20",
+              closed && "opacity-60 grayscale",
+            )}
+          >
+            <FallbackImage
+              src={item.imageUrl}
+              fallback={contentFallback(kind)}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full object-cover"
+            />
+          </div>
+        )}
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
+            {status && <StatusPill status={status} />}
+            <span className="text-t-muted">{item.category}</span>
+            {item.featured && (
+              <span className="rounded-full bg-t-soft/70 px-2 py-0.5 text-t-primary">Featured</span>
+            )}
+          </div>
+
+          <Heading
+            className={cn(
+              "mt-2 line-clamp-2 break-words font-display text-base font-semibold leading-snug tracking-tight transition-colors group-hover:text-t-primary @lg:text-lg",
+              closed ? "text-t-ink/70" : "text-t-ink",
+            )}
+            title={item.title}
+          >
+            {item.title}
+          </Heading>
+
+          <p className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-t-muted">
+            <Building2 className="size-3.5 shrink-0" aria-hidden />
+            <span className="sr-only">{isTender ? "Issued by" : "Organized by"}</span>
+            <span className="truncate" title={item.source}>
+              {item.source}
+            </span>
+          </p>
+
+          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-t-muted">{item.summary}</p>
+
+          {facts.length > 0 && (
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {facts.map(({ icon: Icon, label, value }) => (
+                <li
+                  key={label}
+                  className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg bg-t-soft/50 px-2.5 py-1 text-xs font-medium text-t-ink"
+                >
+                  <Icon className="size-3.5 shrink-0 text-t-primary" aria-hidden />
+                  <span className="sr-only">{label}: </span>
+                  <span className="truncate">{value}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-4 border-t border-t-border/50 pt-3">
+        <span className="text-xs text-t-muted">
+          Posted <time dateTime={item.publishedAt}>{formatNewsDate(item.publishedAt)}</time>
+        </span>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-t-primary/10 px-3.5 py-1.5 text-xs font-semibold text-t-primary transition-colors group-hover:bg-t-primary group-hover:text-white @lg:text-sm">
+          View {kind}
+          <ArrowRight
+            className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5"
+            aria-hidden
+          />
+        </span>
+      </div>
+    </Link>
+  );
+}

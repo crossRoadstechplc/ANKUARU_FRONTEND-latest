@@ -2,7 +2,18 @@ import { authorizedFetch } from "@/features/auth/api/auth.api";
 import type { NewsItem } from "@/features/marketplace/data/news";
 import { API_BASE_URL, apiError } from "@/shared/api/client";
 
-export type AdminNewsPost = {
+/** Structured tender/event details (all nullable; unused by news). */
+export type ContentDetails = {
+  location: string | null;
+  quantity: string | null;
+  deadline_at: string | null;
+  starts_at: string | null;
+  ends_at: string | null;
+  contact: string | null;
+  link_url: string | null;
+};
+
+export type AdminNewsPost = ContentDetails & {
   id: string;
   title: string;
   title_am: string | null;
@@ -30,7 +41,7 @@ export type ExchangeRate = {
   created_at: string;
 };
 
-export type CreateNewsPostInput = {
+export type CreateNewsPostInput = Partial<ContentDetails> & {
   title: string;
   title_am: string | null;
   summary: string;
@@ -134,7 +145,10 @@ export const createAdminPost = (input: CreateNewsPostInput) =>
     body: JSON.stringify(input),
   });
 
-export const updateAdminPostStatus = (id: string, status: Exclude<AdminNewsPost["status"], "Pending Review">) =>
+export const updateAdminPostStatus = (
+  id: string,
+  status: Exclude<AdminNewsPost["status"], "Pending Review">,
+) =>
   adminRequest<AdminNewsPost>(`/api/content/admin/posts/${encodeURIComponent(id)}/status`, {
     method: "PATCH",
     body: JSON.stringify({ status }),

@@ -38,10 +38,10 @@ export function PricePanel({
   const { showPrices } = useShowPrices();
   return (
     <aside className="rounded-2xl border border-t-border bg-t-surface p-5 shadow-sm sm:p-6">
-      <h2 className="font-display text-lg font-bold text-t-ink">Price & quantity</h2>
+      <h2 className="font-display text-base font-bold text-t-ink">Price & quantity</h2>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-2 border-b border-t-border pb-5">
         <div>
-          <p className="text-2xl font-extrabold tracking-tight text-t-ink sm:text-3xl">
+          <p className="text-xl font-extrabold tracking-tight text-t-ink sm:text-2xl">
             {maskPrice(
               formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
               showPrices,

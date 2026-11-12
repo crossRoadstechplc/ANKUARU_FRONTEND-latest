@@ -21,6 +21,16 @@ export type NewsItem = {
   imageUrl?: string;
   featured?: boolean;
   href?: string;
+  /** Tender region / delivery location, or event venue. */
+  location?: string | null;
+  /** Tender volume, e.g. "500 MT". */
+  quantity?: string | null;
+  deadlineAt?: string | null;
+  startsAt?: string | null;
+  endsAt?: string | null;
+  /** How to apply or register. */
+  contact?: string | null;
+  linkUrl?: string | null;
 };
 
 /** Trading guides featured on the homepage. */

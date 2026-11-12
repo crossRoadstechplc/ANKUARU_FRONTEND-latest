@@ -8,6 +8,8 @@ import {
   processLabel,
 } from "@/features/marketplace/lib/commodity-labels";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
+import { listingFallback } from "@/features/marketplace/lib/fallback-images";
+import { FallbackImage } from "@/shared/components/ui/fallback-image";
 
 /** Photos, save and share actions, and the listing's headline. */
 export function OfferGallery({ post, title }: { post: MarketPost; title: string }) {
@@ -35,17 +37,12 @@ export function OfferGallery({ post, title }: { post: MarketPost; title: string 
   return (
     <section>
       <div className="relative h-72 overflow-hidden rounded-2xl bg-t-bg shadow-sm sm:h-96 lg:h-[27rem]">
-        {selectedImage ? (
-          <img
-            src={selectedImage}
-            alt={title}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        ) : (
-          <div className="grid h-full place-items-center bg-gradient-to-br from-t-soft via-t-bg to-t-surface text-sm font-medium text-t-primary">
-            Photos coming soon
-          </div>
-        )}
+        <FallbackImage
+          src={selectedImage || null}
+          fallback={listingFallback(post.categoryId)}
+          alt={title}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">
           <div className="flex gap-2">
             <span className="rounded-full bg-blue-100 px-3 py-1.5 text-xs font-bold text-blue-900">

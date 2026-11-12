@@ -39,7 +39,7 @@ export function MobileActionBar({
           onClick={onContact}
           onPointerEnter={() => void onContactIntent()}
           onFocus={() => void onContactIntent()}
-          className="ank-btn inline-flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-xl bg-t-cta text-sm font-bold text-white shadow-[0_10px_24px_-12px_oklch(0.68_0.18_45_/_0.9)]"
+          className="ank-btn inline-flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-xl bg-t-primary text-sm font-bold text-white"
         >
           <MessageCircle className="h-4 w-4" />
           {primaryLabel}

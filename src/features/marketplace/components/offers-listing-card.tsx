@@ -1,11 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, ChevronRight, Clock, Eye, Heart, MapPin, Truck } from "lucide-react";
-import { useState } from "react";
 
 import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import { isSampleRecordId } from "@/shared/lib/demo-mode";
 import {
-  categoryLabel,
   formatMoney,
   formatPostedAgo,
   isNewListing,
@@ -13,6 +11,8 @@ import {
 import { listingSummary } from "@/features/marketplace/lib/listing-summary";
 import { cn } from "@/shared/lib/utils";
 import type { CategoryId, MarketPost } from "@/features/marketplace/types/commodity";
+import { listingFallback } from "@/features/marketplace/lib/fallback-images";
+import { FallbackImage } from "@/shared/components/ui/fallback-image";
 
 export function OffersListingCard({
   post,
@@ -33,8 +33,6 @@ export function OffersListingCard({
   /** Picking the listing for side-by-side comparison. */
   compare?: { selected: boolean; disabled: boolean; onToggle: () => void };
 }) {
-  const [failedImage, setFailedImage] = useState<string>();
-  const image = post.imageUrl;
   const hasPrice = post.priceAmount != null && !Number.isNaN(post.priceAmount);
   const priceAmount = hasPrice
     ? maskPrice(formatMoney(post.priceAmount!, post.priceCurrency), showPrices)
@@ -64,24 +62,14 @@ export function OffersListingCard({
             listView && "sm:aspect-auto sm:w-56",
           )}
         >
-          {image && failedImage !== image ? (
-            <img
-              src={image}
-              alt={post.productName}
-              loading="lazy"
-              decoding="async"
-              ref={(element) => {
-                if (element?.complete && element.naturalWidth === 0) setFailedImage(image);
-              }}
-              onError={() => setFailedImage(image)}
-              className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-            />
-          ) : (
-            <div className="flex h-full min-h-28 flex-col items-center justify-center gap-2 bg-gradient-to-br from-t-primary/10 via-t-primary/5 to-t-cta/15 text-t-primary">
-              <span className="text-xs font-semibold">{categoryLabel(post.categoryId)}</span>
-              <span className="sr-only">Product photo unavailable</span>
-            </div>
-          )}
+          <FallbackImage
+            src={post.imageUrl}
+            fallback={listingFallback(post.categoryId)}
+            alt={post.productName}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+          />
           <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
             <span
               className={cn(

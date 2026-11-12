@@ -2,52 +2,35 @@ import { getRouteApi, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
-  CalendarDays,
-  ChevronRight,
-  Clock3,
-  ExternalLink,
+  Bookmark,
+  BookmarkCheck,
+  Check,
+  Facebook,
   Link2,
-  Newspaper,
-  Store,
-  Tag,
+  MessageCircle,
+  Send,
+  Share2,
 } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { recordNewsEvent } from "@/features/admin/api/content.api";
-
 import { useSession } from "@/features/auth/hooks/use-session";
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
-import { formatNewsDate, type NewsCategory, type NewsItem } from "@/features/marketplace/data/news";
-import { formatPostedAgo } from "@/features/marketplace/lib/commodity-labels";
+import { formatNewsDate, type NewsItem } from "@/features/marketplace/data/news";
+import { FALLBACK_IMAGE } from "@/features/marketplace/lib/fallback-images";
+import { FallbackImage } from "@/shared/components/ui/fallback-image";
+import { cn } from "@/shared/lib/utils";
 
 const route = getRouteApi("/news_/$newsId");
 
-const CATEGORY_EMOJI: Record<NewsCategory, string> = {
-  Market: "📈",
-  Origins: "🌱",
-  Platform: "🧭",
-  Export: "🚢",
-  Policy: "📜",
-};
+const AMHARIC = /[ሀ-፿]/;
 
 function readingMinutes(item: NewsItem) {
   const words = `${item.summary} ${item.body ?? ""}`.trim().split(/\s+/).length;
   return Math.max(1, Math.round(words / 200));
 }
 
-function fullDate(iso: string) {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime())
-    ? iso
-    : date.toLocaleDateString("en-US", {
-        weekday: "long",
-        year: "numeric",
-        month: "long",
-        day: "numeric",
-      });
-}
-
-/** One story with everything known about it, ways to share it, and what to read next. */
+/** One story: headline, byline, picture, lead and body, with story details and sharing beside it. */
 export function NewsDetailPage() {
   const { item, all } = route.useLoaderData();
   useReadTracking(item.id);
@@ -62,98 +45,140 @@ export function NewsDetailPage() {
     ...others.filter((story) => story.category !== item.category),
   ].slice(0, 3);
   const minutes = readingMinutes(item);
-  const paragraphs = (item.body ?? "").split(/\n\s*\n/).filter((p) => p.trim());
+  const publisher = item.source || "ANKUARU";
+
+  // Amharic headline first, with the English one under it when both exist.
+  const amharic = item.titleAm?.trim() || (AMHARIC.test(item.title) ? item.title : "");
+  const english = item.title !== amharic ? item.title : "";
+  const headline = amharic || item.title;
+  const inAmharic = Boolean(amharic) && AMHARIC.test(`${item.summary} ${item.body ?? ""}`);
+  const lang = inAmharic ? "am" : undefined;
+
+  // Drop a first paragraph that only repeats the headline or the lead.
+  const paragraphs = (item.body ?? "")
+    .split(/\n\s*\n/)
+    .map((paragraph) => paragraph.trim())
+    .filter(Boolean)
+    .filter(
+      (paragraph, i) =>
+        i > 0 || (paragraph !== item.title && paragraph !== headline && paragraph !== item.summary),
+    );
+  const original = item.href && item.href !== "/news" ? item.href : undefined;
 
   return (
     <MarketplaceShell width="narrow">
-      <main id="main-content" className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-5 sm:pt-8">
-        <nav
-          aria-label="Breadcrumb"
-          className="flex flex-wrap items-center gap-1 text-sm text-t-muted"
-        >
-          <Link to="/" className="hover:text-t-primary">
-            Home
-          </Link>
-          <ChevronRight className="h-4 w-4" aria-hidden />
-          <Link to="/news" className="hover:text-t-primary">
-            News
-          </Link>
-          <ChevronRight className="h-4 w-4" aria-hidden />
-          <Link to="/news" search={{ category: item.category }} className="hover:text-t-primary">
-            {item.category}
-          </Link>
+      <main
+        id="main-content"
+        className="mx-auto w-full max-w-[1180px] px-4 pb-20 pt-6 sm:px-6 sm:pt-7"
+      >
+        <nav aria-label="Breadcrumb" className="text-sm text-t-muted">
+          <ol className="flex flex-wrap items-center gap-2">
+            <li>
+              <Link to="/" className="hover:text-t-primary">
+                Home
+              </Link>
+            </li>
+            <li aria-hidden>/</li>
+            <li>
+              <Link to="/news" className="hover:text-t-primary">
+                News
+              </Link>
+            </li>
+            <li aria-hidden>/</li>
+            <li>
+              <Link
+                to="/news"
+                search={{ category: item.category }}
+                aria-current="page"
+                className="text-t-ink/80 hover:text-t-primary"
+              >
+                {item.category}
+              </Link>
+            </li>
+          </ol>
         </nav>
 
-        <header className="mt-6">
-          <div className="flex flex-wrap items-center gap-2 text-sm">
-            <span className="rounded-full bg-t-cta px-3 py-1 text-xs font-bold uppercase tracking-wide text-white">
-              {CATEGORY_EMOJI[item.category]} {item.category}
-            </span>
-            <span className="inline-flex items-center gap-1 text-t-muted">
-              <CalendarDays className="h-4 w-4" aria-hidden />
-              <time dateTime={item.publishedAt}>{formatNewsDate(item.publishedAt)}</time>
-            </span>
-            <span className="text-t-muted">·</span>
-            <span className="inline-flex items-center gap-1 text-t-muted">
-              <Clock3 className="h-4 w-4" aria-hidden />
-              {minutes} min read
-            </span>
-          </div>
-          {item.titleAm && (
-            <p lang="am" className="mt-4 text-lg font-bold leading-snug text-t-ink sm:text-xl">
-              {item.titleAm}
+        <header className="mt-6 border-b border-t-border pb-5">
+          <Link
+            to="/news"
+            search={{ category: item.category }}
+            className="text-sm font-bold uppercase tracking-wider text-t-primary hover:underline"
+          >
+            {item.category}
+          </Link>
+          <h1
+            lang={amharic ? "am" : undefined}
+            className="mt-3 max-w-[52rem] font-display text-2xl font-bold leading-snug text-t-ink sm:text-3xl lg:text-[2.25rem] lg:leading-tight"
+          >
+            {headline}
+          </h1>
+          {amharic && english && (
+            <p className="mt-2 max-w-[52rem] text-lg font-semibold text-t-ink/70 sm:text-xl">
+              {english}
             </p>
           )}
-          <h1 className="mt-2 font-display text-2xl font-bold leading-snug text-t-ink sm:text-3xl">
-            {item.title}
-          </h1>
           {(item.period || item.periodAm) && (
-            <p className="mt-3 text-t-muted">
+            <p className="mt-2 text-t-muted">
               {item.period}
               {item.period && item.periodAm && " · "}
               {item.periodAm && <span lang="am">{item.periodAm}</span>}
             </p>
           )}
-        </header>
 
-        <div className="mt-8 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <article aria-label="Story">
-            <div className="mb-8 overflow-hidden rounded-3xl shadow-[var(--ank-elev)]">
-              {item.imageUrl ? (
-                <img
-                  src={item.imageUrl}
-                  alt=""
-                  className="h-60 w-full object-cover sm:h-72 lg:h-80"
-                />
-              ) : (
-                <div
-                  className="grid h-48 place-items-center bg-gradient-to-br from-t-soft to-t-bg text-7xl sm:h-64"
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-t-ink">
+              <span className="inline-flex items-center gap-3">
+                <span
+                  className="grid size-9 place-items-center rounded-full bg-t-primary/10 font-display font-bold text-t-primary"
                   aria-hidden
                 >
-                  {CATEGORY_EMOJI[item.category]}
-                </div>
-              )}
+                  {publisher.charAt(0).toUpperCase()}
+                </span>
+                <span className="font-medium">{publisher}</span>
+              </span>
+              <span className="hidden h-5 w-px bg-t-border sm:block" aria-hidden />
+              <time dateTime={item.publishedAt}>{formatNewsDate(item.publishedAt)}</time>
+              <span className="hidden h-5 w-px bg-t-border sm:block" aria-hidden />
+              <span>{minutes} min read</span>
             </div>
-            <div className="rounded-3xl border-l-4 border-t-cta bg-t-soft/60 px-6 py-5">
-              <p className="text-xs font-bold uppercase tracking-wide text-t-primary">In short</p>
-              <p className="mt-2 text-lg leading-8 text-t-ink">{item.summary}</p>
+            <div className="flex items-center gap-1 text-sm">
+              <SaveButton postId={item.id} />
+              <span className="h-5 w-px bg-t-border" aria-hidden />
+              <QuickShare title={headline} summary={item.summary} postId={item.id} />
             </div>
+          </div>
+        </header>
+
+        <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
+          <article aria-label="Story" className="min-w-0 max-w-[52rem]">
+            <StoryImage item={item} />
+
+            <p lang={lang} className="mt-6 text-lg font-semibold leading-8 text-t-ink">
+              {item.summary}
+            </p>
 
             {paragraphs.length > 0 ? (
-              <div className="mt-8 space-y-5 text-[17px] leading-8 text-t-ink/85">
-                {paragraphs.map((paragraph, i) => (
-                  <p key={i} className="whitespace-pre-wrap">
-                    {paragraph}
-                  </p>
-                ))}
-              </div>
+              <section className="mt-6 border-t border-t-border pt-6">
+                <h2 lang={lang} className="font-display text-lg font-bold text-t-ink">
+                  {inAmharic ? "ተጨማሪ ዝርዝሮች" : "Full story"}
+                </h2>
+                <div
+                  lang={lang}
+                  className="mt-3 space-y-5 text-base leading-8 text-t-ink/85 sm:text-[17px]"
+                >
+                  {paragraphs.map((paragraph, i) => (
+                    <p key={i} className="whitespace-pre-wrap break-words">
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+              </section>
             ) : (
-              item.href &&
-              item.href !== "/news" && (
-                <p className="mt-8 text-t-muted">
-                  The full story is published by {item.source || "the original source"}.{" "}
+              original && (
+                <p className="mt-6 border-t border-t-border pt-6 text-t-muted">
+                  The full story is published by {publisher}.{" "}
                   <a
-                    href={item.href}
+                    href={original}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-t-primary hover:underline"
@@ -176,59 +201,47 @@ export function NewsDetailPage() {
             )}
           </article>
 
-          <aside className="space-y-5 lg:sticky lg:top-20">
-            <SideCard title="Story details">
-              <dl className="space-y-3 text-sm">
-                <Detail icon={<Tag className="h-4 w-4" />} label="Topic">
+          <aside className="space-y-5 lg:sticky lg:top-24">
+            <section className="rounded-2xl border border-t-border bg-t-surface p-6 shadow-sm">
+              <h2 className="font-display text-lg font-bold text-t-ink">About this story</h2>
+              <dl className="mt-3 divide-y divide-t-border text-sm">
+                <Row label="Topic">
                   <Link
                     to="/news"
                     search={{ category: item.category }}
-                    className="font-semibold text-t-primary hover:underline"
+                    className="font-medium text-t-primary hover:underline"
                   >
                     {item.category}
                   </Link>
-                </Detail>
-                <Detail icon={<CalendarDays className="h-4 w-4" />} label="Published">
-                  {fullDate(item.publishedAt)}
-                  <span className="block text-xs text-t-muted">
-                    {formatPostedAgo(item.publishedAt)}
-                  </span>
-                </Detail>
+                </Row>
+                <Row label="Publisher">
+                  {original ? (
+                    <a
+                      href={original}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="hover:text-t-primary hover:underline"
+                    >
+                      {publisher}
+                    </a>
+                  ) : (
+                    publisher
+                  )}
+                </Row>
+                <Row label="Published">{formatNewsDate(item.publishedAt)}</Row>
                 {(item.period || item.periodAm) && (
-                  <Detail icon={<Clock3 className="h-4 w-4" />} label="Covers">
-                    {item.period}
-                    {item.periodAm && (
-                      <span lang="am" className="block text-xs text-t-muted">
-                        {item.periodAm}
-                      </span>
-                    )}
-                  </Detail>
+                  <Row label="Covers">{item.period || item.periodAm}</Row>
                 )}
-                {item.source && (
-                  <Detail icon={<Newspaper className="h-4 w-4" />} label="Source">
-                    {item.href && item.href !== "/news" ? (
-                      <a
-                        href={item.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-semibold text-t-primary hover:underline"
-                      >
-                        {item.source} <ExternalLink className="h-3.5 w-3.5" aria-hidden />
-                      </a>
-                    ) : (
-                      item.source
-                    )}
-                  </Detail>
-                )}
-                <Detail icon={<Clock3 className="h-4 w-4" />} label="Reading time">
-                  About {minutes} {minutes === 1 ? "minute" : "minutes"}
-                </Detail>
+                <Row label="Reading time">
+                  {minutes} {minutes === 1 ? "minute" : "minutes"}
+                </Row>
               </dl>
-            </SideCard>
 
-            <SideCard title="Share this story">
-              <ShareButtons title={item.title} postId={item.id} />
-            </SideCard>
+              <div className="mt-5 border-t border-t-border pt-5">
+                <h2 className="font-display text-lg font-bold text-t-ink">Share this story</h2>
+                <ShareButtons title={headline} postId={item.id} />
+              </div>
+            </section>
 
             <MarketCta />
           </aside>
@@ -266,37 +279,130 @@ export function NewsDetailPage() {
   );
 }
 
-function SideCard({ title, children }: { title: string; children: ReactNode }) {
+/** The story's photo, or a labelled illustration when it has none (or it fails to load). */
+function StoryImage({ item }: { item: NewsItem }) {
+  const [ownFailed, setOwnFailed] = useState(false);
+  const illustrative = !item.imageUrl || ownFailed;
   return (
-    <section className="rounded-3xl border border-t-border bg-t-surface p-5 shadow-[var(--ank-elev)]">
-      <h2 className="font-display text-lg font-bold text-t-ink">{title}</h2>
-      <div className="mt-4">{children}</div>
-    </section>
+    <figure>
+      <div className="aspect-[16/9] max-h-[22rem] w-full overflow-hidden rounded-2xl bg-t-soft/60 sm:aspect-[5/2]">
+        <img
+          key={illustrative ? "fallback" : item.imageUrl}
+          src={illustrative ? FALLBACK_IMAGE.news : item.imageUrl}
+          alt=""
+          onError={() => setOwnFailed(true)}
+          className="h-full w-full object-cover"
+        />
+      </div>
+      {illustrative && (
+        <figcaption className="mt-2 text-xs text-t-muted">
+          Illustrative image · {item.category} news
+        </figcaption>
+      )}
+    </figure>
   );
 }
 
-function Detail({
-  icon,
-  label,
-  children,
-}: {
-  icon: ReactNode;
-  label: string;
-  children: ReactNode;
-}) {
+function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="flex gap-3">
-      <span
-        className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-t-soft text-t-primary"
-        aria-hidden
-      >
-        {icon}
-      </span>
-      <div className="min-w-0">
-        <dt className="text-xs text-t-muted">{label}</dt>
-        <dd className="mt-0.5 text-t-ink">{children}</dd>
-      </div>
+    <div className="grid grid-cols-[110px_minmax(0,1fr)] gap-3 py-2.5">
+      <dt className="text-t-muted">{label}</dt>
+      <dd className="break-words text-t-ink">{children}</dd>
     </div>
+  );
+}
+
+const SAVED_KEY = "saved-news";
+
+function readSaved(): string[] {
+  try {
+    const value: unknown = JSON.parse(window.localStorage.getItem(SAVED_KEY) ?? "[]");
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+/** Bookmarks the story in this browser. */
+function SaveButton({ postId }: { postId: string }) {
+  const [saved, setSaved] = useState(false);
+  useEffect(() => setSaved(readSaved().includes(postId)), [postId]);
+  const toggle = () => {
+    const current = readSaved();
+    const next = current.includes(postId)
+      ? current.filter((id) => id !== postId)
+      : [postId, ...current].slice(0, 200);
+    try {
+      window.localStorage.setItem(SAVED_KEY, JSON.stringify(next));
+    } catch {
+      // Storage unavailable (private mode); the toggle still reflects this visit.
+    }
+    setSaved(next.includes(postId));
+  };
+  const Icon = saved ? BookmarkCheck : Bookmark;
+  return (
+    <button
+      type="button"
+      aria-pressed={saved}
+      onClick={toggle}
+      className={cn(
+        "inline-flex min-h-10 items-center gap-2 rounded-lg px-3 font-medium transition-colors hover:bg-t-soft/60",
+        saved ? "text-t-primary" : "text-t-ink",
+      )}
+    >
+      <Icon className={cn("h-5 w-5", saved && "fill-current")} aria-hidden />
+      {saved ? "Saved" : "Save"}
+    </button>
+  );
+}
+
+/** Opens the device share sheet, or copies the link where there is none. */
+function QuickShare({
+  title,
+  summary,
+  postId,
+}: {
+  title: string;
+  summary: string;
+  postId: string;
+}) {
+  const [copied, setCopied] = useState(false);
+  const share = async () => {
+    const url = window.location.href;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title, text: summary, url });
+      } else {
+        await navigator.clipboard.writeText(url);
+        setCopied(true);
+        window.setTimeout(() => setCopied(false), 1800);
+      }
+      if (isLiveStory(postId)) recordNewsEvent(postId, "share");
+    } catch {
+      // Share sheet dismissed or clipboard blocked.
+    }
+  };
+  return (
+    <button
+      type="button"
+      onClick={() => void share()}
+      className="inline-flex min-h-10 items-center gap-2 rounded-lg px-3 font-medium text-t-ink transition-colors hover:bg-t-soft/60"
+    >
+      {copied ? (
+        <Check className="h-5 w-5" aria-hidden />
+      ) : (
+        <Share2 className="h-5 w-5" aria-hidden />
+      )}
+      <span aria-live="polite">{copied ? "Link copied" : "Share"}</span>
+    </button>
+  );
+}
+
+function XLogo({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z" />
+    </svg>
   );
 }
 
@@ -338,23 +444,27 @@ function ShareButtons({ title, postId }: { title: string; postId: string }) {
     {
       label: "Telegram",
       href: `https://t.me/share/url?url=${link}&text=${text}`,
-      color: "bg-[#229ED9]",
+      icon: <Send className="h-5 w-5" aria-hidden />,
     },
-    { label: "WhatsApp", href: `https://wa.me/?text=${text}%20${link}`, color: "bg-[#25D366]" },
+    {
+      label: "WhatsApp",
+      href: `https://wa.me/?text=${text}%20${link}`,
+      icon: <MessageCircle className="h-5 w-5" aria-hidden />,
+    },
     {
       label: "Facebook",
       href: `https://www.facebook.com/sharer/sharer.php?u=${link}`,
-      color: "bg-[#1877F2]",
+      icon: <Facebook className="h-5 w-5" aria-hidden />,
     },
     {
       label: "X",
       href: `https://twitter.com/intent/tweet?text=${text}&url=${link}`,
-      color: "bg-black",
+      icon: <XLogo className="h-4 w-4" />,
     },
   ];
   return (
-    <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-2">
+    <div className="mt-4">
+      <div className="flex flex-wrap gap-3">
         {shares.map((share) => (
           <a
             key={share.label}
@@ -362,9 +472,11 @@ function ShareButtons({ title, postId }: { title: string; postId: string }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={countShare}
-            className={`${share.color} rounded-full px-3 py-2 text-center text-sm font-semibold text-white transition-opacity hover:opacity-90`}
+            aria-label={`Share on ${share.label}`}
+            title={share.label}
+            className="grid h-11 w-14 place-items-center rounded-lg border border-t-border text-t-ink transition-colors hover:border-t-primary hover:text-t-primary"
           >
-            {share.label}
+            {share.icon}
           </a>
         ))}
       </div>
@@ -377,10 +489,14 @@ function ShareButtons({ title, postId }: { title: string; postId: string }) {
             window.setTimeout(() => setCopied(false), 1800);
           });
         }}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-t-border px-3 py-2 text-sm font-semibold text-t-ink hover:border-t-primary"
+        className="mt-4 inline-flex items-center gap-2 text-sm text-t-muted transition-colors hover:text-t-primary"
       >
-        <Link2 className="h-4 w-4" aria-hidden />
-        {copied ? "Link copied" : "Copy link"}
+        {copied ? (
+          <Check className="h-4 w-4" aria-hidden />
+        ) : (
+          <Link2 className="h-4 w-4" aria-hidden />
+        )}
+        <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
       </button>
     </div>
   );
@@ -390,20 +506,17 @@ function ShareButtons({ title, postId }: { title: string; postId: string }) {
 function MarketCta() {
   const signedIn = useSession().status === "signed-in";
   return (
-    <section className="rounded-3xl bg-t-deep p-6 text-white">
-      <span className="grid h-10 w-10 place-items-center rounded-xl bg-white/15">
-        <Store className="h-5 w-5" aria-hidden />
-      </span>
-      <h2 className="mt-4 font-display text-xl font-bold">Ready to trade?</h2>
-      <p className="mt-2 text-sm leading-6 text-white/75">
-        Browse buy requests and sell offers for coffee, sesame, pulses and more.
+    <section className="rounded-2xl bg-t-soft/60 p-6">
+      <h2 className="font-display text-lg font-bold text-t-ink">Explore the marketplace</h2>
+      <p className="mt-2 text-sm leading-6 text-t-muted">
+        Discover coffee offers and connect with traders.
       </p>
       <Link
         to={signedIn ? "/explore/offers" : "/login"}
         search={signedIn ? {} : { next: "/explore/offers" }}
-        className="mt-5 inline-flex items-center gap-2 rounded-full bg-t-cta px-5 py-2.5 text-sm font-semibold text-white shadow"
+        className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-t-primary hover:underline"
       >
-        {signedIn ? "Browse the market" : "Sign in to the market"}
+        {signedIn ? "Browse marketplace" : "Sign in to the marketplace"}
         <ArrowRight className="h-4 w-4" aria-hidden />
       </Link>
     </section>
@@ -443,18 +556,14 @@ function RelatedStory({ item }: { item: NewsItem }) {
       className="group flex flex-col overflow-hidden rounded-3xl border border-t-border bg-t-surface transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--ank-elev-hover)]"
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-t-soft to-t-bg">
-        {item.imageUrl ? (
-          <img
-            src={item.imageUrl}
-            alt=""
-            loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-          />
-        ) : (
-          <div className="absolute inset-0 grid place-items-center text-5xl opacity-70" aria-hidden>
-            {CATEGORY_EMOJI[item.category]}
-          </div>
-        )}
+        <FallbackImage
+          src={item.imageUrl}
+          fallback={FALLBACK_IMAGE.news}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+        />
       </div>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-semibold uppercase tracking-wide text-t-primary">

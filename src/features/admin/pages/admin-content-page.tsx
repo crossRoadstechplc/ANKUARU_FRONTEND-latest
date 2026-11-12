@@ -29,6 +29,7 @@ import {
   StatusDot,
 } from "@/features/admin/components/tables/table-cells";
 import { bulkButtonClass } from "@/features/admin/components/tables/table-utils";
+import { contentDetailRows, localInputToIso } from "@/features/marketplace/lib/content-details";
 import { queryKeys } from "@/shared/api/query-keys";
 import {
   Dialog,
@@ -42,7 +43,10 @@ import { cn } from "@/shared/lib/utils";
 export type ContentTab = "posts" | "rates";
 export type PostKind = "News" | "Tender" | "Event";
 
-const KIND_COPY: Record<PostKind, { title: string; description: string; newLabel: string; aria: string; publicPage: string }> = {
+const KIND_COPY: Record<
+  PostKind,
+  { title: string; description: string; newLabel: string; aria: string; publicPage: string }
+> = {
   News: {
     title: "News posts",
     description: "Marketplace news. Published posts appear on the public news page.",
@@ -59,7 +63,8 @@ const KIND_COPY: Record<PostKind, { title: string; description: string; newLabel
   },
   Event: {
     title: "Events",
-    description: "Trade forums, expos and industry events. Published events appear on the public events page.",
+    description:
+      "Trade forums, expos and industry events. Published events appear on the public events page.",
     newLabel: "New event",
     aria: "Events",
     publicPage: "events page",
@@ -105,8 +110,17 @@ type PostValues = {
   source: string;
   image_url: string;
   featured: boolean;
+  location: string;
+  quantity: string;
+  deadline_at: string;
+  starts_at: string;
+  ends_at: string;
+  contact: string;
+  link_url: string;
 };
-type PostErrors = Partial<Record<"title" | "summary" | "body" | "source" | "image_url", string>>;
+type PostErrors = Partial<
+  Record<"title" | "summary" | "body" | "source" | "image_url" | "ends_at" | "link_url", string>
+>;
 
 const EMPTY_POST: PostValues = {
   title: "",
@@ -117,6 +131,13 @@ const EMPTY_POST: PostValues = {
   source: "ANKUARU",
   image_url: "",
   featured: false,
+  location: "",
+  quantity: "",
+  deadline_at: "",
+  starts_at: "",
+  ends_at: "",
+  contact: "",
+  link_url: "",
 };
 
 const nowLocal = () => new Date().toISOString().slice(0, 16);
@@ -133,7 +154,13 @@ function displayDate(value: string | null) {
 }
 
 /** Live news posts or exchange rates in a table; adding opens a dialog on the page. */
-export function AdminContentPage({ tab = "posts", kind = "News" }: { tab?: ContentTab; kind?: PostKind }) {
+export function AdminContentPage({
+  tab = "posts",
+  kind = "News",
+}: {
+  tab?: ContentTab;
+  kind?: PostKind;
+}) {
   return tab === "rates" ? <RatesPage /> : <PostsPage kind={kind} />;
 }
 
@@ -158,7 +185,14 @@ function PostsPage({ kind }: { kind: PostKind }) {
   });
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: queryKeys.content.posts(kind) });
-    await queryClient.invalidateQueries({ queryKey: kind === "Tender" ? queryKeys.content.tenders : kind === "Event" ? queryKeys.content.events : queryKeys.content.news });
+    await queryClient.invalidateQueries({
+      queryKey:
+        kind === "Tender"
+          ? queryKeys.content.tenders
+          : kind === "Event"
+            ? queryKeys.content.events
+            : queryKeys.content.news,
+    });
     await queryClient.invalidateQueries({ queryKey: queryKeys.me.contentSubmissions });
   };
   const createPost = useMutation({
@@ -174,11 +208,22 @@ function PostsPage({ kind }: { kind: PostKind }) {
     },
   });
   const setPostStatus = useMutation({
-    mutationFn: ({ id, status }: { id: string; status: Exclude<AdminNewsPost["status"], "Pending Review"> }) =>
-      updateAdminPostStatus(id, status),
+    mutationFn: ({
+      id,
+      status,
+    }: {
+      id: string;
+      status: Exclude<AdminNewsPost["status"], "Pending Review">;
+    }) => updateAdminPostStatus(id, status),
     onSuccess: async (_, { status: next }) => {
       await refresh();
-      setNotice(next === "Published" ? "Post published." : next === "Rejected" ? "Submission rejected." : "Post moved to drafts.");
+      setNotice(
+        next === "Published"
+          ? "Post published."
+          : next === "Rejected"
+            ? "Submission rejected."
+            : "Post moved to drafts.",
+      );
     },
   });
 
@@ -214,9 +259,22 @@ function PostsPage({ kind }: { kind: PostKind }) {
     if (values.source.trim().length < 2) problems.source = "Enter the source.";
     if (values.image_url.trim() && !/^https?:\/\//i.test(values.image_url.trim()))
       problems.image_url = "The image URL must start with http:// or https://.";
+    if (values.link_url.trim() && !/^https?:\/\//i.test(values.link_url.trim()))
+      problems.link_url = "The link must start with http:// or https://.";
+    if (values.starts_at && values.ends_at && values.ends_at < values.starts_at)
+      problems.ends_at = "The event must end after it starts.";
     setErrors(problems);
     if (Object.keys(problems).length) return;
+    const isTender = kind === "Tender";
+    const isEvent = kind === "Event";
     createPost.mutate({
+      location: kind === "News" ? null : values.location.trim() || null,
+      quantity: isTender ? values.quantity.trim() || null : null,
+      deadline_at: isTender ? localInputToIso(values.deadline_at) : null,
+      starts_at: isEvent ? localInputToIso(values.starts_at) : null,
+      ends_at: isEvent ? localInputToIso(values.ends_at) : null,
+      contact: kind === "News" ? null : values.contact.trim() || null,
+      link_url: kind === "News" ? null : values.link_url.trim() || null,
       title: values.title.trim(),
       title_am: values.title_am.trim() || null,
       summary: values.summary.trim(),
@@ -255,10 +313,15 @@ function PostsPage({ kind }: { kind: PostKind }) {
       header: "Category",
       cell: (info) => <Chip>{info.getValue<string>()}</Chip>,
     }),
-    ...(kind !== "News" ? [postColumn.accessor("submitter_name", {
-      header: "Submitted by",
-      cell: ({ row: { original: post } }) => post.submitter_name ?? (post.submitted_by ? "Client" : "Staff"),
-    })] : []),
+    ...(kind !== "News"
+      ? [
+          postColumn.accessor("submitter_name", {
+            header: "Submitted by",
+            cell: ({ row: { original: post } }) =>
+              post.submitter_name ?? (post.submitted_by ? "Client" : "Staff"),
+          }),
+        ]
+      : []),
     postColumn.accessor("featured", {
       header: "Featured",
       cell: (info) =>
@@ -301,17 +364,26 @@ function PostsPage({ kind }: { kind: PostKind }) {
             items={[
               { label: "Preview", icon: Eye, onSelect: () => setPreviewing(post) },
               {
-                label: post.status === "Published" ? "Unpublish" : post.submitted_by ? "Approve and publish" : "Publish",
+                label:
+                  post.status === "Published"
+                    ? "Unpublish"
+                    : post.submitted_by
+                      ? "Approve and publish"
+                      : "Publish",
                 icon: post.status === "Published" ? EyeOff : Send,
                 disabled: setPostStatus.isPending,
                 onSelect: () => toggle(post),
               },
-              ...(post.submitted_by && post.status !== "Rejected" && post.status !== "Published" ? [{
-                label: "Reject submission",
-                icon: X,
-                disabled: setPostStatus.isPending,
-                onSelect: () => setPostStatus.mutate({ id: post.id, status: "Rejected" }),
-              }] : []),
+              ...(post.submitted_by && post.status !== "Rejected" && post.status !== "Published"
+                ? [
+                    {
+                      label: "Reject submission",
+                      icon: X,
+                      disabled: setPostStatus.isPending,
+                      onSelect: () => setPostStatus.mutate({ id: post.id, status: "Rejected" }),
+                    },
+                  ]
+                : []),
             ]}
           />
         </RowActions>
@@ -381,7 +453,12 @@ function PostsPage({ kind }: { kind: PostKind }) {
               </select>
             )}
           </Field>
-          <Field label="Source" error={errors.source}>
+          <Field
+            label={
+              kind === "Tender" ? "Issuing organization" : kind === "Event" ? "Organizer" : "Source"
+            }
+            error={errors.source}
+          >
             {(id, hint) => (
               <input
                 id={id}
@@ -411,7 +488,17 @@ function PostsPage({ kind }: { kind: PostKind }) {
               />
             )}
           </Field>
-          <Field label="Article" error={errors.body} className="md:col-span-2">
+          <Field
+            label={
+              kind === "Tender"
+                ? "Requirements and scope"
+                : kind === "Event"
+                  ? "About the event"
+                  : "Article"
+            }
+            error={errors.body}
+            className="md:col-span-2"
+          >
             {(id, hint) => (
               <textarea
                 id={id}
@@ -424,6 +511,117 @@ function PostsPage({ kind }: { kind: PostKind }) {
               />
             )}
           </Field>
+          {kind !== "News" && (
+            <>
+              {kind === "Tender" ? (
+                <>
+                  <Field label="Submission deadline" hint="Optional">
+                    {(id, hint) => (
+                      <input
+                        id={id}
+                        aria-describedby={hint}
+                        type="datetime-local"
+                        value={values.deadline_at}
+                        onChange={(e) => set("deadline_at", e.target.value)}
+                        className={inputClass}
+                      />
+                    )}
+                  </Field>
+                  <Field label="Quantity" hint="Optional, e.g. 500 MT">
+                    {(id, hint) => (
+                      <input
+                        id={id}
+                        aria-describedby={hint}
+                        maxLength={120}
+                        value={values.quantity}
+                        onChange={(e) => set("quantity", e.target.value)}
+                        className={inputClass}
+                      />
+                    )}
+                  </Field>
+                </>
+              ) : (
+                <>
+                  <Field label="Starts" hint="Optional">
+                    {(id, hint) => (
+                      <input
+                        id={id}
+                        aria-describedby={hint}
+                        type="datetime-local"
+                        value={values.starts_at}
+                        onChange={(e) => set("starts_at", e.target.value)}
+                        className={inputClass}
+                      />
+                    )}
+                  </Field>
+                  <Field label="Ends" hint="Optional" error={errors.ends_at}>
+                    {(id, hint) => (
+                      <input
+                        id={id}
+                        aria-describedby={hint}
+                        type="datetime-local"
+                        min={values.starts_at || undefined}
+                        value={values.ends_at}
+                        onChange={(e) => set("ends_at", e.target.value)}
+                        className={inputClass}
+                      />
+                    )}
+                  </Field>
+                </>
+              )}
+              <Field
+                label={kind === "Tender" ? "Region / delivery location" : "Venue / location"}
+                hint="Optional"
+                className="md:col-span-2"
+              >
+                {(id, hint) => (
+                  <input
+                    id={id}
+                    aria-describedby={hint}
+                    maxLength={200}
+                    value={values.location}
+                    onChange={(e) => set("location", e.target.value)}
+                    className={inputClass}
+                  />
+                )}
+              </Field>
+              <Field
+                label={kind === "Tender" ? "How to apply" : "Registration details"}
+                hint="Optional"
+                className="md:col-span-2"
+              >
+                {(id, hint) => (
+                  <textarea
+                    id={id}
+                    aria-describedby={hint}
+                    rows={2}
+                    maxLength={500}
+                    value={values.contact}
+                    onChange={(e) => set("contact", e.target.value)}
+                    className={`${inputClass} h-auto py-2`}
+                  />
+                )}
+              </Field>
+              <Field
+                label={kind === "Tender" ? "Application link" : "Registration link"}
+                hint="Optional"
+                error={errors.link_url}
+                className="md:col-span-2"
+              >
+                {(id, hint) => (
+                  <input
+                    id={id}
+                    aria-describedby={hint}
+                    type="url"
+                    placeholder="https://"
+                    value={values.link_url}
+                    onChange={(e) => set("link_url", e.target.value)}
+                    className={inputClass}
+                  />
+                )}
+              </Field>
+            </>
+          )}
           <Field
             label="Image URL"
             error={errors.image_url}
@@ -500,29 +698,29 @@ function PostsPage({ kind }: { kind: PostKind }) {
         }}
         filters={
           <>
-          <select
-            aria-label="Status"
-            value={status}
-            onChange={(event) => setStatus(event.target.value as typeof status)}
-            className={toolbarSelectClass}
-          >
-            <option value="all">All statuses</option>
-            {kind !== "News" && <option value="Pending Review">Pending Review</option>}
-            <option value="Draft">Draft</option>
-            <option value="Published">Published</option>
-            {kind !== "News" && <option value="Rejected">Rejected</option>}
-          </select>
-          <select
-            aria-label="Category"
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className={toolbarSelectClass}
-          >
-            <option value="all">All categories</option>
-            {CATEGORIES.map((item) => (
-              <option key={item}>{item}</option>
-            ))}
-          </select>
+            <select
+              aria-label="Status"
+              value={status}
+              onChange={(event) => setStatus(event.target.value as typeof status)}
+              className={toolbarSelectClass}
+            >
+              <option value="all">All statuses</option>
+              {kind !== "News" && <option value="Pending Review">Pending Review</option>}
+              <option value="Draft">Draft</option>
+              <option value="Published">Published</option>
+              {kind !== "News" && <option value="Rejected">Rejected</option>}
+            </select>
+            <select
+              aria-label="Category"
+              value={category}
+              onChange={(e) => setCategory(e.target.value)}
+              className={toolbarSelectClass}
+            >
+              <option value="all">All categories</option>
+              {CATEGORIES.map((item) => (
+                <option key={item}>{item}</option>
+              ))}
+            </select>
           </>
         }
         tabs={undefined}
@@ -587,6 +785,7 @@ function PostsPage({ kind }: { kind: PostKind }) {
                   className="max-h-64 w-full rounded-xl object-cover"
                 />
               )}
+              {kind !== "News" && <PreviewDetails post={previewing} kind={kind} />}
               <p className="whitespace-pre-wrap text-sm leading-7 text-t-ink">{previewing.body}</p>
               <p className="text-xs text-t-muted">
                 {previewing.source} ·{" "}
@@ -594,12 +793,30 @@ function PostsPage({ kind }: { kind: PostKind }) {
               </p>
               {previewing.submitted_by && previewing.status !== "Published" && (
                 <div className="flex justify-end gap-2">
-                  <button type="button" disabled={setPostStatus.isPending || previewing.status === "Rejected"} className={btnGhost}
-                    onClick={() => setPostStatus.mutate({ id: previewing.id, status: "Rejected" }, { onSuccess: () => setPreviewing(null) })}>
+                  <button
+                    type="button"
+                    disabled={setPostStatus.isPending || previewing.status === "Rejected"}
+                    className={btnGhost}
+                    onClick={() =>
+                      setPostStatus.mutate(
+                        { id: previewing.id, status: "Rejected" },
+                        { onSuccess: () => setPreviewing(null) },
+                      )
+                    }
+                  >
                     Reject submission
                   </button>
-                  <button type="button" disabled={setPostStatus.isPending} className={btnPrimary}
-                    onClick={() => setPostStatus.mutate({ id: previewing.id, status: "Published" }, { onSuccess: () => setPreviewing(null) })}>
+                  <button
+                    type="button"
+                    disabled={setPostStatus.isPending}
+                    className={btnPrimary}
+                    onClick={() =>
+                      setPostStatus.mutate(
+                        { id: previewing.id, status: "Published" },
+                        { onSuccess: () => setPreviewing(null) },
+                      )
+                    }
+                  >
                     Approve and publish
                   </button>
                 </div>
@@ -609,6 +826,49 @@ function PostsPage({ kind }: { kind: PostKind }) {
         </DialogContent>
       </Dialog>
     </>
+  );
+}
+
+function PreviewDetails({ post, kind }: { post: AdminNewsPost; kind: "Tender" | "Event" }) {
+  const rows = contentDetailRows(
+    {
+      location: post.location,
+      quantity: post.quantity,
+      deadlineAt: post.deadline_at,
+      startsAt: post.starts_at,
+      endsAt: post.ends_at,
+      contact: post.contact,
+      linkUrl: post.link_url,
+    },
+    kind === "Tender" ? "tender" : "event",
+  );
+  if (!rows.length && !post.link_url) return null;
+  return (
+    <dl className="grid gap-3 rounded-xl border border-t-border bg-t-bg p-4 text-sm sm:grid-cols-2">
+      {rows.map((row) => (
+        <div key={row.label}>
+          <dt className="text-xs text-t-muted">{row.label}</dt>
+          <dd className="mt-0.5 whitespace-pre-wrap break-words text-t-ink">{row.value}</dd>
+        </div>
+      ))}
+      {post.link_url && (
+        <div className="sm:col-span-2">
+          <dt className="text-xs text-t-muted">
+            {kind === "Tender" ? "Application link" : "Registration link"}
+          </dt>
+          <dd className="mt-0.5 break-all">
+            <a
+              href={post.link_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-t-primary hover:underline"
+            >
+              {post.link_url}
+            </a>
+          </dd>
+        </div>
+      )}
+    </dl>
   );
 }
 

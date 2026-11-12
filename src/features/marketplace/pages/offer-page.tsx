@@ -10,8 +10,10 @@ export function OfferPage() {
 
   return (
     <MarketplaceShell width="narrow">
-      <main id="main-content" className="mx-auto max-w-6xl px-4 py-6 sm:px-5 sm:py-8">
-        <OfferDetail post={post} />
+      <main id="main-content" className="bg-t-surface">
+        <div className="mx-auto max-w-6xl px-6 py-5 sm:px-12 sm:py-6">
+          <OfferDetail post={post} />
+        </div>
       </main>
     </MarketplaceShell>
   );

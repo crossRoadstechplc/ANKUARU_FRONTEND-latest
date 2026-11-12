@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { PriceLock } from "@/features/marketplace/components/simple-home/price-lock";
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
-import { CATEGORY_PHOTO } from "@/features/marketplace/lib/category-emoji";
+import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
 import {
   categoryLabel,
   formatPostedAgo,
@@ -49,7 +49,7 @@ export function ListingRowCard({
       ? `${post.quantityValue} ${post.quantityUnit}`
       : formatQuantity(post);
   const own = post.imageUrl && !failed.includes(post.imageUrl) ? post.imageUrl : undefined;
-  const fallback = CATEGORY_PHOTO[post.categoryId];
+  const fallback = listingFallback(post.categoryId);
   const photo = own ?? (fallback && !failed.includes(fallback) ? fallback : undefined);
   const ended = post.status === "Expired" || post.status === "Closed";
   const specs = [
@@ -80,7 +80,7 @@ export function ListingRowCard({
               )}
             />
           ) : null}
-          {!own && photo && (
+          {!own && photo && photo !== FALLBACK_IMAGE.listing && (
             <span className="absolute bottom-2 left-2 rounded bg-black/50 px-1.5 py-0.5 text-[10px] text-white/90">
               {t("card.examplePhoto")}
             </span>

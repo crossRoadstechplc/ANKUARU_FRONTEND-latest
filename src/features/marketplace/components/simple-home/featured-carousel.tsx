@@ -11,7 +11,7 @@ import {
 } from "@/features/marketplace/lib/commodity-labels";
 import type { MarketPost, OfferSearch } from "@/features/marketplace/types/commodity";
 import { cn } from "@/shared/lib/utils";
-import { CATEGORY_PHOTO } from "@/features/marketplace/lib/category-emoji";
+import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
 import { useLanguage } from "@/shared/i18n/use-language";
 
 const MAX_FEATURED = 6;
@@ -195,7 +195,7 @@ function FeaturedSlide({
   const { t } = useLanguage();
   const [failed, setFailed] = useState(false);
   // The listing's own photo, else its commodity's example photo (labelled below).
-  const example = post.imageUrl ? undefined : CATEGORY_PHOTO[post.categoryId];
+  const example = post.imageUrl ? undefined : listingFallback(post.categoryId);
   const photo = post.imageUrl ?? example;
   const price = maskPrice(
     formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
@@ -235,7 +235,7 @@ function FeaturedSlide({
         />
       ) : null}
       <div className="absolute inset-0 ank-hero-scrim" />
-      {example && !failed && (
+      {example && example !== FALLBACK_IMAGE.listing && !failed && (
         <span className="absolute right-4 top-4 z-10 rounded-md bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur">
           {t("card.examplePhoto")}
         </span>

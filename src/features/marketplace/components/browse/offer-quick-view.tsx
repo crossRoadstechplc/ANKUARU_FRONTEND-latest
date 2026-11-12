@@ -9,7 +9,7 @@ import {
   MapPin,
   Truck,
 } from "lucide-react";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useRef, type KeyboardEvent } from "react";
 
 import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import {
@@ -31,6 +31,8 @@ import {
   SheetTitle,
 } from "@/shared/components/ui/sheet";
 import { cn } from "@/shared/lib/utils";
+import { listingFallback } from "@/features/marketplace/lib/fallback-images";
+import { FallbackImage } from "@/shared/components/ui/fallback-image";
 
 /**
  * A listing's key facts in a side panel, opened from the results so visitors
@@ -155,7 +157,6 @@ export function OfferQuickView({
 }
 
 function QuickViewBody({ post, showPrices }: { post: MarketPost; showPrices: boolean }) {
-  const [imageFailed, setImageFailed] = useState(false);
   const { quantity, location, availability, ready, publisher } = listingSummary(post);
   const postedAgo = formatPostedAgo(post.postedAt);
   const hasPrice = post.priceAmount != null && !Number.isNaN(post.priceAmount);
@@ -174,18 +175,12 @@ function QuickViewBody({ post, showPrices }: { post: MarketPost; showPrices: boo
   return (
     <div className="space-y-4 p-5">
       <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-t-primary/5">
-        {post.imageUrl && !imageFailed ? (
-          <img
-            src={post.imageUrl}
-            alt={post.productName}
-            onError={() => setImageFailed(true)}
-            className="h-full w-full object-cover"
-          />
-        ) : (
-          <div className="grid h-full place-items-center bg-gradient-to-br from-t-primary/10 via-t-primary/5 to-t-cta/15 text-sm font-semibold text-t-primary">
-            {categoryLabel(post.categoryId)}
-          </div>
-        )}
+        <FallbackImage
+          src={post.imageUrl}
+          fallback={listingFallback(post.categoryId)}
+          alt={post.productName}
+          className="h-full w-full object-cover"
+        />
         <span
           className={cn(
             "absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm",

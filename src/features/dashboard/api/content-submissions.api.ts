@@ -1,8 +1,9 @@
 import { authorizedFetch } from "@/features/auth/api/auth.api";
+import type { ContentDetails } from "@/features/admin/api/content.api";
 import type { NewsItem } from "@/features/marketplace/data/news";
 import { apiError } from "@/shared/api/client";
 
-export type ContentSubmissionInput = {
+export type ContentSubmissionInput = ContentDetails & {
   kind: "Tender" | "Event";
   title: string;
   title_am?: string | null;

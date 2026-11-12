@@ -13,6 +13,38 @@ export function ContentFeedSkeleton({
   listView?: boolean;
   className?: string;
 }) {
+  if (listView) {
+    return (
+      <LoadingRegion label={label} className={cn("flex flex-col gap-4", className)}>
+        {Array.from({ length: 3 }, (_, index) => (
+          <div
+            key={index}
+            aria-hidden
+            className="rounded-2xl border border-t-border/70 bg-t-surface p-4 sm:p-5"
+          >
+            <div className="flex items-start gap-4">
+              <Skeleton className="size-16 shrink-0 rounded-xl sm:size-20" />
+              <div className="min-w-0 flex-1">
+                <Skeleton className="h-5 w-40 rounded-full" />
+                <Skeleton className="mt-3 h-5 w-3/4" />
+                <Skeleton className="mt-2 h-4 w-1/3" />
+                <Skeleton className="mt-3 h-4 w-full" />
+                <div className="mt-3 flex gap-2">
+                  <Skeleton className="h-6 w-36 rounded-lg" />
+                  <Skeleton className="h-6 w-28 rounded-lg" />
+                </div>
+              </div>
+            </div>
+            <div className="mt-4 flex items-center justify-between border-t border-t-border/50 pt-3">
+              <Skeleton className="h-4 w-28" />
+              <Skeleton className="h-7 w-28 rounded-full" />
+            </div>
+          </div>
+        ))}
+      </LoadingRegion>
+    );
+  }
+
   return (
     <LoadingRegion label={label} className={cn("overflow-hidden", className)}>
       <div

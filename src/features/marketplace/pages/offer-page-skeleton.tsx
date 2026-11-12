@@ -5,8 +5,10 @@ import { OfferDetailSkeleton } from "@/features/marketplace/components/skeletons
 export function OfferPageSkeleton() {
   return (
     <MarketplaceShell width="narrow">
-      <main id="main-content" className="mx-auto max-w-7xl px-3 py-4 sm:px-6 sm:py-8">
-        <OfferDetailSkeleton />
+      <main id="main-content" className="bg-t-surface">
+        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+          <OfferDetailSkeleton />
+        </div>
       </main>
     </MarketplaceShell>
   );

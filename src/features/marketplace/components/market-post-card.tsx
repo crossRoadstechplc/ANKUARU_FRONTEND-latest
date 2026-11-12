@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, BadgeCheck, MapPin, PackageOpen } from "lucide-react";
-import { useState } from "react";
+import { ArrowUpRight, BadgeCheck, MapPin } from "lucide-react";
 import {
   formatPrice,
   formatQuantity,
@@ -13,6 +12,8 @@ import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import { isSampleRecordId } from "@/shared/lib/demo-mode";
 import { cn } from "@/shared/lib/utils";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
+import { listingFallback } from "@/features/marketplace/lib/fallback-images";
+import { FallbackImage } from "@/shared/components/ui/fallback-image";
 
 type MarketPostCardProps = {
   post: MarketPost;
@@ -29,7 +30,6 @@ export function MarketPostCard({
   detailed = false,
   compact = false,
 }: MarketPostCardProps) {
-  const [failedImage, setFailedImage] = useState<string>();
   const price = maskPrice(
     formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
     showPrices,
@@ -48,23 +48,14 @@ export function MarketPostCard({
         className="group flex h-full flex-col overflow-hidden rounded-lg border border-t-border bg-t-surface transition-colors hover:border-t-primary/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
       >
         <div className="aspect-[5/3] overflow-hidden bg-t-bg">
-          {post.imageUrl && failedImage !== post.imageUrl ? (
-            <img
-              ref={(image) => {
-                if (image?.complete && image.naturalWidth === 0) setFailedImage(post.imageUrl);
-              }}
-              src={post.imageUrl}
-              alt={post.productName}
-              loading="lazy"
-              decoding="async"
-              onError={() => setFailedImage(post.imageUrl)}
-              className="h-full w-full object-cover"
-            />
-          ) : (
-            <div className="grid h-full place-items-center text-sm text-t-muted">
-              Product photo unavailable
-            </div>
-          )}
+          <FallbackImage
+            src={post.imageUrl}
+            fallback={listingFallback(post.categoryId)}
+            alt={post.productName}
+            loading="lazy"
+            decoding="async"
+            className="h-full w-full object-cover"
+          />
         </div>
         <div className="flex flex-1 flex-col p-4">
           <p className="text-xs text-t-muted">
@@ -106,24 +97,14 @@ export function MarketPostCard({
           compact ? "aspect-video sm:aspect-[8/5]" : "aspect-[5/3]",
         )}
       >
-        {post.imageUrl && failedImage !== post.imageUrl ? (
-          <img
-            ref={(image) => {
-              if (image?.complete && image.naturalWidth === 0) setFailedImage(post.imageUrl);
-            }}
-            src={post.imageUrl}
-            alt={post.productName}
-            loading="lazy"
-            decoding="async"
-            onError={() => setFailedImage(post.imageUrl)}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-          />
-        ) : (
-          <div className="flex h-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-t-primary/5 to-t-surface px-4 text-center text-xs text-t-muted">
-            <PackageOpen className="h-9 w-9 text-t-primary/40" strokeWidth={1.25} aria-hidden />
-            Product photo unavailable
-          </div>
-        )}
+        <FallbackImage
+          src={post.imageUrl}
+          fallback={listingFallback(post.categoryId)}
+          alt={post.productName}
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+        />
         <div
           className={cn(
             "absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-1.5",

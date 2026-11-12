@@ -16,23 +16,23 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/shared/components/ui/carousel";
+import { contentFallback } from "@/features/marketplace/lib/fallback-images";
+import { FallbackImage } from "@/shared/components/ui/fallback-image";
 import { queryKeys } from "@/shared/api/query-keys";
 import { ContentFeedSkeleton } from "@/features/marketplace/components/skeletons/content-feed-skeleton";
 
 function ContentCard({ item, kind }: { item: NewsItem; kind: "tender" | "event" }) {
-  const isTender = kind === "tender";
-
   const card = (
     <>
       <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-t-soft to-t-bg">
-        {item.imageUrl && (
-          <img
-            src={item.imageUrl}
-            alt=""
-            loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
-          />
-        )}
+        <FallbackImage
+          src={item.imageUrl}
+          fallback={contentFallback(kind)}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
+        />
         <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 to-transparent" />
       </div>
       <div className="flex flex-1 flex-col px-5 pb-5 pt-4">
@@ -57,7 +57,7 @@ function ContentCard({ item, kind }: { item: NewsItem; kind: "tender" | "event" 
   const className =
     "group flex h-full flex-col overflow-hidden rounded-3xl border border-t-border bg-t-surface transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--ank-elev-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary";
 
-  return isTender ? (
+  return kind === "tender" ? (
     <Link to="/tenders/$tenderId" params={{ tenderId: item.id }} className={className}>
       {card}
     </Link>

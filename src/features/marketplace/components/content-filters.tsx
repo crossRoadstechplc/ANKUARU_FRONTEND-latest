@@ -1,75 +1,59 @@
-import { Search, X } from "lucide-react";
-
 import type { NewsItem } from "@/features/marketplace/data/news";
 import {
+  activePanelFilterCount,
   type ContentFilters,
+  type ContentKind,
   defaultContentFilters,
+  panelFilterKeys,
 } from "@/features/marketplace/lib/content-filters";
 
 const fieldClass =
   "w-full min-w-0 rounded-xl border border-t-border bg-t-bg px-3 py-2.5 text-sm text-t-ink outline-none focus:border-t-primary";
 
+/** Secondary filters for the tenders/events listing; search, status and sort are in the toolbar. */
 export function ContentFiltersPanel({
   kind,
   items,
   value,
   onChange,
 }: {
-  kind: "events" | "tenders";
+  kind: ContentKind;
   items: NewsItem[];
   value: ContentFilters;
   onChange: (value: ContentFilters) => void;
 }) {
   const categories = [...new Set(items.map((item) => item.category))].sort();
   const sources = [...new Set(items.map((item) => item.source).filter(Boolean))].sort();
-  const changed = Object.keys(defaultContentFilters).some(
-    (key) =>
-      value[key as keyof ContentFilters] !== defaultContentFilters[key as keyof ContentFilters],
-  );
+  const changed = activePanelFilterCount(value) > 0;
+  const sourceLabel = kind === "tenders" ? "Issuer" : "Organizer";
+  const clear = () =>
+    onChange({
+      ...value,
+      ...Object.fromEntries(panelFilterKeys.map((key) => [key, defaultContentFilters[key]])),
+    });
 
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-t-ink">Filters</h2>
+        <h2 className="text-base font-bold text-t-ink">More filters</h2>
         <button
           type="button"
-          onClick={() => onChange({ ...defaultContentFilters })}
+          onClick={clear}
           disabled={!changed}
           className="text-sm font-semibold text-t-primary hover:underline disabled:cursor-default disabled:text-t-muted disabled:no-underline disabled:opacity-50"
         >
-          Clear filters
+          Clear
         </button>
       </div>
       <div className="flex flex-col gap-4">
-        <div className="flex min-w-0 items-center gap-2 rounded-full border border-t-border bg-t-bg px-4 py-2.5 focus-within:border-t-primary">
-          <Search className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
-          <input
-            type="search"
-            aria-label={`Search ${kind}`}
-            placeholder={`Search ${kind}…`}
-            value={value.search}
-            onChange={(event) => onChange({ ...value, search: event.target.value })}
-            className="min-w-0 flex-1 bg-transparent text-sm text-t-ink outline-none placeholder:text-t-muted"
-          />
-          {value.search && (
-            <button
-              type="button"
-              onClick={() => onChange({ ...value, search: "" })}
-              aria-label="Clear search"
-            >
-              <X className="h-4 w-4 text-t-muted" aria-hidden />
-            </button>
-          )}
-        </div>
         <label className="flex flex-col gap-1.5 text-sm font-medium text-t-ink">
-          Category
+          Sector
           <select
             value={value.category}
             onChange={(event) => onChange({ ...value, category: event.target.value })}
-            aria-label="Filter by category"
             className={fieldClass}
           >
-            <option value="">All categories</option>
+            <option value="">All sectors</option>
             {categories.map((category) => (
               <option key={category} value={category}>
                 {category}
@@ -78,13 +62,13 @@ export function ContentFiltersPanel({
           </select>
         </label>
         <label className="flex flex-col gap-1.5 text-sm font-medium text-t-ink">
-          Source
+          {sourceLabel}
           <select
             value={value.source}
             onChange={(event) => onChange({ ...value, source: event.target.value })}
             className={fieldClass}
           >
-            <option value="">All sources</option>
+            <option value="">All {sourceLabel.toLowerCase()}s</option>
             {sources.map((source) => (
               <option key={source} value={source}>
                 {source}
@@ -92,30 +76,32 @@ export function ContentFiltersPanel({
             ))}
           </select>
         </label>
-        <fieldset className="flex min-w-0 flex-col gap-3">
-          <legend className="mb-2 text-sm font-semibold text-t-ink">Publication date</legend>
-          <label className="flex flex-col gap-1.5 text-sm text-t-muted">
-            Published from
-            <input
-              type="date"
-              value={value.publishedFrom}
-              max={value.publishedTo || undefined}
-              onChange={(event) => onChange({ ...value, publishedFrom: event.target.value })}
-              className={fieldClass}
-            />
-          </label>
-          <label className="flex flex-col gap-1.5 text-sm text-t-muted">
-            Published through
-            <input
-              type="date"
-              value={value.publishedTo}
-              min={value.publishedFrom || undefined}
-              onChange={(event) => onChange({ ...value, publishedTo: event.target.value })}
-              className={fieldClass}
-            />
-          </label>
+        <fieldset className="min-w-0">
+          <legend className="mb-2 text-sm font-medium text-t-ink">Posted between</legend>
+          <div className="grid grid-cols-2 gap-2">
+            <label className="flex min-w-0 flex-col gap-1 text-xs text-t-muted">
+              From
+              <input
+                type="date"
+                value={value.publishedFrom}
+                max={value.publishedTo || undefined}
+                onChange={(event) => onChange({ ...value, publishedFrom: event.target.value })}
+                className={fieldClass}
+              />
+            </label>
+            <label className="flex min-w-0 flex-col gap-1 text-xs text-t-muted">
+              To
+              <input
+                type="date"
+                value={value.publishedTo}
+                min={value.publishedFrom || undefined}
+                onChange={(event) => onChange({ ...value, publishedTo: event.target.value })}
+                className={fieldClass}
+              />
+            </label>
+          </div>
           {value.publishedFrom && value.publishedTo && value.publishedFrom > value.publishedTo && (
-            <p role="alert" className="text-sm text-red-600">
+            <p role="alert" className="mt-2 text-sm text-red-600">
               The end date must be on or after the start date.
             </p>
           )}
@@ -128,19 +114,6 @@ export function ContentFiltersPanel({
             className="h-4 w-4 accent-t-primary"
           />
           Featured only
-        </label>
-        <label className="flex flex-col gap-1.5 text-sm font-medium text-t-ink">
-          Sort by
-          <select
-            value={value.sort}
-            onChange={(event) =>
-              onChange({ ...value, sort: event.target.value as ContentFilters["sort"] })
-            }
-            className={fieldClass}
-          >
-            <option value="newest">Newest first</option>
-            <option value="oldest">Oldest first</option>
-          </select>
         </label>
       </div>
     </>
