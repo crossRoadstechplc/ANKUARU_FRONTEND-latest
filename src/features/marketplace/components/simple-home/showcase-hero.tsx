@@ -116,7 +116,9 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
   const count = slides.length;
   const reduced = useReducedMotion();
   const [current, setCurrent] = useState(0);
-  const touchX = useRef<number | null>(null);
+  const [interacting, setInteracting] = useState(false);
+  const gesture = useRef<{ x: number; y: number; pointerId: number } | null>(null);
+  const dragged = useRef(false);
   const scrollControlRef = useRef<HTMLDivElement>(null);
 
   /** Scrolls to whatever follows the hero (the market for traders, tenders for visitors). */
@@ -128,7 +130,7 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
     window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   };
   // Moves on by itself (swipe to change slides); reduced motion keeps it still.
-  const running = !reduced && count > 1;
+  const running = !reduced && !interacting && count > 1;
 
   const go = useCallback((i: number) => setCurrent(((i % count) + count) % count), [count]);
 
@@ -148,15 +150,61 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
       <section
         aria-roledescription="carousel"
         aria-label="Highlights"
-        className={heroClassName}
-        onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
-        onTouchEnd={(e) => {
-          const start = touchX.current;
-          const end = e.changedTouches[0]?.clientX;
-          touchX.current = null;
-          if (start == null || end == null || Math.abs(end - start) < 40) return;
-          go(current + (end < start ? 1 : -1));
+        className={cn(
+          heroClassName,
+          count > 1 &&
+            "touch-pan-y touch-pinch-zoom select-none cursor-grab active:cursor-grabbing",
+        )}
+        tabIndex={count > 1 ? 0 : undefined}
+        onKeyDown={(e) => {
+          if (e.target !== e.currentTarget || count < 2) return;
+          if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+          e.preventDefault();
+          go(current + (e.key === "ArrowRight" ? 1 : -1));
         }}
+        onPointerDown={(e) => {
+          if (e.button !== 0 || !e.isPrimary || count < 2) return;
+          dragged.current = false;
+          gesture.current = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
+          setInteracting(true);
+        }}
+        onPointerMove={(e) => {
+          const start = gesture.current;
+          if (!start || e.pointerId !== start.pointerId) return;
+          const dx = e.clientX - start.x;
+          const dy = e.clientY - start.y;
+          if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+          dragged.current = true;
+          e.currentTarget.setPointerCapture(e.pointerId);
+        }}
+        onPointerUp={(e) => {
+          const start = gesture.current;
+          if (!start || e.pointerId !== start.pointerId) return;
+          gesture.current = null;
+          setInteracting(false);
+          const dx = e.clientX - start.x;
+          const dy = e.clientY - start.y;
+          if (Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy)) return;
+          dragged.current = true;
+          go(current + (dx < 0 ? 1 : -1));
+        }}
+        onPointerCancel={() => {
+          gesture.current = null;
+          dragged.current = false;
+          setInteracting(false);
+        }}
+        onPointerLeave={() => {
+          if (dragged.current) return;
+          gesture.current = null;
+          setInteracting(false);
+        }}
+        onClickCapture={(e) => {
+          if (!dragged.current) return;
+          e.preventDefault();
+          e.stopPropagation();
+          dragged.current = false;
+        }}
+        onDragStart={(e) => e.preventDefault()}
       >
         {slides.map((slide, index) => {
           const active = index === current;

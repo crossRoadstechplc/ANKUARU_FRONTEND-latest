@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Search, User } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, User } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { MobileNav } from "@/shared/components/layout/mobile-nav";
@@ -207,22 +207,6 @@ export function SiteHeader({
                   </button>
                 ))}
               </div>
-            )}
-            {/* Search is for signed-in traders, like the market it searches. */}
-            {signedIn && (
-              <button
-                type="button"
-                aria-label={t("header.search")}
-                title="Search (Ctrl+K)"
-                onClick={() => setSearchOpen(true)}
-                className={cn(
-                  "ank-btn grid place-items-center rounded-full",
-                  large ? "h-10 w-10" : "h-9 w-9",
-                  roundButtonClass,
-                )}
-              >
-                <Search className="h-[18px] w-[18px]" aria-hidden />
-              </button>
             )}
             {signedIn ? (
               <DropdownMenu>
