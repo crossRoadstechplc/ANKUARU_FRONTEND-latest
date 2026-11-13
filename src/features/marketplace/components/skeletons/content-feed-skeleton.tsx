@@ -49,7 +49,7 @@ export function ContentFeedSkeleton({
     <LoadingRegion label={label} className={cn("overflow-hidden", className)}>
       <div
         className={cn(
-          carousel ? "-ml-5 flex py-2" : "grid gap-5",
+          carousel ? "-ml-4 flex py-2" : "grid gap-5",
           !carousel && !listView && "sm:grid-cols-2 lg:grid-cols-3",
         )}
       >
@@ -60,7 +60,7 @@ export function ContentFeedSkeleton({
             className={cn(
               "min-w-0",
               carousel &&
-                "shrink-0 basis-[85%] pl-5 sm:basis-[60%] md:basis-[46%] lg:basis-[31.5%]",
+                "shrink-0 basis-[70%] pl-4 sm:basis-[45%] md:basis-[33.3%] lg:basis-[25%]",
             )}
           >
             <div
@@ -72,7 +72,11 @@ export function ContentFeedSkeleton({
               <Skeleton
                 className={cn(
                   "shrink-0 rounded-none",
-                  listView ? "aspect-[16/9] sm:aspect-auto sm:w-52" : "aspect-[4/3]",
+                  listView
+                    ? "aspect-[16/9] sm:aspect-auto sm:w-52"
+                    : carousel
+                      ? "aspect-[16/9]"
+                      : "aspect-[4/3]",
                 )}
               />
               <div

@@ -1,11 +1,11 @@
-import { ChevronDown, Search } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
+import { useId, useMemo, useState, type ReactNode } from "react";
 
 import { OfferFilters } from "@/features/marketplace/components/offer-filters";
-import { COFFEE_REGIONS } from "@/features/marketplace/data/commodity-taxonomy";
+import { regionLabel } from "@/features/marketplace/lib/commodity-labels";
 import { filterMarketPosts } from "@/features/marketplace/lib/market-post-filters";
+import type { CoffeeRegion, MarketPost, OfferSearch } from "@/features/marketplace/types/commodity";
 import { cn } from "@/shared/lib/utils";
-import type { MarketPost, OfferSearch } from "@/features/marketplace/types/commodity";
 
 /** Listing types, chosen with the tabs above the results. */
 export const OFFER_INTENTS = [
@@ -14,6 +14,13 @@ export const OFFER_INTENTS = [
   { id: "buy", label: "Buy requests" },
 ] as const;
 
+const control =
+  "h-11 w-full rounded-xl border border-t-border bg-t-surface px-3 text-sm text-t-ink outline-none transition focus:border-t-primary focus:ring-4 focus:ring-t-primary/10";
+
+/**
+ * The filter column: location, quantity, verified traders, then finer coffee
+ * details. Commodity is picked with the pills above the results.
+ */
 export function OffersSidebar({
   posts,
   filters,
@@ -28,121 +35,180 @@ export function OffersSidebar({
   onReset: () => void;
   resultCount: number;
 }) {
-  const groupId = useId();
-  const [regionQuery, setRegionQuery] = useState("");
-  const [allRegions, setAllRegions] = useState(false);
+  const id = useId();
   const [advanced, setAdvanced] = useState(false);
-  const regionCounts = useMemo(() => {
-    const counts: Record<string, number> = {};
+  // Locations that have listings under the other filters, plus the chosen one.
+  const locations = useMemo(() => {
+    const counts = new Map<CoffeeRegion, number>();
     for (const post of filterMarketPosts(posts, { ...filters, region: "all" }))
-      if (post.region) counts[post.region] = (counts[post.region] ?? 0) + 1;
-    return counts;
+      if (post.region) counts.set(post.region, (counts.get(post.region) ?? 0) + 1);
+    if (filters.region && filters.region !== "all" && !counts.has(filters.region))
+      counts.set(filters.region, 0);
+    return [...counts]
+      .map(([region, count]) => ({ region, count, label: regionLabel(region) }))
+      .sort((a, b) => a.label.localeCompare(b.label));
   }, [posts, filters]);
-  // Origins are coffee-growing regions, so they only apply to coffee.
-  const showOrigins = filters.category === "coffee" || filters.region !== "all";
-  const matchingRegions = COFFEE_REGIONS.filter((region) =>
-    region.name.toLowerCase().includes(regionQuery.toLowerCase()),
-  );
-  const regions =
-    allRegions || regionQuery
-      ? matchingRegions
-      : matchingRegions.filter((region, index) => index < 5 || region.id === filters.region);
 
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-lg font-semibold">Filters</h2>
+        <div>
+          <h2 className="flex items-center gap-2 font-display text-lg font-bold">
+            <SlidersHorizontal className="h-5 w-5 text-t-primary" aria-hidden />
+            Filters
+          </h2>
+          <p className="mt-0.5 text-xs text-t-muted" aria-live="polite">
+            {/* Keyed on the count so it pops each time the number changes. */}
+            <span
+              key={resultCount}
+              className="inline-block font-semibold tabular-nums text-t-primary animate-in fade-in zoom-in-75 duration-300 motion-reduce:animate-none"
+            >
+              {resultCount.toLocaleString()}
+            </span>{" "}
+            {resultCount === 1 ? "listing matches" : "listings match"}
+          </p>
+        </div>
         <button
           type="button"
-          onClick={() => {
-            setRegionQuery("");
-            onReset();
-          }}
+          onClick={onReset}
           className="text-xs text-t-muted underline underline-offset-2 hover:text-t-primary"
         >
           Clear all
         </button>
       </div>
-      {showOrigins && (
-        <fieldset>
-          <legend className="mb-2 text-xs font-semibold text-t-ink">Coffee origin</legend>
-          <label className="mb-2 flex min-h-9 items-center gap-2 rounded-lg border border-t-border px-2.5 text-t-muted">
-            <Search className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            <input
-              aria-label="Search origins in filters"
-              placeholder="Search origin…"
-              value={regionQuery}
-              onChange={(event) => setRegionQuery(event.target.value)}
-              className="min-w-0 w-full bg-transparent py-2 text-xs text-t-ink outline-none"
-            />
-          </label>
-          <label className="flex min-h-8 cursor-pointer items-center gap-2.5 px-2 text-xs">
-            <input
-              type="radio"
-              name={`${groupId}-region`}
-              checked={filters.region === "all"}
-              onChange={() => onChange({ ...filters, region: "all" })}
-              className="h-3.5 w-3.5 accent-[var(--t-primary)]"
-            />
-            All origins
-          </label>
-          {regions.map((region) => (
-            <label
-              key={region.id}
-              className={cn(
-                "flex min-h-8 cursor-pointer items-center gap-2.5 px-2 text-xs",
-                !regionCounts[region.id] && filters.region !== region.id && "text-t-muted",
-              )}
-            >
-              <input
-                type="radio"
-                name={`${groupId}-region`}
-                checked={filters.region === region.id}
-                onChange={() => onChange({ ...filters, region: region.id })}
-                className="h-3.5 w-3.5 accent-[var(--t-primary)]"
-              />
-              <span className="flex-1">{region.name}</span>
-              <span className="rounded-md bg-t-bg px-1.5 py-0.5 text-[10px] tabular-nums text-t-muted">
-                {regionCounts[region.id] ?? 0}
-              </span>
-            </label>
+
+      <Field label="Location" htmlFor={`${id}-location`}>
+        <Select
+          id={`${id}-location`}
+          value={filters.region ?? "all"}
+          onChange={(value) => onChange({ ...filters, region: value as CoffeeRegion | "all" })}
+        >
+          <option value="all">All locations</option>
+          {locations.map(({ region, label, count }) => (
+            <option key={region} value={region}>
+              {label} ({count})
+            </option>
           ))}
-          {regions.length === 0 && (
-            <p className="py-2 text-xs text-t-muted">No matching origins.</p>
-          )}
-          {!regionQuery && (
-            <button
-              type="button"
-              onClick={() => setAllRegions((value) => !value)}
-              aria-expanded={allRegions}
-              className="mt-1 min-h-8 px-2 text-xs font-medium text-t-primary"
-            >
-              {allRegions ? "Show fewer origins" : "Show more origins"}
-            </button>
-          )}
-        </fieldset>
-      )}
-      <div className={cn(showOrigins && "border-t border-t-border pt-4")}>
-        <OfferFilters
-          filters={filters}
-          onChange={onChange}
-          resultCount={resultCount}
-          showResultCount={false}
-          hideCategory
-          hideIntent
-          hideRegion
-          showAdvanced={advanced}
+        </Select>
+      </Field>
+
+      <fieldset>
+        <legend className="mb-2 text-sm font-semibold text-t-ink">Quantity (kg)</legend>
+        <div className="flex items-center gap-2">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            aria-label="Minimum quantity in kilograms"
+            placeholder="Min"
+            value={filters.qtyMin ?? ""}
+            onChange={(event) => onChange({ ...filters, qtyMin: event.target.value })}
+            className={cn(control, "min-w-0")}
+          />
+          <span className="text-t-muted" aria-hidden>
+            –
+          </span>
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            aria-label="Maximum quantity in kilograms"
+            placeholder="Max"
+            value={filters.qtyMax ?? ""}
+            onChange={(event) => onChange({ ...filters, qtyMax: event.target.value })}
+            className={cn(control, "min-w-0")}
+          />
+        </div>
+      </fieldset>
+
+      <label className="flex min-h-10 cursor-pointer items-center gap-3 text-sm text-t-ink">
+        <input
+          type="checkbox"
+          checked={filters.verified === "yes"}
+          onChange={(event) =>
+            onChange({ ...filters, verified: event.target.checked ? "yes" : "all" })
+          }
+          className="h-5 w-5 rounded accent-[var(--t-primary)]"
         />
+        Verified traders only
+      </label>
+
+      <div className="border-t border-t-border pt-4">
         <button
           type="button"
           onClick={() => setAdvanced((value) => !value)}
           aria-expanded={advanced}
-          className="mt-3 flex min-h-10 w-full items-center justify-between text-xs font-semibold text-t-primary"
+          className="flex min-h-10 w-full items-center justify-between text-sm font-semibold text-t-ink"
         >
-          {advanced ? "Fewer filters" : "More filters"}
-          <ChevronDown className={cn("h-4 w-4", advanced && "rotate-180")} aria-hidden />
+          More filters
+          <ChevronDown
+            className={cn("h-4 w-4 text-t-muted transition-transform", advanced && "rotate-180")}
+            aria-hidden
+          />
         </button>
+        {advanced && (
+          <div className="mt-2">
+            <OfferFilters
+              filters={filters}
+              onChange={onChange}
+              resultCount={resultCount}
+              showResultCount={false}
+              hideCategory
+              hideIntent
+              hideRegion
+              showAdvanced
+            />
+          </div>
+        )}
       </div>
+    </div>
+  );
+}
+
+function Field({
+  label,
+  htmlFor,
+  children,
+}: {
+  label: string;
+  htmlFor: string;
+  children: ReactNode;
+}) {
+  return (
+    <div>
+      <label htmlFor={htmlFor} className="mb-2 block text-sm font-semibold text-t-ink">
+        {label}
+      </label>
+      {children}
+    </div>
+  );
+}
+
+function Select({
+  id,
+  value,
+  onChange,
+  children,
+}: {
+  id: string;
+  value: string;
+  onChange: (value: string) => void;
+  children: ReactNode;
+}) {
+  return (
+    <div className="relative">
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        className={cn(control, "appearance-none pr-9")}
+      >
+        {children}
+      </select>
+      <ChevronDown
+        className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-t-muted"
+        aria-hidden
+      />
     </div>
   );
 }

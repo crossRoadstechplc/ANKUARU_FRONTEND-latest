@@ -37,7 +37,7 @@ export type AddStaffValues = z.infer<typeof addStaffSchema>;
 export const createTraderSchema = z.object({
   email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(254),
   display_name: z.string().trim().min(1, "Enter the trader's name.").max(100),
-  password: z.string().min(12, "Use at least 12 characters.").max(1024),
+  password: z.string().min(8, "Use at least 8 characters.").max(1024),
   role: z.enum(["buyer", "seller", "both"]),
 });
 

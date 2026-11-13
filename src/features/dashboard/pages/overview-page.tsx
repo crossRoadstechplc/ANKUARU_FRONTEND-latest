@@ -1,128 +1,81 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
+  ArrowRight,
   ClipboardList,
-  History,
   Inbox,
   MessageSquare,
   PackagePlus,
-  Send,
-  Trophy,
+  Plus,
+  type LucideIcon,
 } from "lucide-react";
 
 import { useSession } from "@/features/auth/hooks/use-session";
-import { ActivityList } from "@/features/dashboard/components/activity-list";
+import { FormAlert } from "@/features/auth/components/form-alert";
 import { ListingsTable } from "@/features/dashboard/components/listings-table";
-import { MetricCard } from "@/features/dashboard/components/overview/metric-card";
 import { RecentInquiries } from "@/features/dashboard/components/overview/recent-inquiries";
-import { TopListings } from "@/features/dashboard/components/overview/top-listings";
 import {
   KpiGridSkeleton,
   TableRowsSkeleton,
 } from "@/features/dashboard/components/skeletons/dashboard-skeletons";
-import { PageHeader, Segmented, WsCard } from "@/features/dashboard/components/ui/workspace";
+import { PageHeader, WsCard } from "@/features/dashboard/components/ui/workspace";
 import { wsButton } from "@/features/dashboard/components/ui/workspace-styles";
 import {
   useMyInquiries,
   useMyListingRows,
   useTraderDashboard,
-  useTraderActivity,
 } from "@/features/dashboard/hooks/use-trader-desk";
-import {
-  percentChange,
-  type DayPoint,
-  type RangeDays,
-} from "@/features/dashboard/lib/trader-stats";
-import { useTraderUiStore } from "@/features/dashboard/stores/trader-ui-store";
 import { EmptyHint, emptyHintActionClass } from "@/features/marketplace/components/empty-state";
-import { FormAlert } from "@/features/auth/components/form-alert";
-
-const dayLabel = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
-
-function dashboardSeries(
-  days: { day: string; received: number; sent: number; posted: number }[] | undefined,
-  key: "received" | "sent" | "posted",
-): DayPoint[] {
-  return (days ?? []).map((point) => {
-    const date = new Date(`${point.day}T00:00:00Z`);
-    return {
-      date: date.toISOString(),
-      label: dayLabel.format(date),
-      value: point[key],
-    };
-  });
-}
+import { cn } from "@/shared/lib/utils";
 
 function greeting() {
   const hour = new Date().getHours();
   return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
 }
 
-const RANGES: { value: `${RangeDays}`; label: string }[] = [
-  { value: "7", label: "7 days" },
-  { value: "30", label: "30 days" },
-  { value: "90", label: "90 days" },
-];
-
 /**
- * The trader's home, laid out as an analytics dashboard: three metric cards
- * for the chosen period, then recent inquiries beside a timeline, then the
- * trader's listings beside their most asked-about ones.
+ * The trader's home, kept to what they act on: inquiries waiting for a reply,
+ * their listings, and posting a new one. Detailed history lives on Activity.
  */
 export function DashboardOverviewPage() {
   const { user } = useSession();
   const navigate = useNavigate();
   const { rows, isPending } = useMyListingRows();
   const { inquiries, isPending: inquiriesPending } = useMyInquiries();
-  const range = useTraderUiStore((state) => state.range);
-  const setRange = useTraderUiStore((state) => state.setRange);
-  const activity = useTraderActivity();
-  const dashboard = useTraderDashboard(range);
+  const dashboard = useTraderDashboard(30);
 
   const firstName = user?.display_name.trim().split(/\s+/)[0];
-  const received = inquiries.filter((inquiry) => inquiry.seller_id === user?.id);
-  const sent = inquiries.filter((inquiry) => inquiry.buyer_id === user?.id);
-  const newInquiries =
+  const waiting =
     dashboard.summary?.totals.new_received ??
-    received.filter((inquiry) => inquiry.status === "New").length;
+    inquiries.filter((inquiry) => inquiry.seller_id === user?.id && inquiry.status === "New")
+      .length;
+
   return (
     <>
       <PageHeader
         title={`${greeting()}${firstName ? `, ${firstName}` : ""}`}
-        subtitle="Here's how your listings and conversations are doing."
+        subtitle={
+          waiting > 0
+            ? `You have ${waiting} ${waiting === 1 ? "inquiry" : "inquiries"} waiting for a reply.`
+            : "You're all caught up."
+        }
         extra={
-          <>
-            {newInquiries > 0 && (
-              <Link to="/dashboard/inquiries" className={wsButton.primary}>
-                <MessageSquare className="h-4 w-4" aria-hidden />
-                Reply to {newInquiries} new {newInquiries === 1 ? "inquiry" : "inquiries"}
-              </Link>
-            )}
-            <Segmented
-              label="Period"
-              value={`${range}`}
-              options={RANGES}
-              onChange={(value) => setRange(Number(value) as RangeDays)}
-            />
-          </>
+          <Link to="/dashboard/post-listing" search={{}} className={wsButton.primary}>
+            <Plus className="h-4 w-4" aria-hidden />
+            Post a listing
+          </Link>
         }
       />
 
       <div className="space-y-6">
         {dashboard.isError && (
-          <div className="space-y-3">
-            <FormAlert
-              message={`Dashboard analytics could not be loaded: ${dashboard.error.message}`}
-            />
+          <div className="space-y-2">
+            <FormAlert message={`Your numbers could not be loaded: ${dashboard.error.message}`} />
             <button
               type="button"
               onClick={() => void dashboard.refetch()}
               className={wsButton.link}
             >
-              Retry dashboard analytics
+              Try again
             </button>
           </div>
         )}
@@ -130,161 +83,132 @@ export function DashboardOverviewPage() {
         {dashboard.isPending ? (
           <KpiGridSkeleton />
         ) : dashboard.summary ? (
-          <section
-            aria-label={`Last ${range} days`}
-            className="grid gap-6 lg:grid-cols-2 xl:grid-cols-[10fr_7fr_7fr]"
-          >
-            <MetricCard
-              title="Inquiries received"
-              icon={Inbox}
-              value={dashboard.summary.totals.received}
-              change={percentChange(
-                dashboard.summary.totals.received,
-                dashboard.summary.totals.previous_received,
-              )}
-              series={dashboardSeries(dashboard.summary.daily, "received")}
-              chart="area"
-              color="var(--t-primary)"
-              unit="received"
-              link={{ to: "/dashboard/inquiries", label: "View received inquiries" }}
-              footer={
-                <>
-                  <span className="font-medium text-t-ink">{newInquiries}</span> waiting for a reply
-                </>
-              }
+          <section aria-label="At a glance" className="grid gap-4 sm:grid-cols-3">
+            <StatTile
+              icon={MessageSquare}
+              label="Waiting for your reply"
+              value={waiting}
+              highlight={waiting > 0}
+              to="/dashboard/inquiries"
+              action="Reply now"
             />
-            <MetricCard
-              title="Inquiries sent"
-              icon={Send}
-              value={dashboard.summary.totals.sent}
-              change={percentChange(
-                dashboard.summary.totals.sent,
-                dashboard.summary.totals.previous_sent,
-              )}
-              series={dashboardSeries(dashboard.summary.daily, "sent")}
-              chart="bar"
-              color="var(--t-chart-2)"
-              unit="sent"
-              footer={
-                <>
-                  <span className="font-medium text-t-ink">{sent.length}</span> sent in total
-                </>
-              }
-            />
-            <MetricCard
-              title={`IOIs & RFQs posted · last ${range} days`}
+            <StatTile
               icon={ClipboardList}
-              value={dashboard.summary.totals.posted}
-              change={percentChange(
-                dashboard.summary.totals.posted,
-                dashboard.summary.totals.previous_posted,
-              )}
-              series={dashboardSeries(dashboard.summary.daily, "posted")}
-              chart="bar"
-              color="var(--t-chart-3)"
-              unit="IOIs/RFQs posted"
-              link={{ to: "/dashboard/iois", label: "View my IOIs and RFQs" }}
-              footer={
-                <Link to="/dashboard/iois" search={{}} className="hover:text-t-primary">
-                  <span className="font-medium text-t-ink">
-                    {isPending ? "…" : rows.length}
-                  </span>{" "}
-                  total ·{" "}
-                  <span className="font-medium text-t-ink">
-                    {dashboard.summary.totals.active_listings}
-                  </span>{" "}
-                  active now
-                </Link>
-              }
+              label="Active listings"
+              value={dashboard.summary.totals.active_listings}
+              to="/dashboard/iois"
+              action="Manage listings"
+            />
+            <StatTile
+              icon={Inbox}
+              label="Inquiries in the last 30 days"
+              value={dashboard.summary.totals.received}
+              to="/dashboard/inquiries"
+              action="See all inquiries"
             />
           </section>
         ) : null}
 
-        <div className="grid gap-6 xl:grid-cols-[15fr_9fr]">
-          <WsCard
-            title="Recent inquiries"
-            icon={MessageSquare}
-            flush
-            extra={
-              <Link to="/dashboard/inquiries" className={wsButton.link}>
-                View all
-              </Link>
-            }
-          >
-            {inquiriesPending ? (
-              <div className="p-5">
-                <TableRowsSkeleton rows={4} label="Loading inquiries" />
-              </div>
-            ) : (
-              <RecentInquiries inquiries={inquiries} userId={user?.id} />
-            )}
-          </WsCard>
+        <WsCard
+          title="Recent inquiries"
+          icon={MessageSquare}
+          flush
+          extra={
+            <Link to="/dashboard/inquiries" className={wsButton.link}>
+              View all
+            </Link>
+          }
+        >
+          {inquiriesPending ? (
+            <div className="p-5">
+              <TableRowsSkeleton rows={4} label="Loading inquiries" />
+            </div>
+          ) : (
+            <RecentInquiries inquiries={inquiries} userId={user?.id} />
+          )}
+        </WsCard>
 
-          <WsCard
-            title="Timeline"
-            icon={History}
-            extra={
-              <Link to="/dashboard/activity" className={wsButton.link}>
-                View all
-              </Link>
-            }
-          >
-            {activity.isPending ? (
-              <TableRowsSkeleton rows={4} label="Loading activity" />
-            ) : (
-              <ActivityList items={activity.items.slice(0, 6)} />
-            )}
-          </WsCard>
-        </div>
-
-        <div className="grid gap-6 xl:grid-cols-[15fr_9fr]">
-          <WsCard
-            title="Your listings"
-            icon={ClipboardList}
-            flush
-            extra={
-              <Link to="/dashboard/iois" search={{}} className={wsButton.link}>
-                View all
-              </Link>
-            }
-          >
-            {isPending ? (
-              <div className="p-5">
-                <TableRowsSkeleton rows={3} label="Loading your listings" />
-              </div>
-            ) : rows.length === 0 ? (
-              <div className="p-5">
-                <EmptyHint
-                  icon={PackagePlus}
-                  title="You haven't posted a listing yet"
-                  description="Post what you're selling or what you need. Your listings and their inquiries will show here."
-                  action={
-                    <Link to="/dashboard/post-listing" search={{}} className={emptyHintActionClass}>
-                      Post a listing
-                    </Link>
-                  }
-                />
-              </div>
-            ) : (
-              <ListingsTable
-                compact
-                rows={rows.slice(0, 5)}
-                onOpen={(row) =>
-                  void navigate({ to: "/dashboard/iois", search: { listing: row.id } })
+        <WsCard
+          title="Your listings"
+          icon={ClipboardList}
+          flush
+          extra={
+            <Link to="/dashboard/iois" search={{}} className={wsButton.link}>
+              View all
+            </Link>
+          }
+        >
+          {isPending ? (
+            <div className="p-5">
+              <TableRowsSkeleton rows={3} label="Loading your listings" />
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="p-5">
+              <EmptyHint
+                icon={PackagePlus}
+                title="You haven't posted a listing yet"
+                description="Post what you're selling or what you need. Your listings and their inquiries will show here."
+                action={
+                  <Link to="/dashboard/post-listing" search={{}} className={emptyHintActionClass}>
+                    Post a listing
+                  </Link>
                 }
               />
-            )}
-          </WsCard>
-
-          <WsCard title="Most asked about" icon={Trophy}>
-            {isPending ? (
-              <TableRowsSkeleton rows={3} label="Loading listings" />
-            ) : (
-              <TopListings rows={rows} />
-            )}
-          </WsCard>
-        </div>
+            </div>
+          ) : (
+            <ListingsTable
+              compact
+              rows={rows.slice(0, 5)}
+              onOpen={(row) =>
+                void navigate({ to: "/dashboard/iois", search: { listing: row.id } })
+              }
+            />
+          )}
+        </WsCard>
       </div>
     </>
+  );
+}
+
+/** One number that matters, with the place to act on it. */
+function StatTile({
+  icon: Icon,
+  label,
+  value,
+  highlight = false,
+  to,
+  action,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: number;
+  highlight?: boolean;
+  to: "/dashboard/inquiries" | "/dashboard/iois";
+  action: string;
+}) {
+  return (
+    <Link
+      to={to}
+      search={{}}
+      className={cn(
+        "group flex flex-col rounded-xl border bg-t-surface p-5 shadow-sm transition hover:border-t-primary",
+        highlight ? "border-t-primary/50 bg-t-primary/5" : "border-t-border",
+      )}
+    >
+      <span className="flex items-center gap-2 text-sm text-t-muted">
+        <Icon className={cn("h-4 w-4", highlight && "text-t-primary")} aria-hidden />
+        {label}
+      </span>
+      <span className="mt-2 font-display text-3xl font-bold tabular-nums text-t-ink">
+        {value.toLocaleString()}
+      </span>
+      <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-t-primary">
+        {action}
+        <ArrowRight
+          className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+          aria-hidden
+        />
+      </span>
+    </Link>
   );
 }

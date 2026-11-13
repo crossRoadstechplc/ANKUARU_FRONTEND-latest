@@ -266,7 +266,7 @@ function WorkspaceSearch({ userId }: { userId: string | undefined }) {
           id={listId}
           className="absolute left-0 top-full z-40 mt-1 w-full overflow-hidden rounded-lg border border-t-border bg-t-surface py-1 shadow-lg"
         >
-          <ResultGroup title="My IOIs & RFQs" empty={results.listings.length === 0}>
+          <ResultGroup title="My listings" empty={results.listings.length === 0}>
             {results.listings.map((row) => (
               <ResultLink
                 key={row.id}

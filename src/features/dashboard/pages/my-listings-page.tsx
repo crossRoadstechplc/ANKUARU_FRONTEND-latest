@@ -191,7 +191,7 @@ export function MyListingsPage() {
   return (
     <>
       <PageHeader
-        title="My IOIs & RFQs"
+        title="My listings"
         subtitle="Track your listings and start a new post. Our team reviews each listing before it goes live."
         extra={
           <>
@@ -389,7 +389,10 @@ export function MyListingsPage() {
                 disabled={isFetching}
                 className="inline-flex items-center gap-1.5 hover:text-t-primary disabled:opacity-60"
               >
-                <RefreshCw className={cn("h-3.5 w-3.5", isFetching && "animate-spin")} aria-hidden />
+                <RefreshCw
+                  className={cn("h-3.5 w-3.5", isFetching && "animate-spin")}
+                  aria-hidden
+                />
                 {isFetching ? "Refreshing" : "Refresh"}
               </button>
             </div>

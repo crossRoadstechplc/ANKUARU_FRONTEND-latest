@@ -323,9 +323,9 @@ export function OfferDetail({ post }: { post: MarketPost }) {
       </p>
 
       {similar.length > 0 && (
-        <section className="mt-12">
+        <section className="mt-16">
           <h2 className="font-display text-2xl font-bold text-t-ink">You may also like</h2>
-          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {similar.map((p) => (
               <ListingPhotoCard
                 key={p.id}

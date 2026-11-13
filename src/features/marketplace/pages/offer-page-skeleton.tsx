@@ -6,7 +6,7 @@ export function OfferPageSkeleton() {
   return (
     <MarketplaceShell width="narrow">
       <main id="main-content" className="bg-t-surface">
-        <div className="mx-auto max-w-7xl px-4 py-5 sm:px-6 sm:py-6">
+        <div className="mx-auto max-w-7xl px-4 pb-28 pt-5 sm:px-6 sm:pt-6 md:pb-24">
           <OfferDetailSkeleton />
         </div>
       </main>

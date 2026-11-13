@@ -130,7 +130,7 @@ export function EditListingDialog({
         <DialogHeader className="shrink-0 border-b border-t-border p-5 pr-12 text-left">
           <DialogTitle>Edit {productName(listing)}</DialogTitle>
           <DialogDescription className="text-t-muted">
-            {listing.reference} · {listing.intent === "buy" ? "RFQ" : "IOI"}.{" "}
+            {listing.reference} · {listing.intent === "buy" ? "Buy request" : "Sell offer"}.{" "}
             {saveEffect(listing.status)}
           </DialogDescription>
         </DialogHeader>

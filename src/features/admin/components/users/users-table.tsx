@@ -20,6 +20,7 @@ export function UsersTable({
   pendingUserId,
   canManageStaff = false,
   onChange,
+  onNotice,
   filters,
   loading = false,
   onRefresh,
@@ -33,6 +34,8 @@ export function UsersTable({
   /** Super admins may change staff roles and act on staff accounts. */
   canManageStaff?: boolean;
   onChange: (user: AdminUser, change: UserChange) => void;
+  /** Shows the outcome of a profile claim action above the table. */
+  onNotice?: (message: string) => void;
   /** The search and filter controls, shown in the table toolbar. */
   filters?: ReactNode;
   loading?: boolean;
@@ -56,7 +59,10 @@ export function UsersTable({
               {user.id === currentUserId && <span className="text-xs text-t-muted">(you)</span>}
             </div>
             <p className="truncate text-xs text-t-muted">
-              {user.email ?? "Legacy profile · not claimed"}
+              {user.email ??
+                (user.claim_blocked || !user.claim_phone
+                  ? "Legacy profile · claim blocked, set a phone or link an account"
+                  : `Legacy profile · claims with ${user.claim_phone}`)}
             </p>
           </div>
         );
@@ -102,11 +108,7 @@ export function UsersTable({
         const date = getValue();
         return (
           <span className="whitespace-nowrap text-t-muted">
-            {date
-              ? formatDashDate(date)
-              : row.original.has_account
-                ? "Never"
-                : "Not claimed"}
+            {date ? formatDashDate(date) : row.original.has_account ? "Never" : "Not claimed"}
           </span>
         );
       },
@@ -127,6 +129,7 @@ export function UsersTable({
               pending={pendingUserId === user.id}
               canManageStaff={canManageStaff}
               onChange={(change) => onChange(user, change)}
+              onNotice={onNotice}
             />
           </div>
         );

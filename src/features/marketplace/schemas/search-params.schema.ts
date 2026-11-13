@@ -60,6 +60,8 @@ export const DEFAULT_OFFER_SEARCH: OfferSearch = {
   process: "all",
   transaction: "all",
   quantity: "",
+  qtyMin: "",
+  qtyMax: "",
   status: "active-only",
   q: "",
   priceMax: "",
@@ -69,8 +71,8 @@ export const DEFAULT_OFFER_SEARCH: OfferSearch = {
   page: 1,
 };
 
-/** "Show more" never needs more than this many pages; larger values are clamped. */
-const MAX_RESULT_PAGES = 50;
+/** Highest page a link may ask for; larger values are clamped. The marketplace shows 3 listings a page. */
+const MAX_RESULT_PAGES = 1000;
 
 /** Marketplace filters in the URL; unknown or invalid values fall back to the defaults. */
 export const offerSearchSchema: Schema<OfferSearch> = z.object({
@@ -87,6 +89,8 @@ export const offerSearchSchema: Schema<OfferSearch> = z.object({
   process: oneOf(["all", ...ids(COFFEE_PROCESSES)] as const, "all"),
   transaction: oneOf(["all", ...ids(COFFEE_TRANSACTIONS)] as const, "all"),
   quantity: text,
+  qtyMin: text,
+  qtyMax: text,
   status: oneOf(
     ["all", "active-only", "Active", "Closing Soon", "Expired", "Closed"] as const,
     "active-only",

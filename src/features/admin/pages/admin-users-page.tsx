@@ -165,6 +165,7 @@ function UsersListPage({
           setNotice("");
           change.mutate({ user, change: update });
         }}
+        onNotice={setNotice}
         filters={<UsersToolbar filters={filters} onChange={setFilters} />}
         loading={list.isPending}
         onRefresh={() => void list.refetch()}

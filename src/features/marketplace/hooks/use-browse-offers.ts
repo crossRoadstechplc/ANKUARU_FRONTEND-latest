@@ -81,7 +81,8 @@ export function useBrowseOffers() {
   const updateSearch = (next: OfferSearch) => {
     startTransition(() => {
       // Full search object; stripSearchParams on the route keeps the URL lean.
-      void navigate({ search: next, replace: true });
+      // Filtering is not a new page: keep the scroll position (the router resets it otherwise).
+      void navigate({ search: next, replace: true, resetScroll: false });
     });
   };
 

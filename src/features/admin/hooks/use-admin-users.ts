@@ -3,6 +3,8 @@ import { useInfiniteQuery, useMutation, useQueryClient } from "@tanstack/react-q
 import {
   fetchAdminUsers,
   createAdminTrader,
+  linkLegacyProfile,
+  setLegacyClaimPhone,
   revokeStaffRole,
   setStaffRole,
   updateAdminTrader,
@@ -77,6 +79,23 @@ export function useCreateAdminTrader() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: CreateTraderInput) => createAdminTrader(input),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
+      await queryClient.invalidateQueries({ queryKey: queryKeys.admin.overview });
+    },
+  });
+}
+
+export type ProfileClaim = { kind: "phone"; phone: string } | { kind: "link"; email: string };
+
+/** Lets an imported profile be claimed: by a new phone number, or by linking an account. */
+export function useClaimProfile() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ user, claim }: { user: AdminUser; claim: ProfileClaim }) =>
+      claim.kind === "phone"
+        ? { kind: "phone" as const, ...(await setLegacyClaimPhone(user.id, claim.phone)) }
+        : { kind: "link" as const, ...(await linkLegacyProfile(user.id, claim.email)) },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.admin.all });
       await queryClient.invalidateQueries({ queryKey: queryKeys.admin.overview });

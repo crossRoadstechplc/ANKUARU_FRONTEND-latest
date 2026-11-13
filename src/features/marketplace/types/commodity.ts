@@ -114,6 +114,9 @@ export type OfferSearch = {
   process?: CoffeeProcess | "all";
   transaction?: CoffeeTransaction | "all";
   quantity?: string;
+  /** Quantity range in kilograms; blank for no bound. */
+  qtyMin?: string;
+  qtyMax?: string;
   status?: PostStatus | "all" | "active-only";
   q?: string;
   priceMax?: string;

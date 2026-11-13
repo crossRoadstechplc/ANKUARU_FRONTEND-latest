@@ -23,6 +23,8 @@ export function serializeOfferSearch(filters: OfferSearch): Record<string, strin
     ["process", filters.process === "all" ? undefined : filters.process],
     ["transaction", filters.transaction === "all" ? undefined : filters.transaction],
     ["quantity", filters.quantity?.trim() || undefined],
+    ["qtyMin", filters.qtyMin?.trim() || undefined],
+    ["qtyMax", filters.qtyMax?.trim() || undefined],
     ["status", !filters.status || filters.status === "active-only" ? undefined : filters.status],
     ["q", filters.q?.trim() || undefined],
     ["priceMax", filters.priceMax?.trim() || undefined],
@@ -95,6 +97,8 @@ export function filterMarketPosts(posts: MarketPost[], filters: OfferSearch): Ma
   const q = filters.q?.trim() ?? "";
   const qty = filters.quantity?.trim().toLowerCase() ?? "";
   const priceMax = filters.priceMax ? Number(filters.priceMax) : null;
+  const qtyMin = kgBound(filters.qtyMin);
+  const qtyMax = kgBound(filters.qtyMax);
 
   return posts
     .filter((post) => {
@@ -148,6 +152,13 @@ export function filterMarketPosts(posts: MarketPost[], filters: OfferSearch): Ma
       if (qty && !(post.quantity ?? "").toLowerCase().includes(qty)) {
         return false;
       }
+      if (qtyMin != null || qtyMax != null) {
+        // Listings without a measurable quantity cannot satisfy a range.
+        const kg = quantityInKg(post);
+        if (kg == null || (qtyMin != null && kg < qtyMin) || (qtyMax != null && kg > qtyMax)) {
+          return false;
+        }
+      }
       if (!q) return true;
 
       const haystack = [
@@ -170,6 +181,20 @@ export function filterMarketPosts(posts: MarketPost[], filters: OfferSearch): Ma
       return matchesSearch(haystack, q);
     })
     .sort((a, b) => new Date(b.postedAt).getTime() - new Date(a.postedAt).getTime());
+}
+
+/** A typed kg bound, or null when blank or not a number. */
+function kgBound(value?: string): number | null {
+  const trimmed = value?.trim();
+  if (!trimmed) return null;
+  const parsed = Number(trimmed.replace(/,/g, ""));
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+}
+
+/** The listing's quantity in kilograms, or null when it has no number and unit. */
+export function quantityInKg(post: MarketPost): number | null {
+  const mt = quantityInMT(post);
+  return mt < 0 ? null : mt * 1000;
 }
 
 function quantityInMT(post: MarketPost): number {
@@ -216,6 +241,8 @@ export function countActiveFilters(filters: OfferSearch): number {
     filters.process !== "all",
     filters.transaction !== "all",
     !!filters.quantity?.trim(),
+    !!filters.qtyMin?.trim(),
+    !!filters.qtyMax?.trim(),
     !!filters.status && filters.status !== "active-only",
     !!filters.q?.trim(),
     !!filters.priceMax?.trim(),
@@ -261,6 +288,12 @@ export function offerFilterChips(filters: OfferSearch): FilterChip[] {
   if (filters.quantity?.trim()) {
     chips.push({ key: "quantity", label: `Quantity: ${filters.quantity.trim()}` });
   }
+  if (filters.qtyMin?.trim()) {
+    chips.push({ key: "qtyMin", label: `Min ${filters.qtyMin.trim()} kg` });
+  }
+  if (filters.qtyMax?.trim()) {
+    chips.push({ key: "qtyMax", label: `Max ${filters.qtyMax.trim()} kg` });
+  }
   if (filters.status && filters.status !== "active-only") {
     chips.push({
       key: "status",
@@ -286,7 +319,14 @@ export function withoutFilter(filters: OfferSearch, key: keyof OfferSearch): Off
     next.category = "all";
     next.product = "all";
   } else if (key === "verified" || key === "ready" || key === "intent") next[key] = "all";
-  else if (key === "priceMax" || key === "quantity" || key === "q") next[key] = "";
+  else if (
+    key === "priceMax" ||
+    key === "quantity" ||
+    key === "qtyMin" ||
+    key === "qtyMax" ||
+    key === "q"
+  )
+    next[key] = "";
   else if (key === "status") next.status = "active-only";
   else if (key === "sort" || key === "page") return next;
   else (next as Record<string, unknown>)[key] = "all";

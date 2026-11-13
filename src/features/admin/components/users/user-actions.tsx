@@ -32,6 +32,8 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 
+import { ClaimProfileDialog, type ClaimMode } from "./claim-profile-dialog";
+
 type Confirmation = { change: UserChange; title: string; description: string; action: string };
 
 /** The actions an admin can take on one account; risky ones ask first. */
@@ -41,6 +43,7 @@ export function UserActions({
   pending,
   canManageStaff = false,
   onChange,
+  onNotice,
 }: {
   user: AdminUser;
   /** The signed-in admin's own row: no suspending or demoting yourself. */
@@ -49,8 +52,11 @@ export function UserActions({
   /** Super admins change staff roles; only they may act on staff accounts. */
   canManageStaff?: boolean;
   onChange: (change: UserChange) => void;
+  /** Reports the outcome of a claim action, which may remove this row. */
+  onNotice?: ((message: string) => void) | undefined;
 }) {
   const [confirming, setConfirming] = useState<Confirmation | null>(null);
+  const [claimMode, setClaimMode] = useState<ClaimMode | null>(null);
   const name = user.display_name;
   const suspended = user.status === "Suspended";
   const staff = isStaffRole(user.account_role);
@@ -85,6 +91,17 @@ export function UserActions({
             <DropdownMenuItem disabled>
               Only a super admin can change staff accounts
             </DropdownMenuItem>
+          )}
+          {!user.has_account && (
+            <>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onSelect={() => setClaimMode("phone")}>
+                {user.claim_phone ? "Change claim phone…" : "Set claim phone…"}
+              </DropdownMenuItem>
+              <DropdownMenuItem onSelect={() => setClaimMode("link")}>
+                Link to existing account…
+              </DropdownMenuItem>
+            </>
           )}
           {!isSelf && (canManageStaff || canManageAccount) && (
             <>
@@ -138,10 +155,9 @@ export function UserActions({
                       setConfirming({
                         change: { kind: "status", status: "Suspended" },
                         title: `Suspend ${name}?`,
-                        description:
-                          user.has_account
-                            ? "They are signed out everywhere and cannot sign in until the account is restored."
-                            : "This imported profile will be suspended and its listings will remain unavailable.",
+                        description: user.has_account
+                          ? "They are signed out everywhere and cannot sign in until the account is restored."
+                          : "This imported profile will be suspended and its listings will remain unavailable.",
                         action: "Suspend",
                       })
                     }
@@ -153,6 +169,15 @@ export function UserActions({
           )}
         </DropdownMenuContent>
       </DropdownMenu>
+
+      {!user.has_account && (
+        <ClaimProfileDialog
+          user={user}
+          mode={claimMode}
+          onClose={() => setClaimMode(null)}
+          onDone={(message) => onNotice?.(message)}
+        />
+      )}
 
       <AlertDialog open={confirming !== null} onOpenChange={(open) => !open && setConfirming(null)}>
         <AlertDialogContent className="theme-digital admin-console">

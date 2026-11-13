@@ -14,8 +14,11 @@ export function AuthLayout({
   title,
   footer,
   children,
+  wide = false,
 }: {
   variant: "admin" | "trader";
+  /** A wider card for longer forms, such as registration. */
+  wide?: boolean;
   title: string;
   footer: ReactNode;
   children: ReactNode;
@@ -28,7 +31,9 @@ export function AuthLayout({
         admin ? "admin-console" : "trader-console",
       )}
     >
-      <div className="w-full max-w-sm">
+      <div
+        className={cn("w-full transition-[max-width] duration-300", wide ? "max-w-lg" : "max-w-sm")}
+      >
         <div className="mb-8 flex flex-col items-center gap-2">
           {/* Landing-page green on both consoles, whatever their own palette. */}
           <span className="theme-digital">

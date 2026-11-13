@@ -16,8 +16,13 @@ import {
 /** The filters in a sheet: from the bottom on phones, from the right on larger screens. */
 export function FilterSheet({
   activeCount,
+  onShowResults,
   ...sidebar
-}: ComponentProps<typeof OffersSidebar> & { activeCount: number }) {
+}: ComponentProps<typeof OffersSidebar> & {
+  activeCount: number;
+  /** Called after "Show results" closes the sheet, e.g. to scroll to them. */
+  onShowResults?: () => void;
+}) {
   const [open, setOpen] = useState(false);
   const mobile = useIsMobile();
   return (
@@ -54,7 +59,11 @@ export function FilterSheet({
         <div className="shrink-0 border-t border-t-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <button
             type="button"
-            onClick={() => setOpen(false)}
+            onClick={() => {
+              setOpen(false);
+              // Wait for the sheet to release the page scroll before moving it.
+              if (onShowResults) window.setTimeout(onShowResults, 350);
+            }}
             className="min-h-11 w-full rounded-xl bg-t-primary text-sm font-semibold text-white"
           >
             Show {sidebar.resultCount} results

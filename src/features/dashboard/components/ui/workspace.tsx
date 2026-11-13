@@ -131,7 +131,11 @@ export function StatusTag({ status }: { status: string }) {
 
 /** A listing's marketplace type. */
 export function IntentTag({ intent }: { intent: "buy" | "sell" }) {
-  return <Tag tone={intent === "buy" ? "blue" : "gold"}>{intent === "buy" ? "RFQ" : "IOI"}</Tag>;
+  return (
+    <Tag tone={intent === "buy" ? "blue" : "gold"}>
+      {intent === "buy" ? "Buy request" : "Sell offer"}
+    </Tag>
+  );
 }
 
 /** A row of mutually exclusive options, as Ant Design's Segmented. */

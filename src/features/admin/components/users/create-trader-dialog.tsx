@@ -85,8 +85,8 @@ export function CreateTraderDialog({ onCreated }: { onCreated: (name: string) =>
             icon={KeyRound}
             type="password"
             autoComplete="new-password"
-            minLength={12}
-            placeholder="At least 12 characters"
+            minLength={8}
+            placeholder="At least 8 characters"
             error={form.formState.errors.password?.message}
             {...form.register("password")}
           />

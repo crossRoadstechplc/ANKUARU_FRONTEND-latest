@@ -25,7 +25,7 @@ export const signInSchema = z.object({
 export const registerSchema = signInSchema.extend({
   password: z
     .string()
-    .min(12, "Use a password with at least 12 characters.")
+    .min(8, "Use a password with at least 8 characters.")
     .refine((value) => !tooManyBytes(value), "Use a password of at most 1024 bytes."),
   display_name: requiredText("Enter your full name.", 100),
   role: z.enum(["buyer", "seller", "both"], { message: "Choose how you trade." }),

@@ -19,6 +19,8 @@ export const en = {
 
   // Landing page
   "hero.readStory": "Read the story",
+  "hero.exploreMore": "Explore more",
+  "hero.exploreMoreLabel": "Explore more: scroll down to the next section",
   "market.titleBefore": "Explore the ",
   "market.titleAccent": "market",
   "market.titleAfter": "",
@@ -79,6 +81,8 @@ export const am: Record<MessageKey, string> = {
   "header.signOut": "ውጣ",
 
   "hero.readStory": "ዜናውን ያንብቡ",
+  "hero.exploreMore": "ተጨማሪ ያስሱ",
+  "hero.exploreMoreLabel": "ተጨማሪ ያስሱ፦ ወደ ቀጣዩ ክፍል ወደ ታች ይሸብልሉ",
   "market.titleBefore": "",
   "market.titleAccent": "ገበያውን",
   "market.titleAfter": " ያስሱ",

@@ -18,6 +18,9 @@ export function MarketToolbar({
   onCategoryChange,
   actions,
   plain = false,
+  size = "regular",
+  hideAll = false,
+  centered = false,
 }: {
   categories: ToolbarCategory[];
   allCount: number;
@@ -27,6 +30,12 @@ export function MarketToolbar({
   actions?: ReactNode;
   /** No card around it: the pills sit straight on the page. */
   plain?: boolean;
+  /** `compact`: smaller chips with quiet counts, for under other controls. */
+  size?: "regular" | "compact";
+  /** Leave out the "All" pill, so a commodity must be picked. */
+  hideAll?: boolean;
+  /** Centre the pills when they fit; they still scroll from the start when they don't. */
+  centered?: boolean;
 }) {
   const { t } = useLanguage();
   return (
@@ -42,14 +51,20 @@ export function MarketToolbar({
           <div
             role="group"
             aria-label={t("market.categories")}
-            className="-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className={cn(
+              "-mx-1 flex snap-x gap-2.5 overflow-x-auto px-1 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+              centered && "justify-center-safe",
+            )}
           >
-            <CategoryChip
-              active={active === "all"}
-              onClick={() => onCategoryChange("all")}
-              label={t("market.all")}
-              count={allCount}
-            />
+            {!hideAll && (
+              <CategoryChip
+                active={active === "all"}
+                onClick={() => onCategoryChange("all")}
+                label={t("market.all")}
+                count={allCount}
+                compact={size === "compact"}
+              />
+            )}
             {categories.map((c) => (
               <CategoryChip
                 key={c.id}
@@ -58,6 +73,7 @@ export function MarketToolbar({
                 icon={c.id}
                 label={c.name}
                 count={c.count}
+                compact={size === "compact"}
               />
             ))}
           </div>
@@ -82,6 +98,7 @@ function CategoryChip({
   icon,
   label,
   count,
+  compact = false,
 }: {
   active: boolean;
   onClick: () => void;
@@ -89,7 +106,37 @@ function CategoryChip({
   icon?: CategoryId;
   label: string;
   count: number;
+  compact?: boolean;
 }) {
+  if (compact) {
+    return (
+      <button
+        type="button"
+        aria-pressed={active}
+        onClick={onClick}
+        className={cn(
+          "inline-flex h-10 shrink-0 snap-start items-center gap-2 rounded-full border pr-3.5 text-sm font-medium transition-colors",
+          icon ? "pl-1.5" : "pl-4",
+          active
+            ? "border-t-primary bg-t-primary text-white shadow-sm"
+            : "border-t-border bg-t-surface text-t-ink hover:border-t-primary",
+        )}
+      >
+        {icon &&
+          (active ? (
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-white/20" aria-hidden>
+              <CategoryGlyph id={icon} />
+            </span>
+          ) : (
+            <CategoryBadge id={icon} className="h-7 w-7 text-base" />
+          ))}
+        {label}
+        <span className={cn("text-xs tabular-nums", active ? "text-white/80" : "text-t-muted")}>
+          {count}
+        </span>
+      </button>
+    );
+  }
   return (
     <button
       type="button"

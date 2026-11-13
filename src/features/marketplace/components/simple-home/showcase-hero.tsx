@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { heroSlides } from "@/features/marketplace/data/hero-slides";
@@ -8,8 +8,8 @@ import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
 
-/** The hero moves on to the next slide every 8 seconds. */
-const SLIDE_MS = 8000;
+/** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
+const SLIDE_MS = 15000;
 const heroClassName =
   "relative isolate -mt-[61px] h-[min(78vh,560px)] min-h-[460px] sm:h-[min(82vh,680px)] sm:min-h-[520px] overflow-hidden bg-t-deep text-white";
 
@@ -116,10 +116,19 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
   const count = slides.length;
   const reduced = useReducedMotion();
   const [current, setCurrent] = useState(0);
-  const [userPaused, setUserPaused] = useState(false);
   const touchX = useRef<number | null>(null);
-  // Keeps moving even under the mouse; only the pause button (or reduced motion) stops it.
-  const running = !reduced && !userPaused && count > 1;
+  const scrollControlRef = useRef<HTMLDivElement>(null);
+
+  /** Scrolls to whatever follows the hero (the market for traders, tenders for visitors). */
+  const scrollToNext = () => {
+    const next = scrollControlRef.current?.nextElementSibling;
+    if (!next) return;
+    // Land just below the sticky site header.
+    const top = next.getBoundingClientRect().top + window.scrollY - 72;
+    window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
+  };
+  // Moves on by itself (swipe to change slides); reduced motion keeps it still.
+  const running = !reduced && count > 1;
 
   const go = useCallback((i: number) => setCurrent(((i % count) + count) % count), [count]);
 
@@ -135,214 +144,176 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
   }, [running, current, go]);
 
   return (
-    <section
-      aria-roledescription="carousel"
-      aria-label="Highlights"
-      className={heroClassName}
-      onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
-      onTouchEnd={(e) => {
-        const start = touchX.current;
-        const end = e.changedTouches[0]?.clientX;
-        touchX.current = null;
-        if (start == null || end == null || Math.abs(end - start) < 40) return;
-        go(current + (end < start ? 1 : -1));
-      }}
-    >
-      {slides.map((slide, index) => {
-        const active = index === current;
-        return (
-          <div
-            key={slide.id}
-            aria-hidden={!active}
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${count}`}
-            className={cn(
-              "absolute inset-0 transition-opacity duration-[1500ms] ease-in-out",
-              active ? "z-10 opacity-100" : "pointer-events-none opacity-0",
-            )}
-          >
-            <picture>
-              {slide.imageMobile && (
-                <source media="(max-width: 767px)" srcSet={slide.imageMobile} />
+    <>
+      <section
+        aria-roledescription="carousel"
+        aria-label="Highlights"
+        className={heroClassName}
+        onTouchStart={(e) => (touchX.current = e.touches[0]?.clientX ?? null)}
+        onTouchEnd={(e) => {
+          const start = touchX.current;
+          const end = e.changedTouches[0]?.clientX;
+          touchX.current = null;
+          if (start == null || end == null || Math.abs(end - start) < 40) return;
+          go(current + (end < start ? 1 : -1));
+        }}
+      >
+        {slides.map((slide, index) => {
+          const active = index === current;
+          // Some stories carry the same text as both headlines: show it once, in the smaller line.
+          const repeated =
+            Boolean(slide.headlineAm) && slide.headlineAm?.trim() === slide.headline.trim();
+          const SmallLine = repeated ? (index === 0 ? "h1" : "h2") : "p";
+          return (
+            <div
+              key={slide.id}
+              aria-hidden={!active}
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${count}`}
+              className={cn(
+                "absolute inset-0 transition-opacity duration-[1500ms] ease-in-out",
+                active ? "z-10 opacity-100" : "pointer-events-none opacity-0",
               )}
-              <img
-                src={slide.image}
-                alt=""
-                loading={index === 0 ? "eager" : "lazy"}
-                fetchPriority={index === 0 ? "high" : "auto"}
-                className={cn(
-                  "absolute inset-0 h-full w-full object-cover ease-out",
-                  reduced ? "" : "transition-transform duration-[8500ms]",
-                  active && !reduced ? "scale-110" : "scale-100",
+            >
+              <picture>
+                {slide.imageMobile && (
+                  <source media="(max-width: 767px)" srcSet={slide.imageMobile} />
                 )}
-              />
-            </picture>
-            <div className="absolute inset-0 ank-hero-scrim" />
-            <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-t-deep/70 to-transparent" />
+                <img
+                  src={slide.image}
+                  alt=""
+                  loading={index === 0 ? "eager" : "lazy"}
+                  fetchPriority={index === 0 ? "high" : "auto"}
+                  className={cn(
+                    "absolute inset-0 h-full w-full object-cover ease-out",
+                    reduced ? "" : "transition-transform duration-[15500ms]",
+                    active && !reduced ? "scale-110" : "scale-100",
+                  )}
+                />
+              </picture>
+              <div className="absolute inset-0 ank-hero-scrim" />
+              <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-t-deep/70 to-transparent" />
 
-            <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-5 pb-20 pt-24 sm:justify-center sm:px-6 sm:pb-24">
-              <div className="max-w-2xl">
-                {slide.headlineAm && (
-                  <div className={cn(reveal(active, reduced), "delay-150")}>
-                    <p
-                      lang="am"
-                      className="mt-4 text-base font-bold leading-snug sm:text-xl lg:text-2xl"
+              <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-5 pb-20 pt-24 sm:justify-center sm:px-6 sm:pb-24">
+                <div className="max-w-2xl">
+                  {slide.headlineAm && (
+                    <div className={cn(reveal(active, reduced), "delay-150")}>
+                      <SmallLine
+                        lang="am"
+                        className={cn(
+                          "mt-4 font-bold",
+                          // Alone, it is the slide's headline and needs a headline's size.
+                          repeated
+                            ? "line-clamp-3 text-balance text-[22px] leading-tight sm:text-3xl lg:text-4xl"
+                            : "text-base leading-snug sm:text-xl lg:text-2xl",
+                        )}
+                      >
+                        {slide.headlineAm}
+                      </SmallLine>
+                      {slide.periodAm && (
+                        <p lang="am" className="mt-1 text-xs font-medium text-white/80 sm:text-sm">
+                          {slide.periodAm}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  {repeated ? null : index === 0 ? (
+                    <h1
+                      className={cn(
+                        headline,
+                        slide.headlineAm ? headlineSmall : headlineLarge,
+                        reveal(active, reduced),
+                        "delay-200",
+                      )}
                     >
-                      {slide.headlineAm}
-                    </p>
-                    {slide.periodAm && (
-                      <p lang="am" className="mt-1 text-xs font-medium text-white/80 sm:text-sm">
-                        {slide.periodAm}
-                      </p>
+                      {slide.headline}
+                    </h1>
+                  ) : (
+                    <h2
+                      className={cn(
+                        headline,
+                        slide.headlineAm ? headlineSmall : headlineLarge,
+                        reveal(active, reduced),
+                        "delay-200",
+                      )}
+                    >
+                      {slide.headline}
+                    </h2>
+                  )}
+                  <p
+                    className={cn(
+                      "mt-3 line-clamp-2 max-w-xl text-sm text-white/85 sm:text-base",
+                      reveal(active, reduced),
+                      "delay-300",
+                    )}
+                  >
+                    {slide.text}
+                  </p>
+                  <div
+                    className={cn(
+                      "mt-6 flex flex-wrap gap-3 sm:mt-8",
+                      reveal(active, reduced),
+                      "delay-500",
+                    )}
+                  >
+                    {slide.newsId ? (
+                      <Link
+                        to="/news/$newsId"
+                        params={{ newsId: slide.newsId }}
+                        tabIndex={active ? 0 : -1}
+                        className={primaryButton}
+                      >
+                        {t("hero.readStory")}
+                      </Link>
+                    ) : (
+                      <Link
+                        to={slide.primary.to}
+                        search={slide.primary.search ?? {}}
+                        tabIndex={active ? 0 : -1}
+                        className={primaryButton}
+                      >
+                        {slide.primary.label}
+                      </Link>
+                    )}
+                    {slide.secondary && (
+                      <Link
+                        to={slide.secondary.to}
+                        search={slide.secondary.search ?? {}}
+                        tabIndex={active ? 0 : -1}
+                        className="rounded-full border-2 border-white/70 px-5 py-2.5 text-sm font-semibold text-white sm:px-7 sm:py-3.5 sm:text-base backdrop-blur-sm transition-colors hover:bg-white hover:text-t-deep"
+                      >
+                        {slide.secondary.label}
+                      </Link>
                     )}
                   </div>
-                )}
-                {index === 0 ? (
-                  <h1
-                    className={cn(
-                      headline,
-                      slide.headlineAm ? headlineSmall : headlineLarge,
-                      reveal(active, reduced),
-                      "delay-200",
-                    )}
-                  >
-                    {slide.headline}
-                  </h1>
-                ) : (
-                  <h2
-                    className={cn(
-                      headline,
-                      slide.headlineAm ? headlineSmall : headlineLarge,
-                      reveal(active, reduced),
-                      "delay-200",
-                    )}
-                  >
-                    {slide.headline}
-                  </h2>
-                )}
-                <p
-                  className={cn(
-                    "mt-3 line-clamp-2 max-w-xl text-sm text-white/85 sm:text-base",
-                    reveal(active, reduced),
-                    "delay-300",
-                  )}
-                >
-                  {slide.text}
-                </p>
-                <div
-                  className={cn(
-                    "mt-6 flex flex-wrap gap-3 sm:mt-8",
-                    reveal(active, reduced),
-                    "delay-500",
-                  )}
-                >
-                  {slide.newsId ? (
-                    <Link
-                      to="/news/$newsId"
-                      params={{ newsId: slide.newsId }}
-                      tabIndex={active ? 0 : -1}
-                      className={primaryButton}
-                    >
-                      {t("hero.readStory")}
-                    </Link>
-                  ) : (
-                    <Link
-                      to={slide.primary.to}
-                      search={slide.primary.search ?? {}}
-                      tabIndex={active ? 0 : -1}
-                      className={primaryButton}
-                    >
-                      {slide.primary.label}
-                    </Link>
-                  )}
-                  {slide.secondary && (
-                    <Link
-                      to={slide.secondary.to}
-                      search={slide.secondary.search ?? {}}
-                      tabIndex={active ? 0 : -1}
-                      className="rounded-full border-2 border-white/70 px-5 py-2.5 text-sm font-semibold text-white sm:px-7 sm:py-3.5 sm:text-base backdrop-blur-sm transition-colors hover:bg-white hover:text-t-deep"
-                    >
-                      {slide.secondary.label}
-                    </Link>
-                  )}
                 </div>
               </div>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
 
-      {count > 1 && (
-        <>
-          <button
-            type="button"
-            aria-label="Previous slide"
-            onClick={() => go(current - 1)}
-            className={cn(arrow, "left-4 lg:left-8")}
-          >
-            <ChevronLeft className="h-6 w-6" aria-hidden />
-          </button>
-          <button
-            type="button"
-            aria-label="Next slide"
-            onClick={() => go(current + 1)}
-            className={cn(arrow, "right-4 lg:right-8")}
-          >
-            <ChevronRight className="h-6 w-6" aria-hidden />
-          </button>
+        <p className="sr-only" aria-live="polite">
+          Slide {current + 1} of {count}: {slides[current]?.headline}
+        </p>
+      </section>
 
-          {/* Dots double as progress bars for the running slide. */}
-          <div className="absolute inset-x-0 bottom-6 z-20 sm:bottom-10">
-            <div className="mx-auto flex max-w-6xl items-center gap-2 px-5 sm:px-6">
-              {slides.map((slide, index) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  aria-label={`Go to slide ${index + 1}`}
-                  aria-current={index === current ? "true" : undefined}
-                  onClick={() => go(index)}
-                  className={cn(
-                    "relative h-1.5 overflow-hidden rounded-full bg-white/35 transition-all duration-300 hover:bg-white/60",
-                    index === current ? "w-12" : "w-6",
-                  )}
-                >
-                  {index === current && (
-                    <span
-                      key={`${current}-${running}`}
-                      className="absolute inset-y-0 left-0 rounded-full bg-t-cta"
-                      style={
-                        running
-                          ? { animation: `ank-hero-progress ${SLIDE_MS}ms linear forwards` }
-                          : { width: "100%" }
-                      }
-                    />
-                  )}
-                </button>
-              ))}
-              {!reduced && (
-                <button
-                  type="button"
-                  aria-label={userPaused ? "Play slideshow" : "Pause slideshow"}
-                  onClick={() => setUserPaused((p) => !p)}
-                  className="ml-2 grid h-8 w-8 place-items-center rounded-full bg-white/15 ring-1 ring-white/30 backdrop-blur hover:bg-white/25"
-                >
-                  {userPaused ? (
-                    <Play className="h-3.5 w-3.5" aria-hidden />
-                  ) : (
-                    <Pause className="h-3.5 w-3.5" aria-hidden />
-                  )}
-                </button>
-              )}
-            </div>
-          </div>
-        </>
-      )}
-
-      <p className="sr-only" aria-live="polite">
-        Slide {current + 1} of {count}: {slides[current]?.headline}
-      </p>
-      <style>{`@keyframes ank-hero-progress { from { width: 0% } to { width: 100% } }`}</style>
-    </section>
+      <div
+        ref={scrollControlRef}
+        className="relative z-20 -mt-7 flex justify-center px-5 pb-5 sm:pb-6"
+      >
+        <button
+          type="button"
+          onClick={scrollToNext}
+          aria-label={t("hero.exploreMoreLabel")}
+          className="grid h-14 w-14 cursor-pointer place-items-center border-0 bg-transparent text-white transition-opacity duration-200 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary motion-reduce:transition-none"
+        >
+          <ChevronDown
+            className="h-10 w-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] motion-safe:animate-bounce"
+            aria-hidden
+          />
+        </button>
+      </div>
+    </>
   );
 }
 
@@ -361,5 +332,3 @@ const headline =
 const headlineLarge = "text-[26px] sm:text-4xl lg:text-5xl";
 // A bilingual bulletin already has the Amharic headline above, so the English one steps down.
 const headlineSmall = "text-xl sm:text-3xl lg:text-4xl";
-const arrow =
-  "absolute top-1/2 z-20 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white ring-1 ring-white/30 backdrop-blur-md transition-colors hover:bg-white/30 md:grid";

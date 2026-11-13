@@ -6,7 +6,7 @@ export const dashboardMeta = {
     description: "View your listings and activity.",
     private: true,
   },
-  listings: { title: "My IOIs & RFQs", private: true },
+  listings: { title: "My listings", private: true },
   postListing: { title: "Create a listing", private: true },
   inquiries: { title: "Inquiries", private: true },
   inquiry: { title: "Inquiry", private: true },

@@ -74,7 +74,6 @@ export function SiteHeader({
     : undefined;
   const buyActive = homeMode === "buy" || exploreIntent === "sell";
   const sellActive = homeMode === "sell" || exploreIntent === "buy";
-  const isMarket = pathname.startsWith("/explore") && !buyActive && !sellActive;
   const navLinkClass = (active = false) =>
     cn(
       "whitespace-nowrap px-4 text-sm font-medium transition-colors",
@@ -157,13 +156,6 @@ export function SiteHeader({
                 className={navLinkClass(sellActive)}
               >
                 {t("nav.sell")}
-              </Link>
-              <Link
-                to="/explore/offers"
-                aria-current={isMarket ? "page" : undefined}
-                className={navLinkClass(isMarket)}
-              >
-                {t("nav.market")}
               </Link>
               <Link
                 to="/news"

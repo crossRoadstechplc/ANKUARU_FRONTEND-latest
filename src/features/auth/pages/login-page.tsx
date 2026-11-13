@@ -19,6 +19,8 @@ const copy = {
 
 export function LoginPage() {
   const [mode, setMode] = useState<"sign-in" | "register">("sign-in");
+  /** While a first Telegram sign-in is being finished, the email forms step aside. */
+  const [telegramStep, setTelegramStep] = useState(false);
   const { next } = route.useSearch();
   const router = useRouter();
   const { user } = useSession();
@@ -36,6 +38,7 @@ export function LoginPage() {
     <AuthLayout
       variant="trader"
       title={text.title}
+      wide={mode === "register"}
       footer={
         <>
           {text.switchPrompt}{" "}
@@ -77,12 +80,13 @@ export function LoginPage() {
         </div>
       )}
 
-      {mode === "register" ? (
-        <RegisterForm onRegistered={goAfterRegistration} />
-      ) : (
-        <SignInForm onSignedIn={goAfterSignIn} />
-      )}
-      <TelegramSignIn />
+      {!telegramStep &&
+        (mode === "register" ? (
+          <RegisterForm onRegistered={goAfterRegistration} />
+        ) : (
+          <SignInForm onSignedIn={goAfterSignIn} />
+        ))}
+      <TelegramSignIn onSignedIn={goAfterRegistration} onStepChange={setTelegramStep} />
     </AuthLayout>
   );
 }

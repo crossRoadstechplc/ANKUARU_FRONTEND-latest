@@ -61,6 +61,10 @@ export type AdminUser = {
   created_at: string;
   active_listings: number;
   last_sign_in_at: string | null;
+  /** Imported profiles only: the phone number that claims it on sign-up. */
+  claim_phone?: string | null;
+  /** Imported profiles only: true when no usable phone can claim it. */
+  claim_blocked?: boolean | null;
 };
 
 export type AdminUserFilters = {
@@ -259,6 +263,20 @@ export const setStaffRole = (target: { email: string } | { user_id: string }, ro
 
 export const createAdminTrader = (input: CreateTraderInput) =>
   request<AdminUser>("/api/admin/users", { method: "POST", body: JSON.stringify(input) });
+
+/** Sets the phone number that claims an imported profile when its owner registers. */
+export const setLegacyClaimPhone = (userId: string, phone: string) =>
+  request<{ id: string; claim_phone: string; status: AdminUser["status"] | null }>(
+    `/api/admin/users/${encodeURIComponent(userId)}/claim-phone`,
+    { method: "POST", body: JSON.stringify({ phone }) },
+  );
+
+/** Merges an imported profile and its listings into the account with this email. */
+export const linkLegacyProfile = (userId: string, email: string) =>
+  request<{ user: AdminUser; moved_listings: number }>(
+    `/api/admin/users/${encodeURIComponent(userId)}/link-account`,
+    { method: "POST", body: JSON.stringify({ email }) },
+  );
 
 /** Returns a staff account to a regular trader account. */
 export const revokeStaffRole = (userId: string) =>

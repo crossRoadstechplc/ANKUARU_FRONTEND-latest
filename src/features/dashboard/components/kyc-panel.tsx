@@ -91,8 +91,8 @@ export function KycPanel() {
           </p>
           <p className="mt-1 text-xs leading-5 text-t-muted">
             {verified
-              ? "Verified traders can publish offers, submit RFQs, and negotiate."
-              : "Registered users can save offers and prepare listing or RFQ drafts. Verify your identity to publish offers, submit RFQs, and negotiate."}
+              ? "Verified traders can publish offers, post buy requests, and negotiate."
+              : "Registered users can save offers and prepare listing drafts. Verify your identity to publish offers, post buy requests, and negotiate."}
           </p>
         </div>
       </div>

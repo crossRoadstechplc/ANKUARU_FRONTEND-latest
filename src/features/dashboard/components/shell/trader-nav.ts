@@ -23,19 +23,24 @@ export const TRADER_NAV: { label: string; items: TraderNavItem[] }[] = [
     label: "Trading",
     items: [
       { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-      { to: "/dashboard/iois", label: "My IOIs & RFQs", icon: ClipboardList },
-      { to: "/dashboard/tenders", label: "My tenders", icon: FileText },
-      { to: "/dashboard/events", label: "My events", icon: CalendarDays },
+      { to: "/dashboard/iois", label: "My listings", icon: ClipboardList },
       { to: "/dashboard/inquiries", label: "Inquiries", icon: MessageSquare },
       { to: "/dashboard/saved", label: "Saved", icon: Bookmark },
     ],
   },
   {
+    label: "Publishing",
+    items: [
+      { to: "/dashboard/tenders", label: "My tenders", icon: FileText },
+      { to: "/dashboard/events", label: "My events", icon: CalendarDays },
+    ],
+  },
+  {
     label: "Account",
     items: [
-      { to: "/dashboard/activity", label: "Activity", icon: Activity },
       { to: "/dashboard/profile", label: "Profile", icon: UserRound },
       { to: "/dashboard/settings", label: "Settings", icon: Settings },
+      { to: "/dashboard/activity", label: "Activity", icon: Activity },
     ],
   },
 ];
