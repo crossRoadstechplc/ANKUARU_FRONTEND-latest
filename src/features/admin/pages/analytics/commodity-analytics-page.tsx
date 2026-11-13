@@ -142,12 +142,12 @@ export function CommodityAnalyticsPage({ section }: { section: string }) {
             className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4"
           >
             <KpiTile
-              label="IOIs posted"
+              label="Sell offers posted"
               value={data.totals.offers}
               previous={data.totals.previous_offers}
             />
             <KpiTile
-              label="RFQs posted"
+              label="Buy requests posted"
               value={data.totals.requests}
               previous={data.totals.previous_requests}
             />
@@ -166,8 +166,8 @@ export function CommodityAnalyticsPage({ section }: { section: string }) {
               rows={weeklyPosts}
               columns={[
                 { label: "Week of", value: (row) => formatDay(row.week) },
-                { label: "IOI", value: (row) => row.offers, align: "right" },
-                { label: "RFQ", value: (row) => row.inquiries, align: "right" },
+                { label: "Sell offers", value: (row) => row.offers, align: "right" },
+                { label: "Buy requests", value: (row) => row.inquiries, align: "right" },
               ]}
             >
               <TimeLineChart data={weeklyPosts} x="week" series={POST_SERIES} />

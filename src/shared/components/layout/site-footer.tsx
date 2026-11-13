@@ -65,25 +65,23 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
     <footer className="border-t border-white/10 bg-t-deep text-white [--t-primary:#ffffff]">
       <div
         className={cn(
-          "mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-[1.2fr_.65fr_.8fr_1.25fr]",
+          // Phones: the two link columns side by side; wider screens: four columns.
+          "mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-7 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-[1.2fr_.65fr_.8fr_1.25fr]",
           containerClassName,
         )}
       >
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <BrandLogo />
           <p className="mt-2 max-w-36 text-xs leading-relaxed text-white/80">
             Connecting markets. Growing opportunities.
           </p>
         </div>
         <FooterColumn title="Marketplace">
-          <Link to="/" search={{ mode: "buy" }} className={linkClass}>
+          <Link to="/explore/offers" search={{ intent: "sell" }} className={linkClass}>
             Buy
           </Link>
-          <Link to="/" search={{ mode: "sell" }} className={linkClass}>
+          <Link to="/explore/offers" search={{ intent: "buy" }} className={linkClass}>
             Sell
-          </Link>
-          <Link to="/" hash="categories" className={linkClass}>
-            Categories
           </Link>
           <Link to="/explore/offers" search={{ intent: "all" }} className={linkClass}>
             All opportunities
@@ -93,15 +91,14 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
           <Link to="/news" className={linkClass}>
             Market insights
           </Link>
-          <a href="#how-it-works" className={linkClass}>
-            Trading guides
-          </a>
-          <a href="#how-it-works" className={linkClass}>
-            Quality standards
-          </a>
-          <span className={linkClass}>Help center</span>
+          <Link to="/tenders" className={linkClass}>
+            Tenders
+          </Link>
+          <Link to="/events" className={linkClass}>
+            Events
+          </Link>
         </FooterColumn>
-        <div>
+        <div className="col-span-2 md:col-span-1">
           <h2 className="text-xs font-bold text-white">Get market updates</h2>
           <p className="mt-2 text-xs leading-relaxed text-white/80">
             Subscribe to receive the latest opportunities, price trends and insights.
@@ -129,7 +126,7 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
       <div className="border-t border-white/20">
         <div
           className={cn(
-            "mx-auto flex max-w-7xl flex-col items-center gap-5 px-4 py-6 sm:px-6 md:flex-row md:justify-between",
+            "mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-5 sm:px-6 md:flex-row md:justify-between",
             containerClassName,
           )}
         >
@@ -160,7 +157,7 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
                   title={social.label}
                   target={social.href === "#" ? undefined : "_blank"}
                   rel="noopener noreferrer"
-                  className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white ring-1 ring-white/15 transition-colors hover:bg-white hover:text-t-deep"
+                  className="grid h-9 w-9 place-items-center rounded-full bg-white/10 sm:h-10 sm:w-10 text-white ring-1 ring-white/15 transition-colors hover:bg-white hover:text-t-deep"
                 >
                   <svg
                     viewBox="0 0 24 24"
@@ -175,7 +172,7 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
             ))}
           </ul>
         </div>
-        <p className="border-t border-white/10 px-4 py-4 text-center text-[11px] text-white/70">
+        <p className="border-t border-white/10 px-4 py-3 text-center text-[11px] text-white/70">
           © {new Date().getFullYear()} ANKUARU. All rights reserved.
         </p>
       </div>
@@ -199,7 +196,7 @@ function StoreBadge({
       href={href}
       target={href === "#" ? undefined : "_blank"}
       rel="noopener noreferrer"
-      className="inline-flex h-12 items-center gap-2.5 rounded-xl bg-black px-4 text-white ring-1 ring-white/25 transition-transform hover:-translate-y-0.5"
+      className="inline-flex h-11 items-center gap-2.5 rounded-xl bg-black px-3.5 sm:h-12 sm:px-4 text-white ring-1 ring-white/25 transition-transform hover:-translate-y-0.5"
     >
       <svg viewBox="0 0 24 24" className="h-6 w-6" fill="currentColor" aria-hidden>
         {icon}

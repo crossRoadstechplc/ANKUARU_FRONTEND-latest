@@ -1,5 +1,6 @@
+import { Link } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
-import { BadgeCheck } from "lucide-react";
+import { BadgeCheck, Eye } from "lucide-react";
 import type { ReactNode } from "react";
 
 import type { AdminUser } from "@/features/admin/api/admin.api";
@@ -52,7 +53,13 @@ export function UsersTable({
         return (
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-1.5 text-t-ink">
-              {user.display_name}
+              <Link
+                to="/admin/users/$userId"
+                params={{ userId: user.id }}
+                className="font-medium hover:text-t-primary hover:underline"
+              >
+                {user.display_name}
+              </Link>
               {user.verified && (
                 <BadgeCheck className="h-4 w-4 text-t-success" aria-label="Verified" />
               )}
@@ -122,7 +129,17 @@ export function UsersTable({
       cell: ({ row }) => {
         const user = row.original;
         return (
-          <div className="flex justify-end">
+          <div className="flex items-center justify-end gap-0.5">
+            {/* Same look as the other tables' icon actions; opens the user's page. */}
+            <Link
+              to="/admin/users/$userId"
+              params={{ userId: user.id }}
+              aria-label={`View ${user.display_name}`}
+              title="View"
+              className="grid h-8 w-8 place-items-center rounded-lg text-t-primary transition-colors hover:bg-t-primary/10"
+            >
+              <Eye className="h-4 w-4" aria-hidden />
+            </Link>
             <UserActions
               user={user}
               isSelf={user.id === currentUserId}

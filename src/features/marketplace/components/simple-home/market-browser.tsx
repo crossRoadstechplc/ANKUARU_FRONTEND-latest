@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { PackageSearch, Store } from "lucide-react";
 import { useMemo } from "react";
 
 import type { MarketPost, PostIntent } from "@/features/marketplace/types/commodity";
@@ -13,6 +14,7 @@ const DOORS = [
     hint: "See what sellers are offering",
     unit: "offers",
     action: "Start buying",
+    icon: PackageSearch,
     // Buying is green, selling is orange, so the two choices are told apart at a glance.
     tone: {
       card: "hover:border-t-primary/60",
@@ -26,6 +28,7 @@ const DOORS = [
     hint: "See what buyers are looking for",
     unit: "requests",
     action: "Start selling",
+    icon: Store,
     tone: {
       card: "hover:border-t-cta/60",
       solid: "bg-t-cta",
@@ -38,6 +41,7 @@ const DOORS = [
   hint: string;
   unit: string;
   action: string;
+  icon: unknown;
   tone: { card: string; solid: string; text: string };
 }[];
 
@@ -73,7 +77,7 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
       </h2>
 
       <div className="mx-auto mt-8 grid max-w-4xl gap-5 sm:mt-10 sm:grid-cols-2">
-        {DOORS.map(({ intent, labelKey, hint, unit, action, tone }) => (
+        {DOORS.map(({ intent, labelKey, hint, unit, action, icon: Icon, tone }) => (
           <Link
             key={intent}
             to="/explore/offers"
@@ -83,7 +87,15 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
               tone.card,
             )}
           >
-            <span className="font-display text-2xl font-bold text-t-ink sm:text-3xl">
+            <span
+              className={cn(
+                "grid h-12 w-12 place-items-center rounded-2xl text-white shadow-sm transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none",
+                tone.solid,
+              )}
+            >
+              <Icon className="h-6 w-6" aria-hidden />
+            </span>
+            <span className="mt-5 font-display text-2xl font-bold text-t-ink sm:text-3xl">
               {t(labelKey)}
             </span>
             <span className="mt-1.5 text-sm text-t-muted sm:text-base">{hint}</span>

@@ -65,10 +65,10 @@ export function AdminInquiriesPage() {
   return (
     <>
       <AdminPageHeader
-        title="RFQ"
+        title="Inquiries"
         description="Conversations between traders. Message bodies stay private."
       />
-      <DashPanel title="RFQ oversight">
+      <DashPanel title="Inquiry oversight">
         <p className="mb-5 text-sm text-t-muted">
           Monitor reported or unresolved marketplace conversations. Message contents remain private.
         </p>

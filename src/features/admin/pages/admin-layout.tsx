@@ -58,7 +58,19 @@ export function AdminLayout() {
       ) : needed && !access.can(needed) ? (
         <NoAccess />
       ) : (
-        <Outlet />
+        <>
+          {/* Sample-data pages are out of the menu; anyone who opens one is told so. */}
+          {currentNav(pathname)?.item.demo && (
+            <p
+              role="note"
+              className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
+            >
+              <strong>Sample data.</strong> This page isn&apos;t connected to real figures yet, so
+              it&apos;s hidden from the menu. Don&apos;t rely on its numbers.
+            </p>
+          )}
+          <Outlet />
+        </>
       )}
     </AdminShell>
   );

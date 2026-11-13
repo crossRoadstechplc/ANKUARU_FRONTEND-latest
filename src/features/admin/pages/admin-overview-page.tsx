@@ -194,7 +194,7 @@ function MarketNow({
             urgent: true,
           },
           { label: "Flagged listings", value: data?.flagged, to: "/admin/listings", urgent: true },
-          { label: "Open RFQs", value: data?.open_inquiries, to: "/admin/inquiries" },
+          { label: "Open inquiries", value: data?.open_inquiries, to: "/admin/inquiries" },
         ]
       : []),
     ...(canKyc
@@ -342,7 +342,10 @@ function NewestAccounts() {
     data: list.users.slice(0, 5),
   };
   return (
-    <Panel title="Newest users and profiles" action={<ViewAll to="/admin/users" label="View all users" />}>
+    <Panel
+      title="Newest users and profiles"
+      action={<ViewAll to="/admin/users" label="View all users" />}
+    >
       <SimpleList query={query} empty="No users or profiles yet.">
         {(account) => (
           <Row
@@ -536,13 +539,13 @@ function Analysis({ days, signups }: { days: Period; signups: boolean }) {
     <>
       <section aria-label="Headline figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <KpiCard
-          label="IOIs posted"
+          label="Sell offers posted"
           value={formatNumber(figures.offers)}
           change={figures.offersChange}
           trend={figures.weekly.map((week) => week.offers)}
         />
         <KpiCard
-          label="RFQs posted"
+          label="Buy requests posted"
           value={formatNumber(figures.inquiries)}
           change={figures.inquiriesChange}
           trend={figures.weekly.map((week) => week.inquiries)}

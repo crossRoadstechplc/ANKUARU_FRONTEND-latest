@@ -14,6 +14,8 @@ export const adminMeta = {
   settings: { title: "Settings · Admin", private: true },
   content: { title: "Content Management · Admin", private: true },
   roles: { title: "Roles & permissions · Admin", private: true },
+  activity: { title: "Activity log · Admin", private: true },
+  user: { title: "User · Admin", private: true },
 } satisfies Record<string, PageMeta>;
 
 /** Title metadata for an admin page: "<title> · Admin", kept out of search engines. */

@@ -254,6 +254,106 @@ export async function fetchAdminUsers(
   };
 }
 
+export type ActivityArea =
+  "listings" | "content" | "kyc" | "users" | "staff" | "catalog" | "settings" | "inquiries";
+
+/** One staff action from the audit trail. */
+export type ActivityEvent = {
+  id: string;
+  action: string;
+  target_type: string;
+  target_id: string;
+  /** A post title, listing reference or trader name, when the target still exists. */
+  target_label: string | null;
+  actor_id: string;
+  actor_name: string | null;
+  actor_email: string | null;
+  created_at: string;
+};
+
+/** One trader as staff see them: profile, sign-in, imported profile, listings, inquiries, KYC. */
+export type AdminUserOverview = {
+  profile: {
+    id: string;
+    display_name: string;
+    business_name: string | null;
+    phone: string | null;
+    phone_verified: boolean;
+    city: string | null;
+    role: TraderRole;
+    status: AdminUser["status"];
+    verified: boolean;
+    verification_tier: "registered" | "individual" | "business";
+    created_at: string;
+    email: string | null;
+    account_role: AccountRole | null;
+    has_account: boolean;
+    account_created_at: string | null;
+    last_sign_in_at: string | null;
+    telegram_username: string | null;
+    has_telegram: boolean;
+  };
+  legacy: {
+    source_id: string;
+    claimed_at: string | null;
+    claim_phone: string | null;
+    claim_blocked: boolean;
+    imported_at: string;
+  } | null;
+  listings: {
+    total: number;
+    active: number;
+    recent: {
+      id: string;
+      reference: string;
+      intent: "buy" | "sell";
+      product: string;
+      category: string;
+      status: string;
+      created_at: string;
+    }[];
+  };
+  inquiries: {
+    received: number;
+    sent: number;
+    recent: {
+      id: string;
+      status: string;
+      created_at: string;
+      received: boolean;
+      listing_reference: string;
+      listing_product: string;
+      counterpart_name: string | null;
+    }[];
+  };
+  verification_requests: {
+    id: string;
+    type: "individual" | "business";
+    status: "Pending" | "Approved" | "Declined";
+    created_at: string;
+    reviewed_at: string | null;
+  }[];
+  staff_actions: { id: string; action: string; created_at: string; actor_name: string | null }[];
+};
+
+export const fetchAdminUserOverview = (id: string) =>
+  request<AdminUserOverview>(`/api/admin/users/${encodeURIComponent(id)}/overview`);
+
+/** Staff actions, newest first, a page at a time. */
+export async function fetchAdminActivity(
+  area: ActivityArea | "all",
+  cursor?: string | null,
+): Promise<Page<ActivityEvent>> {
+  const query = new URLSearchParams({ limit: "100" });
+  if (area !== "all") query.set("area", area);
+  if (cursor) query.set("cursor", cursor);
+  const response = await send(`/api/admin/activity?${query}`);
+  return {
+    items: (await response.json()) as ActivityEvent[],
+    nextCursor: response.headers.get("x-next-cursor"),
+  };
+}
+
 /** Gives a registered account a staff role (or changes it), found by email or id. */
 export const setStaffRole = (target: { email: string } | { user_id: string }, role: StaffRole) =>
   request<AdminUser>("/api/admin/admins", {

@@ -1,5 +1,6 @@
 import { createColumnHelper } from "@tanstack/react-table";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Check, X } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -16,6 +17,7 @@ import {
 import {
   AvatarCell,
   HoverButton,
+  IconAction,
   RowActions,
   StatusDot,
 } from "@/features/admin/components/tables/table-cells";
@@ -105,24 +107,24 @@ export function AdminVerificationPage() {
             />
             {request.status === "Pending" && (
               <>
-                <button
-                  type="button"
-                  data-compact
+                <IconAction
+                  label={`Decline ${request.trader_name}'s request`}
+                  title="Decline"
+                  icon={X}
+                  tone="danger"
                   onClick={() => decide(request, "Declined")}
                   disabled={review.isPending}
-                  className="h-8 px-1 text-sm text-red-600 hover:text-red-700 disabled:opacity-50"
-                >
-                  {busyWith(request, "Declined") ? "Declining…" : "Decline"}
-                </button>
-                <button
-                  type="button"
-                  data-compact
+                  busy={busyWith(request, "Declined")}
+                />
+                <IconAction
+                  label={`Approve ${request.trader_name}'s request`}
+                  title="Approve"
+                  icon={Check}
+                  tone="success"
                   onClick={() => decide(request, "Approved")}
                   disabled={review.isPending}
-                  className="h-8 px-1 text-sm font-medium text-t-primary hover:text-t-primary/75 disabled:opacity-50"
-                >
-                  {busyWith(request, "Approved") ? "Approving…" : "Approve"}
-                </button>
+                  busy={busyWith(request, "Approved")}
+                />
               </>
             )}
           </RowActions>

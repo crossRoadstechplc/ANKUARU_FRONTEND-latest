@@ -145,6 +145,13 @@ export const createAdminPost = (input: CreateNewsPostInput) =>
     body: JSON.stringify(input),
   });
 
+/** Replaces a post's content; its status is changed separately. */
+export const updateAdminPost = (id: string, input: Omit<CreateNewsPostInput, "status">) =>
+  adminRequest<AdminNewsPost>(`/api/content/admin/posts/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    body: JSON.stringify(input),
+  });
+
 export const updateAdminPostStatus = (
   id: string,
   status: Exclude<AdminNewsPost["status"], "Pending Review">,

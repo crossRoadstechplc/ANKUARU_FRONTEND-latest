@@ -81,14 +81,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         exact: true,
         description: "Marketplace activity across every commodity",
         permission: "console.view",
-            },
+      },
       ...COMMODITY_SECTIONS.map((section) => analytics(section.label, section.slug)),
       {
         label: "Users & news",
         to: "/admin/analytics/users-news",
         description: "Sign-ups, verification and news readership",
         permission: "console.view",
-            },
+      },
     ],
   },
   {
@@ -97,17 +97,17 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     icon: Handshake,
     items: [
       {
-        label: "IOI",
+        label: "Sell offers",
         to: "/admin/offers",
         exact: true,
-        description: "IOIs, with status changes; add one on the page",
+        description: "Sell offers, with status changes; add one on the page",
         badge: "offers",
         permission: "moderation.manage",
       },
       {
-        label: "RFQ",
+        label: "Buy requests",
         to: "/admin/offers/inquiries",
-        description: "RFQs, with status changes; add one on the page",
+        description: "Buy requests, with status changes; add one on the page",
         badge: "inquiries",
         permission: "moderation.manage",
       },
@@ -278,6 +278,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         description: "Staff roles and what each may do",
         permission: "staff.manage",
       },
+      {
+        label: "Activity log",
+        to: "/admin/activity",
+        description: "Who on the staff did what, and when",
+        permission: "staff.manage",
+      },
     ],
   },
   {
@@ -295,11 +301,14 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   },
 ];
 
-/** The sections `permissions` allow, without empty groups. */
+/**
+ * The sections `permissions` allow, without empty groups. Pages still on sample
+ * data stay out of the menu and search until they show real figures.
+ */
 export function visibleNav(permissions: readonly Permission[]): AdminNavGroup[] {
   return ADMIN_NAV.map((group) => ({
     ...group,
-    items: group.items.filter((item) => permissions.includes(item.permission)),
+    items: group.items.filter((item) => !item.demo && permissions.includes(item.permission)),
   })).filter((group) => group.items.length > 0);
 }
 
@@ -351,13 +360,13 @@ export type QuickAction = { label: string; to: string; icon: LucideIcon; permiss
 /** Frequent tasks, offered on the dashboard and in the ⌘K menu. */
 export const QUICK_ACTIONS: QuickAction[] = [
   {
-    label: "Add offer",
+    label: "Add sell offer",
     to: "/admin/offers",
     icon: Handshake,
     permission: "moderation.manage",
   },
   {
-    label: "Add inquiry",
+    label: "Add buy request",
     to: "/admin/offers/inquiries",
     icon: Handshake,
     permission: "moderation.manage",

@@ -22,6 +22,7 @@ import { Route as TendersRouteImport } from './routes/tenders'
 import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as TradeRouteImport } from './routes/trade'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminActivityRouteImport } from './routes/admin.activity'
 import { Route as AdminInquiriesRouteImport } from './routes/admin.inquiries'
 import { Route as AdminListingsRouteImport } from './routes/admin.listings'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
@@ -64,6 +65,7 @@ import { Route as AdminTrendsReportsRouteImport } from './routes/admin.trends.re
 import { Route as AdminTrendsValueRouteImport } from './routes/admin.trends.value'
 import { Route as AdminTrendsViewsRouteImport } from './routes/admin.trends.views'
 import { Route as AdminUsersIndexRouteImport } from './routes/admin.users.index'
+import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$userId'
 import { Route as AdminUsersAddAdminRouteImport } from './routes/admin.users.add-admin'
 import { Route as AdminUsersRemoveAdminRouteImport } from './routes/admin.users.remove-admin'
 import { Route as AdminUsersUnclaimedRouteImport } from './routes/admin.users.unclaimed'
@@ -135,6 +137,11 @@ const TradeRoute = TradeRouteImport.update({
 const AdminIndexRoute = AdminIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminActivityRoute = AdminActivityRouteImport.update({
+  id: '/activity',
+  path: '/activity',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminInquiriesRoute = AdminInquiriesRouteImport.update({
@@ -347,6 +354,11 @@ const AdminUsersIndexRoute = AdminUsersIndexRouteImport.update({
   path: '/users/',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminUsersUserIdRoute = AdminUsersUserIdRouteImport.update({
+  id: '/users/$userId',
+  path: '/users/$userId',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminUsersAddAdminRoute = AdminUsersAddAdminRouteImport.update({
   id: '/users/add-admin',
   path: '/users/add-admin',
@@ -398,6 +410,7 @@ export interface FileRoutesByFullPath {
   '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
+  '/admin/activity': typeof AdminActivityRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/listings': typeof AdminListingsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -436,6 +449,7 @@ export interface FileRoutesByFullPath {
   '/admin/trends/reports': typeof AdminTrendsReportsRoute
   '/admin/trends/value': typeof AdminTrendsValueRoute
   '/admin/trends/views': typeof AdminTrendsViewsRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/add-admin': typeof AdminUsersAddAdminRoute
   '/admin/users/remove-admin': typeof AdminUsersRemoveAdminRoute
   '/admin/users/unclaimed': typeof AdminUsersUnclaimedRoute
@@ -460,6 +474,7 @@ export interface FileRoutesByTo {
   '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
+  '/admin/activity': typeof AdminActivityRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/listings': typeof AdminListingsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -497,6 +512,7 @@ export interface FileRoutesByTo {
   '/admin/trends/reports': typeof AdminTrendsReportsRoute
   '/admin/trends/value': typeof AdminTrendsValueRoute
   '/admin/trends/views': typeof AdminTrendsViewsRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/add-admin': typeof AdminUsersAddAdminRoute
   '/admin/users/remove-admin': typeof AdminUsersRemoveAdminRoute
   '/admin/users/unclaimed': typeof AdminUsersUnclaimedRoute
@@ -524,6 +540,7 @@ export interface FileRoutesById {
   '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
+  '/admin/activity': typeof AdminActivityRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/listings': typeof AdminListingsRoute
   '/admin/login': typeof AdminLoginRoute
@@ -562,6 +579,7 @@ export interface FileRoutesById {
   '/admin/trends/reports': typeof AdminTrendsReportsRoute
   '/admin/trends/value': typeof AdminTrendsValueRoute
   '/admin/trends/views': typeof AdminTrendsViewsRoute
+  '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/admin/users/add-admin': typeof AdminUsersAddAdminRoute
   '/admin/users/remove-admin': typeof AdminUsersRemoveAdminRoute
   '/admin/users/unclaimed': typeof AdminUsersUnclaimedRoute
@@ -590,6 +608,7 @@ export interface FileRouteTypes {
     | '/tenders'
     | '/themes'
     | '/trade'
+    | '/admin/activity'
     | '/admin/inquiries'
     | '/admin/listings'
     | '/admin/login'
@@ -628,6 +647,7 @@ export interface FileRouteTypes {
     | '/admin/trends/reports'
     | '/admin/trends/value'
     | '/admin/trends/views'
+    | '/admin/users/$userId'
     | '/admin/users/add-admin'
     | '/admin/users/remove-admin'
     | '/admin/users/unclaimed'
@@ -652,6 +672,7 @@ export interface FileRouteTypes {
     | '/tenders'
     | '/themes'
     | '/trade'
+    | '/admin/activity'
     | '/admin/inquiries'
     | '/admin/listings'
     | '/admin/login'
@@ -689,6 +710,7 @@ export interface FileRouteTypes {
     | '/admin/trends/reports'
     | '/admin/trends/value'
     | '/admin/trends/views'
+    | '/admin/users/$userId'
     | '/admin/users/add-admin'
     | '/admin/users/remove-admin'
     | '/admin/users/unclaimed'
@@ -715,6 +737,7 @@ export interface FileRouteTypes {
     | '/tenders'
     | '/themes'
     | '/trade'
+    | '/admin/activity'
     | '/admin/inquiries'
     | '/admin/listings'
     | '/admin/login'
@@ -753,6 +776,7 @@ export interface FileRouteTypes {
     | '/admin/trends/reports'
     | '/admin/trends/value'
     | '/admin/trends/views'
+    | '/admin/users/$userId'
     | '/admin/users/add-admin'
     | '/admin/users/remove-admin'
     | '/admin/users/unclaimed'
@@ -876,6 +900,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/admin/'
       preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/activity': {
+      id: '/admin/activity'
+      path: '/activity'
+      fullPath: '/admin/activity'
+      preLoaderRoute: typeof AdminActivityRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/inquiries': {
@@ -1172,6 +1203,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/users/$userId': {
+      id: '/admin/users/$userId'
+      path: '/users/$userId'
+      fullPath: '/admin/users/$userId'
+      preLoaderRoute: typeof AdminUsersUserIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/users/add-admin': {
       id: '/admin/users/add-admin'
       path: '/users/add-admin'
@@ -1225,6 +1263,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AdminRouteChildren {
+  AdminActivityRoute: typeof AdminActivityRoute
   AdminInquiriesRoute: typeof AdminInquiriesRoute
   AdminListingsRoute: typeof AdminListingsRoute
   AdminLoginRoute: typeof AdminLoginRoute
@@ -1249,6 +1288,7 @@ interface AdminRouteChildren {
   AdminTrendsReportsRoute: typeof AdminTrendsReportsRoute
   AdminTrendsValueRoute: typeof AdminTrendsValueRoute
   AdminTrendsViewsRoute: typeof AdminTrendsViewsRoute
+  AdminUsersUserIdRoute: typeof AdminUsersUserIdRoute
   AdminUsersAddAdminRoute: typeof AdminUsersAddAdminRoute
   AdminUsersRemoveAdminRoute: typeof AdminUsersRemoveAdminRoute
   AdminUsersUnclaimedRoute: typeof AdminUsersUnclaimedRoute
@@ -1261,6 +1301,7 @@ interface AdminRouteChildren {
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
+  AdminActivityRoute: AdminActivityRoute,
   AdminInquiriesRoute: AdminInquiriesRoute,
   AdminListingsRoute: AdminListingsRoute,
   AdminLoginRoute: AdminLoginRoute,
@@ -1285,6 +1326,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminTrendsReportsRoute: AdminTrendsReportsRoute,
   AdminTrendsValueRoute: AdminTrendsValueRoute,
   AdminTrendsViewsRoute: AdminTrendsViewsRoute,
+  AdminUsersUserIdRoute: AdminUsersUserIdRoute,
   AdminUsersAddAdminRoute: AdminUsersAddAdminRoute,
   AdminUsersRemoveAdminRoute: AdminUsersRemoveAdminRoute,
   AdminUsersUnclaimedRoute: AdminUsersUnclaimedRoute,

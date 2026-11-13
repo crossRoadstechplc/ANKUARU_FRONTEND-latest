@@ -20,6 +20,7 @@ import {
   AvatarCell,
   Chip,
   HoverButton,
+  IconAction,
   RowActions,
   RowMenu,
   StatusDot,
@@ -176,6 +177,15 @@ export function AdminListingsPage() {
               icon={reviewable ? ClipboardCheck : Eye}
               onClick={() => setViewingId(row.id)}
             />
+            {reviewable && (
+              <IconAction
+                label={`Approve ${row.reference}`}
+                title="Approve"
+                icon={Check}
+                tone="success"
+                onClick={() => decide({ id: row.id, decision: "approve" })}
+              />
+            )}
             <RowMenu
               label={`More actions for ${row.reference}`}
               items={[

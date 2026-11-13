@@ -1,5 +1,5 @@
 import { createColumnHelper } from "@tanstack/react-table";
-import { Check, CircleSlash, Eye, Flag, RotateCcw, Trash2, X } from "lucide-react";
+import { Check, CircleSlash, ClipboardCheck, Eye, Flag, RotateCcw, Trash2, X } from "lucide-react";
 import { useState } from "react";
 
 import type { AdminListing } from "@/features/admin/api/admin.api";
@@ -16,6 +16,7 @@ import {
   AvatarCell,
   Chip,
   HoverButton,
+  IconAction,
   RowActions,
   RowMenu,
   StatusDot,
@@ -46,22 +47,22 @@ const column = createColumnHelper<AdminListing>();
 
 const COPY = {
   sell: {
-    title: "IOI",
-    description: "IOIs traders have posted. Approve, close or remove them.",
-    plural: "IOIs",
-    add: "Add IOI",
+    title: "Sell offers",
+    description: "Sell offers traders have posted. Approve, close or remove them.",
+    plural: "sell offers",
+    add: "Add sell offer",
     trader: "Seller",
-    kind: "sell IOI",
-    dialogDescription: "Post an IOI for a trader, e.g. one sent by phone or at a market.",
+    kind: "sell offer",
+    dialogDescription: "Post a sell offer for a trader, e.g. one sent by phone or at a market.",
   },
   buy: {
-    title: "RFQ",
-    description: "RFQs (buyers' requests). Approve, close or remove them.",
-    plural: "RFQs",
-    add: "Add RFQ",
+    title: "Buy requests",
+    description: "Buyers' requests. Approve, close or remove them.",
+    plural: "buy requests",
+    add: "Add buy request",
     trader: "Buyer",
-    kind: "buy RFQ",
-    dialogDescription: "Post an RFQ (a buyer's request) for a trader.",
+    kind: "buy request",
+    dialogDescription: "Post a buy request for a trader.",
   },
 } as const;
 
@@ -248,8 +249,19 @@ export function OffersListPage({ intent }: { intent: "sell" | "buy" }) {
             <HoverButton
               label={`${inReview(listing) ? "Review" : "View"} ${listing.reference}`}
               text={inReview(listing) ? "Review" : "View"}
+              icon={inReview(listing) ? ClipboardCheck : Eye}
               onClick={() => setViewingId(listing.id)}
             />
+            {inReview(listing) && !own && (
+              <IconAction
+                label={`Approve ${listing.reference}`}
+                title={listing.owner_verified ? "Approve" : "Owner must be verified first"}
+                icon={Check}
+                tone="success"
+                disabled={busy || !listing.owner_verified}
+                onClick={() => approve(listing)}
+              />
+            )}
             <RowMenu
               label={`More actions for ${listing.reference}`}
               items={[

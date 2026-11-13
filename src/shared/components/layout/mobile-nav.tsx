@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { LogOut, X } from "lucide-react";
+import { LogOut } from "lucide-react";
 
 import { PostAuthLink } from "@/features/marketplace/components/post-auth-link";
 import { signOut } from "@/features/auth/api/auth.api";
@@ -32,31 +32,17 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
         <nav className="mt-6 flex flex-col gap-1" aria-label="Mobile">
           {[
             { to: "/" as const, label: "Home" },
-            { to: "/" as const, label: "Buy", search: { mode: "buy" as const }, member: true },
-            { to: "/" as const, label: "Sell", search: { mode: "sell" as const }, member: true },
             { to: "/explore/offers" as const, label: "Marketplace", member: true },
-            {
-              to: "/explore/offers" as const,
-              label: "Sell offers",
-              search: { intent: "sell" as const },
-              member: true,
-            },
-            {
-              to: "/explore/offers" as const,
-              label: "Buy requests",
-              search: { intent: "buy" as const },
-              member: true,
-            },
-            { to: "/admin/login" as const, label: "Admin sign in" },
-            { to: "/news" as const, label: "News", member: true },
+            { to: "/news" as const, label: "News" },
+            { to: "/tenders" as const, label: "Tenders" },
+            { to: "/events" as const, label: "Events" },
           ]
-            // Browsing links appear once the trader has signed in, matching the header.
+            // The marketplace link appears once the trader has signed in, matching the header.
             .filter((link) => signedIn || !("member" in link))
             .map((link) => (
               <Link
                 key={link.label}
                 to={link.to}
-                {...("search" in link ? { search: link.search } : {})}
                 onClick={() => onOpenChange(false)}
                 className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-ink hover:bg-t-bg"
               >
@@ -69,13 +55,6 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
           >
             Post a listing
           </PostAuthLink>
-          <a
-            href="/#how-it-works"
-            onClick={() => onOpenChange(false)}
-            className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-ink hover:bg-t-bg"
-          >
-            How it works
-          </a>
         </nav>
         <div className="mt-6 border-t border-t-border pt-6">
           {signedIn ? (
@@ -107,13 +86,6 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               Sign in
             </Link>
           )}
-          <Link
-            to="/themes"
-            className="mt-3 inline-flex items-center gap-1 text-sm font-semibold text-t-primary"
-            onClick={() => onOpenChange(false)}
-          >
-            <X className="h-3.5 w-3.5" /> Theme explorer
-          </Link>
         </div>
       </SheetContent>
     </Sheet>

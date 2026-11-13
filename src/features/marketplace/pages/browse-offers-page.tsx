@@ -4,7 +4,9 @@ import {
   ChevronRight,
   LayoutGrid,
   List,
+  PackageSearch,
   SlidersHorizontal,
+  Store,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -38,18 +40,28 @@ const SIDES = [
     label: "I want to buy",
     hint: "See what sellers are offering",
     unit: "offers",
+    action: "Start buying",
+    icon: PackageSearch,
+    // The same colours as the home page cards: buying is green, selling is orange.
+    tone: { solid: "bg-t-primary", text: "text-t-primary", border: "hover:border-t-primary/60" },
   },
   {
     id: "buy",
     label: "I want to sell",
     hint: "See what buyers are looking for",
     unit: "requests",
+    action: "Start selling",
+    icon: Store,
+    tone: { solid: "bg-t-cta", text: "text-t-cta", border: "hover:border-t-cta/60" },
   },
 ] as const satisfies readonly {
   id: Intent;
   label: string;
   hint: string;
   unit: string;
+  action: string;
+  icon: unknown;
+  tone: { solid: string; text: string; border: string };
 }[];
 
 const RESULT_LABEL: Record<Intent, string> = {
@@ -137,25 +149,54 @@ export function BrowseOffersPage() {
           <section className="min-w-0" aria-labelledby="results-heading">
             {/* Step by step: a side of the market, then a commodity; listings come last. */}
             {!sideChosen ? (
-              <div className="mx-auto max-w-3xl pt-6 animate-in fade-in duration-300 motion-reduce:animate-none sm:pt-12">
+              <div className="mx-auto max-w-4xl pt-6 animate-in fade-in duration-300 motion-reduce:animate-none sm:pt-12">
                 <h2 className="sr-only">What do you want to do?</h2>
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {SIDES.map(({ id, label, hint, unit }) => (
+                {/* The same cards as the home page, so both ways in look and read alike. */}
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {SIDES.map(({ id, label, hint, unit, action, icon: Icon, tone }) => (
                     <button
                       key={id}
                       type="button"
                       onClick={() => browse.setIntent(id)}
-                      className="group flex flex-col items-center rounded-3xl border-2 border-t-border bg-t-surface px-6 py-10 text-center shadow-[var(--ank-elev)] transition hover:-translate-y-1 hover:border-t-primary hover:shadow-[var(--ank-elev-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary sm:py-14"
+                      className={cn(
+                        "group flex flex-col rounded-3xl border border-t-border bg-t-surface p-7 text-left shadow-[var(--ank-elev)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--ank-elev-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary sm:p-9",
+                        tone.border,
+                      )}
                     >
-                      <span className="font-display text-2xl font-bold text-t-ink sm:text-3xl">
+                      <span
+                        className={cn(
+                          "grid h-12 w-12 place-items-center rounded-2xl text-white shadow-sm transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none",
+                          tone.solid,
+                        )}
+                      >
+                        <Icon className="h-6 w-6" aria-hidden />
+                      </span>
+                      <span className="mt-5 font-display text-2xl font-bold text-t-ink sm:text-3xl">
                         {label}
                       </span>
-                      <span className="mt-2 text-sm text-t-muted">{hint}</span>
-                      {!pending && (
-                        <span className="mt-4 rounded-full bg-t-soft px-3 py-1 text-sm font-semibold tabular-nums text-t-primary">
-                          {browse.intentCounts[id].toLocaleString()} {unit}
+                      <span className="mt-1.5 text-sm text-t-muted sm:text-base">{hint}</span>
+                      <span className="mt-8 flex w-full items-center justify-between gap-3">
+                        <span className="text-sm text-t-muted">
+                          {pending ? (
+                            "\u00a0"
+                          ) : (
+                            <>
+                              <strong className={cn("text-base font-bold tabular-nums", tone.text)}>
+                                {browse.intentCounts[id].toLocaleString()}
+                              </strong>{" "}
+                              {unit} available
+                            </>
+                          )}
                         </span>
-                      )}
+                        <span
+                          className={cn(
+                            "inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold text-white shadow-sm",
+                            tone.solid,
+                          )}
+                        >
+                          {action}
+                        </span>
+                      </span>
                     </button>
                   ))}
                 </div>

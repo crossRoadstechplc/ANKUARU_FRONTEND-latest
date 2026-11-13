@@ -1,4 +1,4 @@
-import { MoreHorizontal, type LucideIcon } from "lucide-react";
+import { Eye, LoaderCircle, MoreHorizontal, Pencil, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
 
 import {
@@ -92,35 +92,80 @@ export function StatusDot({ status, tone }: { status: string; tone?: Tone }) {
 }
 
 /** A row's main action as a text link, e.g. "Edit" or "View". */
-export function HoverButton({
+const ICON_TONE = {
+  /** View, preview and other neutral actions. */
+  neutral: "text-t-primary hover:bg-t-primary/10",
+  /** Approve, publish: moves something forward. */
+  success: "text-emerald-600 hover:bg-emerald-500/10 dark:text-emerald-400",
+  /** Decline: holds something back. */
+  danger: "text-red-600 hover:bg-red-500/10 dark:text-red-400",
+} as const;
+
+/**
+ * One row action as an icon. The tooltip names the action and the accessible
+ * name says what it acts on; while `busy` it shows a spinner.
+ */
+export function IconAction({
   label,
-  text,
+  title,
+  icon: Icon,
   onClick,
+  tone = "neutral",
+  disabled = false,
+  busy = false,
 }: {
-  /** The accessible name, e.g. "View ANK-OFR-1254". */
+  /** The accessible name, e.g. "Approve ANK-OFR-1254". */
   label: string;
-  /** The visible word, e.g. "View". */
-  text: string;
-  /** Kept for callers from the icon design; no longer shown. */
-  icon?: LucideIcon;
+  /** The tooltip, e.g. "Approve". */
+  title: string;
+  icon: LucideIcon;
   onClick: () => void;
+  tone?: keyof typeof ICON_TONE;
+  disabled?: boolean;
+  busy?: boolean;
 }) {
   return (
     <button
       type="button"
       data-compact
       onClick={onClick}
+      disabled={disabled || busy}
       aria-label={label}
-      className="h-8 whitespace-nowrap px-1 text-sm text-t-primary transition-colors hover:text-t-primary/75"
+      title={title}
+      className={cn(
+        "grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary disabled:pointer-events-none disabled:opacity-40",
+        ICON_TONE[tone],
+      )}
     >
-      {text}
+      {busy ? (
+        <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+      ) : (
+        <Icon className="h-4 w-4" aria-hidden />
+      )}
     </button>
   );
 }
 
-/** The "Edit" link at the end of a row. */
+/** The row's main action as an icon; `text` becomes its tooltip (View when no icon is given). */
+export function HoverButton({
+  label,
+  text,
+  icon = Eye,
+  onClick,
+}: {
+  /** The accessible name, e.g. "View ANK-OFR-1254". */
+  label: string;
+  /** The tooltip, e.g. "View". */
+  text: string;
+  icon?: LucideIcon;
+  onClick: () => void;
+}) {
+  return <IconAction label={label} title={text} icon={icon} onClick={onClick} />;
+}
+
+/** The "Edit" action at the end of a row. */
 export function EditButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return <HoverButton label={label} text="Edit" onClick={onClick} />;
+  return <IconAction label={label} title="Edit" icon={Pencil} onClick={onClick} />;
 }
 
 export type RowMenuItem =
@@ -146,6 +191,7 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
           type="button"
           data-compact
           aria-label={label}
+          title="More actions"
           className="grid h-8 w-8 place-items-center rounded-lg text-t-muted hover:bg-t-bg hover:text-t-ink"
         >
           <MoreHorizontal className="h-4 w-4" aria-hidden />
@@ -177,5 +223,5 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
 
 /** The row's action buttons, aligned like the mockup. */
 export function RowActions({ children }: { children: ReactNode }) {
-  return <div className="flex items-center justify-end gap-2">{children}</div>;
+  return <div className="flex items-center justify-end gap-0.5">{children}</div>;
 }

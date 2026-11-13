@@ -25,6 +25,7 @@ import {
   AvatarCell,
   Chip,
   EditButton,
+  IconAction,
   RowActions,
   RowMenu,
   StatusDot,
@@ -218,7 +219,20 @@ export function ResourcesPage() {
       enableHiding: false,
       cell: ({ row: { original: resource } }) => (
         <RowActions>
+          <IconAction
+            label={`Preview ${resource.title}`}
+            title="Preview"
+            icon={Eye}
+            onClick={() => setPreviewing(resource)}
+          />
           <EditButton label={`Edit ${resource.title}`} onClick={() => openForm(resource)} />
+          <IconAction
+            label={`${resource.status === "Published" ? "Unpublish" : "Publish"} ${resource.title}`}
+            title={resource.status === "Published" ? "Unpublish" : "Publish"}
+            icon={resource.status === "Published" ? EyeOff : Send}
+            tone={resource.status === "Published" ? "neutral" : "success"}
+            onClick={() => void togglePublished([resource], resource.status !== "Published")}
+          />
           <RowMenu
             label={`More actions for ${resource.title}`}
             items={[

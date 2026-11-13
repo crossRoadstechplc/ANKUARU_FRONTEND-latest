@@ -119,12 +119,12 @@ function OverallFigures({
     <>
       <section aria-label="Headline figures" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
         <KpiTile
-          label="IOIs posted"
+          label="Sell offers posted"
           value={totals.new_offers}
           previous={totals.previous_new_offers}
         />
         <KpiTile
-          label="RFQs posted"
+          label="Buy requests posted"
           value={totals.new_requests}
           previous={totals.previous_new_requests}
         />
@@ -140,13 +140,13 @@ function OverallFigures({
       <div className="mt-6 grid gap-6 xl:grid-cols-2">
         <ChartCard
           title="Posts per week"
-          description="New IOIs and RFQs"
+          description="New sell offers and buy requests"
           series={POST_SERIES}
           rows={weekly}
           columns={[
             { label: "Week of", value: (row) => formatDay(row.week) },
-            { label: "IOI", value: (row) => row.offers, align: "right" },
-            { label: "RFQ", value: (row) => row.inquiries, align: "right" },
+            { label: "Sell offers", value: (row) => row.offers, align: "right" },
+            { label: "Buy requests", value: (row) => row.inquiries, align: "right" },
           ]}
         >
           <TimeLineChart data={weekly} x="week" series={POST_SERIES} />
@@ -158,8 +158,8 @@ function OverallFigures({
           rows={byCategory}
           columns={[
             { label: "Commodity", value: (row) => row.name },
-            { label: "IOI", value: (row) => row.offers, align: "right" },
-            { label: "RFQ", value: (row) => row.inquiries, align: "right" },
+            { label: "Sell offers", value: (row) => row.offers, align: "right" },
+            { label: "Buy requests", value: (row) => row.inquiries, align: "right" },
           ]}
         >
           <SeriesBarChart

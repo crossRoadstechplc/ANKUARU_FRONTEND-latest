@@ -24,6 +24,7 @@ import {
 import {
   AvatarCell,
   Chip,
+  IconAction,
   RowActions,
   RowMenu,
 } from "@/features/admin/components/tables/table-cells";
@@ -197,6 +198,24 @@ export function ProductPricesPage() {
       meta: { label: "Actions" },
       cell: ({ row: { original: row } }) => (
         <RowActions>
+          <IconAction
+            label={`Record a price for ${row.product.name}`}
+            title="Record a price"
+            icon={Plus}
+            onClick={() => {
+              setProductId(row.product.id);
+              setPrice("");
+              setError("");
+              setDate(today());
+              setFormOpen(true);
+            }}
+          />
+          <IconAction
+            label={`Show price history for ${row.product.name}`}
+            title="Price history"
+            icon={LineChart}
+            onClick={() => setProductId(row.product.id)}
+          />
           <RowMenu
             label={`More actions for ${row.product.name}`}
             items={[

@@ -18,6 +18,7 @@ import {
 import {
   AvatarCell,
   Chip,
+  IconAction,
   RowActions,
   RowMenu,
   StatusDot,
@@ -171,6 +172,14 @@ export function PropertiesPage() {
       meta: { label: "Actions" },
       cell: ({ row: { original: attribute } }) => (
         <RowActions>
+          {attribute.input_type === "select" && (
+            <IconAction
+              label={`Manage values of ${attribute.name}`}
+              title="Manage values"
+              icon={ListChecks}
+              onClick={() => void navigate({ to: "/admin/products/values" })}
+            />
+          )}
           <RowMenu
             label={`More actions for ${attribute.name}`}
             items={[

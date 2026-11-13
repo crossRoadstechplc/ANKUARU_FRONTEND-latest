@@ -177,8 +177,8 @@ export function PostTrendPage() {
       />
       {filters}
       <section className="mb-6 grid gap-4 sm:grid-cols-3">
-        <KpiTile label="IOIs posted" value={offers} />
-        <KpiTile label="RFQs posted" value={inquiries} />
+        <KpiTile label="Sell offers posted" value={offers} />
+        <KpiTile label="Buy requests posted" value={inquiries} />
         <KpiTile
           label="Offers per inquiry"
           value={inquiries ? (offers / inquiries).toFixed(1) : "—"}
@@ -191,8 +191,8 @@ export function PostTrendPage() {
         rows={weekly}
         columns={[
           { label: "Week of", value: (row) => formatDay(row.week) },
-          { label: "IOI", value: (row) => row.offers, align: "right" },
-          { label: "RFQ", value: (row) => row.inquiries, align: "right" },
+          { label: "Sell offers", value: (row) => row.offers, align: "right" },
+          { label: "Buy requests", value: (row) => row.inquiries, align: "right" },
         ]}
       >
         <SeriesBarChart

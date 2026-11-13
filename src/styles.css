@@ -426,17 +426,20 @@
   min-width: 2.5rem;
 }
 
+/* Column headings read as labels: small, spaced capitals, set apart from the data. */
 .admin-console main table th {
-  padding: 0.75rem 1rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+  padding: 0.625rem 1rem;
+  font-size: 0.75rem;
+  font-weight: 600;
   line-height: 1.35;
-  color: color-mix(in oklch, var(--t-ink) 80%, transparent);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--t-muted);
   background: var(--t-bg);
 }
 
 .admin-console main table td {
-  padding: 0.875rem 1rem;
+  padding: 0.75rem 1rem;
   line-height: 1.45;
   border-bottom: 1px solid color-mix(in oklch, var(--t-border) 60%, transparent);
 }
@@ -446,7 +449,7 @@
 }
 
 .admin-console main table tbody tr:hover td {
-  background: var(--t-soft);
+  background: color-mix(in oklch, var(--t-soft) 55%, transparent);
 }
 
 [data-marketplace-theme="dark"] .theme-digital {

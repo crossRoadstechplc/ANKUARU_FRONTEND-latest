@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { createColumnHelper } from "@tanstack/react-table";
-import { Eye, EyeOff, LoaderCircle, Send, Star, X } from "lucide-react";
+import { Eye, EyeOff, LoaderCircle, Pencil, Send, Star, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 
 import {
@@ -8,6 +8,7 @@ import {
   createAdminPost,
   fetchAdminExchangeRates,
   fetchAdminPosts,
+  updateAdminPost,
   updateAdminPostStatus,
   type AdminNewsPost,
   type CreateNewsPostInput,
@@ -24,6 +25,8 @@ import {
 import {
   AvatarCell,
   Chip,
+  EditButton,
+  IconAction,
   RowActions,
   RowMenu,
   StatusDot,
@@ -142,6 +145,35 @@ const EMPTY_POST: PostValues = {
 
 const nowLocal = () => new Date().toISOString().slice(0, 16);
 
+/** ISO string → local `datetime-local` value ("" when empty), for editing. */
+function isoToLocalInput(value: string | null) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
+/** A saved post as form values, so it can be edited. */
+function postToValues(post: AdminNewsPost): PostValues {
+  return {
+    title: post.title,
+    title_am: post.title_am ?? "",
+    summary: post.summary,
+    body: post.body,
+    category: post.category,
+    source: post.source,
+    image_url: post.image_url ?? "",
+    featured: post.featured,
+    location: post.location ?? "",
+    quantity: post.quantity ?? "",
+    deadline_at: isoToLocalInput(post.deadline_at),
+    starts_at: isoToLocalInput(post.starts_at),
+    ends_at: isoToLocalInput(post.ends_at),
+    contact: post.contact ?? "",
+    link_url: post.link_url ?? "",
+  };
+}
+
 function errorText(error: unknown) {
   return error instanceof Error ? error.message : "The request could not be completed.";
 }
@@ -173,6 +205,8 @@ function PostsPage({ kind }: { kind: PostKind }) {
   const queryClient = useQueryClient();
   const [formOpen, setFormOpen] = useState(false);
   const [values, setValues] = useState<PostValues>(EMPTY_POST);
+  /** The post being edited; null while writing a new one. */
+  const [editing, setEditing] = useState<AdminNewsPost | null>(null);
   const [errors, setErrors] = useState<PostErrors>({});
   const [previewing, setPreviewing] = useState<AdminNewsPost | null>(null);
   const [status, setStatus] = useState<"all" | AdminNewsPost["status"]>("all");
@@ -207,6 +241,16 @@ function PostsPage({ kind }: { kind: PostKind }) {
       );
     },
   });
+  const updatePost = useMutation({
+    mutationFn: ({ id, input }: { id: string; input: Omit<CreateNewsPostInput, "status"> }) =>
+      updateAdminPost(id, input),
+    onSuccess: async (saved) => {
+      await refresh();
+      setFormOpen(false);
+      setEditing(null);
+      setNotice(`Changes to "${saved.title}" saved.`);
+    },
+  });
   const setPostStatus = useMutation({
     mutationFn: ({
       id,
@@ -237,12 +281,27 @@ function PostsPage({ kind }: { kind: PostKind }) {
   };
 
   const startNew = () => {
+    setEditing(null);
     setValues(EMPTY_POST);
     setErrors({});
     setNotice("");
     createPost.reset();
+    updatePost.reset();
     setFormOpen(true);
   };
+
+  const startEdit = (post: AdminNewsPost) => {
+    setEditing(post);
+    setValues(postToValues(post));
+    setErrors({});
+    setNotice("");
+    createPost.reset();
+    updatePost.reset();
+    setFormOpen(true);
+  };
+
+  const saving = createPost.isPending || updatePost.isPending;
+  const saveError = createPost.error ?? updatePost.error;
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -267,7 +326,7 @@ function PostsPage({ kind }: { kind: PostKind }) {
     if (Object.keys(problems).length) return;
     const isTender = kind === "Tender";
     const isEvent = kind === "Event";
-    createPost.mutate({
+    const input: Omit<CreateNewsPostInput, "status"> = {
       location: kind === "News" ? null : values.location.trim() || null,
       quantity: isTender ? values.quantity.trim() || null : null,
       deadline_at: isTender ? localInputToIso(values.deadline_at) : null,
@@ -284,8 +343,10 @@ function PostsPage({ kind }: { kind: PostKind }) {
       source: values.source.trim(),
       image_url: values.image_url.trim() || null,
       featured: values.featured,
-      status: publish ? "Published" : "Draft",
-    });
+    };
+    // Editing keeps the post's status; a new post is saved as a draft or published.
+    if (editing) updatePost.mutate({ id: editing.id, input });
+    else createPost.mutate({ ...input, status: publish ? "Published" : "Draft" });
   };
 
   const toggle = (post: AdminNewsPost) =>
@@ -350,19 +411,32 @@ function PostsPage({ kind }: { kind: PostKind }) {
       enableHiding: false,
       cell: ({ row: { original: post } }) => (
         <RowActions>
-          <button
-            type="button"
+          <IconAction
+            label={`Preview ${post.title}`}
+            title="Preview"
+            icon={Eye}
             onClick={() => setPreviewing(post)}
-            aria-label={`Preview ${post.title}`}
-            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-transparent px-2 text-sm text-t-muted transition-colors hover:text-t-ink group-hover:border-t-primary group-hover:text-t-primary"
-          >
-            <Eye className="h-4 w-4" aria-hidden />
-            <span className="hidden font-medium group-hover:inline">Preview</span>
-          </button>
+          />
+          <EditButton label={`Edit ${post.title}`} onClick={() => startEdit(post)} />
+          <IconAction
+            label={`${post.status === "Published" ? "Unpublish" : "Publish"} ${post.title}`}
+            title={
+              post.status === "Published"
+                ? "Unpublish"
+                : post.submitted_by
+                  ? "Approve and publish"
+                  : "Publish"
+            }
+            icon={post.status === "Published" ? EyeOff : Send}
+            tone={post.status === "Published" ? "neutral" : "success"}
+            disabled={setPostStatus.isPending}
+            onClick={() => toggle(post)}
+          />
           <RowMenu
             label={`More actions for ${post.title}`}
             items={[
               { label: "Preview", icon: Eye, onSelect: () => setPreviewing(post) },
+              { label: "Edit", icon: Pencil, onSelect: () => startEdit(post) },
               {
                 label:
                   post.status === "Published"
@@ -404,14 +478,21 @@ function PostsPage({ kind }: { kind: PostKind }) {
 
       <FormDialog
         open={formOpen}
-        onOpenChange={setFormOpen}
-        title={copy.newLabel}
-        description={`Save a draft to finish later, or publish it to the ${copy.publicPage}.`}
+        onOpenChange={(open) => {
+          setFormOpen(open);
+          if (!open) setEditing(null);
+        }}
+        title={editing ? `Edit “${editing.title}”` : copy.newLabel}
+        description={
+          editing
+            ? `Changes appear on the ${copy.publicPage} as soon as you save. Its status (${editing.status}) stays the same.`
+            : `Save a draft to finish later, or publish it to the ${copy.publicPage}.`
+        }
       >
         <form noValidate onSubmit={submit} className="grid gap-4 md:grid-cols-2">
-          {createPost.error && (
+          {saveError && (
             <div className="md:col-span-2">
-              <RequestError error={createPost.error} />
+              <RequestError error={saveError} />
             </div>
           )}
           <Field label="Headline" error={errors.title} className="md:col-span-2">
@@ -649,29 +730,29 @@ function PostsPage({ kind }: { kind: PostKind }) {
             />
             Feature this story
           </label>
-          {/* Publish comes first in the DOM so Enter publishes; order- keeps it on the right. */}
+          {/* Publish (or Save changes) comes first in the DOM so Enter submits it; order- keeps it on the right. */}
           <div className="flex flex-wrap justify-end gap-2 pt-1 md:col-span-2">
             <button
               type="submit"
-              data-publish
-              disabled={createPost.isPending}
+              data-publish={editing ? undefined : true}
+              disabled={saving}
               className={cn(btnPrimary, "order-3 h-10 px-5 text-sm")}
             >
-              {createPost.isPending && (
-                <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
-              )}
-              Publish
+              {saving && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />}
+              {editing ? "Save changes" : "Publish"}
             </button>
-            <button
-              type="submit"
-              disabled={createPost.isPending}
-              className={cn(
-                btnGhost,
-                "order-2 h-10 border border-t-border px-4 text-sm text-t-ink",
-              )}
-            >
-              Save draft
-            </button>
+            {!editing && (
+              <button
+                type="submit"
+                disabled={saving}
+                className={cn(
+                  btnGhost,
+                  "order-2 h-10 border border-t-border px-4 text-sm text-t-ink",
+                )}
+              >
+                Save draft
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setFormOpen(false)}
