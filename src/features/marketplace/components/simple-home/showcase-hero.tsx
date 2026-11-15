@@ -6,6 +6,7 @@ import { heroSlides } from "@/features/marketplace/data/hero-slides";
 import { formatNewsDate, type NewsItem } from "@/features/marketplace/data/news";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
+import { FallbackImage } from "@/shared/components/ui/fallback-image";
 import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
 
 /** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
@@ -20,7 +21,10 @@ type Slide = {
   headlineAm?: string | undefined;
   periodAm?: string | undefined;
   text: string;
-  image: string;
+  /** The story's own photo; may be missing or broken. */
+  image: string | null | undefined;
+  /** Shown when `image` is missing or fails to load. */
+  fallback: string;
   imageMobile?: string;
   /** News slides open their own story page. */
   newsId?: string | undefined;
@@ -38,6 +42,7 @@ function buildSlides(news: NewsItem[]): Slide[] {
     headline: s.headline,
     text: s.subheadline,
     image: s.image,
+    fallback: s.image,
     imageMobile: s.imageMobile,
     primary: { label: s.primaryCta.label, to: s.primaryCta.to, search: s.primaryCta.search },
     ...(s.secondaryCta && {
@@ -50,14 +55,16 @@ function buildSlides(news: NewsItem[]): Slide[] {
   }));
   const stories: Slide[] = [...news]
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-    .slice(0, 5)
+    .slice(0, 10)
     .map((n, i) => ({
       id: `news-${n.id}`,
       headline: n.title,
       headlineAm: n.titleAm,
       periodAm: n.periodAm,
       text: n.period ?? formatNewsDate(n.publishedAt),
-      image: n.imageUrl ?? brand[i % brand.length]!.image,
+      image: n.imageUrl,
+      // No usable photo: one of the brand hero photos, rotating so neighbours differ.
+      fallback: heroSlides[i % heroSlides.length]!.image,
       newsId: n.id,
       primary: { label: "Read the story", to: "/news" },
     }));
@@ -227,8 +234,9 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
                 {slide.imageMobile && (
                   <source media="(max-width: 767px)" srcSet={slide.imageMobile} />
                 )}
-                <img
+                <FallbackImage
                   src={slide.image}
+                  fallback={slide.fallback}
                   alt=""
                   loading={index === 0 ? "eager" : "lazy"}
                   fetchPriority={index === 0 ? "high" : "auto"}

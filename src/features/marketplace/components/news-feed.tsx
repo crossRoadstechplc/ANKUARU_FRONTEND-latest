@@ -1,4 +1,6 @@
 import { Link } from "@tanstack/react-router";
+import { FALLBACK_IMAGE } from "@/features/marketplace/lib/fallback-images";
+import { FallbackImage } from "@/shared/components/ui/fallback-image";
 import { Newspaper, Search, X } from "lucide-react";
 import { useState } from "react";
 
@@ -234,21 +236,19 @@ function StoryCard({ item }: { item: NewsItem }) {
 }
 
 function StoryImage({ item, className }: { item: NewsItem; className?: string }) {
-  const [failed, setFailed] = useState(false);
   return (
     <div
       className={cn("relative overflow-hidden bg-gradient-to-br from-t-soft to-t-bg", className)}
     >
-      {item.imageUrl && !failed ? (
-        <img
-          src={item.imageUrl}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          onError={() => setFailed(true)}
-          className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-        />
-      ) : null}
+      {/* Stories without a usable photo get the generic news illustration. */}
+      <FallbackImage
+        src={item.imageUrl}
+        fallback={FALLBACK_IMAGE.news}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+      />
     </div>
   );
 }

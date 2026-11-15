@@ -9,6 +9,7 @@ export const queryKeys = {
     detail: (listingId: string) => ["listings", listingId] as const,
   },
   catalog: ["catalog"] as const,
+  bankForex: ["catalog", "forex", "latest"] as const,
   /** Staff view of the catalog, including retired products. */
   staffCatalog: ["catalog", "staff"] as const,
   /** Staff-only catalog extras; under "catalog" so product changes refresh them too. */

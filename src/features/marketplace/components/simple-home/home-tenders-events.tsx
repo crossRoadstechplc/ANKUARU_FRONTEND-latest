@@ -121,10 +121,12 @@ export function HomeTendersEvents() {
   const tenders = useQuery({
     queryKey: queryKeys.content.tendersPreview(HOME_CONTENT_LIMIT),
     queryFn: () => fetchPublicTenders(HOME_CONTENT_LIMIT),
+    refetchInterval: 5 * 60_000,
   });
   const events = useQuery({
     queryKey: queryKeys.content.eventsPreview(HOME_CONTENT_LIMIT),
     queryFn: () => fetchPublicEvents(HOME_CONTENT_LIMIT),
+    refetchInterval: 5 * 60_000,
   });
 
   return (

@@ -72,6 +72,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
   const [panelOpen, setPanelOpen] = useState(false);
   const query = useInfiniteQuery({
     queryKey: copy.queryKey,
+    refetchInterval: 5 * 60_000,
     queryFn: ({ pageParam }) => copy.fetchPage(CONTENT_PAGE_SIZE, pageParam ?? undefined),
     initialPageParam: null as string | null,
     getNextPageParam: (lastPage) => lastPage.nextCursor ?? undefined,
