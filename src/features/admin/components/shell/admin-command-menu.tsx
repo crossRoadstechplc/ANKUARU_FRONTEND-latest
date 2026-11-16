@@ -122,14 +122,11 @@ export function AdminCommandMenu({
               {group.items.map((item) => (
                 <CommandItem
                   key={item.to}
-                  value={`${group.label} ${item.label} ${item.description}`}
+                  value={`${group.label} ${item.label}`}
                   onSelect={() => go(item.to)}
                 >
                   <Icon className="mr-2 h-4 w-4" aria-hidden />
                   <span>{item.label}</span>
-                  <span className="ml-auto truncate pl-3 text-xs text-muted-foreground">
-                    {item.description}
-                  </span>
                 </CommandItem>
               ))}
             </CommandGroup>

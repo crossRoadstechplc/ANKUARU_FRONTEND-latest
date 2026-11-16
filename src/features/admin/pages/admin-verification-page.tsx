@@ -135,11 +135,7 @@ export function AdminVerificationPage() {
 
   return (
     <>
-      <AdminPageHeader
-        title="KYC"
-        count={requests.data ? pending.length : undefined}
-        description="Trader verification requests. Approve or decline pending ones; decided ones stay here for reference."
-      />
+      <AdminPageHeader title="KYC" count={requests.data ? pending.length : undefined} />
       {requests.isError && (
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <FormAlert

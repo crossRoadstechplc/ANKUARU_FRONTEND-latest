@@ -209,7 +209,7 @@ function Entry({
       to={item.to}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      title={item.description}
+      title={item.label}
       className={cn(
         "flex h-10 items-center gap-3 rounded-lg text-sm transition-colors",
         nested ? "pl-10 pr-3" : "px-3",

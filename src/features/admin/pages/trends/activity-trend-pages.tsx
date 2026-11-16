@@ -97,7 +97,6 @@ export function ViewTrendPage() {
     <>
       <AdminPageHeader
         title="View Trend"
-        description="How often traders look at offers and inquiries."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <DemoBadge />
@@ -167,7 +166,6 @@ export function PostTrendPage() {
     <>
       <AdminPageHeader
         title="Post Trend"
-        description="How many offers and inquiries traders post, week by week."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <DemoBadge />
@@ -234,17 +232,9 @@ const PLANNED_REPORTS = [
 export function PowerBiPage() {
   return (
     <>
-      <AdminPageHeader
-        title="Power BI Reports"
-        description="Interactive Power BI reports will appear here once the workspace is connected."
-        actions={<DemoBadge />}
-      />
+      <AdminPageHeader title="Power BI Reports" actions={<DemoBadge />} />
       <div className="mb-6 rounded-xl border border-dashed border-t-border bg-t-surface p-6 text-sm text-t-muted">
         <p className="font-semibold text-t-ink">Not connected yet</p>
-        <p className="mt-1 max-w-2xl">
-          When the Power BI workspace is set up, each report below opens here as an embedded,
-          interactive view. Until then, use Analytics and the trend pages for the same figures.
-        </p>
       </div>
       <ul className="grid gap-4 sm:grid-cols-2">
         {PLANNED_REPORTS.map(({ icon: Icon, title, detail }) => (

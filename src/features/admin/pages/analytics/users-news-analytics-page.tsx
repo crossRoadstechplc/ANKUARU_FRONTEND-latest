@@ -57,7 +57,6 @@ export function UsersNewsAnalyticsPage() {
     <>
       <AdminPageHeader
         title="Analytics · Users & News"
-        description="Sign-ups by trading role, verification, and news readership."
         actions={
           <Segmented
             label="Period"

@@ -74,7 +74,7 @@ export function AdminSettingsPage() {
 
   return (
     <>
-      <AdminPageHeader title="Settings" description="Marketplace and notification settings." />
+      <AdminPageHeader title="Settings" />
       <div className="grid gap-5 lg:grid-cols-2">
         <DashPanel
           title="Marketplace settings"

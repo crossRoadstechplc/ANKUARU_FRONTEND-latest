@@ -48,21 +48,17 @@ const column = createColumnHelper<AdminListing>();
 const COPY = {
   sell: {
     title: "Sell offers",
-    description: "Sell offers traders have posted. Approve, close or remove them.",
     plural: "sell offers",
     add: "Add sell offer",
     trader: "Seller",
     kind: "sell offer",
-    dialogDescription: "Post a sell offer for a trader, e.g. one sent by phone or at a market.",
   },
   buy: {
     title: "Buy requests",
-    description: "Buyers' requests. Approve, close or remove them.",
     plural: "buy requests",
     add: "Add buy request",
     trader: "Buyer",
     kind: "buy request",
-    dialogDescription: "Post a buy request for a trader.",
   },
 } as const;
 
@@ -315,7 +311,6 @@ export function OffersListPage({ intent }: { intent: "sell" | "buy" }) {
       <AdminPageHeader
         title={copy.title}
         count={listings.data ? all.length : undefined}
-        description={copy.description}
         actions={
           <NewButton
             label={copy.add}
@@ -349,12 +344,7 @@ export function OffersListPage({ intent }: { intent: "sell" | "buy" }) {
         </div>
       )}
 
-      <FormDialog
-        open={adding}
-        onOpenChange={setAdding}
-        title={copy.add}
-        description={copy.dialogDescription}
-      >
+      <FormDialog open={adding} onOpenChange={setAdding} title={copy.add}>
         {adding && (
           <OfferForm
             intent={intent}

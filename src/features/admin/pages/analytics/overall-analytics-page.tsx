@@ -47,7 +47,6 @@ export function OverallAnalyticsPage() {
     <>
       <AdminPageHeader
         title="Analytics · Overall"
-        description="Offers, inquiries and interest across every commodity."
         actions={
           <Segmented
             label="Period"
@@ -129,12 +128,8 @@ function OverallFigures({
           previous={totals.previous_new_requests}
         />
         <KpiTile label="Offer views" value={totals.views} previous={totals.previous_views} />
-        <KpiTile label="Live listings" value={totals.live_listings} hint="Active right now" />
-        <KpiTile
-          label="Awaiting approval"
-          value={totals.pending_review}
-          hint="In the review queue"
-        />
+        <KpiTile label="Live listings" value={totals.live_listings} />
+        <KpiTile label="Awaiting approval" value={totals.pending_review} />
       </section>
 
       <div className="mt-6 grid gap-6 xl:grid-cols-2">

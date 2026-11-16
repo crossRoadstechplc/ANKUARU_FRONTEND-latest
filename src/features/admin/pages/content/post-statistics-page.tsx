@@ -103,7 +103,6 @@ export function PostStatisticsPage() {
     <>
       <AdminPageHeader
         title="Post Statistics"
-        description="How published news posts are read and shared. Counted from readers' visits to each story."
         actions={<Segmented label="Period" value={days} onChange={setDays} options={PERIODS} />}
       />
       {stats.isError && (

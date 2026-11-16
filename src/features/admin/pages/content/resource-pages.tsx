@@ -268,7 +268,6 @@ export function ResourcesPage() {
       <AdminPageHeader
         title="Resources"
         count={list.data ? resources.length : undefined}
-        description="Guides, market reports, regulations and videos that help traders."
         actions={<NewButton label="New resource" onClick={() => openForm(null)} />}
       />
       <Notice>{notice}</Notice>
@@ -286,7 +285,6 @@ export function ResourcesPage() {
         open={formOpen}
         onOpenChange={setFormOpen}
         title={editing ? "Edit resource" : "New resource"}
-        description="Save a draft to finish later, or publish it for traders."
       >
         <form noValidate onSubmit={submit} className="grid gap-4 md:grid-cols-2">
           {formError && (

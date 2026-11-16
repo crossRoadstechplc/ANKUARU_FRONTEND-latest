@@ -192,7 +192,7 @@ export function MyListingsPage() {
     <>
       <PageHeader
         title="My listings"
-        subtitle="Track your listings and start a new post. Our team reviews each listing before it goes live."
+        subtitle={undefined}
         extra={
           <>
             <button
@@ -322,7 +322,7 @@ export function MyListingsPage() {
             <EmptyHint
               icon={PackagePlus}
               title="You haven't posted a listing yet"
-              description="Post what you're selling or what you need. Your listings will show here so you can track them."
+              description="No listings yet."
               action={
                 <Link
                   to="/dashboard/post-listing"

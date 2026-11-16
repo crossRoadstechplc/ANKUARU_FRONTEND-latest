@@ -99,10 +99,7 @@ export function AdminActivityPage() {
 
   return (
     <>
-      <AdminPageHeader
-        title="Activity log"
-        description="Every change staff make in the console: who did it, what changed, and when."
-      />
+      <AdminPageHeader title="Activity log" />
       {activity.error && (
         <div className="mb-4">
           <FormAlert message={`The activity log could not be loaded: ${activity.error.message}`} />

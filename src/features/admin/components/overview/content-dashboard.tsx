@@ -75,13 +75,11 @@ export function ContentDashboard() {
         <StatCard
           label="Published posts"
           value={posts.data ? published.length : undefined}
-          hint="On the news page"
           link={{ to: "/admin/content" }}
         />
         <StatCard
           label="Drafts"
           value={posts.data ? drafts.length : undefined}
-          hint="Not yet published"
           link={{ to: "/admin/content" }}
         />
         <StatCard

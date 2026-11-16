@@ -11,7 +11,7 @@ export function PostListingPage() {
     <div className="mx-auto w-full max-w-4xl">
       <PageHeader
         title="Create a listing"
-        subtitle="Create an offer to sell or a request to buy. Your draft is saved on this device as you go."
+        subtitle={undefined}
         back={{ to: "/dashboard/iois", label: "Back to my listings" }}
       />
       <DashboardListingForm {...(intent ? { intent } : {})} />

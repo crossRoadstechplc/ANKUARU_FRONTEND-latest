@@ -279,7 +279,6 @@ export function ProductsPage() {
       <AdminPageHeader
         title="Products"
         count={catalog.data ? products.length : undefined}
-        description="Manage the products traders can list on your marketplace."
         actions={<NewButton label="New product" onClick={startNew} />}
       />
       <Notice>{notice}</Notice>
@@ -308,7 +307,6 @@ export function ProductsPage() {
         open={formOpen}
         onOpenChange={(open) => (open ? setFormOpen(true) : closeForm())}
         title={editing ? "Edit product" : "New product"}
-        description="Traders pick from these products when they post under a commodity."
       >
         <form noValidate onSubmit={submit} className="grid gap-4 md:grid-cols-2">
           {errors.form && (

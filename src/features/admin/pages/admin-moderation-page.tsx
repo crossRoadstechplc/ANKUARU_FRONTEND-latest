@@ -22,10 +22,7 @@ export function AdminModerationPage() {
 
   return (
     <>
-      <AdminPageHeader
-        title="Listing approvals"
-        description="Buy requests and sell offers stay off the market until staff approve them. Oldest first."
-      />
+      <AdminPageHeader title="Listing approvals" />
       <p
         role="status"
         aria-live="polite"
@@ -50,11 +47,7 @@ export function AdminModerationPage() {
           <TableRowsSkeleton rows={4} label="Loading listings to review" />
         ) : listings.length === 0 ? (
           <div className="p-5">
-            <EmptyHint
-              icon={ClipboardCheck}
-              title="Nothing to review"
-              description="New buy requests and sell offers appear here as traders submit them."
-            />
+            <EmptyHint icon={ClipboardCheck} title="Nothing to review" />
           </div>
         ) : (
           <ul className="divide-y divide-t-border">

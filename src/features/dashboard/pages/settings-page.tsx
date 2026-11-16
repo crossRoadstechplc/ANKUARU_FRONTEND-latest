@@ -10,7 +10,7 @@ const preferences = [
 export function SettingsPage() {
   return (
     <>
-      <PageHeader title="Settings" subtitle="How the workspace keeps you informed." />
+      <PageHeader title="Settings" subtitle={undefined} />
       <div className="grid gap-5 lg:grid-cols-2">
         <DashPanel title="Notifications">
           <div className="divide-y divide-t-border">

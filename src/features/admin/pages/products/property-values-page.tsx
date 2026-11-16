@@ -149,7 +149,6 @@ export function PropertyValuesPage() {
       <AdminPageHeader
         title="Property values"
         count={list.data ? values.length : undefined}
-        description="The choices traders pick from for list attributes, such as each grade or origin."
         actions={
           lists.length > 0 && (
             <NewButton
@@ -190,12 +189,7 @@ export function PropertyValuesPage() {
         </AdminCard>
       ) : (
         <>
-          <FormDialog
-            open={formOpen}
-            onOpenChange={setFormOpen}
-            title="New value"
-            description="Add a choice to a list attribute. Other spellings help match imported listings."
-          >
+          <FormDialog open={formOpen} onOpenChange={setFormOpen} title="New value">
             <form noValidate onSubmit={submit} className="space-y-4">
               <Field label="Attribute">
                 {(id) => (

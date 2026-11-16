@@ -10,7 +10,6 @@ import { FormAlert } from "@/features/auth/components/form-alert";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -52,13 +51,12 @@ export function CreateTraderDialog({ onCreated }: { onCreated: (name: string) =>
           <UserPlus className="h-4 w-4" aria-hidden /> Register user
         </button>
       </DialogTrigger>
-      <DialogContent className="theme-digital admin-console max-w-lg rounded-2xl border-t-border bg-t-surface text-t-ink">
+      <DialogContent
+        aria-describedby={undefined}
+        className="theme-digital admin-console max-w-lg rounded-2xl border-t-border bg-t-surface text-t-ink"
+      >
         <DialogHeader>
           <DialogTitle>Register a user</DialogTitle>
-          <DialogDescription className="text-t-muted">
-            Create an active marketplace account. Share the sign-in password with the trader
-            securely.
-          </DialogDescription>
         </DialogHeader>
         <form className="space-y-4" noValidate onSubmit={(event) => void submit(event)}>
           <AuthField

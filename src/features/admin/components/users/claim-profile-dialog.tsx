@@ -5,29 +5,19 @@ import type { AdminUser } from "@/features/admin/api/admin.api";
 import { useClaimProfile, type ProfileClaim } from "@/features/admin/hooks/use-admin-users";
 import { AuthField } from "@/features/auth/components/auth-field";
 import { FormAlert } from "@/features/auth/components/form-alert";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 
 export type ClaimMode = ProfileClaim["kind"];
 
 const COPY = {
   phone: {
     title: "Set claim phone",
-    description:
-      "The trader claims this profile by registering with this number and confirming the code sent to it.",
     label: "Phone number",
     placeholder: "+251 9… or 09…",
     action: "Save claim phone",
   },
   link: {
     title: "Link to an existing account",
-    description:
-      "Moves this profile's listings and inquiries into the account and removes the imported profile. This cannot be undone.",
     label: "Account email",
     placeholder: "trader@company.com",
     action: "Link and move listings",
@@ -77,12 +67,14 @@ export function ClaimProfileDialog({
 
   return (
     <Dialog open={mode !== null} onOpenChange={(open) => !open && close()}>
-      <DialogContent className="theme-digital admin-console max-w-lg rounded-2xl border-t-border bg-t-surface text-t-ink">
+      <DialogContent
+        aria-describedby={undefined}
+        className="theme-digital admin-console max-w-lg rounded-2xl border-t-border bg-t-surface text-t-ink"
+      >
         <DialogHeader>
           <DialogTitle>
             {copy?.title} · {user.display_name}
           </DialogTitle>
-          <DialogDescription className="text-t-muted">{copy?.description}</DialogDescription>
         </DialogHeader>
         <form
           className="space-y-4"

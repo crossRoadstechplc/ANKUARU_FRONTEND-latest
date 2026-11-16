@@ -30,7 +30,10 @@ export function FormDialog({
 }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="theme-digital admin-console max-h-[90dvh] max-w-xl overflow-y-auto rounded-2xl border-t-border bg-t-surface text-t-ink">
+      <DialogContent
+        {...(description ? {} : { "aria-describedby": undefined })}
+        className="theme-digital admin-console max-h-[90dvh] max-w-xl overflow-y-auto rounded-2xl border-t-border bg-t-surface text-t-ink"
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && (

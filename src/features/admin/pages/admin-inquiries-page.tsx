@@ -64,20 +64,11 @@ export function AdminInquiriesPage() {
 
   return (
     <>
-      <AdminPageHeader
-        title="Inquiries"
-        description="Conversations between traders. Message bodies stay private."
-      />
+      <AdminPageHeader title="Inquiries" />
       <DashPanel title="Inquiry oversight">
-        <p className="mb-5 text-sm text-t-muted">
-          Monitor reported or unresolved marketplace conversations. Message contents remain private.
-        </p>
+        <p className="mb-5 text-sm text-t-muted">Message contents remain private.</p>
         {items.length === 0 && (
-          <EmptyHint
-            icon={MessageSquare}
-            title="No conversations need attention"
-            description="Reported or unresolved inquiries between traders will appear here."
-          />
+          <EmptyHint icon={MessageSquare} title="No conversations need attention" />
         )}
         <div className="grid gap-3">
           {items.map((inquiry) => (

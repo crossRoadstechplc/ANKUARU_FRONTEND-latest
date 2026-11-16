@@ -46,11 +46,6 @@ import { cn } from "@/shared/lib/utils";
 
 const NO_FILTERS = {};
 
-const DESCRIPTIONS: Record<string, string> = {
-  moderator: "Your review queue and listing activity across the selected period.",
-  content_manager: "Your news posts, readership and exchange rates.",
-};
-
 /**
  * The staff member's own dashboard: moderators see their review queue,
  * content managers their posts and readership, admins the whole marketplace.
@@ -72,10 +67,6 @@ export function AdminOverviewPage() {
       <AdminPageHeader
         title="Overview"
         heading={firstName ? `${greeting}, ${firstName}` : greeting}
-        description={
-          (role && DESCRIPTIONS[role]) ??
-          "Offers, inquiries and marketplace performance across the selected period."
-        }
         actions={
           <>
             <LiveToggle />

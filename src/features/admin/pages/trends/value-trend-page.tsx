@@ -56,7 +56,6 @@ export function ValueTrendPage() {
     <>
       <AdminPageHeader
         title="Value Trend"
-        description="How market prices move. Compare up to three products."
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <DemoBadge />

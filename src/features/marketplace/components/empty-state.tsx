@@ -36,7 +36,7 @@ export function EmptyState({
 type EmptyHintProps = {
   icon: LucideIcon;
   title: string;
-  description: string;
+  description?: string;
   /** One clear next step, e.g. a Link or button. */
   action?: ReactNode;
   className?: string;
@@ -55,7 +55,7 @@ export function EmptyHint({ icon: Icon, title, description, action, className }:
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <p className="mt-3 font-semibold text-t-ink">{title}</p>
-      <p className="mt-1 max-w-sm text-sm leading-6 text-t-muted">{description}</p>
+      {description && <p className="mt-1 max-w-sm text-sm leading-6 text-t-muted">{description}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );

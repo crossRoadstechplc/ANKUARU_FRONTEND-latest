@@ -82,7 +82,6 @@ export function CommodityAnalyticsPage({ section }: { section: string }) {
     <>
       <AdminPageHeader
         title={`Analytics · ${entry.label === commodityName ? commodityName : `${entry.label}: ${commodityName}`}`}
-        description={`Offers, inquiries and prices for ${commodityName.toLowerCase()}.`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Segmented
@@ -156,7 +155,7 @@ export function CommodityAnalyticsPage({ section }: { section: string }) {
               value={data.totals.views}
               hint="Views of listings in this period"
             />
-            <KpiTile label="Live listings" value={data.totals.live} hint="Active right now" />
+            <KpiTile label="Live listings" value={data.totals.live} />
           </section>
 
           <div className="mt-6 grid gap-6 xl:grid-cols-2">

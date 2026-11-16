@@ -46,11 +46,7 @@ export function TrendOffersPage() {
 
   return (
     <>
-      <AdminPageHeader
-        title="List of Offers"
-        description="Live, priced offers and inquiries compared with the market price."
-        actions={<DemoBadge />}
-      />
+      <AdminPageHeader title="List of Offers" actions={<DemoBadge />} />
       <section className="rounded-xl border border-t-border bg-t-surface">
         <div className="flex flex-wrap items-center gap-3 border-b border-t-border p-4">
           <select

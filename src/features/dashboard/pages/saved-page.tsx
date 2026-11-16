@@ -25,7 +25,6 @@ export function SavedPage() {
             <EmptyHint
               icon={Search}
               title="No saved searches yet"
-              description="Filter the market, then choose “Save search” to come back to it in one tap."
             />
           )}
           <ul className="divide-y divide-t-border">

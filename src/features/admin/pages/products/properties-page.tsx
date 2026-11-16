@@ -214,7 +214,6 @@ export function PropertiesPage() {
       <AdminPageHeader
         count={list.data ? attributes.length : undefined}
         title="Properties"
-        description="Attributes describe a listing, such as grade, origin or size. Traders answer them when they post."
         actions={<NewButton label="New attribute" onClick={openForm} />}
       />
       <Notice>
@@ -239,12 +238,7 @@ export function PropertiesPage() {
           />
         </div>
       )}
-      <FormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        title="New attribute"
-        description="Choose the commodity it belongs to and how traders answer it."
-      >
+      <FormDialog open={formOpen} onOpenChange={setFormOpen} title="New attribute">
         <form noValidate onSubmit={submit} className="grid gap-4 md:grid-cols-2">
           {errors.form && (
             <div className="md:col-span-2">

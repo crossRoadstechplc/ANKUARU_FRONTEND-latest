@@ -16,7 +16,6 @@ import { FormAlert } from "@/features/auth/components/form-alert";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -57,12 +56,12 @@ export function AddStaffDialog({ onAdded }: { onAdded: (name: string, role: Staf
           <UserPlus className="h-4 w-4" aria-hidden /> Add team member
         </button>
       </DialogTrigger>
-      <DialogContent className="theme-digital admin-console max-w-sm rounded-2xl border-t-border bg-t-surface text-t-ink">
+      <DialogContent
+        aria-describedby={undefined}
+        className="theme-digital admin-console max-w-sm rounded-2xl border-t-border bg-t-surface text-t-ink"
+      >
         <DialogHeader>
           <DialogTitle>Add a staff member</DialogTitle>
-          <DialogDescription className="text-t-muted">
-            The person must already have an ANKUARU account. They keep their own password.
-          </DialogDescription>
         </DialogHeader>
         <form className="space-y-4" noValidate onSubmit={(event) => void submit(event)}>
           <AuthField

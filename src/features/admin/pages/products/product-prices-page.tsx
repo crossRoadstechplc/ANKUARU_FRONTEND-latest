@@ -247,7 +247,6 @@ export function ProductPricesPage() {
       <AdminPageHeader
         count={catalog.data ? active.length : undefined}
         title="Product prices"
-        description="Reference market prices per product. Analytics, trends and the value calculator use them."
         actions={
           <NewButton
             label="Record price"
@@ -270,12 +269,7 @@ export function ProductPricesPage() {
           />
         </div>
       )}
-      <FormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        title="Record a price"
-        description="A reference price for one product on one market and day."
-      >
+      <FormDialog open={formOpen} onOpenChange={setFormOpen} title="Record a price">
         <form noValidate onSubmit={submit} className="space-y-4">
           <Field label="Product">
             {(id) => (

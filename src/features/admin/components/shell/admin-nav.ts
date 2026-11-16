@@ -25,7 +25,6 @@ export type AdminNavItem = {
   exact?: boolean;
   /** Other paths that count as this page, e.g. a related screen. */
   also?: string[];
-  description: string;
   /** Needed to see and open the page. */
   permission: Permission;
   /** Still on sample data in the browser, not yet the API. */
@@ -47,7 +46,6 @@ export type AdminNavGroup = {
 const analytics = (label: string, slug: string): AdminNavItem => ({
   label,
   to: `/admin/analytics/${slug}`,
-  description: `${label} offers, inquiries and prices`,
   permission: "console.view",
 });
 
@@ -65,7 +63,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Dashboard",
         to: "/admin",
         exact: true,
-        description: "Work waiting for review and account figures",
         permission: "console.view",
       },
     ],
@@ -79,14 +76,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Market overview",
         to: "/admin/analytics",
         exact: true,
-        description: "Marketplace activity across every commodity",
         permission: "console.view",
       },
       ...COMMODITY_SECTIONS.map((section) => analytics(section.label, section.slug)),
       {
         label: "Users & news",
         to: "/admin/analytics/users-news",
-        description: "Sign-ups, verification and news readership",
         permission: "console.view",
       },
     ],
@@ -100,14 +95,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Sell offers",
         to: "/admin/offers",
         exact: true,
-        description: "Sell offers, with status changes; add one on the page",
         badge: "offers",
         permission: "moderation.manage",
       },
       {
         label: "Buy requests",
         to: "/admin/offers/inquiries",
-        description: "Buy requests, with status changes; add one on the page",
         badge: "inquiries",
         permission: "moderation.manage",
       },
@@ -115,7 +108,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Review listings",
         to: "/admin/moderation",
         also: ["/admin/listings"],
-        description: "Approve or reject traders' posts before they go live",
         badge: "approvals",
         permission: "moderation.manage",
       },
@@ -130,25 +122,21 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Products",
         to: "/admin/products",
         exact: true,
-        description: "Products traders can list, per commodity",
         permission: "catalog.manage",
       },
       {
         label: "Product attributes",
         to: "/admin/products/properties",
-        description: "Attributes such as grade, origin or size",
         permission: "catalog.manage",
       },
       {
         label: "Attribute values",
         to: "/admin/products/values",
-        description: "The choices each property offers",
         permission: "catalog.manage",
       },
       {
         label: "Reference prices",
         to: "/admin/products/prices",
-        description: "Reference market prices per product",
         permission: "catalog.manage",
       },
     ],
@@ -161,42 +149,36 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       {
         label: "Value calculator",
         to: "/admin/trends/calculator",
-        description: "Estimate a lot's value from market and offer prices",
         permission: "console.view",
         demo: true,
       },
       {
         label: "Offers vs market",
         to: "/admin/trends/offers",
-        description: "Offers compared with the market price",
         permission: "console.view",
         demo: true,
       },
       {
         label: "Price history",
         to: "/admin/trends/value",
-        description: "Market prices over time",
         permission: "console.view",
         demo: true,
       },
       {
         label: "Listing views",
         to: "/admin/trends/views",
-        description: "How often offers are viewed",
         permission: "console.view",
         demo: true,
       },
       {
         label: "Posting activity",
         to: "/admin/trends/posts",
-        description: "Offers and inquiries posted over time",
         permission: "console.view",
         demo: true,
       },
       {
         label: "Reports (planned)",
         to: "/admin/trends/reports",
-        description: "Planned Power BI reports",
         permission: "console.view",
         demo: true,
       },
@@ -211,37 +193,31 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "News posts",
         to: "/admin/content",
         exact: true,
-        description: "Marketplace news; add, preview and publish posts",
         permission: "content.manage",
       },
       {
         label: "Tenders",
         to: "/admin/content/tenders",
-        description: "Procurement notices; add, preview and publish tenders",
         permission: "content.manage",
       },
       {
         label: "Events",
         to: "/admin/content/events",
-        description: "Trade forums and expos; add, preview and publish events",
         permission: "content.manage",
       },
       {
         label: "Exchange rates",
         to: "/admin/content/rates",
-        description: "Record currency exchange rates",
         permission: "content.manage",
       },
       {
         label: "Resources",
         to: "/admin/content/resources",
-        description: "Guides, reports and regulations for traders",
         permission: "content.manage",
       },
       {
         label: "Post statistics",
         to: "/admin/content/statistics",
-        description: "Views, readers and shares per post",
         permission: "content.manage",
       },
     ],
@@ -255,33 +231,28 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Users",
         to: "/admin/users",
         exact: true,
-        description: "Accounts, verification and suspensions",
         permission: "users.manage",
       },
       {
         label: "Unclaimed profiles",
         to: "/admin/users/unclaimed",
         exact: true,
-        description: "Imported trader profiles waiting for a phone-verified claim",
         permission: "users.manage",
       },
       {
         label: "KYC",
         to: "/admin/verification",
-        description: "Review trader verification requests",
         badge: "kyc",
         permission: "kyc.review",
       },
       {
         label: "Roles & permissions",
         to: "/admin/roles",
-        description: "Staff roles and what each may do",
         permission: "staff.manage",
       },
       {
         label: "Activity log",
         to: "/admin/activity",
-        description: "Who on the staff did what, and when",
         permission: "staff.manage",
       },
     ],
@@ -294,7 +265,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       {
         label: "Settings",
         to: "/admin/settings",
-        description: "Marketplace and notification settings",
         permission: "settings.manage",
       },
     ],

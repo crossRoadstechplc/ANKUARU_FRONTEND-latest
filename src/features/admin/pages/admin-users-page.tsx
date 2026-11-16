@@ -84,11 +84,6 @@ function UsersListPage({
     <>
       <AdminPageHeader
         title={unclaimedOnly ? "Unclaimed profiles" : "Users"}
-        description={
-          unclaimedOnly
-            ? "Imported trader profiles that have not yet been claimed with phone verification."
-            : "Registered accounts: verify, suspend, and manage staff access."
-        }
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <CreateTraderDialog onCreated={(name) => setNotice(`${name}'s account is ready.`)} />

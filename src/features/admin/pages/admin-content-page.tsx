@@ -46,31 +46,21 @@ import { cn } from "@/shared/lib/utils";
 export type ContentTab = "posts" | "rates";
 export type PostKind = "News" | "Tender" | "Event";
 
-const KIND_COPY: Record<
-  PostKind,
-  { title: string; description: string; newLabel: string; aria: string; publicPage: string }
-> = {
+const KIND_COPY: Record<PostKind, { title: string; newLabel: string; aria: string }> = {
   News: {
     title: "News posts",
-    description: "Marketplace news. Published posts appear on the public news page.",
     newLabel: "New post",
     aria: "News posts",
-    publicPage: "news page",
   },
   Tender: {
     title: "Tenders",
-    description: "Procurement notices. Published tenders appear on the public tenders page.",
     newLabel: "New tender",
     aria: "Tenders",
-    publicPage: "tenders page",
   },
   Event: {
     title: "Events",
-    description:
-      "Trade forums, expos and industry events. Published events appear on the public events page.",
     newLabel: "New event",
     aria: "Events",
-    publicPage: "events page",
   },
 };
 
@@ -470,7 +460,6 @@ function PostsPage({ kind }: { kind: PostKind }) {
       <AdminPageHeader
         title={copy.title}
         count={postsQuery.data?.length}
-        description={copy.description}
         actions={<NewButton label={copy.newLabel} onClick={startNew} />}
       />
       <Notice>{notice}</Notice>
@@ -483,11 +472,6 @@ function PostsPage({ kind }: { kind: PostKind }) {
           if (!open) setEditing(null);
         }}
         title={editing ? `Edit “${editing.title}”` : copy.newLabel}
-        description={
-          editing
-            ? `Changes appear on the ${copy.publicPage} as soon as you save. Its status (${editing.status}) stays the same.`
-            : `Save a draft to finish later, or publish it to the ${copy.publicPage}.`
-        }
       >
         <form noValidate onSubmit={submit} className="grid gap-4 md:grid-cols-2">
           {saveError && (
@@ -551,12 +535,7 @@ function PostsPage({ kind }: { kind: PostKind }) {
               />
             )}
           </Field>
-          <Field
-            label="Summary"
-            error={errors.summary}
-            hint="One or two sentences shown on the news card."
-            className="md:col-span-2"
-          >
+          <Field label="Summary" error={errors.summary} className="md:col-span-2">
             {(id, hint) => (
               <textarea
                 id={id}
@@ -1021,17 +1000,11 @@ function RatesPage() {
       <AdminPageHeader
         title="Exchange rates"
         count={ratesQuery.data?.length}
-        description="Currency rates by effective time. Earlier rates stay in the history."
         actions={<NewButton label="New rate" onClick={startNew} />}
       />
       <Notice>{notice}</Notice>
 
-      <FormDialog
-        open={formOpen}
-        onOpenChange={setFormOpen}
-        title="New exchange rate"
-        description="Rates are stored with an effective time so earlier entries stay available."
-      >
+      <FormDialog open={formOpen} onOpenChange={setFormOpen} title="New exchange rate">
         <form noValidate onSubmit={submit} className="grid gap-4 md:grid-cols-2">
           {createRate.error && (
             <div className="md:col-span-2">

@@ -60,11 +60,7 @@ export function ValueCalculatorPage() {
 
   return (
     <>
-      <AdminPageHeader
-        title="Product Value Calculator"
-        description="Estimate what a lot is worth from market prices or what similar offers ask."
-        actions={<DemoBadge />}
-      />
+      <AdminPageHeader title="Product Value Calculator" actions={<DemoBadge />} />
       <div className="grid gap-6 lg:grid-cols-2">
         <AdminCard title="Lot">
           <div className="space-y-4">

@@ -221,7 +221,6 @@ export function AdminListingsPage() {
       <AdminPageHeader
         title="Listings"
         count={loading ? undefined : items.length}
-        description="Every offer and buy request on the market, in any status."
         actions={
           <>
             <Link

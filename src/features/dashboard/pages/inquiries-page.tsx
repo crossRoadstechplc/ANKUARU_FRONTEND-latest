@@ -109,7 +109,7 @@ export function InquiriesPage() {
     <>
       <PageHeader
         title="Inquiries"
-        subtitle="Questions about your listings, and the traders you've contacted."
+        subtitle={undefined}
         extra={
           <button
             type="button"
@@ -193,8 +193,8 @@ export function InquiriesPage() {
               title={view === "received" ? "No inquiries yet" : "You haven't sent an inquiry yet"}
               description={
                 view === "received"
-                  ? "When a trader asks about one of your listings, the message appears here straight away."
-                  : "Open a listing on the market and contact the trader to start a conversation."
+                  ? "No inquiries yet."
+                  : "You haven't sent an inquiry yet."
               }
               action={
                 <Link to="/explore/offers" className={emptyHintActionClass}>

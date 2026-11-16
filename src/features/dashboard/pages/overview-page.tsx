@@ -53,11 +53,7 @@ export function DashboardOverviewPage() {
     <>
       <PageHeader
         title={`${greeting()}${firstName ? `, ${firstName}` : ""}`}
-        subtitle={
-          waiting > 0
-            ? `You have ${waiting} ${waiting === 1 ? "inquiry" : "inquiries"} waiting for a reply.`
-            : "You're all caught up."
-        }
+        subtitle={undefined}
         extra={
           <Link to="/dashboard/post-listing" search={{}} className={wsButton.primary}>
             <Plus className="h-4 w-4" aria-hidden />
@@ -147,7 +143,7 @@ export function DashboardOverviewPage() {
               <EmptyHint
                 icon={PackagePlus}
                 title="You haven't posted a listing yet"
-                description="Post what you're selling or what you need. Your listings and their inquiries will show here."
+                description="No listings yet."
                 action={
                   <Link to="/dashboard/post-listing" search={{}} className={emptyHintActionClass}>
                     Post a listing

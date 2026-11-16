@@ -3,13 +3,7 @@ import { useId, useState } from "react";
 
 import { btnGhostDanger, btnPrimary } from "@/features/admin/components/page/buttons";
 import type { ReviewDecision } from "@/features/admin/hooks/use-listing-review";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 
 const REASONS = [
   "Missing details: add grade, quantity and price.",
@@ -70,12 +64,12 @@ export function ReviewActions({
           if (!open) setReason("");
         }}
       >
-        <DialogContent className="theme-digital admin-console max-w-md rounded-2xl border-t-border bg-t-surface text-t-ink">
+        <DialogContent
+          aria-describedby={undefined}
+          className="theme-digital admin-console max-w-md rounded-2xl border-t-border bg-t-surface text-t-ink"
+        >
           <DialogHeader>
             <DialogTitle>Reject {name}?</DialogTitle>
-            <DialogDescription className="text-t-muted">
-              The trader sees your reason and can resubmit the listing.
-            </DialogDescription>
           </DialogHeader>
           <form
             className="space-y-3"
