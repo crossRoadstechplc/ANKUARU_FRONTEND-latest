@@ -12,7 +12,7 @@ import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
 /** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
 const SLIDE_MS = 15000;
 const heroClassName =
-  "relative isolate -mt-[61px] h-[clamp(300px,54svh,450px)] sm:h-[clamp(340px,70svh,600px)] overflow-hidden bg-t-deep text-white";
+  "relative isolate -mt-[61px] h-[clamp(300px,54svh,450px)] sm:h-[min(82vh,680px)] sm:min-h-[520px] lg:h-[min(88vh,760px)] lg:min-h-[580px] overflow-hidden bg-t-deep text-white";
 
 type Slide = {
   id: string;
@@ -95,7 +95,7 @@ export function ShowcaseHero({
   if (isPending) {
     return (
       <LoadingRegion label="Loading news…" className={heroClassName}>
-        <div className="mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-12 pt-[72px] min-[400px]:px-5 min-[400px]:pb-16 sm:justify-center sm:px-6 sm:pb-20 sm:pt-20">
+        <div className="mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-12 pt-[72px] min-[400px]:px-5 min-[400px]:pb-16 sm:justify-center sm:px-6 sm:pb-24 sm:pt-24">
           <div className="w-full max-w-2xl">
             <Skeleton className="h-10 w-full bg-white/20 sm:h-16" />
             <Skeleton className="mt-3 h-10 w-3/4 bg-white/20 sm:h-16" />
@@ -230,7 +230,8 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
                 active ? "z-10 opacity-100" : "pointer-events-none opacity-0",
               )}
             >
-              <picture>
+              {/* Every photo fills the whole hero: cropped as needed, never letterboxed. */}
+              <picture className="absolute inset-0 block h-full w-full overflow-hidden">
                 {slide.imageMobile && (
                   <source media="(max-width: 767px)" srcSet={slide.imageMobile} />
                 )}
@@ -240,8 +241,9 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
                   alt=""
                   loading={index === 0 ? "eager" : "lazy"}
                   fetchPriority={index === 0 ? "high" : "auto"}
+                  style={{ objectFit: "cover", objectPosition: "center" }}
                   className={cn(
-                    "absolute inset-0 h-full w-full object-cover ease-out",
+                    "absolute inset-0 h-full w-full max-w-none object-cover object-center ease-out",
                     reduced ? "" : "transition-transform duration-[15500ms]",
                     active && !reduced ? "scale-110" : "scale-100",
                   )}
@@ -250,7 +252,7 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
               <div className="absolute inset-0 ank-hero-scrim" />
               <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-t-deep/70 to-transparent" />
 
-              <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-12 pt-[72px] min-[400px]:px-5 min-[400px]:pb-16 sm:justify-center sm:px-6 sm:pb-20 sm:pt-20">
+              <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-12 pt-[72px] min-[400px]:px-5 min-[400px]:pb-16 sm:justify-center sm:px-6 sm:pb-24 sm:pt-24">
                 <div className="max-w-2xl">
                   {slide.headlineAm && (
                     <div className={cn(reveal(active, reduced), "delay-150")}>
