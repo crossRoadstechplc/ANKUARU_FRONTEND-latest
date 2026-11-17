@@ -28,7 +28,7 @@ import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
 /** "5,000 kg", or the free-text quantity the trader typed. */
-function quantityText(post: MarketPost) {
+export function quantityText(post: MarketPost) {
   if (post.quantityValue != null && post.quantityUnit)
     return `${post.quantityValue.toLocaleString("en-US")} ${post.quantityUnit}`;
   return post.quantity?.trim() || "Not stated";

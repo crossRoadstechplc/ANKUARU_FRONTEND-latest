@@ -21,17 +21,12 @@ export const signInSchema = z.object({
     .refine((value) => !tooManyBytes(value), "Your password is too long."),
 });
 
-const phone = z
-  .string()
-  .trim()
-  .regex(/^(?:\+?[1-9]\d{7,14}|0[79]\d{8})$/, "Enter a valid mobile number.");
-
-/** Trader sign-in: a phone number, then (once sent) the 6-digit code sent to it. */
-export const phoneSignInSchema = z.object({ phone, phone_otp: z.string().trim() });
-export const phoneCodePattern = /^\d{6}$/;
+/** A trader's mobile number: Ethiopian (09…/07…) or international (+country code). */
+export const phonePattern = /^(?:\+?[1-9]\d{7,14}|0[79]\d{8})$/;
+/** The SMS code and the sign-in PIN are both 6 digits. */
+export const sixDigitPattern = /^\d{6}$/;
 
 export type SignInValues = z.infer<typeof signInSchema>;
-export type PhoneSignInValues = z.infer<typeof phoneSignInSchema>;
 
 /** `?next=` after signing in; only paths inside the app are kept. */
 export type LoginSearch = { next?: string | undefined };

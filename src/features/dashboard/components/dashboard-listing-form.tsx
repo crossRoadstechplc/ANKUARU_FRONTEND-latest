@@ -1,3 +1,4 @@
+import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link } from "@tanstack/react-router";
 
 import { DashPanel } from "@/features/dashboard/components/dash-shell";
@@ -23,13 +24,12 @@ export function DashboardListingForm({ intent }: { intent?: PostIntent }) {
         ) : (
           <>
             <p className="text-sm text-t-muted">Sign in to create a listing in your dashboard.</p>
-            <Link
-              to="/login"
-              search={{ next: postingPath(intent) }}
+            <SignInLink
+              next={postingPath(intent)}
               className="ank-btn mt-4 inline-flex min-h-11 items-center rounded-xl bg-t-cta px-5 py-3 text-sm font-semibold text-white"
             >
               Sign in to post
-            </Link>
+            </SignInLink>
           </>
         )}
       </div>

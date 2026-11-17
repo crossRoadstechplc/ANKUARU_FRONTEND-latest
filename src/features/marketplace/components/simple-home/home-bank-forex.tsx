@@ -28,13 +28,14 @@ const rateFormat = new Intl.NumberFormat("en", {
   maximumFractionDigits: 2,
 });
 
-const formatRate = (value: number | null) => (value === null ? "—" : rateFormat.format(value));
+export const formatRate = (value: number | null) =>
+  value === null ? "—" : rateFormat.format(value);
 
 type Side = "buying" | "selling";
 type Change = { buying: number | null; selling: number | null };
 
 /** How each bank's rates moved since the previous snapshot (null when unknown). */
-function changes(rates: BankForexRate[], previous: BankForexRate[] | undefined) {
+export function changes(rates: BankForexRate[], previous: BankForexRate[] | undefined) {
   const before = new Map((previous ?? []).map((rate) => [rate.bank, rate]));
   const diff = (now: number | null, then: number | null | undefined) =>
     now === null || then === null || then === undefined ? null : now - then;
@@ -49,16 +50,23 @@ function changes(rates: BankForexRate[], previous: BankForexRate[] | undefined) 
   );
 }
 
-function average(rates: BankForexRate[], side: Side) {
+export function average(rates: BankForexRate[], side: Side) {
   const known = rates.map((rate) => rate[side]).filter((value): value is number => value !== null);
   return known.length ? known.reduce((sum, value) => sum + value, 0) / known.length : null;
 }
 
 /** Badge letters: "Commercial Bank of Ethiopia" → "CE", "Awash Bank" → "AW". */
 function initials(bank: string) {
-  const words = bank.split(/\s+/).filter((word) => /^\p{L}/u.test(word) && !/^(bank|of|s\.?c\.?)$/i.test(word));
+  const words = bank
+    .split(/\s+/)
+    .filter((word) => /^\p{L}/u.test(word) && !/^(bank|of|s\.?c\.?)$/i.test(word));
   const letters =
-    words.length > 1 ? words.slice(0, 2).map((word) => word[0]).join("") : (words[0] ?? bank).slice(0, 2);
+    words.length > 1
+      ? words
+          .slice(0, 2)
+          .map((word) => word[0])
+          .join("")
+      : (words[0] ?? bank).slice(0, 2);
   return letters.toUpperCase();
 }
 
@@ -87,13 +95,16 @@ function bankLogo(bank: string) {
 }
 
 /** The bank's logo, or its initials when there is no logo or it fails to load. */
-function BankLogo({ bank }: { bank: string }) {
+export function BankLogo({ bank, className }: { bank: string; className?: string }) {
   const logo = bankLogo(bank);
   const [failed, setFailed] = useState(false);
   return (
     <span
       aria-hidden
-      className="grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-t-border bg-white text-xs font-bold text-t-primary"
+      className={cn(
+        "grid h-10 w-10 shrink-0 place-items-center overflow-hidden rounded-full border border-t-border bg-white text-xs font-bold text-t-primary",
+        className,
+      )}
     >
       {logo && !failed ? (
         <img
@@ -152,7 +163,7 @@ export function HomeBankForex() {
     <section
       id="daily-bank-forex"
       aria-labelledby="bank-forex-heading"
-      className="mx-auto mt-16 max-w-6xl scroll-mt-24 px-4 sm:mt-24 sm:px-5"
+      className="mx-auto mt-8 max-w-6xl scroll-mt-24 px-4 sm:mt-12 sm:px-5"
     >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
         <div>
@@ -177,8 +188,16 @@ export function HomeBankForex() {
         </div>
         {rates.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
-            <AverageChip label="Avg buying" value={averages.buying} change={averages.buyingChange} />
-            <AverageChip label="Avg selling" value={averages.selling} change={averages.sellingChange} />
+            <AverageChip
+              label="Avg buying"
+              value={averages.buying}
+              change={averages.buyingChange}
+            />
+            <AverageChip
+              label="Avg selling"
+              value={averages.selling}
+              change={averages.sellingChange}
+            />
           </div>
         )}
         <button
@@ -187,13 +206,20 @@ export function HomeBankForex() {
           disabled={query.isFetching}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-t-primary hover:underline disabled:opacity-50"
         >
-          <RefreshCw className={cn("h-3.5 w-3.5", query.isFetching && "animate-spin")} aria-hidden />
+          <RefreshCw
+            className={cn("h-3.5 w-3.5", query.isFetching && "animate-spin")}
+            aria-hidden
+          />
           Refresh
         </button>
       </div>
 
       {query.isPending ? (
-        <div role="status" aria-label="Loading bank forex rates" className="flex gap-4 overflow-hidden py-2">
+        <div
+          role="status"
+          aria-label="Loading bank forex rates"
+          className="flex gap-4 overflow-hidden py-2"
+        >
           {[0, 1, 2, 3].map((key) => (
             <div
               key={key}
@@ -265,11 +291,21 @@ function BankCard({ rate, change }: { rate: BankForexRate; change: Change | unde
   );
 }
 
-function RateStat({ label, value, change }: { label: string; value: number | null; change: number | null }) {
+function RateStat({
+  label,
+  value,
+  change,
+}: {
+  label: string;
+  value: number | null;
+  change: number | null;
+}) {
   return (
     <div className="flex flex-col items-end">
       <dt className="text-[10px] font-semibold uppercase tracking-wide text-t-muted">{label}</dt>
-      <dd className="text-base font-bold tabular-nums leading-tight text-t-ink">{formatRate(value)}</dd>
+      <dd className="text-base font-bold tabular-nums leading-tight text-t-ink">
+        {formatRate(value)}
+      </dd>
       <dd>
         <Trend change={change} />
       </dd>

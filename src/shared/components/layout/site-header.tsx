@@ -1,6 +1,7 @@
+import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronDown, LayoutDashboard, LogOut, Menu, User } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { MobileNav } from "@/shared/components/layout/mobile-nav";
 import { BrandLogo } from "@/shared/components/layout/brand-logo";
@@ -28,8 +29,11 @@ export function SiteHeader({
   containerClassName,
   variant = "default",
   onDark = false,
+  belowBar,
 }: {
   containerClassName?: string;
+  /** A strip under the header bar that stays with it, e.g. the exchange-rate ticker. */
+  belowBar?: ReactNode;
   variant?: "default" | "marketplace";
   /** The header starts transparent over a dark hero and turns solid once the page scrolls. */
   onDark?: boolean;
@@ -74,6 +78,8 @@ export function SiteHeader({
     : undefined;
   const buyActive = homeMode === "buy" || exploreIntent === "sell";
   const sellActive = homeMode === "sell" || exploreIntent === "buy";
+  // "Marketplace" is the full list of listings; Buy / Sell take over when a side is chosen.
+  const marketActive = pathname.startsWith("/explore") && !buyActive && !sellActive;
   const navLinkClass = (active = false) =>
     cn(
       "whitespace-nowrap px-4 text-sm font-medium transition-colors",
@@ -132,40 +138,49 @@ export function SiteHeader({
         >
           <BrandLogo onDark={overHero} large={large} />
 
-          {/* Browsing links are for signed-in traders; visitors see the logo and Sign in. */}
-          {signedIn && (
-            <nav
-              className={cn(
-                "absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex",
-                marketplace ? "top-0" : "top-1/2 -translate-y-1/2",
-              )}
-              aria-label="Primary"
+          {/* The marketplace (all listings) is open to everyone; Buy and Sell are for signed-in traders. */}
+          <nav
+            className={cn(
+              "absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex",
+              marketplace ? "top-0" : "top-1/2 -translate-y-1/2",
+            )}
+            aria-label="Primary"
+          >
+            <Link
+              to="/explore/offers"
+              aria-current={marketActive ? "page" : undefined}
+              className={navLinkClass(marketActive)}
             >
-              <Link
-                to="/"
-                search={{ mode: "buy" }}
-                aria-current={buyActive ? "page" : undefined}
-                className={navLinkClass(buyActive)}
-              >
-                {t("nav.buy")}
-              </Link>
-              <Link
-                to="/"
-                search={{ mode: "sell" }}
-                aria-current={sellActive ? "page" : undefined}
-                className={navLinkClass(sellActive)}
-              >
-                {t("nav.sell")}
-              </Link>
-              <Link
-                to="/news"
-                aria-current={pathname === "/news" ? "page" : undefined}
-                className={navLinkClass(pathname === "/news")}
-              >
-                {t("nav.insights")}
-              </Link>
-            </nav>
-          )}
+              {t("nav.market")}
+            </Link>
+            {signedIn && (
+              <>
+                <Link
+                  to="/"
+                  search={{ mode: "buy" }}
+                  aria-current={buyActive ? "page" : undefined}
+                  className={navLinkClass(buyActive)}
+                >
+                  {t("nav.buy")}
+                </Link>
+                <Link
+                  to="/"
+                  search={{ mode: "sell" }}
+                  aria-current={sellActive ? "page" : undefined}
+                  className={navLinkClass(sellActive)}
+                >
+                  {t("nav.sell")}
+                </Link>
+              </>
+            )}
+            <Link
+              to="/news"
+              aria-current={pathname === "/news" ? "page" : undefined}
+              className={navLinkClass(pathname === "/news")}
+            >
+              {t("nav.insights")}
+            </Link>
+          </nav>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
             {LANGUAGE_SWITCH_ENABLED && (
@@ -239,14 +254,13 @@ export function SiteHeader({
                 </DropdownMenuContent>
               </DropdownMenu>
             ) : (
-              <Link
-                to="/login"
+              <SignInLink
                 className={cn(accountButtonClass, roundButtonClass)}
                 aria-label={t("header.signIn")}
               >
                 {accountIcon}
                 <span className="hidden whitespace-nowrap sm:inline">{t("header.signIn")}</span>
-              </Link>
+              </SignInLink>
             )}
             <button
               type="button"
@@ -264,6 +278,7 @@ export function SiteHeader({
             </button>
           </div>
         </div>
+        {belowBar}
       </header>
 
       <MobileNav open={mobileOpen} onOpenChange={setMobileOpen} />

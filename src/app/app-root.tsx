@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { getRouteApi, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { SignInModal } from "@/features/auth/components/sign-in-modal";
 import { useTraderCacheReset } from "@/features/auth/hooks/use-trader-cache-reset";
 import { SampleDataNotice } from "@/shared/components/layout/sample-data-notice";
 import { clearDemoData } from "@/shared/lib/clear-demo-data";
@@ -19,6 +20,8 @@ export function AppRoot() {
       <SampleDataNotice />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      {/* Sign-in happens in this modal, over whatever page asked for it. */}
+      <SignInModal />
     </QueryClientProvider>
   );
 }

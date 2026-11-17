@@ -27,13 +27,15 @@ export type HeroSlide = {
   imageAlt: string;
 };
 
+/** The homepage hero: a short introduction to ANKUARU, one idea per slide. */
 export const heroSlides: HeroSlide[] = [
   {
-    id: "marketplace",
-    badge: "Ethiopian commodities",
-    headline: "Find your next trade.",
-    subheadline: "Browse clear buy requests and sell offers.",
-    primaryCta: { label: "Browse", to: "/explore/offers" },
+    id: "welcome",
+    badge: "Welcome to ANKUARU",
+    headline: "Ethiopia's commodity marketplace.",
+    subheadline:
+      "ANKUARU brings buyers and sellers of Ethiopian agricultural commodities together in one trusted place.",
+    primaryCta: { label: "Explore the market", to: "/explore/offers" },
     secondaryCta: { label: "Post a listing", to: "/post" },
     trustCue: "Commodity marketplace",
     image: "/hero/marketplace.jpg",
@@ -43,14 +45,11 @@ export const heroSlides: HeroSlide[] = [
   {
     id: "sellers",
     badge: "For sellers",
-    headline: "Reach more buyers.",
-    subheadline: "Create a clear sell offer in minutes.",
-    primaryCta: {
-      label: "Post a sell offer",
-      to: "/post",
-    },
+    headline: "Reach buyers across the country.",
+    subheadline: "Post a sell offer in minutes and let serious buyers find your product.",
+    primaryCta: { label: "Post a sell offer", to: "/post" },
     secondaryCta: {
-      label: "View demand",
+      label: "See buy requests",
       to: "/explore/offers",
       search: { intent: "buy" },
     },
@@ -62,17 +61,15 @@ export const heroSlides: HeroSlide[] = [
   {
     id: "buyers",
     badge: "For buyers",
-    headline: "Source with confidence.",
-    subheadline: "Compare product, grade, region, and quantity.",
+    headline: "Find the supply you need.",
+    subheadline:
+      "Compare offers by product, grade, region and quantity, then talk to the seller directly.",
     primaryCta: {
       label: "Find supply",
       to: "/explore/offers",
       search: { intent: "sell" },
     },
-    secondaryCta: {
-      label: "Post a buy request",
-      to: "/post",
-    },
+    secondaryCta: { label: "Post a buy request", to: "/post" },
     trustCue: "Buy requests and sell offers",
     image: "/hero/buyer.jpg",
     imageMobile: "/hero/buyer-mobile.jpg",
@@ -80,15 +77,11 @@ export const heroSlides: HeroSlide[] = [
   },
   {
     id: "coffee",
-    badge: "Featured · Coffee",
-    headline: "Discover Ethiopian coffee.",
-    subheadline: "Browse coffee by grade, origin, and process.",
-    primaryCta: {
-      label: "Explore coffee",
-      to: "/explore/offers",
-      search: { category: "coffee" },
-    },
-    secondaryCta: { label: "Browse all", to: "/explore/offers" },
+    badge: "Trade with confidence",
+    headline: "Verified traders. Clear listings.",
+    subheadline:
+      "From coffee to pulses and oilseeds, every listing shows what you need to know before you trade.",
+    primaryCta: { label: "Browse listings", to: "/explore/offers" },
     trustCue: "Buy requests and sell offers",
     image: "/hero/coffee.jpg",
     imageMobile: "/hero/coffee-mobile.jpg",

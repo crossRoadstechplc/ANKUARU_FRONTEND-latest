@@ -1,3 +1,4 @@
+import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link } from "@tanstack/react-router";
 
 /** Thin top bar — Ashewa-style secondary links above primary chrome. */
@@ -16,9 +17,9 @@ export function UtilityStrip() {
           <Link to="/post" className="font-semibold text-t-ink/70 hover:text-t-primary">
             Sell on Ankuaru
           </Link>
-          <Link to="/login" className="font-semibold text-t-ink/70 hover:text-t-primary">
+          <SignInLink className="font-semibold text-t-ink/70 hover:text-t-primary">
             Sign in
-          </Link>
+          </SignInLink>
           <span className="text-t-ink/40" aria-hidden>
             EN · ETB
           </span>

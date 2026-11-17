@@ -1,3 +1,4 @@
+import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
@@ -30,13 +31,8 @@ export function PostAuthLink({ intent, className, children, onClick }: PostAuthL
   }
 
   return (
-    <Link
-      to="/login"
-      search={{ next: postingPath(intent) }}
-      className={className}
-      onClick={onClick}
-    >
+    <SignInLink next={postingPath(intent)} className={className} onClick={onClick}>
       {children}
-    </Link>
+    </SignInLink>
   );
 }

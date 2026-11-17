@@ -3,11 +3,8 @@ import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { heroSlides } from "@/features/marketplace/data/hero-slides";
-import { formatNewsDate, type NewsItem } from "@/features/marketplace/data/news";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
-import { FallbackImage } from "@/shared/components/ui/fallback-image";
-import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
 
 /** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
 const SLIDE_MS = 15000;
@@ -21,13 +18,6 @@ type Slide = {
   headlineAm?: string | undefined;
   periodAm?: string | undefined;
   text: string;
-  /** The story's own photo; may be missing or broken. */
-  image: string | null | undefined;
-  /** Shown when `image` is missing or fails to load. */
-  fallback: string;
-  imageMobile?: string;
-  /** News slides open their own story page. */
-  newsId?: string | undefined;
   primary: {
     label: string;
     to: "/explore/offers" | "/post" | "/news";
@@ -36,41 +26,23 @@ type Slide = {
   secondary?: { label: string; to: "/explore/offers" | "/post"; search?: object | undefined };
 };
 
-function buildSlides(news: NewsItem[]): Slide[] {
-  const brand: Slide[] = heroSlides.map((s) => ({
-    id: s.id,
-    headline: s.headline,
-    text: s.subheadline,
-    image: s.image,
-    fallback: s.image,
-    imageMobile: s.imageMobile,
-    primary: { label: s.primaryCta.label, to: s.primaryCta.to, search: s.primaryCta.search },
-    ...(s.secondaryCta && {
-      secondary: {
-        label: s.secondaryCta.label,
-        to: s.secondaryCta.to,
-        search: s.secondaryCta.search,
-      },
-    }),
-  }));
-  const stories: Slide[] = [...news]
-    .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
-    .slice(0, 10)
-    .map((n, i) => ({
-      id: `news-${n.id}`,
-      headline: n.title,
-      headlineAm: n.titleAm,
-      periodAm: n.periodAm,
-      text: n.period ?? formatNewsDate(n.publishedAt),
-      image: n.imageUrl,
-      // No usable photo: one of the brand hero photos, rotating so neighbours differ.
-      fallback: heroSlides[i % heroSlides.length]!.image,
-      newsId: n.id,
-      primary: { label: "Read the story", to: "/news" },
-    }));
-  // The hero is for news; the brand slides only show when there is no news at all.
-  return stories.length > 0 ? stories : brand;
-}
+/** The ANKUARU emblem shown on the right of the hero. */
+const HERO_EMBLEM = "/hero/ankuaru-logo.jpg";
+
+/** The hero introduces ANKUARU; news has its own section and page. */
+const slides: Slide[] = heroSlides.map((s) => ({
+  id: s.id,
+  headline: s.headline,
+  text: s.subheadline,
+  primary: { label: s.primaryCta.label, to: s.primaryCta.to, search: s.primaryCta.search },
+  ...(s.secondaryCta && {
+    secondary: {
+      label: s.secondaryCta.label,
+      to: s.secondaryCta.to,
+      search: s.secondaryCta.search,
+    },
+  }),
+}));
 
 function useReducedMotion() {
   const [reduced, setReduced] = useState(false);
@@ -84,67 +56,29 @@ function useReducedMotion() {
   return reduced;
 }
 
-/** Full-bleed hero under the transparent header: cross-fading slides of promises and news. */
-export function ShowcaseHero({
-  news,
-  isPending = false,
-}: {
-  news: NewsItem[];
-  isPending?: boolean;
-}) {
-  if (isPending) {
-    return (
-      <LoadingRegion label="Loading news…" className={heroClassName}>
-        <div className="mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-12 pt-[72px] min-[400px]:px-5 min-[400px]:pb-16 sm:justify-center sm:px-6 sm:pb-24 sm:pt-24">
-          <div className="w-full max-w-2xl">
-            <Skeleton className="h-10 w-full bg-white/20 sm:h-16" />
-            <Skeleton className="mt-3 h-10 w-3/4 bg-white/20 sm:h-16" />
-            <Skeleton className="mt-6 h-5 w-40 bg-white/20" />
-            <Skeleton className="mt-7 h-12 w-40 rounded-full bg-white/20" />
-          </div>
-        </div>
-        <div aria-hidden className="absolute inset-x-0 bottom-6 sm:bottom-10">
-          <div className="mx-auto flex max-w-6xl gap-2 px-5 sm:px-6">
-            <Skeleton className="h-1.5 w-12 rounded-full bg-white/20" />
-            <Skeleton className="h-1.5 w-6 rounded-full bg-white/20" />
-            <Skeleton className="h-1.5 w-6 rounded-full bg-white/20" />
-          </div>
-        </div>
-      </LoadingRegion>
-    );
-  }
-
-  return <ShowcaseSlides news={news} />;
-}
-
-function ShowcaseSlides({ news }: { news: NewsItem[] }) {
+/** Full-bleed hero under the transparent header: cross-fading slides introducing ANKUARU. */
+export function ShowcaseHero() {
   const { t } = useLanguage();
-  const slides = buildSlides(news);
   const count = slides.length;
   const reduced = useReducedMotion();
   const [current, setCurrent] = useState(0);
   const [interacting, setInteracting] = useState(false);
   const gesture = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const dragged = useRef(false);
-  const scrollControlRef = useRef<HTMLDivElement>(null);
+  const heroRef = useRef<HTMLElement>(null);
 
-  /** Scrolls to whatever follows the hero (the market for traders, tenders for visitors). */
+  /** Scrolls past the hero, so the exchange rates pin under the header and the market follows. */
   const scrollToNext = () => {
-    const next = scrollControlRef.current?.nextElementSibling;
-    if (!next) return;
-    // Land just below the sticky site header.
-    const top = next.getBoundingClientRect().top + window.scrollY - 72;
+    const hero = heroRef.current;
+    if (!hero) return;
+    // Land just below the sticky site header (61px).
+    const top = hero.getBoundingClientRect().bottom + window.scrollY - 61;
     window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   };
   // Moves on by itself (swipe to change slides); reduced motion keeps it still.
   const running = !reduced && !interacting && count > 1;
 
   const go = useCallback((i: number) => setCurrent(((i % count) + count) % count), [count]);
-
-  // Keep the index valid when news arrives and the slide list grows.
-  useEffect(() => {
-    if (current >= count) setCurrent(0);
-  }, [count, current]);
 
   useEffect(() => {
     if (!running) return;
@@ -155,6 +89,7 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
   return (
     <>
       <section
+        ref={heroRef}
         aria-roledescription="carousel"
         aria-label="Highlights"
         className={cn(
@@ -213,6 +148,31 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
         }}
         onDragStart={(e) => e.preventDefault()}
       >
+        {/*
+          The ANKUARU picture, large on the right and the same on every slide. Its edges
+          dissolve into the hero's green (no frame or border), so it reads as part of the
+          brand backdrop rather than a pasted-in photo.
+        */}
+        <div className="pointer-events-none absolute inset-0 z-[5] mx-auto flex max-w-[1600px] items-start justify-end md:items-center lg:pr-6">
+          <img
+            src={HERO_EMBLEM}
+            alt=""
+            width={640}
+            height={640}
+            draggable={false}
+            className={cn(
+              "aspect-square h-auto object-cover saturate-[1.15] contrast-[1.05]",
+              // Phones: a softer picture behind the top of the hero, clear of the text below.
+              "-mr-4 mt-14 w-[56vw] max-w-[260px] opacity-70",
+              // Tablets up: large and fully visible, beside the text.
+              "md:mr-0 md:mt-8 md:w-[min(34vw,520px)] md:max-w-none md:opacity-100",
+              "[mask-image:radial-gradient(ellipse_at_center,black_52%,transparent_71%)]",
+              reduced ? "" : "transition-transform duration-[20000ms] ease-out",
+              !reduced && "scale-[1.02]",
+            )}
+          />
+        </div>
+
         {slides.map((slide, index) => {
           const active = index === current;
           // Some stories carry the same text as both headlines: show it once, in the smaller line.
@@ -230,30 +190,11 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
                 active ? "z-10 opacity-100" : "pointer-events-none opacity-0",
               )}
             >
-              {/* Every photo fills the whole hero: cropped as needed, never letterboxed. */}
-              <picture className="absolute inset-0 block h-full w-full overflow-hidden">
-                {slide.imageMobile && (
-                  <source media="(max-width: 767px)" srcSet={slide.imageMobile} />
-                )}
-                <FallbackImage
-                  src={slide.image}
-                  fallback={slide.fallback}
-                  alt=""
-                  loading={index === 0 ? "eager" : "lazy"}
-                  fetchPriority={index === 0 ? "high" : "auto"}
-                  style={{ objectFit: "cover", objectPosition: "center" }}
-                  className={cn(
-                    "absolute inset-0 h-full w-full max-w-none object-cover object-center ease-out",
-                    reduced ? "" : "transition-transform duration-[15500ms]",
-                    active && !reduced ? "scale-110" : "scale-100",
-                  )}
-                />
-              </picture>
               <div className="absolute inset-0 ank-hero-scrim" />
               <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-t-deep/70 to-transparent" />
 
               <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-12 pt-[72px] min-[400px]:px-5 min-[400px]:pb-16 sm:justify-center sm:px-6 sm:pb-24 sm:pt-24">
-                <div className="max-w-2xl">
+                <div className="max-w-2xl md:max-w-[56%] lg:max-w-[60%]">
                   {slide.headlineAm && (
                     <div className={cn(reveal(active, reduced), "delay-150")}>
                       <SmallLine
@@ -300,7 +241,7 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
                   )}
                   <p
                     className={cn(
-                      "mt-3 line-clamp-2 max-w-xl text-sm text-white/85 sm:text-base",
+                      "mt-3 line-clamp-3 max-w-xl text-sm text-white/85 sm:text-base",
                       reveal(active, reduced),
                       "delay-300",
                     )}
@@ -314,25 +255,14 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
                       "delay-500",
                     )}
                   >
-                    {slide.newsId ? (
-                      <Link
-                        to="/news/$newsId"
-                        params={{ newsId: slide.newsId }}
-                        tabIndex={active ? 0 : -1}
-                        className={primaryButton}
-                      >
-                        {t("hero.readStory")}
-                      </Link>
-                    ) : (
-                      <Link
-                        to={slide.primary.to}
-                        search={slide.primary.search ?? {}}
-                        tabIndex={active ? 0 : -1}
-                        className={primaryButton}
-                      >
-                        {slide.primary.label}
-                      </Link>
-                    )}
+                    <Link
+                      to={slide.primary.to}
+                      search={slide.primary.search ?? {}}
+                      tabIndex={active ? 0 : -1}
+                      className={primaryButton}
+                    >
+                      {slide.primary.label}
+                    </Link>
                     {slide.secondary && (
                       <Link
                         to={slide.secondary.to}
@@ -353,24 +283,21 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
         <p className="sr-only" aria-live="polite">
           Slide {current + 1} of {count}: {slides[current]?.headline}
         </p>
+        {/* Scroll on: sits on the hero's bottom edge, just above the exchange rates. */}
+        <div className="absolute inset-x-0 bottom-1 z-20 flex justify-center sm:bottom-3">
+          <button
+            type="button"
+            onClick={scrollToNext}
+            aria-label={t("hero.exploreMoreLabel")}
+            className="grid h-12 w-12 cursor-pointer place-items-center border-0 bg-transparent text-white transition-opacity duration-200 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
+          >
+            <ChevronDown
+              className="h-9 w-9 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] motion-safe:animate-bounce"
+              aria-hidden
+            />
+          </button>
+        </div>
       </section>
-
-      <div
-        ref={scrollControlRef}
-        className="relative z-20 -mt-7 flex justify-center px-5 pb-5 sm:pb-6"
-      >
-        <button
-          type="button"
-          onClick={scrollToNext}
-          aria-label={t("hero.exploreMoreLabel")}
-          className="grid h-14 w-14 cursor-pointer place-items-center border-0 bg-transparent text-white transition-opacity duration-200 hover:opacity-75 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary motion-reduce:transition-none"
-        >
-          <ChevronDown
-            className="h-10 w-10 drop-shadow-[0_1px_2px_rgba(0,0,0,0.6)] motion-safe:animate-bounce"
-            aria-hidden
-          />
-        </button>
-      </div>
     </>
   );
 }

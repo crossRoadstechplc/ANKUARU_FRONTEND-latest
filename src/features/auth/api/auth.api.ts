@@ -42,6 +42,38 @@ export function phoneSignIn(phone: string, phoneOtp: string) {
   return startSession("phone-login", { phone, phone_otp: phoneOtp }, "Unable to sign in");
 }
 
+/** Trader sign-in with their phone number and PIN. */
+export function pinSignIn(phone: string, pin: string) {
+  return startSession("pin-login", { phone, pin }, "Unable to sign in");
+}
+
+/**
+ * How this number signs in: "pin" once its PIN is set, otherwise "code" (an SMS
+ * code: the first time, or after too many wrong PINs). `phone` comes back normalised.
+ */
+export async function fetchPhoneSignInMethod(phone: string) {
+  const response = await fetch(`${API_BASE_URL}/api/auth/phone-method`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ phone }),
+  });
+  if (!response.ok) throw await apiError(response, "Unable to check this phone number");
+  return (await response.json()) as { phone: string; method: "pin" | "code" };
+}
+
+/** Sets or replaces the signed-in trader's 6-digit sign-in PIN. */
+export async function setPin(pin: string) {
+  const response = await authorizedFetch("/api/auth/pin", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ pin }),
+  });
+  if (!response.ok) throw await apiError(response, "Unable to save your PIN");
+  const { user } = (await response.json()) as { user: AccountUser };
+  useSessionStore.getState().updateUser(user);
+  return user;
+}
+
 export async function requestPhoneOtp(phone: string): Promise<PhoneOtpResponse> {
   const response = await fetch(`${API_BASE_URL}/api/auth/phone-otp`, {
     method: "POST",

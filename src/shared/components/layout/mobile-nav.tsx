@@ -1,3 +1,4 @@
+import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 
@@ -32,23 +33,20 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
         <nav className="mt-6 flex flex-col gap-1" aria-label="Mobile">
           {[
             { to: "/" as const, label: "Home" },
-            { to: "/explore/offers" as const, label: "Marketplace", member: true },
+            { to: "/explore/offers" as const, label: "Marketplace" },
             { to: "/news" as const, label: "News" },
             { to: "/tenders" as const, label: "Tenders" },
             { to: "/events" as const, label: "Events" },
-          ]
-            // The marketplace link appears once the trader has signed in, matching the header.
-            .filter((link) => signedIn || !("member" in link))
-            .map((link) => (
-              <Link
-                key={link.label}
-                to={link.to}
-                onClick={() => onOpenChange(false)}
-                className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-ink hover:bg-t-bg"
-              >
-                {link.label}
-              </Link>
-            ))}
+          ].map((link) => (
+            <Link
+              key={link.label}
+              to={link.to}
+              onClick={() => onOpenChange(false)}
+              className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-ink hover:bg-t-bg"
+            >
+              {link.label}
+            </Link>
+          ))}
           <PostAuthLink
             onClick={() => onOpenChange(false)}
             className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-ink hover:bg-t-bg"
@@ -78,13 +76,12 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               </button>
             </div>
           ) : (
-            <Link
-              to="/login"
+            <SignInLink
               onClick={() => onOpenChange(false)}
               className="ank-btn flex min-h-12 items-center justify-center rounded-xl bg-t-primary px-4 text-sm font-bold text-white"
             >
               Sign in
-            </Link>
+            </SignInLink>
           )}
         </div>
       </SheetContent>

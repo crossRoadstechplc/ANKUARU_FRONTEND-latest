@@ -1,3 +1,5 @@
+import { SignInLink } from "@/features/auth/components/sign-in-link";
+import { openSignIn } from "@/features/auth/stores/sign-in-modal-store";
 import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -93,11 +95,8 @@ export function OfferDetail({ post }: { post: MarketPost }) {
       setVerificationRequired(true);
       return;
     }
-    const next =
-      typeof window === "undefined"
-        ? "/login"
-        : `${window.location.pathname}${window.location.search}`;
-    void navigate({ to: "/login", search: { next } });
+    // Sign in over this listing and stay on it.
+    openSignIn();
   };
 
   return (
@@ -186,19 +185,10 @@ export function OfferDetail({ post }: { post: MarketPost }) {
           <div className="mt-6">
             {post.intent === "buy" && <p className="mb-1 text-sm text-t-muted">Target price</p>}
             {locked ? (
-              <Link
-                to="/login"
-                search={{
-                  next:
-                    typeof window === "undefined"
-                      ? "/explore/offers"
-                      : `${window.location.pathname}${window.location.search}`,
-                }}
-                className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-t-soft px-4 py-2 text-sm font-semibold text-t-primary hover:bg-t-primary hover:text-white"
-              >
+              <SignInLink className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-t-soft px-4 py-2 text-sm font-semibold text-t-primary hover:bg-t-primary hover:text-white">
                 <Lock className="size-4" aria-hidden />
                 Sign in to see price
-              </Link>
+              </SignInLink>
             ) : (
               <p className="text-2xl font-bold tracking-tight text-t-ink sm:text-3xl">
                 {maskPrice(

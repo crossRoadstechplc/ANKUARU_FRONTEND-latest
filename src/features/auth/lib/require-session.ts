@@ -1,14 +1,11 @@
-import { redirect } from "@tanstack/react-router";
-
+import { SignInRequiredError } from "@/features/auth/components/sign-in-required";
 import { readSession } from "@/features/auth/lib/session";
 
 /**
  * `beforeLoad` for pages only signed-in visitors may open. The session lives in
- * the browser, so the route must also set `ssr: false`; signed-out visitors go
- * to sign in and come straight back afterwards.
+ * the browser, so the route must also set `ssr: false`. Signed-out visitors stay
+ * on the page: its error component (`signInRouteError`) shows the sign-in modal.
  */
-export function requireSession({ location }: { location: { href: string } }) {
-  if (!readSession()) {
-    throw redirect({ to: "/login", search: { next: location.href }, replace: true });
-  }
+export function requireSession() {
+  if (!readSession()) throw new SignInRequiredError();
 }

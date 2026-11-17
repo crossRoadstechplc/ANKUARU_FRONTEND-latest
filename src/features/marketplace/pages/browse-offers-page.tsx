@@ -4,15 +4,12 @@ import {
   ChevronRight,
   LayoutGrid,
   List,
-  PackageSearch,
   SlidersHorizontal,
-  Store,
   X,
 } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SORT_OPTIONS } from "@/features/marketplace/lib/sort-options";
-import { CommodityTiles } from "@/features/marketplace/components/browse/commodity-tiles";
 import { MarketListingCard } from "@/features/marketplace/components/browse/market-listing-card";
 import { FilterSheet } from "@/features/marketplace/components/browse/mobile-filter-sheet";
 import { OffersSidebar } from "@/features/marketplace/components/offers-sidebar";
@@ -29,40 +26,14 @@ import { cn } from "@/shared/lib/utils";
 
 type Intent = NonNullable<OfferSearch["intent"]>;
 
-/** One calm row of three listings per page. */
-const PRODUCTS_PER_PAGE = 3;
+/** Listings per page: four rows of three on wide screens. */
+const PRODUCTS_PER_PAGE = 12;
 
-/** The two sides of the market; with neither chosen, both are listed. */
-/** The visitor's choice: buyers browse sell offers, sellers browse buy requests. */
+/** The two sides of the market: buyers browse sell offers, sellers browse buy requests. */
 const SIDES = [
-  {
-    id: "sell",
-    label: "I want to buy",
-    hint: "See what sellers are offering",
-    unit: "offers",
-    action: "Start buying",
-    icon: PackageSearch,
-    // The same colours as the home page cards: buying is green, selling is orange.
-    tone: { solid: "bg-t-primary", text: "text-t-primary", border: "hover:border-t-primary/60" },
-  },
-  {
-    id: "buy",
-    label: "I want to sell",
-    hint: "See what buyers are looking for",
-    unit: "requests",
-    action: "Start selling",
-    icon: Store,
-    tone: { solid: "bg-t-cta", text: "text-t-cta", border: "hover:border-t-cta/60" },
-  },
-] as const satisfies readonly {
-  id: Intent;
-  label: string;
-  hint: string;
-  unit: string;
-  action: string;
-  icon: unknown;
-  tone: { solid: string; text: string; border: string };
-}[];
+  { id: "sell", label: "Buy" },
+  { id: "buy", label: "Sell" },
+] as const satisfies readonly { id: Intent; label: string }[];
 
 const RESULT_LABEL: Record<Intent, string> = {
   sell: "Products offered by sellers",
@@ -82,8 +53,8 @@ export function BrowseOffersPage() {
   const { savedIds, toggleSaved } = useSavedListings();
   const { language } = useLanguage();
   const [view, changeView] = useResultsView();
-  /** Wide screens: the filter column shows only after the visitor asks for it. */
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  /** Wide screens: the filter column starts open on the left; the visitor can hide it. */
+  const [filtersOpen, setFiltersOpen] = useState(true);
 
   // Commodity pills: only those with listings on the chosen side, plus the chosen one.
   const sidePosts = useMemo(
@@ -103,12 +74,8 @@ export function BrowseOffersPage() {
   const setCategory = (category: CategoryId | "all") =>
     browse.setFilters({ ...filters, category, product: "all" });
 
-  /** Commodity pills appear once a side of the market is chosen. */
-  const sideChosen = intent !== "all";
-  const categoryChosen = Boolean(filters.category) && filters.category !== "all";
-  /** Listings appear once a commodity is picked on a side, or straight away for a search. */
-  const showProducts = Boolean(filters.q?.trim()) || (sideChosen && categoryChosen);
-  const showFilters = filtersOpen && showProducts;
+  /** The full marketplace shows straight away: every listing, narrowed by side, commodity and filters. */
+  const showFilters = filtersOpen;
 
   const pageCount = Math.max(1, Math.ceil(browse.posts.length / PRODUCTS_PER_PAGE));
   const page = Math.min(browse.page, pageCount);
@@ -147,300 +114,228 @@ export function BrowseOffersPage() {
           )}
         >
           <section className="min-w-0" aria-labelledby="results-heading">
-            {/* Step by step: a side of the market, then a commodity; listings come last. */}
-            {!sideChosen ? (
-              <div className="mx-auto max-w-4xl pt-6 animate-in fade-in duration-300 motion-reduce:animate-none sm:pt-12">
-                <h2 className="sr-only">What do you want to do?</h2>
-                {/* The same cards as the home page, so both ways in look and read alike. */}
-                <div className="grid gap-5 sm:grid-cols-2">
-                  {SIDES.map(({ id, label, hint, unit, action, icon: Icon, tone }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      onClick={() => browse.setIntent(id)}
-                      className={cn(
-                        "group flex flex-col rounded-3xl border border-t-border bg-t-surface p-7 text-left shadow-[var(--ank-elev)] transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--ank-elev-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary sm:p-9",
-                        tone.border,
-                      )}
-                    >
+            {/* Which side of the market: everything, sell offers, or buy requests. */}
+            <div className="flex justify-center pt-2 sm:pt-4">
+              <div
+                role="group"
+                aria-label="Show listings"
+                className="inline-flex rounded-2xl border border-t-border bg-t-surface p-1.5 shadow-[var(--ank-elev)]"
+              >
+                {[{ id: "all" as const, label: "All listings" }, ...SIDES].map(({ id, label }) => (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={intent === id}
+                    onClick={() => browse.setIntent(id)}
+                    className={cn(
+                      "inline-flex h-11 items-center gap-2 rounded-xl px-3 text-sm font-semibold transition-colors sm:px-6 sm:text-base",
+                      intent === id
+                        ? "bg-t-primary text-white shadow-sm"
+                        : "text-t-muted hover:text-t-ink",
+                    )}
+                  >
+                    {label}
+                    {!pending && (
                       <span
                         className={cn(
-                          "grid h-12 w-12 place-items-center rounded-2xl text-white shadow-sm transition-transform duration-300 group-hover:scale-105 motion-reduce:transition-none",
-                          tone.solid,
+                          "text-xs font-normal tabular-nums",
+                          intent === id ? "text-white/80" : "text-t-muted",
                         )}
                       >
-                        <Icon className="h-6 w-6" aria-hidden />
+                        {id === "all"
+                          ? browse.intentCounts.sell + browse.intentCounts.buy
+                          : browse.intentCounts[id]}
                       </span>
-                      <span className="mt-5 font-display text-2xl font-bold text-t-ink sm:text-3xl">
-                        {label}
-                      </span>
-                      <span className="mt-1.5 text-sm text-t-muted sm:text-base">{hint}</span>
-                      <span className="mt-8 flex w-full items-center justify-between gap-3">
-                        <span className="text-sm text-t-muted">
-                          {pending ? (
-                            "\u00a0"
-                          ) : (
-                            <>
-                              <strong className={cn("text-base font-bold tabular-nums", tone.text)}>
-                                {browse.intentCounts[id].toLocaleString()}
-                              </strong>{" "}
-                              {unit} available
-                            </>
-                          )}
-                        </span>
-                        <span
-                          className={cn(
-                            "inline-flex items-center rounded-full px-4 py-2 text-sm font-semibold text-white shadow-sm",
-                            tone.solid,
-                          )}
-                        >
-                          {action}
-                        </span>
-                      </span>
-                    </button>
-                  ))}
-                </div>
+                    )}
+                  </button>
+                ))}
               </div>
-            ) : (
-              <div className="flex justify-center pt-2 sm:pt-4">
-                <div
-                  role="group"
-                  aria-label="What do you want to do?"
-                  className="inline-flex rounded-2xl border border-t-border bg-t-surface p-1.5 shadow-[var(--ank-elev)]"
-                >
-                  {SIDES.map(({ id, label }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={intent === id}
-                      // Tapping the chosen side again goes back to the two large choices.
-                      onClick={() => browse.setIntent(intent === id ? "all" : id)}
-                      className={cn(
-                        "inline-flex h-11 items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors sm:px-6 sm:text-base",
-                        intent === id
-                          ? "bg-t-primary text-white shadow-sm"
-                          : "text-t-muted hover:text-t-ink",
-                      )}
-                    >
-                      {label}
-                      {!pending && (
-                        <span
-                          className={cn(
-                            "text-xs font-normal tabular-nums",
-                            intent === id ? "text-white/80" : "text-t-muted",
-                          )}
-                        >
-                          {browse.intentCounts[id]}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
+            </div>
 
-            {/* Step 2: large commodity tiles until one is picked, then quick-switch pills. */}
-            {sideChosen && !categoryChosen && (
-              <CommodityTiles
-                commodities={categories}
-                buying={intent === "sell"}
-                onPick={setCategory}
+            {/* Commodity pills to narrow the listings. */}
+            <div className="mx-auto mt-6 max-w-4xl">
+              <MarketToolbar
+                centered
+                plain
+                size="compact"
+                categories={categories}
+                allCount={sidePosts.length}
+                active={filters.category && filters.category !== "all" ? filters.category : "all"}
+                onCategoryChange={setCategory}
               />
-            )}
-            {sideChosen && categoryChosen && (
-              <div className="animate-in fade-in slide-in-from-top-1 duration-300 motion-reduce:animate-none">
-                <div className="mx-auto mt-6 max-w-4xl">
-                  <MarketToolbar
-                    centered
-                    plain
-                    size="compact"
-                    categories={categories}
-                    allCount={sidePosts.length}
-                    active={
-                      filters.category && filters.category !== "all" ? filters.category : "all"
-                    }
-                    hideAll
-                    onCategoryChange={setCategory}
-                  />
-                </div>
-              </div>
-            )}
+            </div>
 
             {/* Listings sit in a centred column with room around them (full width beside open filters). */}
-            {showProducts && (
-              <div className={cn("pb-6", !showFilters && "mx-auto max-w-6xl")}>
-                <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-t-border pt-6">
-                  <h2
-                    id="results-heading"
-                    className="mr-2 font-display text-lg font-bold text-t-ink sm:text-xl"
-                    aria-live="polite"
+            <div className={cn("pb-6", !showFilters && "mx-auto max-w-6xl")}>
+              <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-t-border pt-6">
+                <h2
+                  id="results-heading"
+                  className="mr-2 font-display text-lg font-bold text-t-ink sm:text-xl"
+                  aria-live="polite"
+                >
+                  <span className="sr-only">{RESULT_LABEL[intent]} · </span>
+                  {pending || failed
+                    ? "Trading opportunities"
+                    : `${browse.posts.length.toLocaleString()} trading ${browse.posts.length === 1 ? "opportunity" : "opportunities"}`}
+                </h2>
+                {chips.map((chip) => (
+                  <button
+                    key={chip.key}
+                    type="button"
+                    onClick={() => browse.removeFilter(chip.key)}
+                    className="inline-flex items-center gap-1 rounded-full bg-t-soft px-3 py-1 text-xs font-semibold capitalize text-t-primary hover:bg-t-primary/15"
                   >
-                    <span className="sr-only">{RESULT_LABEL[intent]} · </span>
-                    {pending || failed
-                      ? "Trading opportunities"
-                      : `${browse.posts.length.toLocaleString()} trading ${browse.posts.length === 1 ? "opportunity" : "opportunities"}`}
-                  </h2>
-                  {chips.map((chip) => (
-                    <button
-                      key={chip.key}
-                      type="button"
-                      onClick={() => browse.removeFilter(chip.key)}
-                      className="inline-flex items-center gap-1 rounded-full bg-t-soft px-3 py-1 text-xs font-semibold capitalize text-t-primary hover:bg-t-primary/15"
-                    >
-                      {chip.label}
-                      <X className="h-3 w-3" aria-label="Remove filter" />
-                    </button>
-                  ))}
-                  {browse.advancedCount > 0 && (
-                    <button
-                      type="button"
-                      onClick={browse.reset}
-                      className="text-xs font-semibold text-t-muted underline-offset-2 hover:text-t-ink hover:underline"
-                    >
-                      Clear all
-                    </button>
-                  )}
-                  <div className="ml-auto flex items-center gap-2">
-                    {/* Wide screens: opens the filter column beside the listings. */}
-                    <button
-                      type="button"
-                      aria-expanded={filtersOpen}
-                      aria-controls="market-filters"
-                      onClick={() => setFiltersOpen((open) => !open)}
-                      className={cn(
-                        "hidden h-10 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition-colors lg:inline-flex",
-                        filtersOpen
-                          ? "border-t-primary bg-t-primary text-white"
-                          : "border-t-border bg-t-surface text-t-ink hover:border-t-primary",
-                      )}
-                    >
-                      <SlidersHorizontal className="h-4 w-4" aria-hidden />
-                      {filtersOpen ? "Hide filters" : "Filters"}
-                      {browse.advancedCount > 0 && (
-                        <span
-                          className={cn(
-                            "rounded-full px-1.5 text-xs",
-                            filtersOpen ? "bg-white/20" : "bg-t-primary/10 text-t-primary",
-                          )}
-                        >
-                          {browse.advancedCount}
-                        </span>
-                      )}
-                    </button>
-                    {/* Phones and tablets: the same filters in a panel. */}
-                    <div className="lg:hidden">
-                      <FilterSheet
-                        posts={browse.shownPosts}
-                        filters={filters}
-                        onChange={browse.setFilters}
-                        onReset={browse.reset}
-                        resultCount={browse.posts.length}
-                        activeCount={browse.advancedCount}
-                        onShowResults={() => revealResults(true)}
-                      />
-                    </div>
-                    <ViewToggle view={view} onChange={changeView} />
-                    <select
-                      aria-label="Sort listings"
-                      value={browse.sort}
-                      onChange={(e) => browse.setSort(e.target.value as OfferSort)}
-                      className="h-10 rounded-xl border border-t-border bg-t-surface px-3 text-sm text-t-ink outline-none focus:border-t-primary"
-                    >
-                      {SORT_OPTIONS.map((option) => (
-                        <option key={option.value} value={option.value}>
-                          {option.label}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                </div>
-
-                {browse.newCount > 0 && (
-                  <div className="mt-4 flex justify-center">
-                    <button
-                      type="button"
-                      onClick={browse.showNewListings}
-                      className="inline-flex items-center gap-1.5 rounded-full bg-t-primary px-4 py-2 text-xs font-semibold text-white shadow-md"
-                    >
-                      <ArrowUp className="h-3.5 w-3.5" aria-hidden />
-                      {browse.newCount} new {browse.newCount === 1 ? "listing" : "listings"} · Show
-                    </button>
-                  </div>
+                    {chip.label}
+                    <X className="h-3 w-3" aria-label="Remove filter" />
+                  </button>
+                ))}
+                {browse.advancedCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={browse.reset}
+                    className="text-xs font-semibold text-t-muted underline-offset-2 hover:text-t-ink hover:underline"
+                  >
+                    Clear all
+                  </button>
                 )}
-
-                <div className="mt-5">
-                  {pending ? (
-                    <div className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3")} role="status">
-                      <span className="sr-only">Loading listings</span>
-                      {Array.from({ length: PRODUCTS_PER_PAGE }, (_, i) => (
-                        <div key={i} className="h-72 animate-pulse rounded-2xl bg-t-soft" />
-                      ))}
-                    </div>
-                  ) : failed ? (
-                    <EmptyCard
-                      title="We couldn't load the market"
-                      text="Check your connection and try again in a moment."
+                <div className="ml-auto flex items-center gap-2">
+                  {/* Wide screens: opens the filter column beside the listings. */}
+                  <button
+                    type="button"
+                    aria-expanded={filtersOpen}
+                    aria-controls="market-filters"
+                    onClick={() => setFiltersOpen((open) => !open)}
+                    className={cn(
+                      "hidden h-10 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition-colors lg:inline-flex",
+                      filtersOpen
+                        ? "border-t-primary bg-t-primary text-white"
+                        : "border-t-border bg-t-surface text-t-ink hover:border-t-primary",
+                    )}
+                  >
+                    <SlidersHorizontal className="h-4 w-4" aria-hidden />
+                    {filtersOpen ? "Hide filters" : "Filters"}
+                    {browse.advancedCount > 0 && (
+                      <span
+                        className={cn(
+                          "rounded-full px-1.5 text-xs",
+                          filtersOpen ? "bg-white/20" : "bg-t-primary/10 text-t-primary",
+                        )}
+                      >
+                        {browse.advancedCount}
+                      </span>
+                    )}
+                  </button>
+                  {/* Phones and tablets: the same filters in a panel. */}
+                  <div className="lg:hidden">
+                    <FilterSheet
+                      posts={browse.shownPosts}
+                      filters={filters}
+                      onChange={browse.setFilters}
+                      onReset={browse.reset}
+                      resultCount={browse.posts.length}
+                      activeCount={browse.advancedCount}
+                      onShowResults={() => revealResults(true)}
                     />
-                  ) : browse.posts.length === 0 ? (
-                    <EmptyCard
-                      title={
-                        browse.marketEmpty ? "No listings yet" : "Nothing matches these filters"
-                      }
-                      text={
-                        browse.marketEmpty
-                          ? "New listings will show up here as soon as they're posted."
-                          : "Try another word, pick a different category, or clear the filters."
-                      }
-                      action={
-                        browse.marketEmpty
-                          ? undefined
-                          : { label: "Clear filters", onClick: browse.reset }
-                      }
-                    />
-                  ) : (
-                    <>
-                      {/* A new key per result set replays the entrance below on every filter, sort or page change. */}
-                      {view === "list" ? (
-                        <div key={resultsKey} className="space-y-4">
-                          {pageItems.map((post, index) => (
-                            <div key={post.id} className={ENTER} style={enterDelay(index)}>
-                              <ListingRowCard
-                                post={post}
-                                showPrices={showPrices}
-                                saved={savedIds.includes(post.id)}
-                                onToggleSave={toggleSaved}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      ) : (
-                        <div
-                          key={resultsKey}
-                          className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3")}
-                        >
-                          {pageItems.map((post, index) => (
-                            <div key={post.id} className={ENTER} style={enterDelay(index)}>
-                              <MarketListingCard
-                                post={post}
-                                showPrices={showPrices}
-                                saved={savedIds.includes(post.id)}
-                                onToggleSave={toggleSaved}
-                              />
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                      {pageCount > 1 && (
-                        <Pagination page={page} pageCount={pageCount} onChange={goToPage} />
-                      )}
-                    </>
-                  )}
+                  </div>
+                  <ViewToggle view={view} onChange={changeView} />
+                  <select
+                    aria-label="Sort listings"
+                    value={browse.sort}
+                    onChange={(e) => browse.setSort(e.target.value as OfferSort)}
+                    className="h-10 rounded-xl border border-t-border bg-t-surface px-3 text-sm text-t-ink outline-none focus:border-t-primary"
+                  >
+                    {SORT_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
-            )}
+
+              {browse.newCount > 0 && (
+                <div className="mt-4 flex justify-center">
+                  <button
+                    type="button"
+                    onClick={browse.showNewListings}
+                    className="inline-flex items-center gap-1.5 rounded-full bg-t-primary px-4 py-2 text-xs font-semibold text-white shadow-md"
+                  >
+                    <ArrowUp className="h-3.5 w-3.5" aria-hidden />
+                    {browse.newCount} new {browse.newCount === 1 ? "listing" : "listings"} · Show
+                  </button>
+                </div>
+              )}
+
+              <div className="mt-5">
+                {pending ? (
+                  <div className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3")} role="status">
+                    <span className="sr-only">Loading listings</span>
+                    {Array.from({ length: PRODUCTS_PER_PAGE }, (_, i) => (
+                      <div key={i} className="h-72 animate-pulse rounded-2xl bg-t-soft" />
+                    ))}
+                  </div>
+                ) : failed ? (
+                  <EmptyCard
+                    title="We couldn't load the market"
+                    text="Check your connection and try again in a moment."
+                  />
+                ) : browse.posts.length === 0 ? (
+                  <EmptyCard
+                    title={browse.marketEmpty ? "No listings yet" : "Nothing matches these filters"}
+                    text={
+                      browse.marketEmpty
+                        ? "New listings will show up here as soon as they're posted."
+                        : "Try another word, pick a different category, or clear the filters."
+                    }
+                    action={
+                      browse.marketEmpty
+                        ? undefined
+                        : { label: "Clear filters", onClick: browse.reset }
+                    }
+                  />
+                ) : (
+                  <>
+                    {/* A new key per result set replays the entrance below on every filter, sort or page change. */}
+                    {view === "list" ? (
+                      <div key={resultsKey} className="space-y-4">
+                        {pageItems.map((post, index) => (
+                          <div key={post.id} className={ENTER} style={enterDelay(index)}>
+                            <ListingRowCard
+                              post={post}
+                              showPrices={showPrices}
+                              saved={savedIds.includes(post.id)}
+                              onToggleSave={toggleSaved}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div
+                        key={resultsKey}
+                        className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3")}
+                      >
+                        {pageItems.map((post, index) => (
+                          <div key={post.id} className={ENTER} style={enterDelay(index)}>
+                            <MarketListingCard
+                              post={post}
+                              showPrices={showPrices}
+                              saved={savedIds.includes(post.id)}
+                              onToggleSave={toggleSaved}
+                            />
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                    {pageCount > 1 && (
+                      <Pagination page={page} pageCount={pageCount} onChange={goToPage} />
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
           </section>
 
-          {/* Shown beside the listings once the visitor opens it; phones use the Filters panel. */}
+          {/* On the left of the listings on wide screens (open by default); phones use the Filters panel. */}
           {showFilters && (
             <aside
               id="market-filters"

@@ -10,7 +10,7 @@ import {
 /** The signed-in trader, as returned by the API's /api/auth endpoints. */
 export type AccountUser = {
   id: string;
-  /** Null for trader accounts, which sign in with a phone code. */
+  /** Null for trader accounts, which sign in with their phone and PIN. */
   email: string | null;
   display_name: string;
   business_name?: string | null;
@@ -24,6 +24,8 @@ export type AccountUser = {
   account_role: "user" | "moderator" | "content_manager" | "platform_admin" | "super_admin";
   verified: boolean;
   status: "Active" | "Pending" | "Suspended";
+  /** Whether the trader has set their sign-in PIN (after the first SMS-code sign-in). */
+  has_pin?: boolean;
 };
 
 export type StoredSession = {

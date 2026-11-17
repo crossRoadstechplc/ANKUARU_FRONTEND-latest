@@ -1,3 +1,4 @@
+import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, Bookmark, ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
@@ -33,9 +34,9 @@ function AccountCard() {
           Sign in to contact sellers, save listings and post your own offers.
         </p>
         <div className="mt-4 space-y-2">
-          <Link to="/login" search={{ next: "/explore/offers" }} className={primaryLink}>
+          <SignInLink next="/explore/offers" className={primaryLink}>
             Sign in
-          </Link>
+          </SignInLink>
           <Link to="/post" className={outlineLink}>
             Post a listing
           </Link>

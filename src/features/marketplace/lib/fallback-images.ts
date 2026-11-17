@@ -14,6 +14,6 @@ export function listingFallback(categoryId: CategoryId | string | undefined): st
   return CATEGORY_PHOTO[categoryId as CategoryId] ?? FALLBACK_IMAGE.listing;
 }
 
-export function contentFallback(kind: "tender" | "event"): string {
+export function contentFallback(kind: "tender" | "event" | "news"): string {
   return FALLBACK_IMAGE[kind];
 }

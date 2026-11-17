@@ -23,11 +23,7 @@ export function LoginPage() {
   };
 
   return (
-    <AuthLayout
-      variant="trader"
-      title="Sign in"
-      footer={null}
-    >
+    <AuthLayout variant="trader" title="Sign in" footer={null}>
       {user && (
         <div
           className="mt-5 flex items-center justify-between gap-3 rounded-lg bg-t-soft px-3 py-2.5 text-sm"

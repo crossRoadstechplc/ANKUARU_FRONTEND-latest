@@ -2,6 +2,7 @@ import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { signOut } from "@/features/auth/api/auth.api";
+import { SignInRequired } from "@/features/auth/components/sign-in-required";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { TraderShell } from "@/features/dashboard/components/shell/trader-shell";
 import { DashboardContentSkeleton } from "@/features/dashboard/components/skeletons/dashboard-skeletons";
@@ -12,20 +13,15 @@ export function DashboardLayout() {
   const navigate = useNavigate();
   const href = useRouterState({ select: (state) => state.location.href });
 
-  // Signed-out visitors (including after "Sign out" here) go to sign in, then come back.
+  // Staff accounts belong in the admin console.
   useEffect(() => {
-    // This layout stays mounted while the redirect runs, so only redirect from dashboard
-    // pages; otherwise `href` is already the login page and the redirect would loop.
-    if (status === "signed-out" && href.startsWith("/dashboard")) {
-      void navigate({ to: "/login", search: { next: href }, replace: true });
-      return;
-    }
     if (status === "signed-in" && isStaffRole(user?.account_role) && href.startsWith("/dashboard"))
       void navigate({ to: "/admin", replace: true });
   }, [status, user?.account_role, navigate, href]);
 
-  if (status === "signed-out" || (status === "signed-in" && isStaffRole(user?.account_role)))
-    return null;
+  // Signed-out visitors sign in right here, in the sign-in modal.
+  if (status === "signed-out") return <SignInRequired message="Sign in to open your dashboard." />;
+  if (status === "signed-in" && isStaffRole(user?.account_role)) return null;
 
   return (
     <TraderShell

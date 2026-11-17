@@ -1,3 +1,4 @@
+import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ClipboardList, Home, PlusCircle, Search, User } from "lucide-react";
 
@@ -22,7 +23,7 @@ const tabs = [
     match: ["/dashboard/iois"],
   },
   {
-    to: "/login" as const,
+    to: "/dashboard/profile" as const,
     label: "Account",
     icon: User,
     match: ["/login", "/dashboard/profile"],
@@ -41,7 +42,6 @@ export function MobileTabBar() {
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {tabs.map((tab) => {
           const isAccount = tab.label === "Account";
-          const destination = isAccount && user ? "/dashboard/profile" : tab.to;
           const label = isAccount && user ? "Profile" : tab.label;
           const Icon = tab.icon;
           const active =
@@ -59,9 +59,15 @@ export function MobileTabBar() {
                   <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
                   {tab.label}
                 </PostAuthLink>
+              ) : isAccount && !user ? (
+                // Signed out: sign in in the modal, then open the profile.
+                <SignInLink next="/dashboard/profile" className={className}>
+                  <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
+                  {label}
+                </SignInLink>
               ) : (
                 <Link
-                  to={destination}
+                  to={tab.to}
                   preload="intent"
                   className={className}
                   aria-current={active ? "page" : undefined}

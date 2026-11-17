@@ -1,23 +1,17 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import type { ReactNode } from "react";
 
 import { useSession } from "@/features/auth/hooks/use-session";
 
+import { SignInRequired } from "./sign-in-required";
+
 /**
- * Shows its children only to signed-in visitors. Everyone else is sent to sign in
- * and comes straight back to the page they asked for.
+ * Shows its children only to signed-in visitors. Everyone else signs in right
+ * here, in the sign-in modal, and then sees the page.
  */
 export function RequireSignIn({ children }: { children: ReactNode }) {
   const { status } = useSession();
-  const navigate = useNavigate();
-  const href = useRouterState({ select: (state) => state.location.href });
 
-  useEffect(() => {
-    if (status === "signed-out") {
-      void navigate({ to: "/login", search: { next: href }, replace: true });
-    }
-  }, [status, navigate, href]);
-
+  if (status === "signed-out") return <SignInRequired />;
   if (status !== "signed-in") {
     return (
       <div className="theme-digital grid min-h-dvh place-items-center bg-t-bg" role="status">

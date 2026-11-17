@@ -1,3 +1,4 @@
+import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { getRouteApi, Link } from "@tanstack/react-router";
 import {
   ArrowLeft,
@@ -511,14 +512,23 @@ function MarketCta() {
       <p className="mt-2 text-sm leading-6 text-t-muted">
         Discover coffee offers and connect with traders.
       </p>
-      <Link
-        to={signedIn ? "/explore/offers" : "/login"}
-        search={signedIn ? {} : { next: "/explore/offers" }}
-        className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-t-primary hover:underline"
-      >
-        {signedIn ? "Browse marketplace" : "Sign in to the marketplace"}
-        <ArrowRight className="h-4 w-4" aria-hidden />
-      </Link>
+      {signedIn ? (
+        <Link
+          to="/explore/offers"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-t-primary hover:underline"
+        >
+          Browse marketplace
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      ) : (
+        <SignInLink
+          next="/explore/offers"
+          className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-t-primary hover:underline"
+        >
+          Sign in to the marketplace
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </SignInLink>
+      )}
     </section>
   );
 }
