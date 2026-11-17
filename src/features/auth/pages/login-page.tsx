@@ -1,30 +1,19 @@
 import { getRouteApi, Link, useRouter } from "@tanstack/react-router";
-import { useState } from "react";
 
 import { signOut } from "@/features/auth/api/auth.api";
 import { AuthLayout } from "@/features/auth/components/auth-layout";
-import { RegisterForm } from "@/features/auth/components/register-form";
-import { SignInForm } from "@/features/auth/components/sign-in-form";
-import { TelegramSignIn } from "@/features/auth/components/telegram-sign-in";
+import { PhoneSignInForm } from "@/features/auth/components/phone-sign-in-form";
 import { useSession } from "@/features/auth/hooks/use-session";
 import type { AccountUser } from "@/features/auth/lib/session";
 import { isStaffRole } from "@/features/admin/lib/roles";
 
 const route = getRouteApi("/login");
 
-const copy = {
-  "sign-in": { title: "Sign in", switchPrompt: "No account?", switchAction: "Create one" },
-  register: { title: "Create account", switchPrompt: "Have an account?", switchAction: "Sign in" },
-};
-
+/** Traders sign in with their phone number and a code; there is no separate registration. */
 export function LoginPage() {
-  const [mode, setMode] = useState<"sign-in" | "register">("sign-in");
-  /** While a first Telegram sign-in is being finished, the email forms step aside. */
-  const [telegramStep, setTelegramStep] = useState(false);
   const { next } = route.useSearch();
   const router = useRouter();
   const { user } = useSession();
-  const text = copy[mode];
   const goAfterSignIn = async (account: AccountUser) => {
     if (isStaffRole(account.account_role)) {
       await signOut();
@@ -32,25 +21,12 @@ export function LoginPage() {
     }
     router.history.push(next ?? "/dashboard");
   };
-  const goAfterRegistration = () => router.history.push(next ?? "/dashboard");
 
   return (
     <AuthLayout
       variant="trader"
-      title={text.title}
-      wide={mode === "register"}
-      footer={
-        <>
-          {text.switchPrompt}{" "}
-          <button
-            type="button"
-            onClick={() => setMode(mode === "register" ? "sign-in" : "register")}
-            className="font-medium text-t-primary hover:underline"
-          >
-            {text.switchAction}
-          </button>
-        </>
-      }
+      title="Sign in"
+      footer={null}
     >
       {user && (
         <div
@@ -80,13 +56,7 @@ export function LoginPage() {
         </div>
       )}
 
-      {!telegramStep &&
-        (mode === "register" ? (
-          <RegisterForm onRegistered={goAfterRegistration} />
-        ) : (
-          <SignInForm onSignedIn={goAfterSignIn} />
-        ))}
-      <TelegramSignIn onSignedIn={goAfterRegistration} onStepChange={setTelegramStep} />
+      <PhoneSignInForm onSignedIn={goAfterSignIn} />
     </AuthLayout>
   );
 }

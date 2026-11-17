@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 import { safeNextPath } from "@/features/auth/lib/session";
-import { requiredText } from "@/shared/lib/validation";
 
 /** The same rules as the API's account endpoints. */
 const email = z
@@ -22,20 +21,17 @@ export const signInSchema = z.object({
     .refine((value) => !tooManyBytes(value), "Your password is too long."),
 });
 
-export const registerSchema = signInSchema.extend({
-  password: z
-    .string()
-    .min(8, "Use a password with at least 8 characters.")
-    .refine((value) => !tooManyBytes(value), "Use a password of at most 1024 bytes."),
-  display_name: requiredText("Enter your full name.", 100),
-  role: z.enum(["buyer", "seller", "both"], { message: "Choose how you trade." }),
-  phone: z.string().trim().regex(/^(?:\+?[1-9]\d{7,14}|0[79]\d{8})$/, "Enter a valid mobile number."),
-  city: requiredText("Enter your city.", 100),
-  phone_otp: z.string().regex(/^\d{6}$/, "Enter the 6-digit code sent to your phone."),
-});
+const phone = z
+  .string()
+  .trim()
+  .regex(/^(?:\+?[1-9]\d{7,14}|0[79]\d{8})$/, "Enter a valid mobile number.");
+
+/** Trader sign-in: a phone number, then (once sent) the 6-digit code sent to it. */
+export const phoneSignInSchema = z.object({ phone, phone_otp: z.string().trim() });
+export const phoneCodePattern = /^\d{6}$/;
 
 export type SignInValues = z.infer<typeof signInSchema>;
-export type RegisterValues = z.infer<typeof registerSchema>;
+export type PhoneSignInValues = z.infer<typeof phoneSignInSchema>;
 
 /** `?next=` after signing in; only paths inside the app are kept. */
 export type LoginSearch = { next?: string | undefined };

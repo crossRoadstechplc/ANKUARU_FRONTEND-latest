@@ -130,7 +130,8 @@ export async function fetchPublicPost(
   kind: "news" | "tenders" | "events",
   id: string,
 ): Promise<NewsItem> {
-  const response = await fetch(`${API_BASE_URL}/api/content/${kind}/${encodeURIComponent(id)}`);
+  // Full stories, tenders and events are for signed-in accounts only.
+  const response = await authorizedFetch(`/api/content/${kind}/${encodeURIComponent(id)}`);
   const label = kind === "news" ? "news story" : kind === "tenders" ? "tender" : "event";
   if (!response.ok) throw await apiError(response, `Unable to load ${label}`);
   return (await response.json()) as NewsItem;

@@ -10,7 +10,7 @@ import {
 /** The signed-in trader, as returned by the API's /api/auth endpoints. */
 export type AccountUser = {
   id: string;
-  /** Null for accounts that sign in with Telegram only. */
+  /** Null for trader accounts, which sign in with a phone code. */
   email: string | null;
   display_name: string;
   business_name?: string | null;

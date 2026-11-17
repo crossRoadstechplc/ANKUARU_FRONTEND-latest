@@ -14,27 +14,10 @@ type SessionResponse = {
   expires_at: string;
 };
 
-export type Registration = {
-  email: string;
-  password: string;
-  display_name: string;
-  role: AccountUser["role"];
-  phone: string;
-  city: string;
-  phone_otp: string;
-};
-
 export type PhoneOtpResponse = {
   phone: string;
   expires_at: string;
   development_code?: string;
-};
-
-/** A legacy profile that creating an account with this phone number will claim. */
-export type ClaimableProfile = {
-  display_name: string;
-  business_name: string | null;
-  city: string | null;
 };
 
 async function startSession(path: string, body: object, fallback: string) {
@@ -49,72 +32,14 @@ async function startSession(path: string, body: object, fallback: string) {
   return result.user;
 }
 
-/** What Telegram's login widget hands back; passed to the API unchanged. */
-export type TelegramLogin = {
-  id: number;
-  first_name: string;
-  last_name?: string;
-  username?: string;
-  photo_url?: string;
-  auth_date: number;
-  hash: string;
-};
-
-export type TelegramConfig = {
-  enabled: boolean;
-  bot_username: string | null;
-  bot_id: string | null;
-};
-
-export async function fetchTelegramConfig(): Promise<TelegramConfig> {
-  const response = await fetch(`${API_BASE_URL}/api/auth/telegram/config`);
-  if (!response.ok) throw await apiError(response, "Unable to load Telegram sign-in");
-  return (await response.json()) as TelegramConfig;
-}
-
-/**
- * Signs in with a Telegram login. Returns the account when Telegram is already
- * linked; otherwise what the visitor needs to finish signing up.
- */
-export async function telegramSignIn(
-  login: TelegramLogin,
-): Promise<
-  | { status: "signed_in"; user: AccountUser }
-  | { status: "needs_phone"; display_name: string; claimable_profile: ClaimableProfile | null }
-> {
-  const response = await fetch(`${API_BASE_URL}/api/auth/telegram`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify(login),
-  });
-  if (!response.ok) throw await apiError(response, "Unable to sign in with Telegram");
-  const result = (await response.json()) as
-    | (SessionResponse & { status: "signed_in" })
-    | { status: "needs_phone"; display_name: string; claimable_profile: ClaimableProfile | null };
-  if (result.status === "signed_in") {
-    saveSession({ token: result.access_token, expiresAt: result.expires_at, user: result.user });
-    return { status: "signed_in", user: result.user };
-  }
-  return result;
-}
-
-/** Finishes a Telegram sign-up with a verified phone number. */
-export function telegramRegister(input: {
-  telegram: TelegramLogin;
-  phone: string;
-  phone_otp: string;
-  city?: string | undefined;
-  role: AccountUser["role"];
-}) {
-  return startSession("telegram/register", input, "Unable to finish signing up with Telegram");
-}
-
+/** Email and password sign-in: the admin portal only. */
 export function signIn(email: string, password: string) {
   return startSession("login", { email, password }, "Unable to sign in");
 }
 
-export function register(input: Registration) {
-  return startSession("register", input, "Unable to create your account");
+/** Trader sign-in with the code sent to their phone; a new number gets an account. */
+export function phoneSignIn(phone: string, phoneOtp: string) {
+  return startSession("phone-login", { phone, phone_otp: phoneOtp }, "Unable to sign in");
 }
 
 export async function requestPhoneOtp(phone: string): Promise<PhoneOtpResponse> {
@@ -125,17 +50,6 @@ export async function requestPhoneOtp(phone: string): Promise<PhoneOtpResponse> 
   });
   if (!response.ok) throw await apiError(response, "Unable to send a phone verification code");
   return (await response.json()) as PhoneOtpResponse;
-}
-
-/** Checks a sign-up code without using it and returns the profile the phone will claim, if any. */
-export async function checkPhoneOtp(phone: string, phoneOtp: string) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/phone-otp/check`, {
-    method: "POST",
-    headers: { "content-type": "application/json" },
-    body: JSON.stringify({ phone, phone_otp: phoneOtp }),
-  });
-  if (!response.ok) throw await apiError(response, "Unable to check your phone code");
-  return (await response.json()) as { phone: string; claimable_profile: ClaimableProfile | null };
 }
 
 export async function verifyPhoneOtp(phone: string, phoneOtp: string) {
