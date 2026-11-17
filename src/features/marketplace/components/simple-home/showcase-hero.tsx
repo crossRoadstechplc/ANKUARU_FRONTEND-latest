@@ -12,7 +12,7 @@ import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
 /** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
 const SLIDE_MS = 15000;
 const heroClassName =
-  "relative isolate -mt-[61px] h-[min(70vh,560px)] min-h-[440px] sm:h-[min(90vh,780px)] sm:min-h-[580px] overflow-hidden bg-t-deep text-white";
+  "relative isolate -mt-[61px] h-[min(78vh,560px)] min-h-[460px] sm:h-[min(82vh,680px)] sm:min-h-[520px] overflow-hidden bg-t-deep text-white";
 
 type Slide = {
   id: string;
