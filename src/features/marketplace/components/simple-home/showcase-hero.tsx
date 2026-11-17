@@ -12,7 +12,7 @@ import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
 /** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
 const SLIDE_MS = 15000;
 const heroClassName =
-  "relative isolate -mt-[61px] h-[min(78vh,560px)] min-h-[460px] sm:h-[min(82vh,680px)] sm:min-h-[520px] overflow-hidden bg-t-deep text-white";
+  "relative isolate -mt-[61px] h-[clamp(300px,54svh,450px)] sm:h-[clamp(340px,70svh,600px)] overflow-hidden bg-t-deep text-white";
 
 type Slide = {
   id: string;
@@ -95,7 +95,7 @@ export function ShowcaseHero({
   if (isPending) {
     return (
       <LoadingRegion label="Loading news…" className={heroClassName}>
-        <div className="mx-auto flex h-full max-w-6xl flex-col justify-end px-5 pb-20 pt-24 sm:justify-center sm:px-6 sm:pb-24">
+        <div className="mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-12 pt-[72px] min-[400px]:px-5 min-[400px]:pb-16 sm:justify-center sm:px-6 sm:pb-20 sm:pt-20">
           <div className="w-full max-w-2xl">
             <Skeleton className="h-10 w-full bg-white/20 sm:h-16" />
             <Skeleton className="mt-3 h-10 w-3/4 bg-white/20 sm:h-16" />
@@ -250,7 +250,7 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
               <div className="absolute inset-0 ank-hero-scrim" />
               <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-t-deep/70 to-transparent" />
 
-              <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-5 pb-20 pt-24 sm:justify-center sm:px-6 sm:pb-24">
+              <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-12 pt-[72px] min-[400px]:px-5 min-[400px]:pb-16 sm:justify-center sm:px-6 sm:pb-20 sm:pt-20">
                 <div className="max-w-2xl">
                   {slide.headlineAm && (
                     <div className={cn(reveal(active, reduced), "delay-150")}>
@@ -260,8 +260,8 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
                           "mt-4 font-bold",
                           // Alone, it is the slide's headline and needs a headline's size.
                           repeated
-                            ? "line-clamp-3 text-balance text-[22px] leading-tight sm:text-3xl lg:text-4xl"
-                            : "text-base leading-snug sm:text-xl lg:text-2xl",
+                            ? "line-clamp-3 text-balance text-[clamp(20px,5.8vw,24px)] leading-tight sm:text-3xl lg:text-4xl"
+                            : "text-[clamp(14px,4.2vw,16px)] leading-snug sm:text-xl lg:text-2xl",
                         )}
                       >
                         {slide.headlineAm}
@@ -307,7 +307,7 @@ function ShowcaseSlides({ news }: { news: NewsItem[] }) {
                   </p>
                   <div
                     className={cn(
-                      "mt-6 flex flex-wrap gap-3 sm:mt-8",
+                      "mt-5 flex flex-wrap gap-3 sm:mt-8",
                       reveal(active, reduced),
                       "delay-500",
                     )}
@@ -384,7 +384,7 @@ const reveal = (active: boolean, reduced: boolean) =>
 const primaryButton =
   "ank-btn inline-flex items-center gap-2 rounded-full bg-t-cta px-5 py-2.5 text-sm font-semibold text-white shadow-lg hover:scale-105 sm:px-7 sm:py-3.5 sm:text-base";
 const headline =
-  "mt-4 line-clamp-3 max-w-2xl text-balance font-display font-bold leading-tight tracking-tight";
-const headlineLarge = "text-[26px] sm:text-4xl lg:text-5xl";
+  "mt-3 line-clamp-3 max-w-2xl text-balance sm:mt-4 font-display font-bold leading-tight tracking-tight";
+const headlineLarge = "text-[clamp(22px,6.8vw,28px)] sm:text-4xl lg:text-5xl";
 // A bilingual bulletin already has the Amharic headline above, so the English one steps down.
-const headlineSmall = "text-xl sm:text-3xl lg:text-4xl";
+const headlineSmall = "text-[clamp(18px,5.2vw,22px)] sm:text-3xl lg:text-4xl";
