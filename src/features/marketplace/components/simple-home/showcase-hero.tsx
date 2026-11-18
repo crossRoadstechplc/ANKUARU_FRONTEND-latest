@@ -9,7 +9,7 @@ import { cn } from "@/shared/lib/utils";
 /** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
 const SLIDE_MS = 15000;
 const heroClassName =
-  "relative isolate -mt-[61px] h-[clamp(300px,54svh,450px)] sm:h-[min(82vh,680px)] sm:min-h-[520px] lg:h-[min(88vh,760px)] lg:min-h-[580px] overflow-hidden bg-t-deep text-white";
+  "relative isolate -mt-[61px] h-[clamp(270px,46svh,380px)] sm:h-[min(66vh,540px)] sm:min-h-[430px] lg:h-[min(70vh,600px)] lg:min-h-[480px] overflow-hidden bg-t-deep text-white";
 
 type Slide = {
   id: string;
@@ -163,9 +163,9 @@ export function ShowcaseHero() {
             className={cn(
               "aspect-square h-auto object-cover saturate-[1.15] contrast-[1.05]",
               // Phones: a softer picture behind the top of the hero, clear of the text below.
-              "-mr-4 mt-14 w-[56vw] max-w-[260px] opacity-70",
+              "mr-4 mt-16 w-[40vw] max-w-[170px] opacity-70",
               // Tablets up: large and fully visible, beside the text.
-              "md:mr-0 md:mt-8 md:w-[min(34vw,520px)] md:max-w-none md:opacity-100",
+              "md:mr-10 md:mt-8 md:w-[min(24vw,340px)] md:max-w-none md:opacity-100 lg:mr-20",
               "[mask-image:radial-gradient(ellipse_at_center,black_52%,transparent_71%)]",
               reduced ? "" : "transition-transform duration-[20000ms] ease-out",
               !reduced && "scale-[1.02]",
@@ -193,7 +193,7 @@ export function ShowcaseHero() {
               <div className="absolute inset-0 ank-hero-scrim" />
               <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-t-deep/70 to-transparent" />
 
-              <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-12 pt-[72px] min-[400px]:px-5 min-[400px]:pb-16 sm:justify-center sm:px-6 sm:pb-24 sm:pt-24">
+              <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-10 pt-[72px] min-[400px]:px-5 min-[400px]:pb-12 sm:justify-center sm:px-6 sm:pb-14 sm:pt-20">
                 <div className="max-w-2xl md:max-w-[56%] lg:max-w-[60%]">
                   {slide.headlineAm && (
                     <div className={cn(reveal(active, reduced), "delay-150")}>

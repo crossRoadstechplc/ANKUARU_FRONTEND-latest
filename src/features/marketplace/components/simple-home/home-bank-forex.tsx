@@ -55,6 +55,32 @@ export function average(rates: BankForexRate[], side: Side) {
   return known.length ? known.reduce((sum, value) => sum + value, 0) / known.length : null;
 }
 
+/**
+ * How the average rate on one side moved, counting only banks that quote that
+ * side in both snapshots. Averages over different sets of banks (the feed often
+ * lists more or fewer banks from one day to the next) would show a "change" even
+ * when no bank's rate moved. Null when no bank can be compared.
+ */
+export function averageChange(
+  rates: BankForexRate[],
+  previous: BankForexRate[] | undefined,
+  side: Side,
+): { now: number; then: number } | null {
+  if (!previous) return null;
+  const before = new Map(previous.map((rate) => [rate.bank, rate[side]]));
+  let now = 0;
+  let then = 0;
+  let count = 0;
+  for (const rate of rates) {
+    const old = before.get(rate.bank);
+    if (rate[side] === null || old === null || old === undefined) continue;
+    now += rate[side];
+    then += old;
+    count += 1;
+  }
+  return count ? { now: now / count, then: then / count } : null;
+}
+
 /** Badge letters: "Commercial Bank of Ethiopia" → "CE", "Awash Bank" → "AW". */
 function initials(bank: string) {
   const words = bank
@@ -75,15 +101,19 @@ const BANK_LOGOS: [RegExp, string][] = [
   [/\babay\b/i, "abay.png"],
   [/abyssinia/i, "abyssinia.png"],
   [/addis/i, "addis.png"],
+  [/amhara/i, "amhara.png"],
   [/awash/i, "awash.png"],
   [/berhan|birihan|birhan/i, "berhan.png"],
   [/bunna/i, "bunna.png"],
   [/cooperative|\bcoop/i, "coop.png"],
   [/dashen/i, "dashen.jpg"],
+  [/development bank|\(dbe\)/i, "dbe.png"],
   [/\benat\b/i, "enat.png"],
   [/gadaa/i, "gadaa.jpg"],
   [/global/i, "global.png"],
-  [/national bank/i, "nbe.png"],
+  // Only the central bank: "Lion International Bank" also contains "national bank".
+  [/^national bank\b|national bank of ethiopia|\(nbe\)/i, "nbe.png"],
+  [/\bnib\b/i, "nib.png"],
   // After "Cooperative Bank of Oromia", which also mentions Oromia.
   [/oromia/i, "oromia.png"],
   [/zemen/i, "zemen.png"],
@@ -135,13 +165,10 @@ export function HomeBankForex() {
   const moves = useMemo(() => changes(rates, previous), [rates, previous]);
   const averages = useMemo(() => {
     const now = { buying: average(rates, "buying"), selling: average(rates, "selling") };
-    const then = previous
-      ? { buying: average(previous, "buying"), selling: average(previous, "selling") }
-      : null;
+    // Only banks quoted in both snapshots, so a bank joining or leaving the feed is not a "change".
     const diff = (side: Side) => {
-      const a = now[side];
-      const b = then?.[side] ?? null;
-      return a === null || b === null ? null : a - b;
+      const matched = averageChange(rates, previous, side);
+      return matched ? matched.now - matched.then : null;
     };
     return { ...now, buyingChange: diff("buying"), sellingChange: diff("selling") };
   }, [rates, previous]);

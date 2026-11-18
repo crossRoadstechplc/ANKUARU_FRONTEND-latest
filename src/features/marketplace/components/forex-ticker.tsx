@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { fetchBankForex, type BankForexRate } from "@/features/marketplace/api/forex.api";
 import {
   average,
+  averageChange,
   BankLogo,
   changes,
   formatRate,
@@ -46,45 +47,73 @@ const updatedFormat = new Intl.DateTimeFormat("en", {
 /** Pixels per second the ticker drifts by itself. */
 const TICKER_SPEED = 28;
 
-/** Percentage move of the buy/sell midpoint; null when either side is unknown. */
-function percentChange(
-  now: { buying: number | null; selling: number | null },
-  then: { buying: number | null; selling: number | null } | null,
-) {
-  const mid = (r: { buying: number | null; selling: number | null }) =>
-    r.buying !== null && r.selling !== null ? (r.buying + r.selling) / 2 : (r.buying ?? r.selling);
+type Quote = { buying: number | null; selling: number | null };
+
+/** Percentage move of one rate; null when either value is missing. */
+const sidePercent = (now: number | null, then: number | null | undefined) =>
+  now === null || then === null || then === undefined || then === 0 ? null : ((now - then) / then) * 100;
+
+/**
+ * Percentage move since the previous update, comparing like with like: each side
+ * (buying, selling) only when it is quoted in both updates, then the mean of the
+ * sides that can be compared. Null when neither side can be compared.
+ */
+function percentChange(now: Quote, then: Quote | null | undefined) {
   if (!then) return null;
-  const a = mid(now);
-  const b = mid(then);
-  return a === null || b === null || b === 0 ? null : ((a - b) / b) * 100;
+  const moves = [sidePercent(now.buying, then.buying), sidePercent(now.selling, then.selling)].filter(
+    (value): value is number => value !== null,
+  );
+  return moves.length ? moves.reduce((sum, value) => sum + value, 0) / moves.length : null;
+}
+
+/** The pair's move: average rates of the banks quoted in both updates, side by side. */
+function pairChange(rates: BankForexRate[], previous: BankForexRate[] | undefined) {
+  const side = (name: "buying" | "selling") => {
+    const matched = averageChange(rates, previous, name);
+    return matched ? sidePercent(matched.now, matched.then) : null;
+  };
+  const moves = [side("buying"), side("selling")].filter((value): value is number => value !== null);
+  return moves.length ? moves.reduce((sum, value) => sum + value, 0) / moves.length : null;
 }
 
 /**
  * The move since the previous update, styled like a trading screen: a solid green
- * ▲ pill when up, a solid red ▼ pill when down, grey when unchanged or unknown.
+ * ▲ pill when up, a solid red ▼ pill when down, a plain grey "0.00%" when
+ * unchanged. Nothing at all when there is no earlier rate to compare with.
  */
 function ChangeBadge({ value }: { value: number | null }) {
-  const flat = value === null || Math.abs(value) < 0.005;
+  if (value === null) return null;
+  const flat = Math.abs(value) < 0.005;
   const up = !flat && value > 0;
   return (
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-bold tabular-nums leading-none sm:text-xs",
-        flat
-          ? "bg-slate-500/70 text-white"
-          : up
-            ? "bg-[#16a34a] text-white"
-            : "bg-[#dc2626] text-white",
+        flat ? "bg-slate-500/70 text-white" : up ? "bg-[#16a34a] text-white" : "bg-[#dc2626] text-white",
       )}
     >
-      <span aria-hidden className="text-[10px]">
-        {flat ? "◆" : up ? "▲" : "▼"}
-      </span>
-      {value === null ? "—" : `${up ? "+" : flat ? "" : "−"}${Math.abs(value).toFixed(2)}%`}
-      <span className="sr-only">
-        {value === null ? " no earlier rate" : flat ? " unchanged" : up ? " up" : " down"}
-      </span>
+      {!flat && (
+        <span aria-hidden className="text-[10px]">
+          {up ? "▲" : "▼"}
+        </span>
+      )}
+      {flat ? "0.00%" : `${up ? "+" : "−"}${Math.abs(value).toFixed(2)}%`}
+      <span className="sr-only">{flat ? " unchanged" : up ? " up" : " down"}</span>
     </span>
+  );
+}
+
+/** One side of a rate in the ticker; left out when the bank does not quote it. */
+function TickerQuote({ label, value }: { label: string; value: number | null }) {
+  if (value === null) return null;
+  return (
+    <>
+      <span className="text-white/40" aria-hidden>
+        ·
+      </span>
+      <span className="text-white/70">{label}</span>
+      <span className="font-semibold tabular-nums">{formatRate(value)}</span>
+    </>
   );
 }
 
@@ -121,9 +150,6 @@ export function ForexTicker() {
     if (!rates.length) return [];
     const before = new Map((previous ?? []).map((rate) => [rate.bank, rate]));
     const now = { buying: average(rates, "buying"), selling: average(rates, "selling") };
-    const then = previous
-      ? { buying: average(previous, "buying"), selling: average(previous, "selling") }
-      : null;
     return [
       {
         key: `pair-${pair}`,
@@ -134,7 +160,7 @@ export function ForexTicker() {
         ),
         label: pair,
         ...now,
-        change: percentChange(now, then),
+        change: pairChange(rates, previous),
       },
       ...rates.map((rate: BankForexRate) => ({
         key: rate.bank,
@@ -173,19 +199,13 @@ export function ForexTicker() {
             >
               {item.icon}
               <span className="font-semibold">{item.label}</span>
-              <span className="text-white/40" aria-hidden>
-                ·
-              </span>
-              <span className="text-white/70">Buy</span>
-              <span className="font-semibold tabular-nums">{formatRate(item.buying)}</span>
-              <span className="text-white/40" aria-hidden>
-                ·
-              </span>
-              <span className="text-white/70">Sell</span>
-              <span className="font-semibold tabular-nums">{formatRate(item.selling)}</span>
-              <span className="text-white/40" aria-hidden>
-                ·
-              </span>
+              <TickerQuote label="Buy" value={item.buying} />
+              <TickerQuote label="Sell" value={item.selling} />
+              {item.change !== null && (
+                <span className="text-white/40" aria-hidden>
+                  ·
+                </span>
+              )}
               <ChangeBadge value={item.change} />
             </button>
           ))}
@@ -328,15 +348,19 @@ function BankRatesDialog({
                     </span>
                   </td>
                   <td className="px-3 py-3 text-right font-semibold tabular-nums">
-                    {formatRate(rate.buying)}
+                    <DialogRate value={rate.buying} />
                     <Delta value={move?.buying ?? null} />
                   </td>
                   <td className="px-3 py-3 text-right font-semibold tabular-nums">
-                    {formatRate(rate.selling)}
+                    <DialogRate value={rate.selling} />
                     <Delta value={move?.selling ?? null} />
                   </td>
                   <td className="px-5 py-3 text-right sm:px-6">
-                    <ChangeBadge value={change} />
+                    {change === null ? (
+                      <span className="text-xs text-t-muted">New</span>
+                    ) : (
+                      <ChangeBadge value={change} />
+                    )}
                   </td>
                 </tr>
               );
@@ -346,6 +370,12 @@ function BankRatesDialog({
       </DialogContent>
     </Dialog>
   );
+}
+
+/** A rate in the bank table; a quiet note instead of a dash when the bank does not quote it. */
+function DialogRate({ value }: { value: number | null }) {
+  if (value === null) return <span className="text-xs font-normal text-t-muted">Not quoted</span>;
+  return <>{formatRate(value)}</>;
 }
 
 /** The birr change under a rate: green up, red down. */

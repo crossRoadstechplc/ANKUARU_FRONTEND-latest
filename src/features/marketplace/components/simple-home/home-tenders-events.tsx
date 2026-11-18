@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Clock3 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   fetchPublicEvents,
@@ -217,103 +217,275 @@ export function HomeTendersEvents() {
   );
 }
 
+/** How many stories the home page loads, for the topic filter to choose from. */
+const HOME_NEWS_LIMIT = 12;
+/** Stories shown at once: one large, the list beside it. */
+const NEWS_VISIBLE = 6;
+
 /** The latest news stories, under the listings on the home page. */
 export function HomeNews() {
   const news = useQuery({
-    queryKey: queryKeys.content.newsPreview(HOME_CONTENT_LIMIT),
-    queryFn: () => fetchPublicNews(HOME_CONTENT_LIMIT),
+    queryKey: queryKeys.content.newsPreview(HOME_NEWS_LIMIT),
+    queryFn: () => fetchPublicNews(HOME_NEWS_LIMIT),
     refetchInterval: 5 * 60_000,
   });
 
   return (
-    <section className="mx-auto mt-12 max-w-5xl px-4 sm:mt-16 sm:px-5" aria-labelledby="home-news">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
-        <h2 id="home-news" className="font-display text-2xl font-bold text-t-ink sm:text-3xl">
-          News
-        </h2>
-        <Link to="/news" className="text-sm font-semibold text-t-primary hover:underline">
-          See all news <ArrowRight className="inline h-3.5 w-3.5" aria-hidden />
+    <section className="mx-auto mt-10 max-w-6xl px-4 sm:mt-14 sm:px-5" aria-labelledby="home-news">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-t-primary">
+            Market news
+          </p>
+          <h2
+            id="home-news"
+            className="mt-1 font-display text-2xl font-bold text-t-ink sm:text-3xl"
+          >
+            Latest from the market
+          </h2>
+        </div>
+        <Link
+          to="/news"
+          className="group inline-flex items-center gap-1.5 rounded-full border border-t-border px-4 py-2 text-sm font-semibold text-t-ink transition-colors hover:border-t-primary hover:text-t-primary"
+        >
+          See all news
+          <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
         </Link>
       </div>
       {news.isPending || news.error || !news.data?.length ? (
         <FeedContents items={news.data} isPending={news.isPending} error={news.error} kind="news" />
       ) : (
-        <NewsGrid items={news.data} />
+        <NewsLayout items={news.data} />
       )}
     </section>
   );
 }
 
-/** How long each story stays in the large spot before the next one takes it. */
-const NEWS_HIGHLIGHT_MS = 6000;
+/** Rough reading time from the story text, e.g. "3 min read". */
+function readingTime(item: NewsItem) {
+  const words = `${item.summary ?? ""} ${item.body ?? ""}`.trim().split(/\s+/).filter(Boolean).length;
+  if (!item.body) return null;
+  return `${Math.max(1, Math.round(words / 200))} min read`;
+}
+
+/** Category, date and reading time on one quiet line. */
+function NewsMeta({ item, withTime = false }: { item: NewsItem; withTime?: boolean }) {
+  const minutes = withTime ? readingTime(item) : null;
+  return (
+    <p className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-xs text-t-muted">
+      {item.category && <span className="font-semibold text-t-primary">{item.category}</span>}
+      {item.category && <span aria-hidden>·</span>}
+      <time dateTime={item.publishedAt}>{formatNewsDate(item.publishedAt)}</time>
+      {minutes && (
+        <>
+          <span aria-hidden>·</span>
+          <span className="inline-flex items-center gap-1">
+            <Clock3 className="h-3 w-3" aria-hidden />
+            {minutes}
+          </span>
+        </>
+      )}
+    </p>
+  );
+}
+
+/** True on devices with a real hover (mouse, trackpad), not touch screens. */
+const canHover = () =>
+  typeof window !== "undefined" && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
 /**
- * One story large, the rest beside and below it: on wide screens the highlighted
- * story takes two columns and two rows of a three-column grid. The highlight moves
- * on to the next story by itself (pausing while the pointer is over the grid).
+ * Editorial layout with a topic filter. One story is large on the left; the list
+ * on the right shows the others. On a computer, pointing at (or tabbing to) a
+ * story in the list previews it in the large spot, and clicking opens it. On
+ * phones the large story comes first and tapping any story opens it.
  */
-function NewsGrid({ items }: { items: NewsItem[] }) {
-  const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const count = items.length;
+function NewsLayout({ items }: { items: NewsItem[] }) {
+  const [topic, setTopic] = useState<string>("All");
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (paused || count < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setTimeout(() => setActive((i) => (i + 1) % count), NEWS_HIGHLIGHT_MS);
-    return () => window.clearTimeout(timer);
-  }, [active, paused, count]);
+  // Topics that have stories, most common first.
+  const topics = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items) if (item.category) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+    return [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  }, [items]);
 
-  const index = active % Math.max(count, 1);
-  const lead = items[index];
-  // The others keep their order, starting after the highlighted story.
-  const rest = [...items.slice(index + 1), ...items.slice(0, index)];
+  const visible = (topic === "All" ? items : items.filter((item) => item.category === topic)).slice(
+    0,
+    NEWS_VISIBLE,
+  );
+  const lead = visible.find((item) => item.id === selectedId) ?? visible[0];
   if (!lead) return null;
+
+  const chooseTopic = (next: string) => {
+    setTopic(next);
+    setSelectedId(null);
+  };
+
   return (
-    <div
-      className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={() => setPaused(false)}
-    >
-      <Link
-        key={lead.id}
-        to="/news/$newsId"
-        params={{ newsId: lead.id }}
-        className="group relative isolate flex min-h-[240px] flex-col justify-end overflow-hidden rounded-2xl bg-t-deep text-white animate-in fade-in duration-700 motion-reduce:animate-none transition-shadow hover:shadow-[var(--ank-elev-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary sm:col-span-2 lg:row-span-2 lg:min-h-0"
-      >
-        <FallbackImage
-          src={lead.imageUrl}
-          fallback={contentFallback("news")}
-          alt=""
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 -z-10 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
-        />
-        <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/85 via-black/40 to-transparent" />
-        <div className="p-4 sm:p-5">
-          <span className="inline-flex rounded-full bg-t-cta px-3 py-1 text-xs font-semibold">
-            {index === 0 ? "Latest" : "Highlight"}
-          </span>
-          <h3 className="mt-2 line-clamp-2 font-display text-lg font-bold leading-snug sm:text-2xl">
-            {lead.title}
-          </h3>
-          {lead.summary && (
-            <p className="mt-1.5 line-clamp-2 max-w-2xl text-sm text-white/85">{lead.summary}</p>
+    <>
+      {topics.length > 1 && (
+        <div
+          role="group"
+          aria-label="Filter news by topic"
+          className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:px-0"
+        >
+          {[["All", items.length] as const, ...topics].map(([name, count]) => {
+            const active = topic === name;
+            return (
+              <button
+                key={name}
+                type="button"
+                aria-pressed={active}
+                onClick={() => chooseTopic(name)}
+                className={cn(
+                  "inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary",
+                  active
+                    ? "border-t-primary bg-t-primary text-white"
+                    : "border-t-border bg-t-surface text-t-ink hover:border-t-primary hover:text-t-primary",
+                )}
+              >
+                {name}
+                <span
+                  className={cn(
+                    "rounded-full px-1.5 text-xs",
+                    active ? "bg-white/20 text-white" : "bg-t-soft text-t-muted",
+                  )}
+                >
+                  {count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      <div className="grid gap-5 lg:grid-cols-12 lg:gap-8">
+        <Link
+          key={lead.id}
+          to="/news/$newsId"
+          params={{ newsId: lead.id }}
+          className={cn(
+            "group flex flex-col rounded-2xl animate-in fade-in duration-500 motion-reduce:animate-none focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary",
+            visible.length > 1 ? "lg:col-span-7" : "lg:col-span-12",
           )}
-          <p className="mt-3 flex items-center gap-2 text-xs text-white/80">
-            <span className="truncate">{lead.source}</span>
-            <span aria-hidden>·</span>
-            <time dateTime={lead.publishedAt}>{formatNewsDate(lead.publishedAt)}</time>
-          </p>
-        </div>
-      </Link>
-      {rest.map((item) => (
-        <div key={item.id} className="animate-in fade-in duration-500 motion-reduce:animate-none">
-          <ContentCard item={item} kind="news" compact />
-        </div>
-      ))}
-    </div>
+        >
+          <div className="relative h-[min(28vh,220px)] w-full overflow-hidden rounded-2xl sm:h-[min(32vh,280px)] lg:h-[min(34vh,300px)] bg-gradient-to-br from-t-soft to-t-bg">
+            {/* The whole photo, never cropped: a blurred copy fills the space around it. */}
+            <FallbackImage
+              src={lead.imageUrl}
+              fallback={contentFallback("news")}
+              alt=""
+              aria-hidden
+              decoding="async"
+              className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-xl"
+            />
+            <FallbackImage
+              src={lead.imageUrl}
+              fallback={contentFallback("news")}
+              alt=""
+              decoding="async"
+              className="relative h-full w-full object-contain drop-shadow-md"
+            />
+            {lead.id === items[0]?.id && (
+              <span className="absolute left-3 top-3 rounded-full bg-t-cta px-3 py-1 text-xs font-semibold text-white shadow-sm">
+                Latest
+              </span>
+            )}
+          </div>
+          <div className="pt-3">
+            <NewsMeta item={lead} withTime />
+            <h3 className="mt-1.5 line-clamp-2 font-display text-xl font-bold leading-tight text-t-ink transition-colors group-hover:text-t-primary sm:text-2xl">
+              {lead.title}
+            </h3>
+            {lead.titleAm && lead.titleAm.trim() !== lead.title.trim() && (
+              <p lang="am" className="mt-1.5 text-base font-semibold text-t-ink/80">
+                {lead.titleAm}
+              </p>
+            )}
+            {lead.summary && (
+              <p className="mt-2 line-clamp-2 max-w-2xl text-sm leading-relaxed text-t-muted">
+                {lead.summary}
+              </p>
+            )}
+            <span className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-t-primary px-4 py-2 text-sm font-semibold text-white transition-[filter] group-hover:brightness-110">
+              Read the story
+              <ArrowRight
+                className="h-4 w-4 transition-transform group-hover:translate-x-1"
+                aria-hidden
+              />
+            </span>
+          </div>
+        </Link>
+
+        {visible.length > 1 && (
+          <div className="lg:col-span-5">
+            
+            <ol className="flex flex-col gap-0.5" aria-label="More news">
+              {visible.map((item, index) => {
+                const active = item.id === lead.id;
+                return (
+                  <li
+                    key={item.id}
+                    // Phones show the large story above; don't repeat it in the list.
+                    className={cn(active && "max-lg:hidden")}
+                  >
+                    <Link
+                      to="/news/$newsId"
+                      params={{ newsId: item.id }}
+                      onMouseEnter={() => canHover() && setSelectedId(item.id)}
+                      onFocus={() => setSelectedId(item.id)}
+                      aria-current={active ? "true" : undefined}
+                      className={cn(
+                        "group relative flex items-start gap-3 rounded-xl px-3 py-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary",
+                        active ? "bg-t-soft/70" : "hover:bg-t-soft/40",
+                      )}
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "absolute inset-y-3 left-0 w-1 rounded-full transition-colors",
+                          active ? "bg-t-primary" : "bg-transparent",
+                        )}
+                      />
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "w-6 shrink-0 font-display text-2xl font-bold leading-none transition-colors",
+                          active ? "text-t-primary" : "text-t-primary/30",
+                        )}
+                      >
+                        {index + 1}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <NewsMeta item={item} />
+                        <h3
+                          className={cn(
+                            "mt-1 line-clamp-2 font-semibold leading-snug transition-colors group-hover:text-t-primary",
+                            active ? "text-t-primary" : "text-t-ink",
+                          )}
+                        >
+                          {item.title}
+                        </h3>
+                      </div>
+                      <div className="h-14 w-20 shrink-0 overflow-hidden rounded-lg bg-gradient-to-br from-t-soft to-t-bg">
+                        <FallbackImage
+                          src={item.imageUrl}
+                          fallback={contentFallback("news")}
+                          alt=""
+                          loading="lazy"
+                          decoding="async"
+                          className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+                        />
+                      </div>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ol>
+          </div>
+        )}
+      </div>
+    </>
   );
 }
