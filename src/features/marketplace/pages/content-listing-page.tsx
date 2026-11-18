@@ -4,7 +4,6 @@ import {
   CalendarDays,
   ChevronRight,
   FileText,
-  Plus,
   Search,
   SlidersHorizontal,
   X,
@@ -37,8 +36,6 @@ const COPY = {
     breadcrumb: "Tenders",
     title: "Tenders",
     icon: FileText,
-    submitTo: "/dashboard/tenders",
-    submitLabel: "Submit a tender",
     singular: "tender",
     plural: "tenders",
     tabs: { all: "All", active: "Open", soon: "Closing this week", closed: "Closed" },
@@ -51,8 +48,6 @@ const COPY = {
     breadcrumb: "Events",
     title: "Events",
     icon: CalendarDays,
-    submitTo: "/dashboard/events",
-    submitLabel: "Submit an event",
     singular: "event",
     plural: "events",
     tabs: { all: "All", active: "Upcoming", soon: "This week", closed: "Past" },
@@ -101,13 +96,6 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
             </span>
           </nav>
           <h1 className="sr-only">{copy.title}</h1>
-          <Link
-            to={copy.submitTo}
-            className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-t-primary px-4 text-sm font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
-          >
-            <Plus className="size-4" aria-hidden />
-            {copy.submitLabel}
-          </Link>
         </div>
 
         <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
@@ -279,14 +267,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                   >
                     Reset filters
                   </button>
-                ) : (
-                  <Link
-                    to={copy.submitTo}
-                    className="mt-5 inline-flex rounded-full border border-t-border px-5 py-2 text-sm font-semibold text-t-ink hover:border-t-primary hover:text-t-primary"
-                  >
-                    {copy.submitLabel}
-                  </Link>
-                )}
+                ) : null}
               </div>
             ) : (
               <div className="flex flex-col gap-4">

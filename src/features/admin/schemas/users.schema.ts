@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import type { AdminUserFilters } from "@/features/admin/api/admin.api";
 import { STAFF_ROLES } from "@/features/admin/lib/roles";
+import { phonePattern } from "@/features/auth/schemas/auth.schema";
 import { oneOf } from "@/shared/lib/validation";
 
 /** User-list filters that survive reloads and links. */
@@ -34,11 +35,21 @@ export const addStaffSchema = z.object({
 
 export type AddStaffValues = z.infer<typeof addStaffSchema>;
 
+/** "Register user": a phone-only trader, who then signs in with an SMS code and sets a PIN. */
 export const createTraderSchema = z.object({
-  email: z.string().trim().toLowerCase().email("Enter a valid email address.").max(254),
+  phone: z
+    .string()
+    .trim()
+    .transform((value) => value.replace(/[\s().-]/g, ""))
+    .pipe(z.string().regex(phonePattern, "Enter a valid mobile number.")),
   display_name: z.string().trim().min(1, "Enter the trader's name.").max(100),
-  password: z.string().min(8, "Use at least 8 characters.").max(1024),
+  city: z
+    .string()
+    .trim()
+    .max(100)
+    .transform((value) => value || undefined),
   role: z.enum(["buyer", "seller", "both"]),
 });
 
-export type CreateTraderValues = z.infer<typeof createTraderSchema>;
+export type CreateTraderFormValues = z.input<typeof createTraderSchema>;
+export type CreateTraderValues = z.output<typeof createTraderSchema>;

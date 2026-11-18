@@ -7,6 +7,7 @@ import {
   Tag,
   Handshake,
   LayoutDashboard,
+  MessagesSquare,
   Newspaper,
   Package,
   Settings,
@@ -109,6 +110,18 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         to: "/admin/moderation",
         also: ["/admin/listings"],
         badge: "approvals",
+        permission: "moderation.manage",
+      },
+    ],
+  },
+  {
+    label: "Trader interactions",
+    heading: "Marketplace",
+    icon: MessagesSquare,
+    items: [
+      {
+        label: "Trader interactions",
+        to: "/admin/interactions",
         permission: "moderation.manage",
       },
     ],

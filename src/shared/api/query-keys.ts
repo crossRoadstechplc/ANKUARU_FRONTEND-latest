@@ -38,6 +38,7 @@ export const queryKeys = {
     all: ["admin"] as const,
     users: (filters: object) => ["admin", "users", filters] as const,
     activity: (filters: object) => ["admin", "activity", filters] as const,
+    interactions: (filters: object) => ["admin", "interactions", filters] as const,
     userOverview: (id: string) => ["admin", "user-overview", id] as const,
     overview: ["admin", "overview"] as const,
     /** The signed-in staff member's role and permissions. */

@@ -15,6 +15,7 @@ export const adminMeta = {
   content: { title: "Content Management · Admin", private: true },
   roles: { title: "Roles & permissions · Admin", private: true },
   activity: { title: "Activity log · Admin", private: true },
+  interactions: { title: "Trader interactions · Admin", private: true },
   user: { title: "User · Admin", private: true },
 } satisfies Record<string, PageMeta>;
 

@@ -76,9 +76,9 @@ export type AdminUserFilters = {
 };
 
 export type CreateTraderInput = {
-  email: string;
+  phone: string;
   display_name: string;
-  password: string;
+  city?: string | undefined;
   role: AdminUser["role"];
 };
 
@@ -350,6 +350,51 @@ export async function fetchAdminActivity(
   const response = await send(`/api/admin/activity?${query}`);
   return {
     items: (await response.json()) as ActivityEvent[],
+    nextCursor: response.headers.get("x-next-cursor"),
+  };
+}
+
+/** One trader-to-trader interaction: a contact about a listing, or a later status change. */
+export type InteractionEvent = {
+  id: string;
+  kind: "contacted" | "status_changed";
+  from_status: string | null;
+  to_status: string;
+  created_at: string;
+  inquiry_id: string;
+  current_status: string;
+  actor_id: string;
+  actor_name: string | null;
+  actor_phone: string | null;
+  /** True when a staff member, not one of the two traders, changed the status. */
+  by_staff: boolean;
+  counterpart_id: string | null;
+  counterpart_name: string | null;
+  counterpart_phone: string | null;
+  buyer_id: string;
+  buyer_name: string | null;
+  seller_id: string;
+  seller_name: string | null;
+  listing_id: string;
+  listing_reference: string;
+  listing_product: string;
+  listing_intent: "buy" | "sell";
+};
+
+export type InteractionKind = InteractionEvent["kind"];
+
+/** Trader-to-trader interactions, newest first; `trader` limits them to one trader. */
+export async function fetchAdminInteractions(
+  filters: { kind?: InteractionKind | "all"; trader?: string },
+  cursor?: string | null,
+): Promise<Page<InteractionEvent>> {
+  const query = new URLSearchParams({ limit: "100" });
+  if (filters.kind && filters.kind !== "all") query.set("kind", filters.kind);
+  if (filters.trader) query.set("trader", filters.trader);
+  if (cursor) query.set("cursor", cursor);
+  const response = await send(`/api/admin/interactions?${query}`);
+  return {
+    items: (await response.json()) as InteractionEvent[],
     nextCursor: response.headers.get("x-next-cursor"),
   };
 }

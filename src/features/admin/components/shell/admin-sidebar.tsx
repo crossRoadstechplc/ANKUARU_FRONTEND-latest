@@ -31,6 +31,7 @@ export function AdminSidebar({
       group.label === "Overview" ||
       group.label === "Analytics" ||
       group.label === "Listings" ||
+      group.label === "Trader interactions" ||
       group.label === "Catalog" ||
       group.label === "Content & rates" ||
       group.label === "People & access" ||

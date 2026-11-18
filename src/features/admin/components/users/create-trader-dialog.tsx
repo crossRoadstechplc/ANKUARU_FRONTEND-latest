@@ -1,10 +1,14 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import { KeyRound, Mail, UserPlus, UserRound } from "lucide-react";
+import { MapPin, Phone, UserPlus, UserRound } from "lucide-react";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { useCreateAdminTrader } from "@/features/admin/hooks/use-admin-users";
-import { createTraderSchema, type CreateTraderValues } from "@/features/admin/schemas/users.schema";
+import {
+  createTraderSchema,
+  type CreateTraderFormValues,
+  type CreateTraderValues,
+} from "@/features/admin/schemas/users.schema";
 import { AuthField } from "@/features/auth/components/auth-field";
 import { FormAlert } from "@/features/auth/components/form-alert";
 import {
@@ -15,13 +19,17 @@ import {
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
 
-/** Registers an active trader account from the admin console. */
+/**
+ * Registers an active trader account from the admin console. Like a self
+ * sign-up it is phone-only: the trader signs in with an SMS code to that number
+ * and then chooses a PIN.
+ */
 export function CreateTraderDialog({ onCreated }: { onCreated: (name: string) => void }) {
   const [open, setOpen] = useState(false);
   const create = useCreateAdminTrader();
-  const form = useForm<CreateTraderValues>({
+  const form = useForm<CreateTraderFormValues, unknown, CreateTraderValues>({
     resolver: zodResolver(createTraderSchema),
-    defaultValues: { display_name: "", email: "", password: "", role: "both" },
+    defaultValues: { display_name: "", phone: "", city: "", role: "both" },
   });
 
   const submit = form.handleSubmit(async (values) => {
@@ -70,23 +78,23 @@ export function CreateTraderDialog({ onCreated }: { onCreated: (name: string) =>
             {...form.register("display_name")}
           />
           <AuthField
-            label="Email address"
-            icon={Mail}
-            type="email"
-            autoComplete="email"
-            placeholder="trader@company.com"
-            error={form.formState.errors.email?.message}
-            {...form.register("email")}
+            label="Phone number"
+            icon={Phone}
+            type="tel"
+            autoComplete="tel"
+            placeholder="+251 9… or 09…"
+            error={form.formState.errors.phone?.message}
+            {...form.register("phone")}
           />
           <AuthField
-            label="Initial password"
-            icon={KeyRound}
-            type="password"
-            autoComplete="new-password"
-            minLength={8}
-            placeholder="At least 8 characters"
-            error={form.formState.errors.password?.message}
-            {...form.register("password")}
+            label="City (optional)"
+            icon={MapPin}
+            type="text"
+            autoComplete="address-level2"
+            maxLength={100}
+            placeholder="e.g. Addis Ababa"
+            error={form.formState.errors.city?.message}
+            {...form.register("city")}
           />
           <label className="block text-sm font-medium text-t-ink">
             Trading role
@@ -99,6 +107,9 @@ export function CreateTraderDialog({ onCreated }: { onCreated: (name: string) =>
               <option value="seller">Seller</option>
             </select>
           </label>
+          <p className="text-xs text-t-muted">
+            The trader signs in with this number: an SMS code the first time, then a PIN they choose.
+          </p>
           <FormAlert message={create.error?.message ?? ""} />
           <button
             type="submit"
