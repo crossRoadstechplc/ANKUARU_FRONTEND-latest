@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import {
-  formatPostedAgo,
+  formatPostedDate,
   formatPrice,
   formatQuantity,
   isNewListing,
@@ -162,7 +162,7 @@ function OfferRow({ post }: { post: MarketPost }) {
         )}
         <span className="mt-1 inline-flex items-center gap-1 text-xs text-t-muted">
           <Clock3 className="h-3 w-3" aria-hidden />
-          {formatPostedAgo(post.postedAt)}
+          {formatPostedDate(post.postedAt)}
         </span>
       </span>
     </Link>

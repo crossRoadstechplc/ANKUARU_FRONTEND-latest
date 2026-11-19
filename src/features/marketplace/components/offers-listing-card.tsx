@@ -5,7 +5,7 @@ import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import { isSampleRecordId } from "@/shared/lib/demo-mode";
 import {
   formatMoney,
-  formatPostedAgo,
+  formatPostedDate,
   isNewListing,
 } from "@/features/marketplace/lib/commodity-labels";
 import { listingSummary } from "@/features/marketplace/lib/listing-summary";
@@ -39,7 +39,7 @@ export function OffersListingCard({
     : "Price on request";
   const { quantity, location, availability, specs, publisher } = listingSummary(post);
   const fresh = isNewListing(post.postedAt);
-  const postedAgo = formatPostedAgo(post.postedAt);
+  const postedOn = formatPostedDate(post.postedAt);
 
   return (
     <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-t-border bg-t-surface shadow-sm transition-shadow hover:shadow-md">
@@ -151,10 +151,10 @@ export function OffersListingCard({
             </div>
           </dl>
           <div className="mb-3 flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-xs text-t-muted">
-            {postedAgo && (
+            {postedOn && (
               <span className="inline-flex items-center gap-1">
                 <Clock className="h-3.5 w-3.5 shrink-0" aria-hidden />
-                Posted {postedAgo}
+                Posted {postedOn}
               </span>
             )}
             {availability && (

@@ -7,7 +7,7 @@ import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-
 import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
 import {
   categoryLabel,
-  formatPostedAgo,
+  formatPostedDate,
   formatPrice,
   formatQuantity,
   gradeDisplay,
@@ -123,7 +123,7 @@ export function ListingRowCard({
               )}
               <span className="opacity-50">·</span>
               <Clock3 className="h-3 w-3 shrink-0" aria-hidden />
-              {formatPostedAgo(post.postedAt)}
+              {formatPostedDate(post.postedAt)}
             </p>
           </div>
 

@@ -16,7 +16,7 @@ import {
   categoryLabel,
   displayOrNA,
   formatMoney,
-  formatPostedAgo,
+  formatPostedDate,
   gradeDisplay,
   processLabel,
   transactionLabel,
@@ -158,7 +158,7 @@ export function OfferQuickView({
 
 function QuickViewBody({ post, showPrices }: { post: MarketPost; showPrices: boolean }) {
   const { quantity, location, availability, ready, publisher } = listingSummary(post);
-  const postedAgo = formatPostedAgo(post.postedAt);
+  const postedOn = formatPostedDate(post.postedAt);
   const hasPrice = post.priceAmount != null && !Number.isNaN(post.priceAmount);
   const price = hasPrice
     ? maskPrice(formatMoney(post.priceAmount!, post.priceCurrency), showPrices)
@@ -232,10 +232,10 @@ function QuickViewBody({ post, showPrices }: { post: MarketPost; showPrices: boo
       </dl>
 
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-t-muted">
-        {postedAgo && (
+        {postedOn && (
           <span className="inline-flex items-center gap-1">
             <Clock className="h-3.5 w-3.5" aria-hidden />
-            Posted {postedAgo}
+            Posted {postedOn}
           </span>
         )}
         {availability && (

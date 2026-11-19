@@ -6,7 +6,7 @@ import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import {
   displayOrNA,
   formatMoney,
-  formatPostedAgo,
+  formatPostedDate,
   gradeDisplay,
   processLabel,
   transactionLabel,
@@ -35,7 +35,7 @@ const ROWS: Row[] = [
   { label: "Availability", value: (post) => listingSummary(post).availability ?? "Not stated" },
   { label: "Status", value: (post) => post.status },
   { label: "Listed by", value: (post) => listingSummary(post).publisher },
-  { label: "Posted", value: (post) => formatPostedAgo(post.postedAt) || "—" },
+  { label: "Posted", value: (post) => formatPostedDate(post.postedAt) || "—" },
 ];
 
 /**

@@ -67,6 +67,17 @@ export function formatPostedAt(iso: string): string {
   }
 }
 
+/** "12 Nov 2026": the posting date for cards and lists, where the time would be clutter. */
+export function formatPostedDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return new Intl.DateTimeFormat("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
 const RELATIVE = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
 
 /** "2 hours ago", "yesterday", "3 weeks ago". */

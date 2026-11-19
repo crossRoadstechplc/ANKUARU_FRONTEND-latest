@@ -36,6 +36,8 @@ import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardActivityRouteImport } from './routes/dashboard.activity'
 import { Route as DashboardInquiriesRouteImport } from './routes/dashboard.inquiries'
 import { Route as DashboardIoisRouteImport } from './routes/dashboard.iois'
+import { Route as DashboardMyEventsRouteImport } from './routes/dashboard.my-events'
+import { Route as DashboardMyTendersRouteImport } from './routes/dashboard.my-tenders'
 import { Route as DashboardPostListingRouteImport } from './routes/dashboard.post-listing'
 import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
 import { Route as DashboardSavedRouteImport } from './routes/dashboard.saved'
@@ -207,6 +209,16 @@ const DashboardInquiriesRoute = DashboardInquiriesRouteImport.update({
 const DashboardIoisRoute = DashboardIoisRouteImport.update({
   id: '/iois',
   path: '/iois',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardMyEventsRoute = DashboardMyEventsRouteImport.update({
+  id: '/my-events',
+  path: '/my-events',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardMyTendersRoute = DashboardMyTendersRouteImport.update({
+  id: '/my-tenders',
+  path: '/my-tenders',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardPostListingRoute = DashboardPostListingRouteImport.update({
@@ -423,6 +435,8 @@ export interface FileRoutesByFullPath {
   '/dashboard/activity': typeof DashboardActivityRoute
   '/dashboard/inquiries': typeof DashboardInquiriesRoute
   '/dashboard/iois': typeof DashboardIoisRoute
+  '/dashboard/my-events': typeof DashboardMyEventsRoute
+  '/dashboard/my-tenders': typeof DashboardMyTendersRoute
   '/dashboard/post-listing': typeof DashboardPostListingRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/saved': typeof DashboardSavedRoute
@@ -487,6 +501,8 @@ export interface FileRoutesByTo {
   '/dashboard/activity': typeof DashboardActivityRoute
   '/dashboard/inquiries': typeof DashboardInquiriesRoute
   '/dashboard/iois': typeof DashboardIoisRoute
+  '/dashboard/my-events': typeof DashboardMyEventsRoute
+  '/dashboard/my-tenders': typeof DashboardMyTendersRoute
   '/dashboard/post-listing': typeof DashboardPostListingRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/saved': typeof DashboardSavedRoute
@@ -553,6 +569,8 @@ export interface FileRoutesById {
   '/dashboard/activity': typeof DashboardActivityRoute
   '/dashboard/inquiries': typeof DashboardInquiriesRoute
   '/dashboard/iois': typeof DashboardIoisRoute
+  '/dashboard/my-events': typeof DashboardMyEventsRoute
+  '/dashboard/my-tenders': typeof DashboardMyTendersRoute
   '/dashboard/post-listing': typeof DashboardPostListingRoute
   '/dashboard/profile': typeof DashboardProfileRoute
   '/dashboard/saved': typeof DashboardSavedRoute
@@ -621,6 +639,8 @@ export interface FileRouteTypes {
     | '/dashboard/activity'
     | '/dashboard/inquiries'
     | '/dashboard/iois'
+    | '/dashboard/my-events'
+    | '/dashboard/my-tenders'
     | '/dashboard/post-listing'
     | '/dashboard/profile'
     | '/dashboard/saved'
@@ -685,6 +705,8 @@ export interface FileRouteTypes {
     | '/dashboard/activity'
     | '/dashboard/inquiries'
     | '/dashboard/iois'
+    | '/dashboard/my-events'
+    | '/dashboard/my-tenders'
     | '/dashboard/post-listing'
     | '/dashboard/profile'
     | '/dashboard/saved'
@@ -750,6 +772,8 @@ export interface FileRouteTypes {
     | '/dashboard/activity'
     | '/dashboard/inquiries'
     | '/dashboard/iois'
+    | '/dashboard/my-events'
+    | '/dashboard/my-tenders'
     | '/dashboard/post-listing'
     | '/dashboard/profile'
     | '/dashboard/saved'
@@ -999,6 +1023,20 @@ declare module '@tanstack/react-router' {
       path: '/iois'
       fullPath: '/dashboard/iois'
       preLoaderRoute: typeof DashboardIoisRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/my-events': {
+      id: '/dashboard/my-events'
+      path: '/my-events'
+      fullPath: '/dashboard/my-events'
+      preLoaderRoute: typeof DashboardMyEventsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/my-tenders': {
+      id: '/dashboard/my-tenders'
+      path: '/my-tenders'
+      fullPath: '/dashboard/my-tenders'
+      preLoaderRoute: typeof DashboardMyTendersRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/post-listing': {
@@ -1347,6 +1385,8 @@ interface DashboardRouteChildren {
   DashboardActivityRoute: typeof DashboardActivityRoute
   DashboardInquiriesRoute: typeof DashboardInquiriesRoute
   DashboardIoisRoute: typeof DashboardIoisRoute
+  DashboardMyEventsRoute: typeof DashboardMyEventsRoute
+  DashboardMyTendersRoute: typeof DashboardMyTendersRoute
   DashboardPostListingRoute: typeof DashboardPostListingRoute
   DashboardProfileRoute: typeof DashboardProfileRoute
   DashboardSavedRoute: typeof DashboardSavedRoute
@@ -1359,6 +1399,8 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardActivityRoute: DashboardActivityRoute,
   DashboardInquiriesRoute: DashboardInquiriesRoute,
   DashboardIoisRoute: DashboardIoisRoute,
+  DashboardMyEventsRoute: DashboardMyEventsRoute,
+  DashboardMyTendersRoute: DashboardMyTendersRoute,
   DashboardPostListingRoute: DashboardPostListingRoute,
   DashboardProfileRoute: DashboardProfileRoute,
   DashboardSavedRoute: DashboardSavedRoute,

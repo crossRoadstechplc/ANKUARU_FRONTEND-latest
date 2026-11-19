@@ -17,7 +17,7 @@ import { useState } from "react";
 import { PriceLock } from "@/features/marketplace/components/simple-home/price-lock";
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import {
-  formatPostedAgo,
+  formatPostedDate,
   formatPrice,
   productLabel,
   regionLabel,
@@ -173,7 +173,7 @@ export function MarketListingCard({
             </li>
             <li className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
-              <span className="truncate">Posted {formatPostedAgo(post.postedAt)}</span>
+              <span className="truncate">Posted {formatPostedDate(post.postedAt)}</span>
             </li>
           </ul>
         )}
