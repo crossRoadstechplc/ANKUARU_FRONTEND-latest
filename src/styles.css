@@ -138,6 +138,11 @@
     font-family: var(--font-sans);
   }
 
+  /* Text without its own size breathes a little more. */
+  .theme-digital {
+    line-height: 1.6;
+  }
+
   * {
     border-color: var(--color-border);
   }
@@ -187,7 +192,8 @@
   --t-border: oklch(0.9 0.035 150);
   --t-money: oklch(0.9 0.15 115);
   --t-ink: oklch(0.24 0.04 160);
-  --t-muted: oklch(0.49 0.03 160);
+  /* Secondary text: dark enough to read comfortably at small sizes. */
+  --t-muted: oklch(0.44 0.03 160);
   /* Hero, footer and banner backgrounds */
   --t-deep: oklch(0.33 0.07 158);
   /* Light green wash for highlights and active chips */
@@ -683,7 +689,8 @@
 
 .theme-digital .font-display {
   font-optical-sizing: auto;
-  letter-spacing: -0.02em;
+  /* A light touch: tight enough to look crisp, open enough to read easily. */
+  letter-spacing: -0.01em;
 }
 /* Orange CTAs use white labels */
 .theme-digital :where(a, button).bg-t-cta {

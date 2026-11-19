@@ -1,8 +1,16 @@
 import { useMemo, useRef, useState } from "react";
 import Autoplay from "embla-carousel-autoplay";
 import { useQuery } from "@tanstack/react-query";
-import { Landmark, RefreshCw, TrendingDown, TrendingUp } from "lucide-react";
+import {
+  ChevronRight,
+  LineChart,
+  Landmark,
+  RefreshCw,
+  TrendingDown,
+  TrendingUp,
+} from "lucide-react";
 import { fetchBankForex, type BankForexRate } from "@/features/marketplace/api/forex.api";
+import { BankForexDialog } from "@/features/marketplace/components/simple-home/bank-forex-dialog";
 import { queryKeys } from "@/shared/api/query-keys";
 import {
   Carousel,
@@ -16,12 +24,6 @@ import { cn } from "@/shared/lib/utils";
 const dateFormat = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",
   timeZone: "Africa/Addis_Ababa",
-});
-const dayFormat = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Africa/Addis_Ababa",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
 });
 const rateFormat = new Intl.NumberFormat("en", {
   minimumFractionDigits: 2,
@@ -162,6 +164,16 @@ export function HomeBankForex() {
   const snapshot = query.data?.snapshot;
   const rates = useMemo(() => snapshot?.rates ?? [], [snapshot]);
   const previous = query.data?.previous?.rates;
+  /** The bank whose history is open in the dialog. */
+  const [openBank, setOpenBank] = useState<string | null>(null);
+  // The history opens on the bank paying the most birr per dollar today.
+  const topBuyer = useMemo(
+    () =>
+      [...rates]
+        .filter((rate) => rate.buying !== null)
+        .sort((a, b) => (b.buying ?? 0) - (a.buying ?? 0))[0]?.bank ?? rates[0]?.bank,
+    [rates],
+  );
   const moves = useMemo(() => changes(rates, previous), [rates, previous]);
   const averages = useMemo(() => {
     const now = { buying: average(rates, "buying"), selling: average(rates, "selling") };
@@ -183,29 +195,26 @@ export function HomeBankForex() {
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     }),
   );
-  const isToday =
-    snapshot && dayFormat.format(new Date(snapshot.effective_at)) === dayFormat.format(new Date());
 
   return (
     <section
       id="daily-bank-forex"
       aria-labelledby="bank-forex-heading"
-      className="mx-auto mt-8 max-w-6xl scroll-mt-24 px-4 sm:mt-12 sm:px-5"
+      className="mx-auto mt-12 max-w-6xl scroll-mt-24 px-4 sm:mt-16 sm:px-5"
     >
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3 sm:mb-8">
+      <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2
             id="bank-forex-heading"
-            className="font-display text-2xl font-bold text-t-ink sm:text-4xl"
+            className="font-display text-2xl font-semibold text-t-ink sm:text-3xl"
           >
-            Daily Banks’ Forex Rates
+            Forex rates
           </h2>
-          <p className="mt-2 text-sm text-t-muted">
-            ETB per 1 USD
+          <p className="mt-1 text-sm text-t-muted">
+            USD / ETB
             {snapshot && (
               <>
                 {" · "}
-                {isToday ? "Today" : "Latest"},{" "}
                 <time dateTime={snapshot.effective_at}>
                   {dateFormat.format(new Date(snapshot.effective_at))}
                 </time>
@@ -227,18 +236,28 @@ export function HomeBankForex() {
             />
           </div>
         )}
-        <button
-          type="button"
-          onClick={() => void query.refetch()}
-          disabled={query.isFetching}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-t-primary hover:underline disabled:opacity-50"
-        >
-          <RefreshCw
-            className={cn("h-3.5 w-3.5", query.isFetching && "animate-spin")}
-            aria-hidden
-          />
-          Refresh
-        </button>
+        <div className="flex items-center gap-4">
+          {rates.length > 0 && topBuyer && (
+            <button
+              type="button"
+              onClick={() => setOpenBank(topBuyer)}
+              className="inline-flex items-center gap-1.5 rounded-full bg-t-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-t-primary/90"
+            >
+              <LineChart className="h-4 w-4" aria-hidden />
+              Rate history
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => void query.refetch()}
+            disabled={query.isFetching}
+            aria-label="Refresh rates"
+            title="Refresh rates"
+            className="grid h-9 w-9 place-items-center rounded-full text-t-muted transition-colors hover:bg-t-soft hover:text-t-primary disabled:opacity-50"
+          >
+            <RefreshCw className={cn("h-4 w-4", query.isFetching && "animate-spin")} aria-hidden />
+          </button>
+        </div>
       </div>
 
       {query.isPending ? (
@@ -258,7 +277,7 @@ export function HomeBankForex() {
         <p role={query.isError ? "alert" : undefined} className="text-sm text-t-muted">
           {query.isError ? (
             <>
-              Bank rates could not be loaded right now.{" "}
+              Rates could not be loaded.{" "}
               <button
                 type="button"
                 onClick={() => void query.refetch()}
@@ -268,7 +287,7 @@ export function HomeBankForex() {
               </button>
             </>
           ) : (
-            "Bank forex rates will appear here when published."
+            "No rates published yet."
           )}
         </p>
       ) : (
@@ -278,13 +297,17 @@ export function HomeBankForex() {
           aria-label="Bank exchange rates"
           className="cursor-grab touch-pan-y active:cursor-grabbing"
         >
-          <CarouselContent className="-ml-4 py-2">
+          <CarouselContent className="-ml-4 py-3">
             {rates.map((rate) => (
               <CarouselItem
                 key={rate.bank}
                 className="basis-[88%] px-4 sm:basis-[60%] md:basis-[45%] lg:basis-[33.3%]"
               >
-                <BankCard rate={rate} change={moves.get(rate.bank)} />
+                <BankCard
+                  rate={rate}
+                  change={moves.get(rate.bank)}
+                  onOpen={() => setOpenBank(rate.bank)}
+                />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -293,27 +316,42 @@ export function HomeBankForex() {
         </Carousel>
       )}
 
+      <BankForexDialog bank={openBank} onClose={() => setOpenBank(null)} />
+
       {snapshot && query.isError && (
-        <p className="mt-3 text-xs text-t-muted">
-          Could not refresh; showing the last rates loaded.
-        </p>
+        <p className="mt-3 text-xs text-t-muted">Showing the last rates loaded.</p>
       )}
     </section>
   );
 }
 
-function BankCard({ rate, change }: { rate: BankForexRate; change: Change | undefined }) {
+function BankCard({
+  rate,
+  change,
+  onOpen,
+}: {
+  rate: BankForexRate;
+  change: Change | undefined;
+  onOpen: () => void;
+}) {
   return (
-    <article className="flex h-full items-center gap-3 rounded-2xl border border-t-border bg-t-surface p-3 transition-colors duration-200 hover:border-t-primary/40 sm:p-4">
+    <article className="relative flex h-full items-center gap-3 rounded-2xl border border-t-border bg-t-surface p-3 shadow-[var(--ank-elev)] transition-[border-color,box-shadow] duration-300 hover:border-t-primary/40 hover:shadow-[var(--ank-elev-hover)] sm:p-4">
+      {/* The whole card opens the bank's history; a drag of the carousel does not count as a click. */}
+      <button
+        type="button"
+        onClick={onOpen}
+        aria-label={`${rate.bank}: see rate history`}
+        className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary"
+      />
       <BankLogo bank={rate.bank} />
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-sm font-bold text-t-ink">{rate.bank}</h3>
-        <p className="text-[11px] font-medium text-t-muted">USD / ETB</p>
+        <h3 className="line-clamp-2 text-sm font-bold leading-snug text-t-ink">{rate.bank}</h3>
       </div>
       <dl className="flex shrink-0 items-start gap-4 text-right">
         <RateStat label="Buying" value={rate.buying} change={change?.buying ?? null} />
         <RateStat label="Selling" value={rate.selling} change={change?.selling ?? null} />
       </dl>
+      <ChevronRight className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
     </article>
   );
 }
@@ -329,7 +367,7 @@ function RateStat({
 }) {
   return (
     <div className="flex flex-col items-end">
-      <dt className="text-[10px] font-semibold uppercase tracking-wide text-t-muted">{label}</dt>
+      <dt className="text-xs font-semibold text-t-muted">{label}</dt>
       <dd className="text-base font-bold tabular-nums leading-tight text-t-ink">
         {formatRate(value)}
       </dd>
@@ -342,14 +380,14 @@ function RateStat({
 
 /** ▲ green when a rate rose since the last snapshot, ▼ red when it fell. */
 function Trend({ change }: { change: number | null }) {
-  if (change === null) return <span className="text-[11px] text-t-muted">—</span>;
+  if (change === null) return <span className="text-xs text-t-muted">—</span>;
   const flat = Math.abs(change) < 0.005;
   const up = change > 0;
   const Icon = up ? TrendingUp : TrendingDown;
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-0.5 text-[11px] font-semibold tabular-nums",
+        "inline-flex items-center gap-0.5 text-xs font-semibold tabular-nums",
         flat
           ? "text-t-muted"
           : up

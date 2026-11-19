@@ -1,23 +1,45 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, PackageSearch, Store } from "lucide-react";
+import { ChevronRight, PackageSearch, Store } from "lucide-react";
 import { useMemo, useState } from "react";
 
 import { HomeListingCard } from "@/features/marketplace/components/simple-home/home-listing-card";
-import { ListingGridSkeleton } from "@/features/marketplace/components/skeletons/listing-grid-skeleton";
+import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
 import { useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import type { MarketPost, PostIntent } from "@/features/marketplace/types/commodity";
-import {
-  Carousel,
-  CarouselContent,
-  CarouselItem,
-  CarouselNext,
-  CarouselPrevious,
-} from "@/shared/components/ui/carousel";
+import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
-/** How many of the newest listings the home carousel holds (four show at a time on desktop). */
-const HOME_LISTINGS = 12;
+/** How many of the newest listings the home page shows, across all commodities. */
+const HOME_LISTINGS = 4;
+
+/** One row of four on wide screens, two on tablets, one on phones. */
+const GRID_CLASS = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4";
+
+/** Placeholder cards laid out like the grid, so nothing jumps when listings arrive. */
+function HomeListingsSkeleton() {
+  return (
+    <LoadingRegion label="Loading listings" className={GRID_CLASS}>
+      {Array.from({ length: HOME_LISTINGS }, (_, index) => (
+        <div
+          key={index}
+          className="flex flex-col overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-[var(--ank-elev)]"
+        >
+          <Skeleton className="aspect-[4/3] rounded-none" />
+          <div className="flex flex-col gap-2 p-4">
+            <Skeleton className="h-6 w-3/4" />
+            <Skeleton className="h-4 w-1/2" />
+            <Skeleton className="h-4 w-2/3" />
+            <div className="flex items-center justify-between gap-3 pt-3">
+              <Skeleton className="h-5 w-28" />
+              <Skeleton className="h-4 w-20" />
+            </div>
+          </div>
+        </div>
+      ))}
+    </LoadingRegion>
+  );
+}
 
 /** Buyers browse sell offers; sellers browse buy requests. */
 const TABS = [
@@ -25,22 +47,23 @@ const TABS = [
     intent: "sell",
     labelKey: "nav.buy",
     icon: PackageSearch,
-    empty: "No sell offers yet.",
+    emptyKey: "market.noneYetSell",
   },
-  { intent: "buy", labelKey: "nav.sell", icon: Store, empty: "No buy requests yet." },
+  { intent: "buy", labelKey: "nav.sell", icon: Store, emptyKey: "market.noneYetBuy" },
 ] as const satisfies readonly {
   intent: PostIntent;
   labelKey: "nav.buy" | "nav.sell";
   icon: unknown;
-  empty: string;
+  emptyKey: "market.noneYetSell" | "market.noneYetBuy";
 }[];
 
 /**
- * The newest open listings, straight on the home page, with a way into the
- * full marketplace. Prices stay hidden until the visitor signs in.
+ * The four newest open listings on the chosen side, from every commodity, with a way
+ * into the full marketplace. Prices stay hidden until the visitor signs in.
  */
 export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPending: boolean }) {
-  const { showPrices } = useShowPrices();
+  const { showPrices, locked } = useShowPrices();
+  const { savedIds, toggleSaved } = useSavedListings();
   const { t } = useLanguage();
   const [intent, setIntent] = useState<PostIntent>("sell");
   const tab = TABS.find((item) => item.intent === intent) ?? TABS[0];
@@ -60,22 +83,13 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
   return (
     <section
       id="market"
-      className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-4 pt-8 sm:px-5 sm:pt-10"
-      aria-labelledby="market-heading"
+      className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-8 sm:px-5 sm:pt-10"
+      aria-label="Latest listings"
     >
-      <h2
-        id="market-heading"
-        className="text-center font-display text-3xl font-bold tracking-tight text-t-ink sm:text-4xl lg:text-5xl"
-      >
-        {t("market.titleBefore")}
-        <span className="italic text-t-primary">{t("market.titleAccent")}</span>
-        {t("market.titleAfter")}
-      </h2>
-
       <div
         role="tablist"
         aria-label="Listings"
-        className="mx-auto mt-5 flex w-fit rounded-full border border-t-border bg-t-surface p-1 shadow-sm"
+        className="mx-auto flex w-fit rounded-full border border-t-border bg-t-surface p-1 shadow-sm"
       >
         {TABS.map(({ intent: value, labelKey, icon: Icon }) => {
           const selected = value === intent;
@@ -102,45 +116,38 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
         })}
       </div>
 
-      <div className="mt-3" role="tabpanel">
+      <div className="mt-6" role="tabpanel">
         {isPending ? (
-          <ListingGridSkeleton count={4} className="sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" />
+          <HomeListingsSkeleton />
         ) : latest.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-t-border px-4 py-10 text-center text-sm text-t-muted">
-            {tab.empty}
+            {t(tab.emptyKey)}
           </p>
         ) : (
-          // A fresh carousel per tab, so switching tabs starts from the first listing.
-          <Carousel key={intent} opts={{ align: "start" }} aria-label="Latest listings">
-            <CarouselContent className="-ml-2">
-              {latest.map((post) => (
-                <CarouselItem
-                  key={post.id}
-                  // Room above and below so card shadows and the hover lift are not clipped.
-                  className="basis-[80%] py-2 px-2 min-[480px]:basis-[60%] sm:basis-[45%] md:basis-1/3 lg:basis-1/4"
-                >
-                  <HomeListingCard post={post} showPrices={showPrices} />
-                </CarouselItem>
-              ))}
-            </CarouselContent>
-            {latest.length > 1 && (
-              <div className="mt-2 flex justify-center gap-2 sm:justify-end">
-                <CarouselPrevious className="static h-9 w-9 translate-y-0 border-t-border bg-t-surface text-t-ink hover:bg-t-soft" />
-                <CarouselNext className="static h-9 w-9 translate-y-0 border-t-border bg-t-surface text-t-ink hover:bg-t-soft" />
-              </div>
-            )}
-          </Carousel>
+          <ul aria-label="Latest listings" className={GRID_CLASS}>
+            {latest.map((post) => (
+              <li key={post.id} className="min-w-0">
+                <HomeListingCard
+                  post={post}
+                  showPrices={showPrices}
+                  locked={locked}
+                  saved={savedIds.includes(post.id)}
+                  onToggleSave={toggleSaved}
+                />
+              </li>
+            ))}
+          </ul>
         )}
       </div>
 
-      <div className="mt-4 text-center">
+      <div className="mt-6 text-center">
         <Link
           to="/explore/offers"
           search={{ intent }}
-          className="inline-flex items-center gap-1.5 text-sm font-semibold text-t-primary hover:underline"
+          className="inline-flex items-center gap-0.5 text-sm font-medium text-t-muted transition-colors hover:text-t-primary"
         >
-          View all listings
-          <ArrowRight className="h-4 w-4" aria-hidden />
+          See all listings
+          <ChevronRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>
     </section>

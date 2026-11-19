@@ -10,6 +10,7 @@ export const queryKeys = {
   },
   catalog: ["catalog"] as const,
   bankForex: ["catalog", "forex", "latest"] as const,
+  bankForexHistory: ["catalog", "forex", "history"] as const,
   /** Staff view of the catalog, including retired products. */
   staffCatalog: ["catalog", "staff"] as const,
   /** Staff-only catalog extras; under "catalog" so product changes refresh them too. */

@@ -1,4 +1,3 @@
-import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -63,11 +62,14 @@ export function ShowcaseHero() {
   const reduced = useReducedMotion();
   const [current, setCurrent] = useState(0);
   const [interacting, setInteracting] = useState(false);
+  /** Mouse over the hero, or keyboard focus inside it: hold the slide so it can be read. */
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
   const gesture = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const dragged = useRef(false);
   const heroRef = useRef<HTMLElement>(null);
 
-  /** Scrolls past the hero, so the exchange rates pin under the header and the market follows. */
+  /** Scrolls past the hero to the search and the market. */
   const scrollToNext = () => {
     const hero = heroRef.current;
     if (!hero) return;
@@ -75,15 +77,15 @@ export function ShowcaseHero() {
     const top = hero.getBoundingClientRect().bottom + window.scrollY - 61;
     window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   };
-  // Moves on by itself (swipe to change slides); reduced motion keeps it still.
-  const running = !reduced && !interacting && count > 1;
+  // Moves on by itself (swipe or arrow keys change slides); reduced motion keeps it still.
+  const running = !reduced && count > 1 && !interacting && !hovered && !focused;
 
   const go = useCallback((i: number) => setCurrent(((i % count) + count) % count), [count]);
 
   useEffect(() => {
     if (!running) return;
-    const t = window.setTimeout(() => go(current + 1), SLIDE_MS);
-    return () => window.clearTimeout(t);
+    const timer = window.setTimeout(() => go(current + 1), SLIDE_MS);
+    return () => window.clearTimeout(timer);
   }, [running, current, go]);
 
   return (
@@ -92,11 +94,7 @@ export function ShowcaseHero() {
         ref={heroRef}
         aria-roledescription="carousel"
         aria-label="Highlights"
-        className={cn(
-          heroClassName,
-          count > 1 &&
-            "touch-pan-y touch-pinch-zoom select-none cursor-grab active:cursor-grabbing",
-        )}
+        className={cn(heroClassName, count > 1 && "touch-pan-y touch-pinch-zoom select-none")}
         tabIndex={count > 1 ? 0 : undefined}
         onKeyDown={(e) => {
           if (e.target !== e.currentTarget || count < 2) return;
@@ -135,7 +133,8 @@ export function ShowcaseHero() {
           dragged.current = false;
           setInteracting(false);
         }}
-        onPointerLeave={() => {
+        onPointerLeave={(e) => {
+          if (e.pointerType === "mouse") setHovered(false);
           if (dragged.current) return;
           gesture.current = null;
           setInteracting(false);
@@ -147,6 +146,11 @@ export function ShowcaseHero() {
           dragged.current = false;
         }}
         onDragStart={(e) => e.preventDefault()}
+        onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
+        onFocus={() => setFocused(true)}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+        }}
       >
         {/*
           The ANKUARU picture, large on the right and the same on every slide. Its edges
@@ -248,39 +252,14 @@ export function ShowcaseHero() {
                   >
                     {slide.text}
                   </p>
-                  <div
-                    className={cn(
-                      "mt-5 flex flex-wrap gap-3 sm:mt-8",
-                      reveal(active, reduced),
-                      "delay-500",
-                    )}
-                  >
-                    <Link
-                      to={slide.primary.to}
-                      search={slide.primary.search ?? {}}
-                      tabIndex={active ? 0 : -1}
-                      className={primaryButton}
-                    >
-                      {slide.primary.label}
-                    </Link>
-                    {slide.secondary && (
-                      <Link
-                        to={slide.secondary.to}
-                        search={slide.secondary.search ?? {}}
-                        tabIndex={active ? 0 : -1}
-                        className="rounded-full border-2 border-white/70 px-5 py-2.5 text-sm font-semibold text-white sm:px-7 sm:py-3.5 sm:text-base backdrop-blur-sm transition-colors hover:bg-white hover:text-t-deep"
-                      >
-                        {slide.secondary.label}
-                      </Link>
-                    )}
-                  </div>
                 </div>
               </div>
             </div>
           );
         })}
 
-        <p className="sr-only" aria-live="polite">
+        {/* Quiet while the slides move by themselves; speaks up for changes the visitor makes. */}
+        <p className="sr-only" aria-live={running ? "off" : "polite"}>
           Slide {current + 1} of {count}: {slides[current]?.headline}
         </p>
         {/* Scroll on: sits on the hero's bottom edge, just above the exchange rates. */}
@@ -310,10 +289,8 @@ const reveal = (active: boolean, reduced: boolean) =>
         active ? "translate-y-0 opacity-100" : "translate-y-6 opacity-0",
       );
 
-const primaryButton =
-  "ank-btn inline-flex items-center gap-2 rounded-full bg-t-cta px-5 py-2.5 text-sm font-semibold text-white shadow-lg hover:scale-105 sm:px-7 sm:py-3.5 sm:text-base";
 const headline =
-  "mt-3 line-clamp-3 max-w-2xl text-balance sm:mt-4 font-display font-bold leading-tight tracking-tight";
+  "mt-3 line-clamp-3 max-w-2xl text-balance sm:mt-4 font-display font-semibold leading-tight tracking-tight";
 const headlineLarge = "text-[clamp(24px,7.2vw,30px)] sm:text-[2.6rem] lg:text-[3.4rem]";
 // A bilingual bulletin already has the Amharic headline above, so the English one steps down.
 const headlineSmall = "text-[clamp(19px,5.6vw,23px)] sm:text-3xl lg:text-[2.6rem]";
