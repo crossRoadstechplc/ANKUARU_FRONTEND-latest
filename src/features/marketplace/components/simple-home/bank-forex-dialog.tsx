@@ -357,45 +357,61 @@ function BankHistory({ bank, days: allDays }: { bank: string; days: BankForexDay
         </div>
       </section>
 
-      {/* The same data as a table, newest first. */}
-      <details>
-        <summary className="cursor-pointer list-none text-sm font-semibold text-t-primary hover:underline">
-          Show daily rates ({points.length} days)
-        </summary>
-        <div className="mt-3 max-h-72 overflow-y-auto">
+      {/* The same data as a table, newest first, with each day's change. */}
+      <section aria-labelledby="forex-table-heading">
+        <h3 id="forex-table-heading" className="text-sm font-semibold text-t-ink">
+          Daily rates <span className="font-normal text-t-muted">({points.length} days)</span>
+        </h3>
+        <div className="mt-2 max-h-80 overflow-y-auto rounded-xl border border-t-border">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-t-surface text-xs text-t-muted">
+            <thead className="sticky top-0 bg-t-bg text-xs text-t-muted">
               <tr>
-                <th scope="col" className="py-2 text-left font-medium">
+                <th scope="col" className="px-3 py-2 text-left font-medium">
                   Date
                 </th>
-                <th scope="col" className="py-2 text-right font-medium">
+                <th scope="col" className="px-3 py-2 text-right font-medium">
                   Buying
                 </th>
-                <th scope="col" className="py-2 text-right font-medium">
+                <th scope="col" className="px-3 py-2 text-right font-medium">
                   Selling
                 </th>
               </tr>
             </thead>
             <tbody className="tabular-nums">
-              {[...points].reverse().map((p) => (
-                <tr
-                  key={p.date}
-                  onClick={() => setSelected(p.date)}
-                  className={cn(
-                    "cursor-pointer border-t border-t-border/60 hover:bg-t-soft/50",
-                    p.date === selected && "bg-t-soft/70",
-                  )}
-                >
-                  <td className="py-2 text-left">{longDate.format(fromKey(p.date))}</td>
-                  <td className="py-2 text-right">{formatRate(p.buying)}</td>
-                  <td className="py-2 text-right">{formatRate(p.selling)}</td>
-                </tr>
-              ))}
+              {[...points].reverse().map((p, index, rows) => {
+                // The row below is the day before (the table runs newest first).
+                const prior = rows[index + 1];
+                return (
+                  <tr
+                    key={p.date}
+                    onClick={() => setSelected(p.date)}
+                    className={cn(
+                      "cursor-pointer border-t border-t-border/60 hover:bg-t-soft/50",
+                      p.date === selected && "bg-t-soft/70",
+                    )}
+                  >
+                    <td className="px-3 py-2 text-left">{longDate.format(fromKey(p.date))}</td>
+                    {(["buying", "selling"] as const).map((side) => {
+                      const value = p[side];
+                      const before = prior?.[side] ?? null;
+                      return (
+                        <td key={side} className="px-3 py-2 text-right">
+                          <span className="font-medium text-t-ink">{formatRate(value)}</span>
+                          <span className="ml-2 inline-block min-w-14 text-right">
+                            <Change
+                              value={value !== null && before !== null ? value - before : null}
+                            />
+                          </span>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>
-      </details>
+      </section>
     </div>
   );
 }
