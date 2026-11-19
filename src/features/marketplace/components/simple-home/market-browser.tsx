@@ -60,7 +60,7 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
   return (
     <section
       id="market"
-      className="mx-auto max-w-5xl scroll-mt-20 px-5 pb-4 pt-8 sm:px-8 sm:pt-10"
+      className="mx-auto max-w-6xl scroll-mt-20 px-4 pb-4 pt-8 sm:px-5 sm:pt-10"
       aria-labelledby="market-heading"
     >
       <h2
@@ -112,12 +112,12 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
         ) : (
           // A fresh carousel per tab, so switching tabs starts from the first listing.
           <Carousel key={intent} opts={{ align: "start" }} aria-label="Latest listings">
-            <CarouselContent className="-ml-4">
+            <CarouselContent className="-ml-2">
               {latest.map((post) => (
                 <CarouselItem
                   key={post.id}
                   // Room above and below so card shadows and the hover lift are not clipped.
-                  className="basis-[80%] py-2 pl-4 min-[480px]:basis-[60%] sm:basis-[45%] md:basis-1/3 lg:basis-1/4"
+                  className="basis-[80%] py-2 px-2 min-[480px]:basis-[60%] sm:basis-[45%] md:basis-1/3 lg:basis-1/4"
                 >
                   <HomeListingCard post={post} showPrices={showPrices} />
                 </CarouselItem>

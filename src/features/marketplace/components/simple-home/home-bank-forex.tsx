@@ -282,7 +282,7 @@ export function HomeBankForex() {
             {rates.map((rate) => (
               <CarouselItem
                 key={rate.bank}
-                className="basis-[88%] pl-4 sm:basis-[60%] md:basis-[45%] lg:basis-[33.3%]"
+                className="basis-[88%] px-4 sm:basis-[60%] md:basis-[45%] lg:basis-[33.3%]"
               >
                 <BankCard rate={rate} change={moves.get(rate.bank)} />
               </CarouselItem>
