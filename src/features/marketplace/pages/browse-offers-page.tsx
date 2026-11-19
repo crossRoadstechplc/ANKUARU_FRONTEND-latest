@@ -4,6 +4,7 @@ import {
   ChevronRight,
   LayoutGrid,
   List,
+  Plus,
   SlidersHorizontal,
   X,
 } from "lucide-react";
@@ -11,6 +12,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SORT_OPTIONS } from "@/features/marketplace/lib/sort-options";
 import { MarketListingCard } from "@/features/marketplace/components/browse/market-listing-card";
+import { PostAuthLink } from "@/features/marketplace/components/post-auth-link";
 import { FilterSheet } from "@/features/marketplace/components/browse/mobile-filter-sheet";
 import { OffersSidebar } from "@/features/marketplace/components/offers-sidebar";
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
@@ -209,6 +211,15 @@ export function BrowseOffersPage() {
                   </button>
                 )}
                 <div className="ml-auto flex items-center gap-2">
+                  {/* Posting sits with the filters; it starts on the side being browsed. */}
+                  <PostAuthLink
+                    {...(intent !== "all" && { intent })}
+                    className="inline-flex h-10 items-center gap-1.5 whitespace-nowrap rounded-xl bg-t-cta px-3 text-sm font-semibold text-white shadow-sm transition-[filter] hover:brightness-105"
+                  >
+                    <Plus className="h-4 w-4" aria-hidden />
+                    <span className="hidden sm:inline">Post a listing</span>
+                    <span className="sm:hidden">Post</span>
+                  </PostAuthLink>
                   {/* Wide screens: opens the filter column beside the listings. */}
                   <button
                     type="button"
@@ -218,7 +229,7 @@ export function BrowseOffersPage() {
                     className={cn(
                       "hidden h-10 items-center gap-1.5 rounded-xl border px-3 text-sm font-semibold transition-colors lg:inline-flex",
                       filtersOpen
-                        ? "border-t-primary bg-t-primary text-white"
+                        ? "border-t-primary/40 bg-t-soft text-t-primary hover:border-t-primary"
                         : "border-t-border bg-t-surface text-t-ink hover:border-t-primary",
                     )}
                   >
@@ -228,7 +239,9 @@ export function BrowseOffersPage() {
                       <span
                         className={cn(
                           "rounded-full px-1.5 text-xs",
-                          filtersOpen ? "bg-white/20" : "bg-t-primary/10 text-t-primary",
+                          filtersOpen
+                            ? "bg-t-primary text-white"
+                            : "bg-t-primary/10 text-t-primary",
                         )}
                       >
                         {browse.advancedCount}

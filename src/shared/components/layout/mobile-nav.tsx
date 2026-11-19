@@ -2,7 +2,6 @@ import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 
-import { PostAuthLink } from "@/features/marketplace/components/post-auth-link";
 import { signOut } from "@/features/auth/api/auth.api";
 import { useSignedIn } from "@/features/auth/hooks/use-session";
 import {
@@ -48,12 +47,6 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               {link.label}
             </Link>
           ))}
-          <PostAuthLink
-            onClick={() => onOpenChange(false)}
-            className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-ink hover:bg-t-bg"
-          >
-            Post a listing
-          </PostAuthLink>
         </nav>
         <div className="mt-6 border-t border-t-border pt-6">
           {signedIn ? (

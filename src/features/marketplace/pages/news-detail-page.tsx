@@ -31,6 +31,39 @@ function readingMinutes(item: NewsItem) {
   return Math.max(1, Math.round(words / 200));
 }
 
+/** Text compared without spacing, zero-width characters or a trailing ellipsis. */
+const flat = (text: string) =>
+  text
+    .replace(/[\u200b-\u200d\ufeff]/g, "")
+    .replace(/\s+/g, " ")
+    .replace(/[.…]+$/, "")
+    .trim();
+
+/** Whether the summary is only the opening of the body (as imported stories have it). */
+function isExcerptOf(summary: string, body: string) {
+  const lead = flat(summary);
+  return lead.length > 0 && flat(body).startsWith(lead.slice(0, 200));
+}
+
+/** Ends like a sentence: a full stop (Latin or Ethiopic), question, exclamation or colon. */
+const SENTENCE_END = /[.!?:;,"'”’)\]።፧፨፡፤፣]$/;
+
+/**
+ * The story body as headings and paragraphs. Blank lines and single line breaks both
+ * start a new paragraph; a short line that does not end like a sentence, followed by
+ * more text, reads as a subheading.
+ */
+function storyBlocks(body: string): { text: string; heading: boolean }[] {
+  const lines = body
+    .split(/\n+/)
+    .map((line) => line.replace(/[\u200b-\u200d\ufeff]/g, "").trim())
+    .filter(Boolean);
+  return lines.map((text, i) => ({
+    text,
+    heading: i < lines.length - 1 && text.length <= 90 && !SENTENCE_END.test(text),
+  }));
+}
+
 /** One story: headline, byline, picture, lead and body, with story details and sharing beside it. */
 export function NewsDetailPage() {
   const { item, all } = route.useLoaderData();
@@ -55,15 +88,15 @@ export function NewsDetailPage() {
   const inAmharic = Boolean(amharic) && AMHARIC.test(`${item.summary} ${item.body ?? ""}`);
   const lang = inAmharic ? "am" : undefined;
 
-  // Drop a first paragraph that only repeats the headline or the lead.
-  const paragraphs = (item.body ?? "")
-    .split(/\n\s*\n/)
-    .map((paragraph) => paragraph.trim())
-    .filter(Boolean)
-    .filter(
-      (paragraph, i) =>
-        i > 0 || (paragraph !== item.title && paragraph !== headline && paragraph !== item.summary),
-    );
+  // Imported stories carry the opening of the body as their "summary" (cut at 800
+  // characters, line breaks removed). Shown as a lead it repeats the story in bold, so
+  // such a summary is skipped and the story is shown once, as written.
+  const summaryIsExcerpt = isExcerptOf(item.summary, item.body ?? "");
+  const blocks = storyBlocks(item.body ?? "").filter(
+    (block, i) =>
+      i > 0 ||
+      (block.text !== item.title && block.text !== headline && block.text !== item.summary),
+  );
   const original = item.href && item.href !== "/news" ? item.href : undefined;
 
   return (
@@ -154,24 +187,41 @@ export function NewsDetailPage() {
           <article aria-label="Story" className="min-w-0 max-w-[52rem]">
             <StoryImage item={item} />
 
-            <p lang={lang} className="mt-6 text-lg font-semibold leading-8 text-t-ink">
-              {item.summary}
-            </p>
+            {/* A real summary leads the story; an excerpt of the body would only repeat it. */}
+            {!summaryIsExcerpt && (
+              <p lang={lang} className="mt-6 text-lg font-medium leading-8 text-t-ink">
+                {item.summary}
+              </p>
+            )}
 
-            {paragraphs.length > 0 ? (
-              <section className="mt-6 border-t border-t-border pt-6">
-                <h2 lang={lang} className="font-display text-lg font-bold text-t-ink">
-                  {inAmharic ? "ተጨማሪ ዝርዝሮች" : "Full story"}
-                </h2>
+            {blocks.length > 0 ? (
+              <section className={cn("mt-6", !summaryIsExcerpt && "border-t border-t-border pt-6")}>
+                {!summaryIsExcerpt && (
+                  <h2 lang={lang} className="font-display text-lg font-semibold text-t-ink">
+                    {inAmharic ? "ተጨማሪ ዝርዝሮች" : "Full story"}
+                  </h2>
+                )}
                 <div
                   lang={lang}
-                  className="mt-3 space-y-5 text-base leading-8 text-t-ink/85 sm:text-[17px]"
+                  className={cn(
+                    "space-y-5 text-base leading-8 text-t-ink/85 sm:text-[17px]",
+                    !summaryIsExcerpt && "mt-3",
+                  )}
                 >
-                  {paragraphs.map((paragraph, i) => (
-                    <p key={i} className="whitespace-pre-wrap break-words">
-                      {paragraph}
-                    </p>
-                  ))}
+                  {blocks.map((block, i) =>
+                    block.heading ? (
+                      <h3
+                        key={i}
+                        className="pt-2 font-display text-lg font-semibold leading-snug text-t-ink sm:text-xl"
+                      >
+                        {block.text}
+                      </h3>
+                    ) : (
+                      <p key={i} className="break-words">
+                        {block.text}
+                      </p>
+                    ),
+                  )}
                 </div>
               </section>
             ) : (

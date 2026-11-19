@@ -1,6 +1,6 @@
 import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Plus, User } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { MobileNav } from "@/shared/components/layout/mobile-nav";
@@ -17,7 +17,6 @@ import { signOut } from "@/features/auth/api/auth.api";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { useMarketplaceTheme } from "@/features/marketplace/hooks/use-marketplace-theme";
 import { SearchDialog } from "@/features/marketplace/components/search/search-dialog";
-import { PostAuthLink } from "@/features/marketplace/components/post-auth-link";
 import {
   LANGUAGE_SWITCH_ENABLED,
   useDocumentLanguage,
@@ -170,19 +169,6 @@ export function SiteHeader({
           </nav>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
-            {/* Posting asks guests to sign in first, then opens the listing form. */}
-            <PostAuthLink
-              className={cn(
-                "ank-btn hidden items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold sm:inline-flex",
-                large ? "h-10" : "h-9",
-                overHero
-                  ? "bg-white text-t-deep hover:bg-white/90"
-                  : "bg-t-primary text-white hover:bg-t-primary/90",
-              )}
-            >
-              <Plus className="h-4 w-4" aria-hidden />
-              {t("nav.post")}
-            </PostAuthLink>
             {LANGUAGE_SWITCH_ENABLED && (
               <div
                 role="group"
