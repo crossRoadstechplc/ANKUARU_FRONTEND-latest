@@ -9,7 +9,7 @@ import { cn } from "@/shared/lib/utils";
 /** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
 const SLIDE_MS = 15000;
 const heroClassName =
-  "relative isolate -mt-[61px] h-[clamp(270px,46svh,380px)] sm:h-[min(66vh,540px)] sm:min-h-[430px] lg:h-[min(70vh,600px)] lg:min-h-[480px] overflow-hidden bg-t-deep text-white";
+  "relative isolate -mt-[61px] h-[clamp(310px,52svh,430px)] sm:h-[min(72vh,600px)] sm:min-h-[480px] lg:h-[min(76vh,660px)] lg:min-h-[530px] overflow-hidden bg-t-deep text-white";
 
 type Slide = {
   id: string;
@@ -203,8 +203,8 @@ export function ShowcaseHero() {
                           "mt-4 font-bold",
                           // Alone, it is the slide's headline and needs a headline's size.
                           repeated
-                            ? "line-clamp-3 text-balance text-[clamp(20px,5.8vw,24px)] leading-tight sm:text-3xl lg:text-4xl"
-                            : "text-[clamp(14px,4.2vw,16px)] leading-snug sm:text-xl lg:text-2xl",
+                            ? "line-clamp-3 text-balance text-[clamp(22px,6.2vw,26px)] leading-tight sm:text-4xl lg:text-[2.75rem]"
+                            : "text-[clamp(15px,4.4vw,17px)] leading-snug sm:text-xl lg:text-2xl",
                         )}
                       >
                         {slide.headlineAm}
@@ -241,7 +241,7 @@ export function ShowcaseHero() {
                   )}
                   <p
                     className={cn(
-                      "mt-3 line-clamp-3 max-w-xl text-sm text-white/85 sm:text-base",
+                      "mt-3 line-clamp-3 max-w-xl text-[15px] leading-relaxed text-white/90 sm:mt-4 sm:text-lg",
                       reveal(active, reduced),
                       "delay-300",
                     )}
@@ -314,6 +314,6 @@ const primaryButton =
   "ank-btn inline-flex items-center gap-2 rounded-full bg-t-cta px-5 py-2.5 text-sm font-semibold text-white shadow-lg hover:scale-105 sm:px-7 sm:py-3.5 sm:text-base";
 const headline =
   "mt-3 line-clamp-3 max-w-2xl text-balance sm:mt-4 font-display font-bold leading-tight tracking-tight";
-const headlineLarge = "text-[clamp(22px,6.8vw,28px)] sm:text-4xl lg:text-5xl";
+const headlineLarge = "text-[clamp(24px,7.2vw,30px)] sm:text-[2.6rem] lg:text-[3.4rem]";
 // A bilingual bulletin already has the Amharic headline above, so the English one steps down.
-const headlineSmall = "text-[clamp(18px,5.2vw,22px)] sm:text-3xl lg:text-4xl";
+const headlineSmall = "text-[clamp(19px,5.6vw,23px)] sm:text-3xl lg:text-[2.6rem]";

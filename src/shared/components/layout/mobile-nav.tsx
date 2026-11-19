@@ -37,6 +37,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
             { to: "/news" as const, label: "News" },
             { to: "/tenders" as const, label: "Tenders" },
             { to: "/events" as const, label: "Events" },
+            { to: "/resources" as const, label: "Resources" },
           ].map((link) => (
             <Link
               key={link.label}

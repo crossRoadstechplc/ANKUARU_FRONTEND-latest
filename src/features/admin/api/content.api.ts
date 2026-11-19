@@ -264,6 +264,13 @@ export type Resource = {
 
 export type ResourceInput = Omit<Resource, "id" | "created_at" | "updated_at">;
 
+/** Published resources, for the public Resources page. */
+export async function fetchPublicResources(): Promise<Resource[]> {
+  const response = await fetch(new URL("/api/content/resources", API_BASE_URL).toString());
+  if (!response.ok) throw await apiError(response, "Unable to load resources");
+  return (await response.json()) as Resource[];
+}
+
 export const fetchAdminResources = () => adminRequest<Resource[]>("/api/content/admin/resources");
 
 export const createResource = (input: ResourceInput) =>

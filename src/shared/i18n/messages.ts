@@ -4,6 +4,9 @@
  */
 export const en = {
   // Header
+  "nav.home": "Home",
+  "nav.post": "Post a listing",
+  "nav.resources": "Resources",
   "nav.buy": "Buy",
   "nav.sell": "Sell",
   "nav.market": "Marketplace",
@@ -67,6 +70,9 @@ export const en = {
 export type MessageKey = keyof typeof en;
 
 export const am: Record<MessageKey, string> = {
+  "nav.home": "መነሻ",
+  "nav.post": "ዝርዝር ይለጥፉ",
+  "nav.resources": "መረጃዎች",
   "nav.buy": "ግዛ",
   "nav.sell": "ሽጥ",
   "nav.market": "ገበያ",

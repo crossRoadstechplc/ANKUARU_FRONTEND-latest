@@ -18,6 +18,7 @@ import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as PostRouteImport } from './routes/post'
+import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as TendersRouteImport } from './routes/tenders'
 import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as TradeRouteImport } from './routes/trade'
@@ -116,6 +117,11 @@ const NewsRoute = NewsRouteImport.update({
 const PostRoute = PostRouteImport.update({
   id: '/post',
   path: '/post',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TendersRoute = TendersRouteImport.update({
@@ -401,6 +407,7 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
+  '/resources': typeof ResourcesRoute
   '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
@@ -464,6 +471,7 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
+  '/resources': typeof ResourcesRoute
   '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
@@ -529,6 +537,7 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
+  '/resources': typeof ResourcesRoute
   '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
@@ -596,6 +605,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/news'
     | '/post'
+    | '/resources'
     | '/tenders'
     | '/themes'
     | '/trade'
@@ -659,6 +669,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/news'
     | '/post'
+    | '/resources'
     | '/tenders'
     | '/themes'
     | '/trade'
@@ -723,6 +734,7 @@ export interface FileRouteTypes {
     | '/login'
     | '/news'
     | '/post'
+    | '/resources'
     | '/tenders'
     | '/themes'
     | '/trade'
@@ -789,6 +801,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   NewsRoute: typeof NewsRoute
   PostRoute: typeof PostRoute
+  ResourcesRoute: typeof ResourcesRoute
   TendersRoute: typeof TendersRoute
   ThemesRoute: typeof ThemesRoute
   TradeRoute: typeof TradeRoute
@@ -860,6 +873,13 @@ declare module '@tanstack/react-router' {
       path: '/post'
       fullPath: '/post'
       preLoaderRoute: typeof PostRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tenders': {
@@ -1386,6 +1406,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   NewsRoute: NewsRoute,
   PostRoute: PostRoute,
+  ResourcesRoute: ResourcesRoute,
   TendersRoute: TendersRoute,
   ThemesRoute: ThemesRoute,
   TradeRoute: TradeRoute,

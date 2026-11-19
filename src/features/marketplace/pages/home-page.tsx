@@ -1,6 +1,6 @@
 import { SiteFooter } from "@/shared/components/layout/site-footer";
 import { SiteHeader } from "@/shared/components/layout/site-header";
-import { ForexTicker } from "@/features/marketplace/components/forex-ticker";
+import { HomeBankForex } from "@/features/marketplace/components/simple-home/home-bank-forex";
 import {
   HomeNews,
   HomeTendersEvents,
@@ -21,14 +21,12 @@ export function HomePage() {
       <SiteHeader onDark />
       <main id="main-content">
         <ShowcaseHero />
-        {/* Exchange rates on the hero's bottom edge; once scrolled to, they pin under the header. */}
-        <div className="sticky top-[61px] z-40">
-          <ForexTicker />
-        </div>
         {/* "Explore the market": the newest listings, for everyone; prices show once signed in. */}
         <MarketBrowser posts={posts} isPending={isPending} />
         <HomeNews />
         <HomeTendersEvents />
+        {/* Each bank's USD/ETB rate as carousel cards, at the bottom of the page. */}
+        <HomeBankForex />
         <div className="h-14 sm:h-20" />
       </main>
       <SiteFooter />

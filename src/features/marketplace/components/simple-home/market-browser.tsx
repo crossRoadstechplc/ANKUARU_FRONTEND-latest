@@ -16,7 +16,7 @@ import {
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
-/** How many of the newest listings the home carousel holds (three show at a time on desktop). */
+/** How many of the newest listings the home carousel holds (four show at a time on desktop). */
 const HOME_LISTINGS = 12;
 
 /** Buyers browse sell offers; sellers browse buy requests. */
@@ -65,7 +65,7 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
     >
       <h2
         id="market-heading"
-        className="text-center font-display text-2xl font-bold text-t-ink sm:text-3xl"
+        className="text-center font-display text-3xl font-bold tracking-tight text-t-ink sm:text-4xl lg:text-5xl"
       >
         {t("market.titleBefore")}
         <span className="italic text-t-primary">{t("market.titleAccent")}</span>
@@ -75,7 +75,7 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
       <div
         role="tablist"
         aria-label="Listings"
-        className="mx-auto mt-4 flex w-fit rounded-full border border-t-border bg-t-surface p-1 shadow-sm"
+        className="mx-auto mt-5 flex w-fit rounded-full border border-t-border bg-t-surface p-1 shadow-sm"
       >
         {TABS.map(({ intent: value, labelKey, icon: Icon }) => {
           const selected = value === intent;
@@ -87,7 +87,7 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
               aria-selected={selected}
               onClick={() => setIntent(value)}
               className={cn(
-                "ank-btn inline-flex min-h-10 items-center gap-2 rounded-full px-4 text-sm font-semibold transition-colors sm:px-5",
+                "ank-btn inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-colors sm:px-6 sm:text-base",
                 selected
                   ? value === "sell"
                     ? "bg-t-primary text-white"
@@ -104,7 +104,7 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
 
       <div className="mt-3" role="tabpanel">
         {isPending ? (
-          <ListingGridSkeleton count={3} className="sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-3" />
+          <ListingGridSkeleton count={4} className="sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4" />
         ) : latest.length === 0 ? (
           <p className="rounded-2xl border border-dashed border-t-border px-4 py-10 text-center text-sm text-t-muted">
             {tab.empty}
@@ -117,7 +117,7 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
                 <CarouselItem
                   key={post.id}
                   // Room above and below so card shadows and the hover lift are not clipped.
-                  className="basis-[80%] py-2 pl-4 min-[480px]:basis-[60%] sm:basis-[45%] md:basis-1/3"
+                  className="basis-[80%] py-2 pl-4 min-[480px]:basis-[60%] sm:basis-[45%] md:basis-1/3 lg:basis-1/4"
                 >
                   <HomeListingCard post={post} showPrices={showPrices} />
                 </CarouselItem>

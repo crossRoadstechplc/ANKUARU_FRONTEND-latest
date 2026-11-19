@@ -1,6 +1,6 @@
 import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, User } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Plus, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { MobileNav } from "@/shared/components/layout/mobile-nav";
@@ -17,7 +17,7 @@ import { signOut } from "@/features/auth/api/auth.api";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { useMarketplaceTheme } from "@/features/marketplace/hooks/use-marketplace-theme";
 import { SearchDialog } from "@/features/marketplace/components/search/search-dialog";
-import { parseMarketplaceMode } from "@/features/marketplace/lib/marketplace-mode";
+import { PostAuthLink } from "@/features/marketplace/components/post-auth-link";
 import {
   LANGUAGE_SWITCH_ENABLED,
   useDocumentLanguage,
@@ -70,16 +70,9 @@ export function SiteHeader({
     return () => window.removeEventListener("keydown", onKey);
   }, [signedIn]);
   useMarketplaceTheme();
-  const { pathname, search } = useRouterState({ select: (s) => s.location });
-  const homeMode =
-    pathname === "/" ? parseMarketplaceMode((search as { mode?: unknown }).mode) : undefined;
-  const exploreIntent = pathname.startsWith("/explore")
-    ? parseMarketplaceMode((search as { intent?: unknown }).intent)
-    : undefined;
-  const buyActive = homeMode === "buy" || exploreIntent === "sell";
-  const sellActive = homeMode === "sell" || exploreIntent === "buy";
-  // "Marketplace" is the full list of listings; Buy / Sell take over when a side is chosen.
-  const marketActive = pathname.startsWith("/explore") && !buyActive && !sellActive;
+  const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const homeActive = pathname === "/";
+  const marketActive = pathname.startsWith("/explore");
   const navLinkClass = (active = false) =>
     cn(
       "whitespace-nowrap px-4 text-sm font-medium transition-colors",
@@ -138,7 +131,7 @@ export function SiteHeader({
         >
           <BrandLogo onDark={overHero} large={large} />
 
-          {/* The marketplace (all listings) is open to everyone; Buy and Sell are for signed-in traders. */}
+          {/* Home, the marketplace (all listings) and insights are open to everyone. */}
           <nav
             className={cn(
               "absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex",
@@ -147,32 +140,19 @@ export function SiteHeader({
             aria-label="Primary"
           >
             <Link
+              to="/"
+              aria-current={homeActive ? "page" : undefined}
+              className={navLinkClass(homeActive)}
+            >
+              {t("nav.home")}
+            </Link>
+            <Link
               to="/explore/offers"
               aria-current={marketActive ? "page" : undefined}
               className={navLinkClass(marketActive)}
             >
               {t("nav.market")}
             </Link>
-            {signedIn && (
-              <>
-                <Link
-                  to="/"
-                  search={{ mode: "buy" }}
-                  aria-current={buyActive ? "page" : undefined}
-                  className={navLinkClass(buyActive)}
-                >
-                  {t("nav.buy")}
-                </Link>
-                <Link
-                  to="/"
-                  search={{ mode: "sell" }}
-                  aria-current={sellActive ? "page" : undefined}
-                  className={navLinkClass(sellActive)}
-                >
-                  {t("nav.sell")}
-                </Link>
-              </>
-            )}
             <Link
               to="/news"
               aria-current={pathname === "/news" ? "page" : undefined}
@@ -180,9 +160,29 @@ export function SiteHeader({
             >
               {t("nav.insights")}
             </Link>
+            <Link
+              to="/resources"
+              aria-current={pathname === "/resources" ? "page" : undefined}
+              className={navLinkClass(pathname === "/resources")}
+            >
+              {t("nav.resources")}
+            </Link>
           </nav>
 
           <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+            {/* Posting asks guests to sign in first, then opens the listing form. */}
+            <PostAuthLink
+              className={cn(
+                "ank-btn hidden items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold sm:inline-flex",
+                large ? "h-10" : "h-9",
+                overHero
+                  ? "bg-white text-t-deep hover:bg-white/90"
+                  : "bg-t-primary text-white hover:bg-t-primary/90",
+              )}
+            >
+              <Plus className="h-4 w-4" aria-hidden />
+              {t("nav.post")}
+            </PostAuthLink>
             {LANGUAGE_SWITCH_ENABLED && (
               <div
                 role="group"

@@ -32,6 +32,7 @@ export const queryKeys = {
     postStatistics: (days: number, postId: string) =>
       ["content", "admin", "news-statistics", days, postId] as const,
     resources: ["content", "admin", "resources"] as const,
+    publicResources: ["content", "resources"] as const,
   },
   /** Administration data; also removed whenever the signed-in account changes. */
   admin: {

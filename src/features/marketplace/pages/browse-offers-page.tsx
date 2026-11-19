@@ -15,6 +15,7 @@ import { FilterSheet } from "@/features/marketplace/components/browse/mobile-fil
 import { OffersSidebar } from "@/features/marketplace/components/offers-sidebar";
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
 import { ListingRowCard } from "@/features/marketplace/components/simple-home/listing-row-card";
+import { FeaturedCarousel } from "@/features/marketplace/components/simple-home/featured-carousel";
 import { MarketToolbar } from "@/features/marketplace/components/simple-home/market-toolbar";
 import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
 import { useBrowseOffers } from "@/features/marketplace/hooks/use-browse-offers";
@@ -107,6 +108,15 @@ export function BrowseOffersPage() {
     <MarketplaceShell>
       <main id="main-content" className="pb-24 sm:pb-32">
         <h1 className="sr-only">Explore the market</h1>
+        {/* Featured listings banner; follows the All / Buy / Sell switch below. */}
+        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-5 sm:pt-8">
+          <FeaturedCarousel
+            posts={browse.shownPosts}
+            intent={intent}
+            showPrices={showPrices}
+            pending={pending}
+          />
+        </div>
         <div
           className={cn(
             "mx-auto max-w-7xl px-4 pt-6 animate-in fade-in duration-300 motion-reduce:animate-none sm:px-5 sm:pt-8",
