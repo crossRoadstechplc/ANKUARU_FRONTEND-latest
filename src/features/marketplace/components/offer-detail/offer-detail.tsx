@@ -24,7 +24,6 @@ import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-
 import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
 import {
   categoryLabel,
-  formatPostedAgo,
   formatPostedAt,
   formatPrice,
   gradeDisplay,
@@ -178,7 +177,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
               <span className="mr-1" aria-hidden>
                 ·
               </span>
-              Posted {formatPostedAgo(post.postedAt)}
+              Posted <time dateTime={post.postedAt}>{formatPostedAt(post.postedAt)}</time>
             </span>
           </p>
 
