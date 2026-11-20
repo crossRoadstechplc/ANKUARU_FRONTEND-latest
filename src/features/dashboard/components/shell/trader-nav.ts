@@ -1,5 +1,6 @@
 import {
   Activity,
+  BellRing,
   Bookmark,
   CalendarDays,
   ClipboardList,
@@ -28,6 +29,7 @@ export const TRADER_NAV: { label: string; items: TraderNavItem[] }[] = [
       { to: "/dashboard/my-tenders", label: "My tenders", icon: FileText },
       { to: "/dashboard/my-events", label: "My events", icon: CalendarDays },
       { to: "/dashboard/saved", label: "Saved", icon: Bookmark },
+      { to: "/dashboard/alerts", label: "Listing alerts", icon: BellRing },
     ],
   },
   {

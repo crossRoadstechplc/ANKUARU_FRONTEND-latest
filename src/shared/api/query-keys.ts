@@ -65,5 +65,8 @@ export const queryKeys = {
     contentSubmissions: ["me", "content-submissions"] as const,
     inquiries: ["me", "inquiries"] as const,
     kyc: ["me", "kyc"] as const,
+    preferences: ["me", "preferences"] as const,
+    alerts: ["me", "alerts"] as const,
+    notifications: ["me", "notifications"] as const,
   },
 };

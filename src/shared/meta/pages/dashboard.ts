@@ -16,4 +16,7 @@ export const dashboardMeta = {
   activity: { title: "Activity", private: true },
   profile: { title: "Business profile", private: true },
   settings: { title: "Settings", private: true },
+  alerts: { title: "Listing alerts", private: true },
+  newAlert: { title: "New listing alert", private: true },
+  editAlert: { title: "Edit listing alert", private: true },
 } satisfies Record<string, PageMeta>;

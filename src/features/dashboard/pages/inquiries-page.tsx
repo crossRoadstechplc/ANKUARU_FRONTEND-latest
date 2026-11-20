@@ -59,7 +59,8 @@ export function InquiriesPage() {
   // Pushed events carry the bare inquiry, so reload the list to get its context.
   useEffect(
     () =>
-      subscribeToRealtime(() => {
+      subscribeToRealtime((event) => {
+        if (event.event_type !== "inquiry.created") return;
         void queryClient.invalidateQueries({ queryKey: queryKeys.me.inquiries });
         void queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboardAll });
       }),

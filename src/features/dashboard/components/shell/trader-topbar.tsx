@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Bell,
+  BellRing,
   ChevronDown,
   ClipboardList,
   LogOut,
@@ -17,6 +18,10 @@ import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react"
 import type { AccountUser } from "@/features/auth/lib/session";
 import { Avatar } from "@/features/dashboard/components/ui/workspace";
 import { formatDashDate } from "@/features/dashboard/data/dashboard";
+import {
+  useMarkNotificationRead,
+  useNotifications,
+} from "@/features/dashboard/hooks/use-notifications";
 import {
   counterpartName,
   inquiryProduct,
@@ -37,7 +42,7 @@ import { cn } from "@/shared/lib/utils";
 const iconButton =
   "relative grid h-9 w-9 shrink-0 place-items-center rounded-md text-t-muted hover:bg-t-bg hover:text-t-ink";
 
-/** Search, theme switch, inquiry notifications and the trader's account menu. */
+/** Search, theme switch, notifications (inquiries and listing alerts) and the account menu. */
 export function TraderTopbar({
   user,
   onOpenMenu,
@@ -52,6 +57,10 @@ export function TraderTopbar({
   const fresh = inquiries.filter(
     (inquiry) => inquiry.seller_id === user?.id && inquiry.status === "New",
   );
+  const { data: notifications, unread_count: unreadAlerts } = useNotifications();
+  const markRead = useMarkNotificationRead();
+  const alertMatches = notifications.filter((item) => !item.read_at).slice(0, 5);
+  const badge = fresh.length + unreadAlerts;
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-t-border bg-t-surface px-4 sm:px-6">
@@ -92,14 +101,12 @@ export function TraderTopbar({
         <DropdownMenu>
           <DropdownMenuTrigger
             className={iconButton}
-            aria-label={
-              fresh.length ? `Notifications, ${fresh.length} new inquiries` : "Notifications"
-            }
+            aria-label={badge ? `Notifications, ${badge} new` : "Notifications"}
           >
             <Bell className="h-4 w-4" />
-            {fresh.length > 0 && (
+            {badge > 0 && (
               <span className="absolute right-1 top-1 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[10px] font-medium leading-none text-white">
-                {fresh.length > 99 ? "99+" : fresh.length}
+                {badge > 99 ? "99+" : badge}
               </span>
             )}
           </DropdownMenuTrigger>
@@ -107,7 +114,28 @@ export function TraderTopbar({
             <DropdownMenuLabel className="border-b border-t-border px-4 py-3 text-sm font-semibold text-t-ink">
               Notifications
             </DropdownMenuLabel>
-            {fresh.length === 0 ? (
+            {alertMatches.map((item) => (
+              <DropdownMenuItem key={item.id} asChild className="rounded-none px-4 py-3">
+                <Link
+                  to={item.listing_id ? "/explore/offers/$postId" : "/dashboard/alerts"}
+                  params={item.listing_id ? { postId: item.listing_id } : {}}
+                  onClick={() => markRead.mutate(item.id)}
+                  className="flex items-start gap-3"
+                >
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-t-primary/10 text-t-primary">
+                    <BellRing className="h-4 w-4" aria-hidden />
+                  </span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm text-t-ink">{item.title}</span>
+                    <span className="block truncate text-xs text-t-muted">
+                      {item.body ? `${item.body} · ` : ""}
+                      {formatDashDate(item.created_at)}
+                    </span>
+                  </span>
+                </Link>
+              </DropdownMenuItem>
+            ))}
+            {fresh.length === 0 && alertMatches.length === 0 ? (
               <p className="px-4 py-6 text-center text-sm text-t-muted">You're all caught up.</p>
             ) : (
               fresh.slice(0, 5).map((inquiry) => (
@@ -135,6 +163,11 @@ export function TraderTopbar({
             <DropdownMenuItem asChild className="justify-center rounded-none py-2.5">
               <Link to="/dashboard/inquiries" className="text-sm text-t-primary">
                 View all inquiries
+              </Link>
+            </DropdownMenuItem>
+            <DropdownMenuItem asChild className="justify-center rounded-none py-2.5">
+              <Link to="/dashboard/alerts" className="text-sm text-t-primary">
+                Manage listing alerts
               </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>

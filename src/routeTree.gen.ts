@@ -34,6 +34,7 @@ import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
 import { Route as AdminVerificationRouteImport } from './routes/admin.verification'
 import { Route as DashboardIndexRouteImport } from './routes/dashboard.index'
 import { Route as DashboardActivityRouteImport } from './routes/dashboard.activity'
+import { Route as DashboardAlertsRouteImport } from './routes/dashboard.alerts'
 import { Route as DashboardInquiriesRouteImport } from './routes/dashboard.inquiries'
 import { Route as DashboardIoisRouteImport } from './routes/dashboard.iois'
 import { Route as DashboardMyEventsRouteImport } from './routes/dashboard.my-events'
@@ -71,6 +72,8 @@ import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users.$user
 import { Route as AdminUsersAddAdminRouteImport } from './routes/admin.users.add-admin'
 import { Route as AdminUsersRemoveAdminRouteImport } from './routes/admin.users.remove-admin'
 import { Route as AdminUsersUnclaimedRouteImport } from './routes/admin.users.unclaimed'
+import { Route as DashboardAlertsAlertIdRouteImport } from './routes/dashboard.alerts_.$alertId'
+import { Route as DashboardAlertsNewRouteImport } from './routes/dashboard.alerts_.new'
 import { Route as DashboardInquiriesInquiryIdRouteImport } from './routes/dashboard.inquiries_.$inquiryId'
 import { Route as ExploreOffersIndexRouteImport } from './routes/explore.offers.index'
 import { Route as ExploreOffersPostIdRouteImport } from './routes/explore.offers.$postId'
@@ -199,6 +202,11 @@ const DashboardIndexRoute = DashboardIndexRouteImport.update({
 const DashboardActivityRoute = DashboardActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardAlertsRoute = DashboardAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardInquiriesRoute = DashboardInquiriesRouteImport.update({
@@ -386,6 +394,16 @@ const AdminUsersUnclaimedRoute = AdminUsersUnclaimedRouteImport.update({
   path: '/users/unclaimed',
   getParentRoute: () => AdminRoute,
 } as any)
+const DashboardAlertsAlertIdRoute = DashboardAlertsAlertIdRouteImport.update({
+  id: '/alerts_/$alertId',
+  path: '/alerts/$alertId',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardAlertsNewRoute = DashboardAlertsNewRouteImport.update({
+  id: '/alerts_/new',
+  path: '/alerts/new',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardInquiriesInquiryIdRoute =
   DashboardInquiriesInquiryIdRouteImport.update({
     id: '/inquiries_/$inquiryId',
@@ -433,6 +451,7 @@ export interface FileRoutesByFullPath {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/dashboard/activity': typeof DashboardActivityRoute
+  '/dashboard/alerts': typeof DashboardAlertsRoute
   '/dashboard/inquiries': typeof DashboardInquiriesRoute
   '/dashboard/iois': typeof DashboardIoisRoute
   '/dashboard/my-events': typeof DashboardMyEventsRoute
@@ -467,6 +486,8 @@ export interface FileRoutesByFullPath {
   '/admin/users/add-admin': typeof AdminUsersAddAdminRoute
   '/admin/users/remove-admin': typeof AdminUsersRemoveAdminRoute
   '/admin/users/unclaimed': typeof AdminUsersUnclaimedRoute
+  '/dashboard/alerts/$alertId': typeof DashboardAlertsAlertIdRoute
+  '/dashboard/alerts/new': typeof DashboardAlertsNewRoute
   '/dashboard/inquiries/$inquiryId': typeof DashboardInquiriesInquiryIdRoute
   '/explore/offers/$postId': typeof ExploreOffersPostIdRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
@@ -499,6 +520,7 @@ export interface FileRoutesByTo {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/dashboard/activity': typeof DashboardActivityRoute
+  '/dashboard/alerts': typeof DashboardAlertsRoute
   '/dashboard/inquiries': typeof DashboardInquiriesRoute
   '/dashboard/iois': typeof DashboardIoisRoute
   '/dashboard/my-events': typeof DashboardMyEventsRoute
@@ -532,6 +554,8 @@ export interface FileRoutesByTo {
   '/admin/users/add-admin': typeof AdminUsersAddAdminRoute
   '/admin/users/remove-admin': typeof AdminUsersRemoveAdminRoute
   '/admin/users/unclaimed': typeof AdminUsersUnclaimedRoute
+  '/dashboard/alerts/$alertId': typeof DashboardAlertsAlertIdRoute
+  '/dashboard/alerts/new': typeof DashboardAlertsNewRoute
   '/dashboard/inquiries/$inquiryId': typeof DashboardInquiriesInquiryIdRoute
   '/explore/offers/$postId': typeof ExploreOffersPostIdRoute
   '/admin/analytics': typeof AdminAnalyticsIndexRoute
@@ -567,6 +591,7 @@ export interface FileRoutesById {
   '/admin/settings': typeof AdminSettingsRoute
   '/admin/verification': typeof AdminVerificationRoute
   '/dashboard/activity': typeof DashboardActivityRoute
+  '/dashboard/alerts': typeof DashboardAlertsRoute
   '/dashboard/inquiries': typeof DashboardInquiriesRoute
   '/dashboard/iois': typeof DashboardIoisRoute
   '/dashboard/my-events': typeof DashboardMyEventsRoute
@@ -601,6 +626,8 @@ export interface FileRoutesById {
   '/admin/users/add-admin': typeof AdminUsersAddAdminRoute
   '/admin/users/remove-admin': typeof AdminUsersRemoveAdminRoute
   '/admin/users/unclaimed': typeof AdminUsersUnclaimedRoute
+  '/dashboard/alerts_/$alertId': typeof DashboardAlertsAlertIdRoute
+  '/dashboard/alerts_/new': typeof DashboardAlertsNewRoute
   '/dashboard/inquiries_/$inquiryId': typeof DashboardInquiriesInquiryIdRoute
   '/explore/offers/$postId': typeof ExploreOffersPostIdRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
@@ -637,6 +664,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/verification'
     | '/dashboard/activity'
+    | '/dashboard/alerts'
     | '/dashboard/inquiries'
     | '/dashboard/iois'
     | '/dashboard/my-events'
@@ -671,6 +699,8 @@ export interface FileRouteTypes {
     | '/admin/users/add-admin'
     | '/admin/users/remove-admin'
     | '/admin/users/unclaimed'
+    | '/dashboard/alerts/$alertId'
+    | '/dashboard/alerts/new'
     | '/dashboard/inquiries/$inquiryId'
     | '/explore/offers/$postId'
     | '/admin/analytics/'
@@ -703,6 +733,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/verification'
     | '/dashboard/activity'
+    | '/dashboard/alerts'
     | '/dashboard/inquiries'
     | '/dashboard/iois'
     | '/dashboard/my-events'
@@ -736,6 +767,8 @@ export interface FileRouteTypes {
     | '/admin/users/add-admin'
     | '/admin/users/remove-admin'
     | '/admin/users/unclaimed'
+    | '/dashboard/alerts/$alertId'
+    | '/dashboard/alerts/new'
     | '/dashboard/inquiries/$inquiryId'
     | '/explore/offers/$postId'
     | '/admin/analytics'
@@ -770,6 +803,7 @@ export interface FileRouteTypes {
     | '/admin/settings'
     | '/admin/verification'
     | '/dashboard/activity'
+    | '/dashboard/alerts'
     | '/dashboard/inquiries'
     | '/dashboard/iois'
     | '/dashboard/my-events'
@@ -804,6 +838,8 @@ export interface FileRouteTypes {
     | '/admin/users/add-admin'
     | '/admin/users/remove-admin'
     | '/admin/users/unclaimed'
+    | '/dashboard/alerts_/$alertId'
+    | '/dashboard/alerts_/new'
     | '/dashboard/inquiries_/$inquiryId'
     | '/explore/offers/$postId'
     | '/admin/analytics/'
@@ -1009,6 +1045,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/dashboard/activity'
       preLoaderRoute: typeof DashboardActivityRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/alerts': {
+      id: '/dashboard/alerts'
+      path: '/alerts'
+      fullPath: '/dashboard/alerts'
+      preLoaderRoute: typeof DashboardAlertsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/inquiries': {
@@ -1270,6 +1313,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminUsersUnclaimedRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/dashboard/alerts_/$alertId': {
+      id: '/dashboard/alerts_/$alertId'
+      path: '/alerts/$alertId'
+      fullPath: '/dashboard/alerts/$alertId'
+      preLoaderRoute: typeof DashboardAlertsAlertIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/alerts_/new': {
+      id: '/dashboard/alerts_/new'
+      path: '/alerts/new'
+      fullPath: '/dashboard/alerts/new'
+      preLoaderRoute: typeof DashboardAlertsNewRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/inquiries_/$inquiryId': {
       id: '/dashboard/inquiries_/$inquiryId'
       path: '/inquiries/$inquiryId'
@@ -1383,6 +1440,7 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface DashboardRouteChildren {
   DashboardActivityRoute: typeof DashboardActivityRoute
+  DashboardAlertsRoute: typeof DashboardAlertsRoute
   DashboardInquiriesRoute: typeof DashboardInquiriesRoute
   DashboardIoisRoute: typeof DashboardIoisRoute
   DashboardMyEventsRoute: typeof DashboardMyEventsRoute
@@ -1392,11 +1450,14 @@ interface DashboardRouteChildren {
   DashboardSavedRoute: typeof DashboardSavedRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
+  DashboardAlertsAlertIdRoute: typeof DashboardAlertsAlertIdRoute
+  DashboardAlertsNewRoute: typeof DashboardAlertsNewRoute
   DashboardInquiriesInquiryIdRoute: typeof DashboardInquiriesInquiryIdRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardActivityRoute: DashboardActivityRoute,
+  DashboardAlertsRoute: DashboardAlertsRoute,
   DashboardInquiriesRoute: DashboardInquiriesRoute,
   DashboardIoisRoute: DashboardIoisRoute,
   DashboardMyEventsRoute: DashboardMyEventsRoute,
@@ -1406,6 +1467,8 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardSavedRoute: DashboardSavedRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
+  DashboardAlertsAlertIdRoute: DashboardAlertsAlertIdRoute,
+  DashboardAlertsNewRoute: DashboardAlertsNewRoute,
   DashboardInquiriesInquiryIdRoute: DashboardInquiriesInquiryIdRoute,
 }
 

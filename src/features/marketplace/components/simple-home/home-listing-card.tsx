@@ -16,6 +16,7 @@ import { PriceLock } from "@/features/marketplace/components/simple-home/price-l
 import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import {
   formatPrice,
+  isNewListing,
   productLabel,
   regionLabel,
 } from "@/features/marketplace/lib/commodity-labels";
@@ -89,6 +90,12 @@ export function HomeListingCard({
               )}
               {t(selling ? "card.sellOffer" : "card.buyRequest")}
             </span>
+            {/* Posted in the last 48 hours. */}
+            {isNewListing(post.postedAt) && (
+              <span className="rounded-lg bg-t-success px-3 py-1.5 text-sm font-semibold text-white shadow-sm">
+                {t("latest.new")}
+              </span>
+            )}
             {post.status === "Closing Soon" && (
               <span className="rounded-lg bg-t-cta px-3 py-1.5 text-sm font-semibold text-white shadow-sm">
                 {t("status.Closing Soon")}

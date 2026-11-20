@@ -1,4 +1,5 @@
 import { authorizedFetch } from "@/features/auth/api/auth.api";
+import type { AppNotification } from "@/features/dashboard/api/notifications.api";
 import { API_BASE_URL, apiError } from "@/shared/api/client";
 
 export type InquiryRecord = {
@@ -28,6 +29,17 @@ export type InquiryCreatedEvent = {
   inquiry: InquiryRecord;
   occurred_at: string;
 };
+
+/** A listing alert matched; carries the stored notification. */
+export type NotificationCreatedEvent = {
+  id: string;
+  event_type: "notification.created";
+  recipient_user_id: string;
+  notification: AppNotification;
+  occurred_at: string;
+};
+
+export type RealtimeEvent = InquiryCreatedEvent | NotificationCreatedEvent;
 
 export type ListingRecord = {
   id: string;
@@ -236,7 +248,7 @@ export async function updateInquiryStatus(
   return (await response.json()) as InquiryRecord;
 }
 
-function handleEventFrame(frame: string, onEvent: (event: InquiryCreatedEvent) => void) {
+function handleEventFrame(frame: string, onEvent: (event: RealtimeEvent) => void) {
   const data = frame
     .split("\n")
     .filter((line) => line.startsWith("data:"))
@@ -244,8 +256,9 @@ function handleEventFrame(frame: string, onEvent: (event: InquiryCreatedEvent) =
     .join("\n");
   if (!data) return;
   try {
-    const event = JSON.parse(data) as InquiryCreatedEvent;
-    if (event.event_type === "inquiry.created") onEvent(event);
+    const event = JSON.parse(data) as RealtimeEvent;
+    if (event.event_type === "inquiry.created" || event.event_type === "notification.created")
+      onEvent(event);
   } catch {
     // Ignore malformed events and keep the realtime connection alive.
   }
@@ -256,7 +269,7 @@ function handleEventFrame(frame: string, onEvent: (event: InquiryCreatedEvent) =
  * rather than EventSource so it can send identity headers. It reconnects after
  * network failures and stops if the session is rejected.
  */
-export function subscribeToRealtime(onEvent: (event: InquiryCreatedEvent) => void): () => void {
+export function subscribeToRealtime(onEvent: (event: RealtimeEvent) => void): () => void {
   const controller = new AbortController();
   const { signal } = controller;
 
