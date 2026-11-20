@@ -2,6 +2,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { getRouteApi, Outlet } from "@tanstack/react-router";
 import { useEffect } from "react";
 
+import { refreshAccount } from "@/features/auth/api/auth.api";
 import { SignInModal } from "@/features/auth/components/sign-in-modal";
 import { useTraderCacheReset } from "@/features/auth/hooks/use-trader-cache-reset";
 import { SampleDataNotice } from "@/shared/components/layout/sample-data-notice";
@@ -13,6 +14,11 @@ const root = getRouteApi("__root__");
 export function AppRoot() {
   const { queryClient } = root.useRouteContext();
   useEffect(clearDemoData, []);
+  // Check in once per visit: keeps the account current and renews a trader's session,
+  // so someone who keeps coming back is not asked for their phone and PIN again.
+  useEffect(() => {
+    void refreshAccount();
+  }, []);
   useTraderCacheReset(queryClient);
 
   return (

@@ -117,23 +117,48 @@ export async function signOut() {
   await fetch(`${API_BASE_URL}/api/auth/logout`, { method: "POST", headers }).catch(() => {});
 }
 
-/** Re-reads the signed-in account, so role and status changes show without signing in again. */
+/**
+ * Re-reads the signed-in account, so role and status changes show without signing in
+ * again. For traders the API also renews the session, and its new expiry is kept here.
+ */
 export async function refreshAccount() {
   if (!readSession()) return null;
   const response = await authorizedFetch("/api/auth/me");
   if (!response.ok) return null;
-  const { user } = (await response.json()) as { user: AccountUser };
+  const { user, expires_at } = (await response.json()) as {
+    user: AccountUser;
+    expires_at?: string;
+  };
   useSessionStore.getState().updateUser(user);
+  if (expires_at) useSessionStore.getState().renew(expires_at);
   return user;
 }
 
 /**
- * `fetch` against the API with the session's Bearer token. A 401 means the
- * session was revoked or expired, so it is cleared and the UI signs out.
+ * `fetch` against the API with the session's Bearer token. The session is cleared
+ * (and the UI signs out) only when the API confirms it was revoked or expired: a
+ * stray 401 from one endpoint is checked against /api/auth/me first.
  */
 export async function authorizedFetch(path: string, init: RequestInit = {}) {
+  const session = readSession();
   const headers = { ...authHeaders(), ...(init.headers as Record<string, string> | undefined) };
   const response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
-  if (response.status === 401 && readSession()) clearSession();
+  if (response.status === 401 && session && (await sessionRejected(path, session.token))) {
+    // Another sign-in may have replaced it meanwhile; only clear the one that failed.
+    if (readSession()?.token === session.token) clearSession();
+  }
   return response;
+}
+
+/** Whether the API no longer accepts `token`; a network failure is not a rejection. */
+async function sessionRejected(path: string, token: string) {
+  if (path === "/api/auth/me") return true;
+  try {
+    const check = await fetch(`${API_BASE_URL}/api/auth/me`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    return check.status === 401;
+  } catch {
+    return false;
+  }
 }

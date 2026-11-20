@@ -39,6 +39,8 @@ type SessionState = Hydratable & {
   start: (session: StoredSession) => void;
   /** Replaces the stored account details, e.g. after an admin changed this account's role. */
   updateUser: (user: AccountUser) => void;
+  /** Moves the expiry later after the API renewed the session. */
+  renew: (expiresAt: string) => void;
   end: () => void;
 };
 
@@ -51,6 +53,8 @@ export const useSessionStore = registerPersistedStore(
         start: (session) => set({ session }),
         updateUser: (user) =>
           set(({ session }) => (session ? { session: { ...session, user } } : {})),
+        renew: (expiresAt) =>
+          set(({ session }) => (session ? { session: { ...session, expiresAt } } : {})),
         end: () => set({ session: null }),
       }),
       {

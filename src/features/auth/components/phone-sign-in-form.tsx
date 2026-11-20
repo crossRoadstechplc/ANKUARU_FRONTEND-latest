@@ -1,5 +1,5 @@
 import { KeyRound, LockKeyhole, Phone } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 
 import {
   fetchPhoneSignInMethod,
@@ -8,6 +8,12 @@ import {
   requestPhoneOtp,
   setPin,
 } from "@/features/auth/api/auth.api";
+import {
+  forgetPhone,
+  maskPhone,
+  readKnownPhone,
+  rememberPhone,
+} from "@/features/auth/lib/known-phone";
 import type { AccountUser } from "@/features/auth/lib/session";
 import { phonePattern, sixDigitPattern } from "@/features/auth/schemas/auth.schema";
 import { isStaffRole } from "@/features/admin/lib/roles";
@@ -55,6 +61,17 @@ export function PhoneSignInForm({
   const [fieldError, setFieldError] = useState("");
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
+  /** Set when this device signed in with this number before: only the PIN is asked for. */
+  const [knownPhone, setKnownPhone] = useState<string | null>(null);
+
+  // Read after mount: browser storage does not exist during the server render.
+  useEffect(() => {
+    const remembered = readKnownPhone();
+    if (!remembered) return;
+    setKnownPhone(remembered);
+    setVerifiedPhone(remembered);
+    setStep("pin");
+  }, []);
 
   const run = async (work: () => Promise<void>, fallback: string) => {
     setFailure("");
@@ -80,6 +97,8 @@ export function PhoneSignInForm({
 
   const finish = async (user: AccountUser) => {
     await onSignedIn(user);
+    // Next time on this device, the PIN alone is enough. Staff never use trader PINs.
+    if (!isStaffRole(user.account_role) && verifiedPhone) rememberPhone(verifiedPhone);
   };
 
   const submitPhone = () => {
@@ -169,6 +188,7 @@ export function PhoneSignInForm({
     }, "Unable to send your code.");
 
   const changeNumber = () => {
+    setKnownPhone(null);
     setStep("phone");
     setVerifiedPhone("");
     setCode("");
@@ -190,18 +210,35 @@ export function PhoneSignInForm({
   };
 
   const digits = (value: string) => value.replace(/\D/g, "").slice(0, 6);
-  const numberLine = (
-    <p className="text-sm text-t-muted">
-      <span className="font-medium text-t-ink">{verifiedPhone}</span>{" "}
-      <button
-        type="button"
-        onClick={changeNumber}
-        className="font-medium text-t-primary hover:underline"
-      >
-        Change
-      </button>
-    </p>
-  );
+  const numberLine =
+    knownPhone && step === "pin" ? (
+      <p className="text-sm text-t-muted">
+        Welcome back · <span className="font-medium text-t-ink">{maskPhone(knownPhone)}</span>{" "}
+        <button
+          type="button"
+          onClick={() => {
+            // Someone else on this device: forget the number and ask for theirs.
+            forgetPhone();
+            setPhone("");
+            changeNumber();
+          }}
+          className="font-medium text-t-primary hover:underline"
+        >
+          Not you?
+        </button>
+      </p>
+    ) : (
+      <p className="text-sm text-t-muted">
+        <span className="font-medium text-t-ink">{verifiedPhone}</span>{" "}
+        <button
+          type="button"
+          onClick={changeNumber}
+          className="font-medium text-t-primary hover:underline"
+        >
+          Change
+        </button>
+      </p>
+    );
 
   return (
     <form className="mt-6 space-y-4" onSubmit={onSubmit} noValidate>
