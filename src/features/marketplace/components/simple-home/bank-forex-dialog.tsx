@@ -1,9 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
-import { TrendingDown, TrendingUp } from "lucide-react";
+import { ChevronDown, TrendingDown, TrendingUp } from "lucide-react";
 import { useMemo, useState } from "react";
 import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from "recharts";
 
-import { fetchBankForexHistory, type BankForexDay } from "@/features/marketplace/api/forex.api";
+import {
+  fetchBankForex,
+  fetchBankForexHistory,
+  type BankForex,
+  type BankForexDay,
+} from "@/features/marketplace/api/forex.api";
 import {
   BankLogo,
   formatRate,
@@ -38,6 +43,7 @@ const RANGES = [
   { days: 30, label: "30D" },
   { days: 90, label: "90D" },
   { days: 365, label: "1Y" },
+  { days: Infinity, label: "All" },
 ] as const;
 
 type Side = "buying" | "selling";
@@ -46,6 +52,12 @@ type Point = { date: string; buying: number | null; selling: number | null };
 const shortDate = new Intl.DateTimeFormat("en", {
   month: "short",
   day: "numeric",
+  timeZone: "UTC",
+});
+/** Axis labels when the chart spans more than a year: "Nov 2025". */
+const monthYear = new Intl.DateTimeFormat("en", {
+  month: "short",
+  year: "numeric",
   timeZone: "UTC",
 });
 const longDate = new Intl.DateTimeFormat("en", {
@@ -64,6 +76,27 @@ const percent = new Intl.NumberFormat("en", {
 
 const DAY_MS = 86_400_000;
 
+/** When a snapshot was taken, in Addis Ababa time: "Thu, Nov 19, 2026, 12:16 PM". */
+const addisTime = new Intl.DateTimeFormat("en", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  hour: "numeric",
+  minute: "2-digit",
+  timeZone: "Africa/Addis_Ababa",
+});
+/** An instant's calendar day in Addis Ababa: "Nov 20". */
+const addisShortDate = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+  timeZone: "Africa/Addis_Ababa",
+});
+const ordinal = (n: number) => {
+  const suffix = ["th", "st", "nd", "rd"][n % 100 >= 11 && n % 100 <= 13 ? 0 : n % 10] ?? "th";
+  return `${n}${suffix}`;
+};
+
 /** "2026-11-19" as a UTC date, so formatting never shifts it by a time zone. */
 const fromKey = (key: string) => new Date(`${key}T00:00:00Z`);
 /** The calendar's (local) date as a "2026-11-19" key. */
@@ -74,6 +107,14 @@ const toLocalDate = (key: string) => {
   const [y, m, d] = key.split("-").map(Number);
   return new Date(y ?? 1970, (m ?? 1) - 1, d ?? 1);
 };
+
+/** Index of the last day on or before `key` ("2026-11-19"), or undefined when none is. */
+function lastOnOrBefore(days: Point[], key: string): number | undefined {
+  for (let index = days.length - 1; index >= 0; index--) {
+    if (days[index]!.date <= key) return index;
+  }
+  return undefined;
+}
 
 /** Change, high and low of one side across the chosen days. */
 function rangeStats(points: Point[], side: Side) {
@@ -100,9 +141,15 @@ export function BankForexDialog({ bank, onClose }: { bank: string | null; onClos
   const open = bank !== null;
   const history = useQuery({
     queryKey: queryKeys.bankForexHistory,
-    queryFn: () => fetchBankForexHistory(365),
+    queryFn: () => fetchBankForexHistory("all"),
     enabled: open,
     staleTime: 10 * 60_000,
+  });
+  // Shared with the home page's rates card: the latest snapshot and the official NBE rate.
+  const latest = useQuery({
+    queryKey: queryKeys.bankForex,
+    queryFn: fetchBankForex,
+    enabled: open,
   });
 
   return (
@@ -140,7 +187,12 @@ export function BankForexDialog({ bank, onClose }: { bank: string | null; onClos
                 </button>
               </p>
             ) : (
-              <BankHistory key={bank} bank={bank} days={history.data} />
+              <BankHistory
+                key={bank}
+                bank={bank}
+                days={history.data}
+                official={latest.data?.official ?? null}
+              />
             )}
           </>
         )}
@@ -149,7 +201,15 @@ export function BankForexDialog({ bank, onClose }: { bank: string | null; onClos
   );
 }
 
-function BankHistory({ bank, days: allDays }: { bank: string; days: BankForexDay[] }) {
+function BankHistory({
+  bank,
+  days: allDays,
+  official,
+}: {
+  bank: string;
+  days: BankForexDay[];
+  official: NonNullable<BankForex["official"]> | null;
+}) {
   /** This bank's rates on each day it published, oldest first. */
   const days = useMemo(
     () =>
@@ -190,17 +250,23 @@ function BankHistory({ bank, days: allDays }: { bank: string; days: BankForexDay
   }
 
   const before = days.at(-2);
-  const selectedIndex = selected !== undefined ? byDate.get(selected) : undefined;
+  // Any day can be picked; one without its own rates shows the last ones published before it.
+  const selectedIndex = selected !== undefined ? lastOnOrBefore(days, selected) : undefined;
   const selectedDay = selectedIndex !== undefined ? days[selectedIndex] : undefined;
   const selectedBefore = selectedIndex ? days[selectedIndex - 1] : undefined;
+  const carried = selectedDay !== undefined && selectedDay.date !== selected;
+  // The calendar runs from the first published day to today (or the latest day, if later).
+  const lastKey = [today.date, toKey(new Date())].sort().at(-1)!;
   const spread =
     today.buying !== null && today.selling !== null ? today.selling - today.buying : null;
+  // Every bank's rates on this bank's latest day, for the comparison.
+  const todaySnapshot = allDays.find((day) => day.date === today.date);
 
   return (
     <div className="mt-6 space-y-8">
-      {/* Today. */}
+      {/* Today, and how fresh it is. */}
       <section aria-label="Latest rates">
-        <p className="text-xs text-t-muted">Latest · {longDate.format(fromKey(today.date))}</p>
+        <Freshness bankDay={todaySnapshot} newest={allDays.at(-1)} />
         <dl className="mt-2 grid grid-cols-3 divide-x divide-t-border">
           <Figure
             label="Buying"
@@ -223,6 +289,10 @@ function BankHistory({ bank, days: allDays }: { bank: string; days: BankForexDay
           </div>
         </dl>
       </section>
+
+      {todaySnapshot ? (
+        <BankComparison bank={bank} day={todaySnapshot} official={official} />
+      ) : null}
 
       {/* The trend. */}
       <section aria-labelledby="forex-trend-heading">
@@ -266,7 +336,9 @@ function BankHistory({ bank, days: allDays }: { bank: string; days: BankForexDay
               tickLine={false}
               axisLine={false}
               minTickGap={32}
-              tickFormatter={(key: string) => shortDate.format(fromKey(key))}
+              tickFormatter={(key: string) =>
+                (shownRange > 365 ? monthYear : shortDate).format(fromKey(key))
+              }
             />
             <YAxis
               width={52}
@@ -320,16 +392,26 @@ function BankHistory({ bank, days: allDays }: { bank: string; days: BankForexDay
             }}
             {...(selected && { defaultMonth: toLocalDate(selected) })}
             {...(first && { startMonth: toLocalDate(first.date) })}
-            endMonth={toLocalDate(today.date)}
-            disabled={(date) => !byDate.has(toKey(date))}
+            endMonth={toLocalDate(lastKey)}
+            disabled={(date) => {
+              const key = toKey(date);
+              return (first !== undefined && key < first.date) || key > lastKey;
+            }}
+            modifiers={{ published: (date) => byDate.has(toKey(date)) }}
+            modifiersClassNames={{ published: "font-semibold" }}
             className="self-center bg-transparent p-0 sm:self-start"
           />
           <div className="min-w-0 flex-1 sm:pt-1">
             {selectedDay ? (
               <>
                 <p className="font-display text-lg font-semibold text-t-ink">
-                  {longDate.format(fromKey(selectedDay.date))}
+                  {longDate.format(fromKey(selected!))}
                 </p>
+                {carried && (
+                  <p className="mt-0.5 text-xs text-t-muted">
+                    No new rates this day · rates from {shortDate.format(fromKey(selectedDay.date))}
+                  </p>
+                )}
                 <dl className="mt-3 grid grid-cols-2 gap-4">
                   <Figure
                     label="Buying"
@@ -357,12 +439,12 @@ function BankHistory({ bank, days: allDays }: { bank: string; days: BankForexDay
         </div>
       </section>
 
-      {/* The same data as a table, newest first, with each day's change. */}
+      {/* Every published day as a table, newest first, with each day's change. */}
       <section aria-labelledby="forex-table-heading">
         <h3 id="forex-table-heading" className="text-sm font-semibold text-t-ink">
-          Daily rates <span className="font-normal text-t-muted">({points.length} days)</span>
+          Daily rates <span className="font-normal text-t-muted">({days.length} days)</span>
         </h3>
-        <div className="mt-2 max-h-80 overflow-y-auto rounded-xl border border-t-border">
+        <div className="relative mt-2 max-h-80 overflow-y-auto rounded-xl border border-t-border">
           <table className="w-full text-sm">
             <thead className="sticky top-0 bg-t-bg text-xs text-t-muted">
               <tr>
@@ -378,7 +460,7 @@ function BankHistory({ bank, days: allDays }: { bank: string; days: BankForexDay
               </tr>
             </thead>
             <tbody className="tabular-nums">
-              {[...points].reverse().map((p, index, rows) => {
+              {[...days].reverse().map((p, index, rows) => {
                 // The row below is the day before (the table runs newest first).
                 const prior = rows[index + 1];
                 return (
@@ -413,6 +495,222 @@ function BankHistory({ bank, days: allDays }: { bank: string; days: BankForexDay
         </div>
       </section>
     </div>
+  );
+}
+
+/** When the shown rates were published, and a warning when this bank has fallen behind. */
+function Freshness({
+  bankDay,
+  newest,
+}: {
+  bankDay?: BankForexDay | undefined;
+  newest?: BankForexDay | undefined;
+}) {
+  if (!bankDay) return null;
+  const behind = newest && newest.date !== bankDay.date;
+  return (
+    <div className="text-xs text-t-muted">
+      <p>
+        Rates as of{" "}
+        <time dateTime={bankDay.effective_at} className="font-medium text-t-ink">
+          {addisTime.format(new Date(bankDay.effective_at))}
+        </time>{" "}
+        · updated nightly
+      </p>
+      {behind ? (
+        <p className="mt-1 font-medium text-amber-700">
+          This bank has not published since then; other banks have rates for{" "}
+          {shortDate.format(fromKey(newest.date))}.
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+type Ranked = { bank: string; value: number };
+
+/** Banks with a rate on `side`, best for the customer first (highest buying, lowest selling). */
+function rankBanks(day: BankForexDay, side: Side): Ranked[] {
+  return day.rates
+    .flatMap((rate) => (rate[side] === null ? [] : [{ bank: rate.bank, value: rate[side] }]))
+    .sort((a, b) => (side === "buying" ? b.value - a.value : a.value - b.value));
+}
+
+/** Where this bank stands among all banks that day, and against the official NBE rate. */
+function BankComparison({
+  bank,
+  day,
+  official,
+}: {
+  bank: string;
+  day: BankForexDay;
+  official: NonNullable<BankForex["official"]> | null;
+}) {
+  const [showAll, setShowAll] = useState(false);
+  const own = day.rates.find((rate) => rate.bank === bank);
+  const sides = (["buying", "selling"] as const).map((side) => {
+    const ranked = rankBanks(day, side);
+    const value = own?.[side] ?? null;
+    if (value === null || !ranked.length) return { side, value, ranked, rank: null, best: null };
+    // Ties share a place: 1 + how many banks are strictly better.
+    const better = ranked.filter((r) =>
+      side === "buying" ? r.value > value : r.value < value,
+    ).length;
+    return { side, value, ranked, rank: better + 1, best: ranked[0]! };
+  });
+  const banks = [...day.rates]
+    .filter((rate) => rate.buying !== null || rate.selling !== null)
+    .sort((a, b) => (a.selling ?? Infinity) - (b.selling ?? Infinity));
+
+  return (
+    <section aria-labelledby="forex-compare-heading">
+      <h3 id="forex-compare-heading" className="text-sm font-semibold text-t-ink">
+        Compared with other banks
+      </h3>
+      <div className="mt-2 grid gap-3 sm:grid-cols-2">
+        {sides.map(({ side, value, ranked, rank, best }) => {
+          const color = side === "buying" ? BUYING : SELLING;
+          const what = side === "buying" ? "pays you for $1" : "charges you for $1";
+          const gap = value !== null && best ? Math.abs(best.value - value) : null;
+          const vsOfficial =
+            value !== null && official ? (value - official.rate) / official.rate : null;
+          return (
+            <div key={side} className="rounded-xl border border-t-border p-3.5">
+              <p className="flex items-center gap-1.5 text-xs font-medium text-t-muted">
+                <span className="h-2 w-2 rounded-full" style={{ background: color }} aria-hidden />
+                {side === "buying" ? "Buying" : "Selling"} · {what}
+              </p>
+              {rank === null || !best ? (
+                <p className="mt-1.5 text-sm text-t-muted">No rate published.</p>
+              ) : (
+                <>
+                  <p className="mt-1.5 text-base font-semibold text-t-ink">
+                    {rank === 1
+                      ? side === "buying"
+                        ? "Best rate of"
+                        : "Cheapest of"
+                      : `${ordinal(rank)} ${side === "buying" ? "best" : "cheapest"} of`}{" "}
+                    {ranked.length} banks
+                  </p>
+                  <p className="mt-0.5 text-xs text-t-muted">
+                    {rank === 1 ? (
+                      ranked[1] ? (
+                        <>
+                          {formatRate(Math.abs(ranked[1].value - best.value))} Br{" "}
+                          {side === "buying" ? "more" : "less"} than next, {ranked[1].bank}
+                        </>
+                      ) : null
+                    ) : (
+                      <>
+                        Best: <span className="font-medium text-t-ink">{best.bank}</span>{" "}
+                        {formatRate(best.value)} · {formatRate(gap)} Br{" "}
+                        {side === "buying" ? "more" : "less"} per $1
+                      </>
+                    )}
+                  </p>
+                </>
+              )}
+              {vsOfficial !== null && official ? (
+                <p className="mt-2 border-t border-t-border pt-2 text-xs text-t-muted">
+                  NBE rate{" "}
+                  <span className="font-medium tabular-nums text-t-ink">
+                    {formatRate(official.rate)}
+                  </span>{" "}
+                  ·{" "}
+                  <span
+                    className={cn(
+                      "font-semibold tabular-nums",
+                      Math.abs(vsOfficial) < 0.0005 ? "text-t-muted" : "text-t-ink",
+                    )}
+                  >
+                    {percent.format(vsOfficial)}
+                  </span>{" "}
+                  {vsOfficial >= 0 ? "above" : "below"} official
+                </p>
+              ) : null}
+            </div>
+          );
+        })}
+      </div>
+      {official ? (
+        <p className="mt-2 text-xs text-t-muted">
+          NBE indicative rate as of {addisShortDate.format(new Date(official.effective_at))} ·{" "}
+          {official.source}
+        </p>
+      ) : null}
+
+      <button
+        type="button"
+        aria-expanded={showAll}
+        onClick={() => setShowAll((open) => !open)}
+        className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-t-primary hover:underline"
+      >
+        <ChevronDown
+          className={cn("h-3.5 w-3.5 transition-transform", showAll && "rotate-180")}
+          aria-hidden
+        />
+        {showAll ? "Hide" : "See"} all {banks.length} banks
+      </button>
+      {showAll ? (
+        <div className="relative mt-2 max-h-72 overflow-y-auto rounded-xl border border-t-border">
+          <table className="w-full text-sm">
+            <thead className="sticky top-0 bg-t-bg text-xs text-t-muted">
+              <tr>
+                <th scope="col" className="px-3 py-2 text-left font-medium">
+                  Bank
+                </th>
+                <th scope="col" className="px-3 py-2 text-right font-medium">
+                  Buying
+                </th>
+                <th scope="col" className="px-3 py-2 text-right font-medium">
+                  Selling ↑
+                </th>
+              </tr>
+            </thead>
+            <tbody className="tabular-nums">
+              {banks.map((rate) => {
+                const mine = rate.bank === bank;
+                const bestBuying = sides[0]!.ranked[0]?.value;
+                const bestSelling = sides[1]!.ranked[0]?.value;
+                return (
+                  <tr
+                    key={rate.bank}
+                    aria-current={mine ? "true" : undefined}
+                    className={cn(
+                      "border-t border-t-border/60",
+                      mine && "bg-t-soft/70 font-semibold",
+                    )}
+                  >
+                    <td className="px-3 py-2 text-left">
+                      <span className="flex items-center gap-2">
+                        <BankLogo bank={rate.bank} className="h-5 w-5" />
+                        <span className="truncate">{rate.bank}</span>
+                      </span>
+                    </td>
+                    <td
+                      className={cn(
+                        "px-3 py-2 text-right",
+                        rate.buying !== null && rate.buying === bestBuying && "text-emerald-700",
+                      )}
+                    >
+                      {formatRate(rate.buying)}
+                    </td>
+                    <td
+                      className={cn(
+                        "px-3 py-2 text-right",
+                        rate.selling !== null && rate.selling === bestSelling && "text-emerald-700",
+                      )}
+                    >
+                      {formatRate(rate.selling)}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
+    </section>
   );
 }
 
