@@ -358,6 +358,33 @@
   display: none;
 }
 
+/* A thin, rounded scrollbar for short scrolling lists (forex bank list, history). */
+.thin-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklch, var(--t-muted) 35%, transparent) transparent;
+  overscroll-behavior: contain;
+}
+.thin-scroll:hover {
+  scrollbar-color: color-mix(in oklch, var(--t-muted) 60%, transparent) transparent;
+}
+.thin-scroll::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+.thin-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.thin-scroll::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in oklch, var(--t-muted) 35%, transparent);
+}
+.thin-scroll:hover::-webkit-scrollbar-thumb {
+  background: color-mix(in oklch, var(--t-muted) 60%, transparent);
+}
+.thin-scroll::-webkit-scrollbar-button {
+  display: none;
+}
+
 [data-marketplace-theme="dark"] .theme-digital.admin-console {
   --t-ink: #eef1ec;
   --t-muted: #9da89f;
@@ -761,3 +788,91 @@
   }
 }
 
+
+/* Diagonal "New" ribbon across a listing photo's corner, with a passing shine. */
+@keyframes ank-ribbon-shine {
+  0%,
+  60% {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(220%) skewX(-20deg);
+  }
+}
+.ank-ribbon-shine {
+  animation: ank-ribbon-shine 3.2s ease-in-out infinite;
+}
+/*
+ * New listings: a band of light runs round the brand-orange border while the card
+ * glows outward, so a fresh post is the first thing the eye lands on.
+ */
+@property --ank-new-angle {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+@keyframes ank-new-spin {
+  to {
+    --ank-new-angle: 360deg;
+  }
+}
+@keyframes ank-new-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 color-mix(in oklch, var(--t-cta) 60%, transparent),
+      0 6px 18px -6px color-mix(in oklch, var(--t-cta) 55%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px color-mix(in oklch, var(--t-cta) 0%, transparent),
+      0 0 28px 4px color-mix(in oklch, var(--t-cta) 50%, transparent);
+  }
+}
+.ank-new-card {
+  border: 3px solid transparent;
+  background:
+    linear-gradient(var(--t-surface), var(--t-surface)) padding-box,
+    conic-gradient(
+        from var(--ank-new-angle),
+        var(--t-cta) 0deg,
+        var(--t-cta) 250deg,
+        #fff7ed 290deg,
+        #ffffff 305deg,
+        #fff7ed 320deg,
+        var(--t-cta) 360deg
+      )
+      border-box;
+  animation:
+    ank-new-spin 2.4s linear infinite,
+    ank-new-glow 1.6s ease-in-out infinite;
+}
+/* The ribbon's dot blinks like a "live" light. */
+@keyframes ank-new-blink {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.35;
+    transform: scale(0.7);
+  }
+}
+.ank-new-dot {
+  animation: ank-new-blink 1s ease-in-out infinite;
+}
+.ank-new-card:hover {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ank-ribbon-shine {
+    animation: none;
+    display: none;
+  }
+  /* Still marked, just not moving. */
+  .ank-new-card,
+  .ank-new-dot {
+    animation: none;
+  }
+}

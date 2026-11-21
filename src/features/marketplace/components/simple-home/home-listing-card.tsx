@@ -1,17 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  BadgeCheck,
-  Bookmark,
-  BookmarkCheck,
-  MapPin,
-  Package,
-  Tag,
-  Target,
-} from "lucide-react";
+import { BadgeCheck, Bookmark, BookmarkCheck, MapPin, Package, Tag, Target } from "lucide-react";
 import { useState } from "react";
 
 import { quantityText } from "@/features/marketplace/components/browse/market-listing-card";
+import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
 import { PriceLock } from "@/features/marketplace/components/simple-home/price-lock";
 import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import {
@@ -55,6 +47,7 @@ export function HomeListingCard({
   const isExample = !own && Boolean(photo) && photo !== FALLBACK_IMAGE.listing;
   const verified = Boolean(post.verifiedSupplier || post.phoneVerified);
   const onRequest = post.priceAmount == null || Number.isNaN(post.priceAmount);
+  const fresh = isNewListing(post.postedAt);
 
   return (
     // The save button sits beside the link, not inside it: a button may not live in a link.
@@ -62,7 +55,11 @@ export function HomeListingCard({
       <Link
         to="/explore/offers/$postId"
         params={{ postId: post.id }}
-        className="flex h-full flex-col overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-[var(--ank-elev)] transition-shadow duration-300 hover:shadow-[var(--ank-elev-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
+        className={cn(
+          "flex h-full flex-col overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-[var(--ank-elev)] transition-shadow duration-300 hover:shadow-[var(--ank-elev-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary",
+          // Posted in the last 48 hours: a glowing, pulsing border.
+          fresh && "ank-new-card",
+        )}
       >
         <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-t-soft to-t-bg">
           {photo && (
@@ -76,7 +73,15 @@ export function HomeListingCard({
               className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
             />
           )}
-          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {/* Posted in the last 48 hours: a ribbon across the corner. */}
+          {fresh && <NewRibbon label={t("latest.new")} />}
+          <div
+            className={cn(
+              "absolute left-3 flex flex-wrap gap-1.5",
+              // The ribbon takes the top-left corner, so the badges drop to the bottom.
+              fresh ? "bottom-3" : "top-3",
+            )}
+          >
             <span
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-1.5 text-sm font-semibold shadow-sm",
@@ -90,12 +95,6 @@ export function HomeListingCard({
               )}
               {t(selling ? "card.sellOffer" : "card.buyRequest")}
             </span>
-            {/* Posted in the last 48 hours. */}
-            {isNewListing(post.postedAt) && (
-              <span className="rounded-lg bg-t-success px-3 py-1.5 text-sm font-semibold text-white shadow-sm">
-                {t("latest.new")}
-              </span>
-            )}
             {post.status === "Closing Soon" && (
               <span className="rounded-lg bg-t-cta px-3 py-1.5 text-sm font-semibold text-white shadow-sm">
                 {t("status.Closing Soon")}
@@ -135,28 +134,27 @@ export function HomeListingCard({
             </span>
           </p>
 
-          <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-            {locked ? (
-              <PriceLock className="text-t-muted" />
-            ) : onRequest ? (
-              <span className="text-[15px] font-semibold text-t-muted">
-                {t("card.priceOnRequest")}
+          {/* Price on its own line, then the call to action across the card: nothing squeezed. */}
+          <div className="mt-auto pt-4">
+            <div className="flex flex-col gap-3 border-t border-t-border/70 pt-3.5">
+              {locked ? (
+                <PriceLock className="text-t-muted" />
+              ) : onRequest ? (
+                <span className="text-sm font-semibold text-t-muted">
+                  {t("card.priceOnRequest")}
+                </span>
+              ) : (
+                <span className="text-lg font-bold text-t-primary">
+                  {maskPrice(
+                    formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
+                    showPrices,
+                  )}
+                </span>
+              )}
+              <span className="inline-flex h-10 w-full items-center justify-center gap-1.5 rounded-xl bg-t-primary/8 text-sm font-semibold text-t-primary transition-colors group-hover:bg-t-primary group-hover:text-white">
+                {t("card.viewDetails")}
               </span>
-            ) : (
-              <span className="text-lg font-bold text-t-primary">
-                {maskPrice(
-                  formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
-                  showPrices,
-                )}
-              </span>
-            )}
-            <span className="inline-flex shrink-0 items-center gap-1 text-[15px] font-semibold text-t-primary">
-              {t("card.viewDetails")}
-              <ArrowRight
-                className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
-                aria-hidden
-              />
-            </span>
+            </div>
           </div>
         </div>
       </Link>

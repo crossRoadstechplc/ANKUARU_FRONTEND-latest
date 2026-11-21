@@ -7,8 +7,13 @@ import { cn } from "@/shared/lib/utils";
 export function PriceLock({ className }: { className?: string }) {
   const { t } = useLanguage();
   return (
-    <span className={cn("inline-flex items-center gap-1.5 text-sm font-semibold", className)}>
-      <Lock className="h-4 w-4" aria-hidden />
+    <span
+      className={cn(
+        "inline-flex items-center gap-1.5 text-xs font-medium leading-normal",
+        className,
+      )}
+    >
+      <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden />
       {t("card.priceLocked")}
     </span>
   );

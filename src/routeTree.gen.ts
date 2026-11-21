@@ -15,6 +15,7 @@ import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DigitalRouteImport } from './routes/digital'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as ExploreRouteImport } from './routes/explore'
+import { Route as ForexRouteImport } from './routes/forex'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as PostRouteImport } from './routes/post'
@@ -45,6 +46,7 @@ import { Route as DashboardSavedRouteImport } from './routes/dashboard.saved'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
 import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
 import { Route as ExploreOffersRouteImport } from './routes/explore.offers'
+import { Route as ForexBankRouteImport } from './routes/forex_.$bank'
 import { Route as NewsNewsIdRouteImport } from './routes/news_.$newsId'
 import { Route as TendersTenderIdRouteImport } from './routes/tenders_.$tenderId'
 import { Route as AdminAnalyticsIndexRouteImport } from './routes/admin.analytics.index'
@@ -107,6 +109,11 @@ const EventsRoute = EventsRouteImport.update({
 const ExploreRoute = ExploreRouteImport.update({
   id: '/explore',
   path: '/explore',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ForexRoute = ForexRouteImport.update({
+  id: '/forex',
+  path: '/forex',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -258,6 +265,11 @@ const ExploreOffersRoute = ExploreOffersRouteImport.update({
   id: '/offers',
   path: '/offers',
   getParentRoute: () => ExploreRoute,
+} as any)
+const ForexBankRoute = ForexBankRouteImport.update({
+  id: '/forex_/$bank',
+  path: '/forex/$bank',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const NewsNewsIdRoute = NewsNewsIdRouteImport.update({
   id: '/news_/$newsId',
@@ -434,6 +446,7 @@ export interface FileRoutesByFullPath {
   '/digital': typeof DigitalRoute
   '/events': typeof EventsRoute
   '/explore': typeof ExploreRouteWithChildren
+  '/forex': typeof ForexRoute
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
@@ -462,6 +475,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/explore/offers': typeof ExploreOffersRouteWithChildren
+  '/forex/$bank': typeof ForexBankRoute
   '/news/$newsId': typeof NewsNewsIdRoute
   '/tenders/$tenderId': typeof TendersTenderIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -503,6 +517,7 @@ export interface FileRoutesByTo {
   '/digital': typeof DigitalRoute
   '/events': typeof EventsRoute
   '/explore': typeof ExploreRouteWithChildren
+  '/forex': typeof ForexRoute
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
@@ -530,6 +545,7 @@ export interface FileRoutesByTo {
   '/dashboard/saved': typeof DashboardSavedRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/events/$eventId': typeof EventsEventIdRoute
+  '/forex/$bank': typeof ForexBankRoute
   '/news/$newsId': typeof NewsNewsIdRoute
   '/tenders/$tenderId': typeof TendersTenderIdRoute
   '/admin': typeof AdminIndexRoute
@@ -574,6 +590,7 @@ export interface FileRoutesById {
   '/digital': typeof DigitalRoute
   '/events': typeof EventsRoute
   '/explore': typeof ExploreRouteWithChildren
+  '/forex': typeof ForexRoute
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
@@ -602,6 +619,7 @@ export interface FileRoutesById {
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/events_/$eventId': typeof EventsEventIdRoute
   '/explore/offers': typeof ExploreOffersRouteWithChildren
+  '/forex_/$bank': typeof ForexBankRoute
   '/news_/$newsId': typeof NewsNewsIdRoute
   '/tenders_/$tenderId': typeof TendersTenderIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -647,6 +665,7 @@ export interface FileRouteTypes {
     | '/digital'
     | '/events'
     | '/explore'
+    | '/forex'
     | '/login'
     | '/news'
     | '/post'
@@ -675,6 +694,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/events/$eventId'
     | '/explore/offers'
+    | '/forex/$bank'
     | '/news/$newsId'
     | '/tenders/$tenderId'
     | '/admin/'
@@ -716,6 +736,7 @@ export interface FileRouteTypes {
     | '/digital'
     | '/events'
     | '/explore'
+    | '/forex'
     | '/login'
     | '/news'
     | '/post'
@@ -743,6 +764,7 @@ export interface FileRouteTypes {
     | '/dashboard/saved'
     | '/dashboard/settings'
     | '/events/$eventId'
+    | '/forex/$bank'
     | '/news/$newsId'
     | '/tenders/$tenderId'
     | '/admin'
@@ -786,6 +808,7 @@ export interface FileRouteTypes {
     | '/digital'
     | '/events'
     | '/explore'
+    | '/forex'
     | '/login'
     | '/news'
     | '/post'
@@ -814,6 +837,7 @@ export interface FileRouteTypes {
     | '/dashboard/settings'
     | '/events_/$eventId'
     | '/explore/offers'
+    | '/forex_/$bank'
     | '/news_/$newsId'
     | '/tenders_/$tenderId'
     | '/admin/'
@@ -858,6 +882,7 @@ export interface RootRouteChildren {
   DigitalRoute: typeof DigitalRoute
   EventsRoute: typeof EventsRoute
   ExploreRoute: typeof ExploreRouteWithChildren
+  ForexRoute: typeof ForexRoute
   LoginRoute: typeof LoginRoute
   NewsRoute: typeof NewsRoute
   PostRoute: typeof PostRoute
@@ -866,6 +891,7 @@ export interface RootRouteChildren {
   ThemesRoute: typeof ThemesRoute
   TradeRoute: typeof TradeRoute
   EventsEventIdRoute: typeof EventsEventIdRoute
+  ForexBankRoute: typeof ForexBankRoute
   NewsNewsIdRoute: typeof NewsNewsIdRoute
   TendersTenderIdRoute: typeof TendersTenderIdRoute
 }
@@ -912,6 +938,13 @@ declare module '@tanstack/react-router' {
       path: '/explore'
       fullPath: '/explore'
       preLoaderRoute: typeof ExploreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/forex': {
+      id: '/forex'
+      path: '/forex'
+      fullPath: '/forex'
+      preLoaderRoute: typeof ForexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -1123,6 +1156,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/explore/offers'
       preLoaderRoute: typeof ExploreOffersRouteImport
       parentRoute: typeof ExploreRoute
+    }
+    '/forex_/$bank': {
+      id: '/forex_/$bank'
+      path: '/forex/$bank'
+      fullPath: '/forex/$bank'
+      preLoaderRoute: typeof ForexBankRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/news_/$newsId': {
       id: '/news_/$newsId'
@@ -1508,6 +1548,7 @@ const rootRouteChildren: RootRouteChildren = {
   DigitalRoute: DigitalRoute,
   EventsRoute: EventsRoute,
   ExploreRoute: ExploreRouteWithChildren,
+  ForexRoute: ForexRoute,
   LoginRoute: LoginRoute,
   NewsRoute: NewsRoute,
   PostRoute: PostRoute,
@@ -1516,6 +1557,7 @@ const rootRouteChildren: RootRouteChildren = {
   ThemesRoute: ThemesRoute,
   TradeRoute: TradeRoute,
   EventsEventIdRoute: EventsEventIdRoute,
+  ForexBankRoute: ForexBankRoute,
   NewsNewsIdRoute: NewsNewsIdRoute,
   TendersTenderIdRoute: TendersTenderIdRoute,
 }

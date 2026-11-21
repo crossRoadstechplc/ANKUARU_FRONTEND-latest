@@ -120,7 +120,7 @@ function OfferRow({ post }: { post: MarketPost }) {
         <span className="flex items-center gap-2">
           <span className="truncate font-semibold text-t-ink">{post.productName}</span>
           {fresh && (
-            <span className="shrink-0 rounded-full bg-t-cta px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+            <span className="shrink-0 rounded-full bg-t-primary px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
               {t("latest.new")}
             </span>
           )}

@@ -51,7 +51,9 @@ type Quote = { buying: number | null; selling: number | null };
 
 /** Percentage move of one rate; null when either value is missing. */
 const sidePercent = (now: number | null, then: number | null | undefined) =>
-  now === null || then === null || then === undefined || then === 0 ? null : ((now - then) / then) * 100;
+  now === null || then === null || then === undefined || then === 0
+    ? null
+    : ((now - then) / then) * 100;
 
 /**
  * Percentage move since the previous update, comparing like with like: each side
@@ -60,9 +62,10 @@ const sidePercent = (now: number | null, then: number | null | undefined) =>
  */
 function percentChange(now: Quote, then: Quote | null | undefined) {
   if (!then) return null;
-  const moves = [sidePercent(now.buying, then.buying), sidePercent(now.selling, then.selling)].filter(
-    (value): value is number => value !== null,
-  );
+  const moves = [
+    sidePercent(now.buying, then.buying),
+    sidePercent(now.selling, then.selling),
+  ].filter((value): value is number => value !== null);
   return moves.length ? moves.reduce((sum, value) => sum + value, 0) / moves.length : null;
 }
 
@@ -72,7 +75,9 @@ function pairChange(rates: BankForexRate[], previous: BankForexRate[] | undefine
     const matched = averageChange(rates, previous, name);
     return matched ? sidePercent(matched.now, matched.then) : null;
   };
-  const moves = [side("buying"), side("selling")].filter((value): value is number => value !== null);
+  const moves = [side("buying"), side("selling")].filter(
+    (value): value is number => value !== null,
+  );
   return moves.length ? moves.reduce((sum, value) => sum + value, 0) / moves.length : null;
 }
 
@@ -89,7 +94,11 @@ function ChangeBadge({ value }: { value: number | null }) {
     <span
       className={cn(
         "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-bold tabular-nums leading-none sm:text-xs",
-        flat ? "bg-slate-500/70 text-white" : up ? "bg-[#16a34a] text-white" : "bg-[#dc2626] text-white",
+        flat
+          ? "bg-slate-500/70 text-white"
+          : up
+            ? "bg-[#16a34a] text-white"
+            : "bg-[#dc2626] text-white",
       )}
     >
       {!flat && (

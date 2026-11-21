@@ -186,7 +186,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
             {locked ? (
               <SignInLink className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-t-soft px-4 py-2 text-sm font-semibold text-t-primary hover:bg-t-primary hover:text-white">
                 <Lock className="size-4" aria-hidden />
-                Sign in to see price
+                Become a member to see price
               </SignInLink>
             ) : (
               <p className="text-2xl font-bold tracking-tight text-t-ink sm:text-3xl">

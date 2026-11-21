@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, ChevronRight, Clock, Eye, Heart, MapPin, Truck } from "lucide-react";
 
+import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
 import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import { isSampleRecordId } from "@/shared/lib/demo-mode";
 import {
@@ -42,7 +43,13 @@ export function OffersListingCard({
   const postedOn = formatPostedDate(post.postedAt);
 
   return (
-    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-t-border bg-t-surface shadow-sm transition-shadow hover:shadow-md">
+    <article
+      className={cn(
+        "group relative flex min-w-0 flex-col overflow-hidden rounded-xl border border-t-border bg-t-surface shadow-sm transition-shadow hover:shadow-md",
+        // Posted in the last 48 hours: a glowing, pulsing border.
+        fresh && "ank-new-card",
+      )}
+    >
       <Link
         to="/explore/offers/$postId"
         params={{ postId: post.id }}
@@ -70,7 +77,15 @@ export function OffersListingCard({
             decoding="async"
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
           />
-          <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+          {/* Posted in the last 48 hours: a ribbon across the corner. */}
+          {fresh && <NewRibbon />}
+          {/* The ribbon takes the top-left corner, so on new listings the badges drop to the bottom. */}
+          <div
+            className={cn(
+              "absolute left-3 flex flex-wrap items-center gap-1.5",
+              fresh ? "bottom-2" : "top-3",
+            )}
+          >
             <span
               className={cn(
                 "rounded-full px-2.5 py-1 text-xs font-semibold shadow-sm",
@@ -81,21 +96,10 @@ export function OffersListingCard({
             >
               {post.intent === "buy" ? "Buy request" : "Sell offer"}
             </span>
-            {fresh && (
-              <span className="rounded-full bg-t-cta px-2.5 py-1 text-xs font-semibold text-white shadow-sm">
-                New
-              </span>
-            )}
+            {fresh && post.status !== "Active" && <StatusBadge status={post.status} />}
           </div>
-          {post.status !== "Active" && (
-            <span
-              className={cn(
-                "absolute bottom-2 left-3 rounded-md px-2 py-1 text-xs font-medium text-white",
-                post.status === "Closing Soon" ? "bg-amber-600/90" : "bg-slate-950/70",
-              )}
-            >
-              {post.status}
-            </span>
+          {!fresh && post.status !== "Active" && (
+            <StatusBadge status={post.status} className="absolute bottom-2 left-3" />
           )}
           {isSampleRecordId(post.id) && (
             <span className="absolute bottom-2 right-3 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-950 shadow-sm">
@@ -233,5 +237,19 @@ export function OffersListingCard({
         </button>
       )}
     </article>
+  );
+}
+
+function StatusBadge({ status, className }: { status: MarketPost["status"]; className?: string }) {
+  return (
+    <span
+      className={cn(
+        "rounded-md px-2 py-1 text-xs font-medium text-white",
+        status === "Closing Soon" ? "bg-amber-600/90" : "bg-slate-950/70",
+        className,
+      )}
+    >
+      {status}
+    </span>
   );
 }

@@ -14,11 +14,13 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 
+import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
 import { PriceLock } from "@/features/marketplace/components/simple-home/price-lock";
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import {
   formatPostedDate,
   formatPrice,
+  isNewListing,
   productLabel,
   regionLabel,
 } from "@/features/marketplace/lib/commodity-labels";
@@ -63,6 +65,8 @@ export function MarketListingCard({
   const onRequest = post.priceAmount == null || Number.isNaN(post.priceAmount);
   const verified = Boolean(post.verifiedSupplier || post.phoneVerified);
   const ended = post.status === "Expired" || post.status === "Closed";
+  // Posted in the last 48 hours (and still open): the ribbon and the glowing border.
+  const fresh = !ended && isNewListing(post.postedAt);
 
   const own = post.imageUrl && !failed.includes(post.imageUrl) ? post.imageUrl : undefined;
   const fallback = listingFallback(post.categoryId);
@@ -70,7 +74,12 @@ export function MarketListingCard({
   const isExample = !own && Boolean(photo) && photo !== FALLBACK_IMAGE.listing;
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-[var(--ank-elev)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[var(--ank-elev-hover)]">
+    <article
+      className={cn(
+        "group relative flex h-full flex-col overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-[var(--ank-elev)] transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[var(--ank-elev-hover)]",
+        fresh && "ank-new-card",
+      )}
+    >
       <div className="relative aspect-[16/9] overflow-hidden bg-gradient-to-br from-t-soft to-t-bg">
         {photo && (
           <img
@@ -86,7 +95,9 @@ export function MarketListingCard({
             )}
           />
         )}
-        <div className="absolute left-3 top-3 flex flex-wrap gap-1.5">
+        {fresh && <NewRibbon label={t("latest.new")} />}
+        {/* The ribbon takes the top-left corner (the save button the top-right), so on new listings the badges drop to the bottom. */}
+        <div className={cn("absolute left-3 flex flex-wrap gap-1.5", fresh ? "bottom-3" : "top-3")}>
           <span
             className={cn(
               "inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-2.5 py-1 text-xs font-bold uppercase tracking-wide shadow-sm",

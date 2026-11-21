@@ -7,7 +7,9 @@ import {
   regionLabel,
   processLabel,
   formatPostedAt,
+  isNewListing,
 } from "@/features/marketplace/lib/commodity-labels";
+import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
 import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import { isSampleRecordId } from "@/shared/lib/demo-mode";
 import { cn } from "@/shared/lib/utils";
@@ -38,6 +40,8 @@ export function MarketPostCard({
     post.quantityValue != null && post.quantityUnit
       ? `${post.quantityValue} ${post.quantityUnit}`
       : formatQuantity(post);
+  // Posted in the last 48 hours: a ribbon across the photo's corner.
+  const fresh = isNewListing(post.postedAt);
 
   if (variant === "catalog") {
     return (
@@ -47,7 +51,8 @@ export function MarketPostCard({
         preload="intent"
         className="group flex h-full flex-col overflow-hidden rounded-lg border border-t-border bg-t-surface transition-colors hover:border-t-primary/40 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
       >
-        <div className="aspect-[5/3] overflow-hidden bg-t-bg">
+        <div className="relative aspect-[5/3] overflow-hidden bg-t-bg">
+          {fresh && <NewRibbon />}
           <FallbackImage
             src={post.imageUrl}
             fallback={listingFallback(post.categoryId)}
@@ -89,7 +94,11 @@ export function MarketPostCard({
       to="/explore/offers/$postId"
       params={{ postId: post.id }}
       preload="intent"
-      className="ank-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-t-border bg-t-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
+      className={cn(
+        "ank-card group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-t-border bg-t-surface focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary",
+        // Posted in the last 48 hours: a glowing, pulsing border.
+        fresh && "ank-new-card",
+      )}
     >
       <div
         className={cn(
@@ -105,10 +114,12 @@ export function MarketPostCard({
           decoding="async"
           className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
         />
+        {fresh && <NewRibbon />}
         <div
           className={cn(
             "absolute inset-x-3 top-3 flex flex-wrap items-start justify-between gap-1.5",
             compact && "inset-x-2 top-2",
+            fresh && "justify-end",
           )}
         >
           <span

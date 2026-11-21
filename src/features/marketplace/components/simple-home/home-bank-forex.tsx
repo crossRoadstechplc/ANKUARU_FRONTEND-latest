@@ -1,6 +1,7 @@
 import { useMemo, useRef, useState } from "react";
 import Autoplay from "embla-carousel-autoplay";
 import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
 import {
   ChevronRight,
   LineChart,
@@ -9,8 +10,11 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
-import { fetchBankForex, type BankForexRate } from "@/features/marketplace/api/forex.api";
-import { BankForexDialog } from "@/features/marketplace/components/simple-home/bank-forex-dialog";
+import {
+  fetchBankForex,
+  type BankForexDay,
+  type BankForexRate,
+} from "@/features/marketplace/api/forex.api";
 import { queryKeys } from "@/shared/api/query-keys";
 import {
   Carousel,
@@ -24,6 +28,18 @@ import { cn } from "@/shared/lib/utils";
 const dateFormat = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",
   timeZone: "Africa/Addis_Ababa",
+});
+/** The table's date column: "Nov 20". */
+const shortDate = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+  timeZone: "Africa/Addis_Ababa",
+});
+/** A "2026-11-20" day key, already in Addis Ababa: formatted as UTC so it never shifts. */
+const shortKeyDate = new Intl.DateTimeFormat("en", {
+  month: "short",
+  day: "numeric",
+  timeZone: "UTC",
 });
 const rateFormat = new Intl.NumberFormat("en", {
   minimumFractionDigits: 2,
@@ -85,6 +101,8 @@ export function averageChange(
 
 /** Badge letters: "Commercial Bank of Ethiopia" → "CE", "Awash Bank" → "AW". */
 function initials(bank: string) {
+  const abbreviation = bank.match(/\(([A-Z]{2,4})\)/)?.[1];
+  if (abbreviation) return abbreviation;
   const words = bank
     .split(/\s+/)
     .filter((word) => /^\p{L}/u.test(word) && !/^(bank|of|s\.?c\.?)$/i.test(word));
@@ -120,6 +138,51 @@ const BANK_LOGOS: [RegExp, string][] = [
   [/oromia/i, "oromia.png"],
   [/zemen/i, "zemen.png"],
 ];
+
+/**
+ * The largest banks, biggest first, so they lead every list: CBE, Awash and Dashen,
+ * then the next largest. Banks not named here follow alphabetically.
+ */
+const BANK_SIZE: RegExp[] = [
+  /commercial bank of ethiopia|\(cbe\)|^cbe\b/i,
+  /awash/i,
+  /dashen/i,
+  /abyssinia/i,
+  /cooperative|\bcoop/i,
+  /wegagen/i,
+  /hibret|united bank/i,
+  /\bnib\b/i,
+  /zemen/i,
+  // After "Cooperative Bank of Oromia", which also mentions Oromia.
+  /oromia/i,
+  /amhara/i,
+  /bunna/i,
+  /berhan|birihan|birhan/i,
+  /\babay\b/i,
+  /\benat\b/i,
+];
+
+function sizeRank(bank: string) {
+  const index = BANK_SIZE.findIndex((pattern) => pattern.test(bank));
+  return index === -1 ? BANK_SIZE.length : index;
+}
+
+/** Sort comparator: largest banks first, the rest by name. */
+export function bySize(a: { bank: string }, b: { bank: string }) {
+  return sizeRank(a.bank) - sizeRank(b.bank) || a.bank.localeCompare(b.bank);
+}
+
+/** A short name for tight lists: "Commercial Bank of Ethiopia" → "CBE", "Awash Bank" → "Awash". */
+export function shortBankName(bank: string) {
+  if (/commercial bank of ethiopia/i.test(bank)) return "CBE";
+  const short = bank
+    .replace(/\s*\(.*?\)/g, "")
+    .replace(/,?\s*\b(s\.?\s?c\.?|share company)$/i, "")
+    .replace(/^bank of\s+/i, "")
+    .replace(/\s+bank$/i, "")
+    .trim();
+  return short || bank;
+}
 
 function bankLogo(bank: string) {
   const match = BANK_LOGOS.find(([pattern]) => pattern.test(bank));
@@ -162,10 +225,9 @@ export function HomeBankForex() {
     refetchInterval: 5 * 60_000,
   });
   const snapshot = query.data?.snapshot;
-  const rates = useMemo(() => snapshot?.rates ?? [], [snapshot]);
+  // Largest banks first.
+  const rates = useMemo(() => [...(snapshot?.rates ?? [])].sort(bySize), [snapshot]);
   const previous = query.data?.previous?.rates;
-  /** The bank whose history is open in the dialog. */
-  const [openBank, setOpenBank] = useState<string | null>(null);
   // The history opens on the bank paying the most birr per dollar today.
   const topBuyer = useMemo(
     () =>
@@ -236,16 +298,16 @@ export function HomeBankForex() {
             />
           </div>
         )}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2">
           {rates.length > 0 && topBuyer && (
-            <button
-              type="button"
-              onClick={() => setOpenBank(topBuyer)}
+            <Link
+              to="/forex/$bank"
+              params={{ bank: topBuyer }}
               className="inline-flex items-center gap-1.5 rounded-full bg-t-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-t-primary/90"
             >
               <LineChart className="h-4 w-4" aria-hidden />
               Rate history
-            </button>
+            </Link>
           )}
           <button
             type="button"
@@ -303,11 +365,7 @@ export function HomeBankForex() {
                 key={rate.bank}
                 className="basis-[88%] px-4 sm:basis-[60%] md:basis-[45%] lg:basis-[33.3%]"
               >
-                <BankCard
-                  rate={rate}
-                  change={moves.get(rate.bank)}
-                  onOpen={() => setOpenBank(rate.bank)}
-                />
+                <BankCard rate={rate} change={moves.get(rate.bank)} />
               </CarouselItem>
             ))}
           </CarouselContent>
@@ -316,8 +374,6 @@ export function HomeBankForex() {
         </Carousel>
       )}
 
-      <BankForexDialog bank={openBank} onClose={() => setOpenBank(null)} />
-
       {snapshot && query.isError && (
         <p className="mt-3 text-xs text-t-muted">Showing the last rates loaded.</p>
       )}
@@ -325,21 +381,13 @@ export function HomeBankForex() {
   );
 }
 
-function BankCard({
-  rate,
-  change,
-  onOpen,
-}: {
-  rate: BankForexRate;
-  change: Change | undefined;
-  onOpen: () => void;
-}) {
+function BankCard({ rate, change }: { rate: BankForexRate; change: Change | undefined }) {
   return (
     <article className="relative flex h-full items-center gap-3 rounded-2xl border border-t-border bg-t-surface p-3 shadow-[var(--ank-elev)] transition-[border-color,box-shadow] duration-300 hover:border-t-primary/40 hover:shadow-[var(--ank-elev-hover)] sm:p-4">
       {/* The whole card opens the bank's history; a drag of the carousel does not count as a click. */}
-      <button
-        type="button"
-        onClick={onOpen}
+      <Link
+        to="/forex/$bank"
+        params={{ bank: rate.bank }}
         aria-label={`${rate.bank}: see rate history`}
         className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary"
       />
