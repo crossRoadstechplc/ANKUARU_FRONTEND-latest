@@ -2,6 +2,7 @@ import { queryOptions, useQuery } from "@tanstack/react-query";
 
 import { fetchListing, fetchListings } from "@/features/marketplace/api/marketplace.api";
 import { listingToPost } from "@/features/marketplace/lib/listing-post";
+import { newListingIds } from "@/features/marketplace/lib/new-listings";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { queryKeys } from "@/shared/api/query-keys";
 
@@ -46,4 +47,10 @@ export function useMarketPosts({ live = false }: { live?: boolean } = {}) {
     // A failed refetch keeps showing the listings already loaded.
     error: query.data ? null : query.error,
   };
+}
+
+/** Whether a listing is one of the newest that carry the "New" ribbon. */
+export function useIsNewListing(postId: string): boolean {
+  const { posts } = useMarketPosts();
+  return newListingIds(posts).has(postId);
 }

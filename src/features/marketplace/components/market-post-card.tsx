@@ -1,3 +1,4 @@
+import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, BadgeCheck, MapPin } from "lucide-react";
 import {
@@ -7,7 +8,6 @@ import {
   regionLabel,
   processLabel,
   formatPostedAt,
-  isNewListing,
 } from "@/features/marketplace/lib/commodity-labels";
 import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
 import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
@@ -41,7 +41,7 @@ export function MarketPostCard({
       ? `${post.quantityValue} ${post.quantityUnit}`
       : formatQuantity(post);
   // Posted in the last 48 hours: a ribbon across the photo's corner.
-  const fresh = isNewListing(post.postedAt);
+  const fresh = useIsNewListing(post.id);
 
   if (variant === "catalog") {
     return (

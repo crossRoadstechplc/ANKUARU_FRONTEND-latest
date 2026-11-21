@@ -1,14 +1,11 @@
+import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, ChevronRight, Clock, Eye, Heart, MapPin, Truck } from "lucide-react";
 
 import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
 import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import { isSampleRecordId } from "@/shared/lib/demo-mode";
-import {
-  formatMoney,
-  formatPostedDate,
-  isNewListing,
-} from "@/features/marketplace/lib/commodity-labels";
+import { formatMoney, formatPostedDate } from "@/features/marketplace/lib/commodity-labels";
 import { listingSummary } from "@/features/marketplace/lib/listing-summary";
 import { cn } from "@/shared/lib/utils";
 import type { CategoryId, MarketPost } from "@/features/marketplace/types/commodity";
@@ -39,7 +36,7 @@ export function OffersListingCard({
     ? maskPrice(formatMoney(post.priceAmount!, post.priceCurrency), showPrices)
     : "Price on request";
   const { quantity, location, availability, specs, publisher } = listingSummary(post);
-  const fresh = isNewListing(post.postedAt);
+  const fresh = useIsNewListing(post.id);
   const postedOn = formatPostedDate(post.postedAt);
 
   return (

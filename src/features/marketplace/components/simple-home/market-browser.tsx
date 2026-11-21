@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, PackageSearch, Store } from "lucide-react";
 import { useMemo, useState } from "react";
 
+import { latestAcrossCategories } from "@/features/marketplace/lib/new-listings";
 import { HomeListingCard } from "@/features/marketplace/components/simple-home/home-listing-card";
 import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
 import { useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
@@ -10,7 +11,10 @@ import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
-/** How many of the newest listings the home page shows, across all commodities. */
+/**
+ * How many listings the home page shows: one row of four, each from a different
+ * commodity while there are enough, so the row spans the categories.
+ */
 const HOME_LISTINGS = 4;
 
 /** One row of four on wide screens, two on tablets, one on phones. */
@@ -58,7 +62,7 @@ const TABS = [
 }[];
 
 /**
- * The four newest open listings on the chosen side, from every commodity, with a way
+ * The newest open listings on the chosen side, one per commodity first, with a way
  * into the full marketplace. Prices stay hidden until the visitor signs in.
  */
 export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPending: boolean }) {
@@ -68,15 +72,9 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
   const [intent, setIntent] = useState<PostIntent>("sell");
   const tab = TABS.find((item) => item.intent === intent) ?? TABS[0];
 
+  // The newest open listings on this side, spread across every commodity.
   const latest = useMemo(
-    () =>
-      posts
-        .filter(
-          (post) =>
-            post.intent === intent && (post.status === "Active" || post.status === "Closing Soon"),
-        )
-        .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
-        .slice(0, HOME_LISTINGS),
+    () => latestAcrossCategories(posts, intent, HOME_LISTINGS),
     [posts, intent],
   );
 

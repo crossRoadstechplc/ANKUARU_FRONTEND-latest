@@ -1,3 +1,4 @@
+import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { Link } from "@tanstack/react-router";
 import {
   BadgeCheck,
@@ -20,7 +21,6 @@ import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-
 import {
   formatPostedDate,
   formatPrice,
-  isNewListing,
   productLabel,
   regionLabel,
 } from "@/features/marketplace/lib/commodity-labels";
@@ -66,7 +66,8 @@ export function MarketListingCard({
   const verified = Boolean(post.verifiedSupplier || post.phoneVerified);
   const ended = post.status === "Expired" || post.status === "Closed";
   // Posted in the last 48 hours (and still open): the ribbon and the glowing border.
-  const fresh = !ended && isNewListing(post.postedAt);
+  const isNew = useIsNewListing(post.id);
+  const fresh = !ended && isNew;
 
   const own = post.imageUrl && !failed.includes(post.imageUrl) ? post.imageUrl : undefined;
   const fallback = listingFallback(post.categoryId);

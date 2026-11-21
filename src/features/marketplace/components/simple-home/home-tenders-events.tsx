@@ -1,6 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -223,14 +222,12 @@ export function HomeTendersEvents() {
   );
 }
 
-/** How many stories the home news banner holds. */
-const HOME_NEWS_LIMIT = 6;
-/** How long each story stays before the banner moves on. */
-const NEWS_AUTO_MS = 5000;
+/** How many stories the home news section shows: one lead story and four headlines. */
+const HOME_NEWS_LIMIT = 5;
 
 /**
- * The latest news as a sideways-scrolling banner: wide photo cards with the title over
- * the picture. Swipe on phones; the arrows (or a trackpad) on larger screens.
+ * The latest news laid out like a front page: the newest story large on the left
+ * (photo, category, date, title and summary) and the next four as a headline list.
  */
 export function HomeNews() {
   const news = useQuery({
@@ -238,123 +235,113 @@ export function HomeNews() {
     queryFn: () => fetchPublicNews(HOME_NEWS_LIMIT),
     refetchInterval: 5 * 60_000,
   });
-  const rail = useRef<HTMLUListElement>(null);
-  /** Moves the banner by about one card. */
-  const scrollBy = (direction: 1 | -1) => {
-    const el = rail.current;
-    if (!el) return;
-    const card = el.querySelector("li");
-    el.scrollBy({
-      left: direction * ((card?.clientWidth ?? el.clientWidth) + 16),
-      behavior: "smooth",
-    });
-  };
   const items = news.data?.slice(0, HOME_NEWS_LIMIT) ?? [];
-  /** Held while the visitor is pointing at, touching or tabbing through the banner. */
-  const [held, setHeld] = useState(false);
-
-  // Moves on by itself, back to the first story after the last; reduced motion keeps it still.
-  useEffect(() => {
-    const el = rail.current;
-    if (!el || held || items.length < 2) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const timer = window.setInterval(() => {
-      if (document.hidden) return;
-      const atEnd = el.scrollLeft + el.clientWidth >= el.scrollWidth - 8;
-      if (atEnd) el.scrollTo({ left: 0, behavior: "smooth" });
-      else scrollBy(1);
-    }, NEWS_AUTO_MS);
-    return () => window.clearInterval(timer);
-  }, [held, items.length]);
+  const [lead, ...rest] = items;
 
   return (
     <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-16 sm:px-5" aria-labelledby="home-news">
-      <div className="mb-4 flex items-center justify-between gap-3">
+      <div className="mb-4 flex items-end justify-between gap-3">
         <h2 id="home-news" className="font-display text-2xl font-semibold text-t-ink sm:text-3xl">
           News
         </h2>
-        <div className="flex items-center gap-2">
-          <Link
-            to="/news"
-            className="mr-1 inline-flex items-center gap-0.5 text-sm font-medium text-t-muted transition-colors hover:text-t-primary"
-          >
-            See all
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
-          {items.length > 1 && (
-            <>
-              <button
-                type="button"
-                onClick={() => scrollBy(-1)}
-                aria-label="Previous stories"
-                className="hidden h-9 w-9 place-items-center rounded-full border border-t-border bg-t-surface text-t-ink transition-colors hover:bg-t-soft sm:grid"
-              >
-                <ChevronLeft className="h-4 w-4" aria-hidden />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollBy(1)}
-                aria-label="Next stories"
-                className="hidden h-9 w-9 place-items-center rounded-full border border-t-border bg-t-surface text-t-ink transition-colors hover:bg-t-soft sm:grid"
-              >
-                <ChevronRight className="h-4 w-4" aria-hidden />
-              </button>
-            </>
-          )}
-        </div>
+        <Link
+          to="/news"
+          className="inline-flex items-center gap-0.5 text-sm font-semibold text-t-primary hover:underline"
+        >
+          See all news
+          <ChevronRight className="h-4 w-4" aria-hidden />
+        </Link>
       </div>
-      {news.isPending || news.error || !items.length ? (
+      {news.isPending || news.error || !lead ? (
         <FeedContents items={news.data} isPending={news.isPending} error={news.error} kind="news" />
       ) : (
-        <ul
-          ref={rail}
-          aria-label="Latest news"
-          onPointerEnter={() => setHeld(true)}
-          onPointerLeave={() => setHeld(false)}
-          onTouchStart={() => setHeld(true)}
-          onTouchEnd={() => setHeld(false)}
-          onFocus={() => setHeld(true)}
-          onBlur={(e) => {
-            if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setHeld(false);
-          }}
-          className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:-mx-5 sm:scroll-px-5 sm:px-5 [&::-webkit-scrollbar]:hidden"
+        <div
+          className={cn(
+            "grid gap-5",
+            rest.length > 0 && "lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]",
+          )}
         >
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className="w-[85%] shrink-0 snap-start sm:w-[60%] lg:w-[calc(50%-0.5rem)]"
-            >
-              <Link
-                to="/news/$newsId"
-                params={{ newsId: item.id }}
-                className="group relative block aspect-[2/1] overflow-hidden rounded-2xl lg:aspect-[3/1] bg-t-deep focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
-              >
-                <FallbackImage
-                  src={item.imageUrl}
-                  fallback={contentFallback("news")}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+          {/* The lead story. */}
+          <Link
+            to="/news/$newsId"
+            params={{ newsId: lead.id }}
+            className="group flex flex-col overflow-hidden rounded-3xl border border-t-border bg-t-surface shadow-[var(--ank-elev)] transition-shadow duration-300 hover:shadow-[var(--ank-elev-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
+          >
+            <div className="relative aspect-[16/9] overflow-hidden bg-t-soft">
+              <FallbackImage
+                src={lead.imageUrl}
+                fallback={contentFallback("news")}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+            </div>
+            <div className="flex flex-1 flex-col p-5">
+              <NewsMeta item={lead} />
+              <h3 className="mt-1.5 line-clamp-2 font-display text-xl font-bold leading-snug text-t-ink transition-colors group-hover:text-t-primary sm:text-2xl">
+                {lead.title}
+              </h3>
+              {lead.summary ? (
+                <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-t-muted">
+                  {lead.summary}
+                </p>
+              ) : null}
+              <span className="mt-auto inline-flex items-center gap-0.5 pt-4 text-sm font-semibold text-t-primary">
+                Read story
+                <ChevronRight
+                  className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
+                  aria-hidden
                 />
-                {/* Dark at the foot so the white title always reads, whatever the photo. */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-transparent" />
-                <div className="absolute inset-x-0 bottom-0 p-3.5 sm:p-4">
-                  <time
-                    dateTime={item.publishedAt}
-                    className="text-xs font-medium text-white/80 sm:text-sm"
+              </span>
+            </div>
+          </Link>
+
+          {/* The next headlines. */}
+          {rest.length > 0 ? (
+            <ul
+              aria-label="More news"
+              className="flex flex-col divide-y divide-t-border rounded-3xl border border-t-border bg-t-surface px-4 shadow-[var(--ank-elev)]"
+            >
+              {rest.map((item) => (
+                <li key={item.id} className="flex-1">
+                  <Link
+                    to="/news/$newsId"
+                    params={{ newsId: item.id }}
+                    className="group flex h-full items-center gap-4 py-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary"
                   >
-                    {formatNewsDate(item.publishedAt)}
-                  </time>
-                  <h3 className="mt-0.5 line-clamp-2 font-display text-base font-semibold leading-snug text-white sm:text-lg">
-                    {item.title}
-                  </h3>
-                </div>
-              </Link>
-            </li>
-          ))}
-        </ul>
+                    <div className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl bg-t-soft">
+                      <FallbackImage
+                        src={item.imageUrl}
+                        fallback={contentFallback("news")}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                    </div>
+                    <div className="min-w-0">
+                      <NewsMeta item={item} />
+                      <h3 className="mt-1 line-clamp-2 text-[15px] font-semibold leading-snug text-t-ink transition-colors group-hover:text-t-primary">
+                        {item.title}
+                      </h3>
+                    </div>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       )}
     </section>
+  );
+}
+
+/** The story's date: "Nov 20, 2026". */
+function NewsMeta({ item }: { item: NewsItem }) {
+  return (
+    <time dateTime={item.publishedAt} className="block text-xs text-t-muted">
+      {formatNewsDate(item.publishedAt)}
+    </time>
   );
 }

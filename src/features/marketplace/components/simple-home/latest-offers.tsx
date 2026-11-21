@@ -1,3 +1,4 @@
+import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, Clock3, Lock, MapPin } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -7,7 +8,6 @@ import {
   formatPostedDate,
   formatPrice,
   formatQuantity,
-  isNewListing,
   regionLabel,
 } from "@/features/marketplace/lib/commodity-labels";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
@@ -93,7 +93,7 @@ function OfferRow({ post }: { post: MarketPost }) {
     post.quantityValue != null && post.quantityUnit
       ? `${post.quantityValue} ${post.quantityUnit}`
       : formatQuantity(post);
-  const fresh = isNewListing(post.postedAt);
+  const fresh = useIsNewListing(post.id);
 
   return (
     <Link

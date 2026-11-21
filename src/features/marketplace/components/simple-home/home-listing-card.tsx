@@ -1,3 +1,4 @@
+import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, Bookmark, BookmarkCheck, MapPin, Package, Tag, Target } from "lucide-react";
 import { useState } from "react";
@@ -8,7 +9,6 @@ import { PriceLock } from "@/features/marketplace/components/simple-home/price-l
 import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
 import {
   formatPrice,
-  isNewListing,
   productLabel,
   regionLabel,
 } from "@/features/marketplace/lib/commodity-labels";
@@ -47,7 +47,7 @@ export function HomeListingCard({
   const isExample = !own && Boolean(photo) && photo !== FALLBACK_IMAGE.listing;
   const verified = Boolean(post.verifiedSupplier || post.phoneVerified);
   const onRequest = post.priceAmount == null || Number.isNaN(post.priceAmount);
-  const fresh = isNewListing(post.postedAt);
+  const fresh = useIsNewListing(post.id);
 
   return (
     // The save button sits beside the link, not inside it: a button may not live in a link.
