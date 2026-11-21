@@ -8,11 +8,13 @@ import { cn } from "@/shared/lib/utils";
 /** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
 const SLIDE_MS = 15000;
 const heroClassName =
-  "relative isolate -mt-[61px] h-[clamp(340px,56svh,470px)] sm:h-[min(78vh,650px)] sm:min-h-[520px] lg:h-[min(82vh,700px)] lg:min-h-[560px] overflow-hidden bg-t-deep text-white";
+  "relative isolate -mt-[61px] grid min-h-[clamp(400px,66svh,520px)] sm:min-h-[max(520px,min(78vh,650px))] lg:min-h-[max(560px,min(82vh,700px))] overflow-hidden bg-t-deep text-white";
 
 type Slide = {
   id: string;
   headline: string;
+  /** The words of the headline shown in the accent colour. */
+  highlight?: string | undefined;
   /** Amharic headline and period, shown above the English ones on bilingual bulletins. */
   headlineAm?: string | undefined;
   periodAm?: string | undefined;
@@ -32,6 +34,7 @@ const HERO_EMBLEM = "/hero/ankuaru-logo.jpg";
 const slides: Slide[] = heroSlides.map((s) => ({
   id: s.id,
   headline: s.headline,
+  highlight: s.highlight,
   text: s.subheadline,
   primary: { label: s.primaryCta.label, to: s.primaryCta.to, search: s.primaryCta.search },
   ...(s.secondaryCta && {
@@ -157,7 +160,7 @@ export function ShowcaseHero() {
           dissolve into the hero's green (no frame or border), so it reads as part of the
           brand backdrop rather than a pasted-in photo.
         */}
-        <div className="pointer-events-none absolute inset-0 z-[5] mx-auto flex max-w-[1600px] items-start justify-end md:items-center lg:pr-6">
+        <div className="pointer-events-none absolute inset-0 z-[5] mx-auto flex max-w-6xl items-center justify-center pt-10 sm:px-6 md:justify-end">
           <img
             src={HERO_EMBLEM}
             alt=""
@@ -166,10 +169,11 @@ export function ShowcaseHero() {
             draggable={false}
             className={cn(
               "aspect-square h-auto object-cover saturate-[1.15] contrast-[1.05]",
-              // Phones: a softer picture behind the top of the hero, clear of the text below.
-              "mr-4 mt-16 w-[40vw] max-w-[170px] opacity-70",
-              // Tablets up: large and fully visible, beside the text.
-              "md:mr-10 md:mt-8 md:w-[min(24vw,340px)] md:max-w-none md:opacity-100 lg:mr-20",
+              // Phones: a large, faint backdrop behind the text.
+              "w-[min(100vw,460px)] opacity-25",
+              // Tablets up: large in the right-hand column beside the text, fully visible.
+              "md:w-[min(30vw,340px)] md:opacity-100 lg:w-[min(30vw,380px)]",
+              // Its edges dissolve into the green either way.
               "[mask-image:radial-gradient(ellipse_at_center,black_52%,transparent_71%)]",
               reduced ? "" : "transition-transform duration-[20000ms] ease-out",
               !reduced && "scale-[1.02]",
@@ -190,14 +194,17 @@ export function ShowcaseHero() {
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${count}`}
               className={cn(
-                "absolute inset-0 transition-opacity duration-[1500ms] ease-in-out",
+                // Stacked in one grid cell (not absolutely placed), so the tallest slide sets the height.
+                "relative transition-opacity duration-[1500ms] ease-in-out [grid-area:1/1]",
                 active ? "z-10 opacity-100" : "pointer-events-none opacity-0",
               )}
             >
               <div className="absolute inset-0 ank-hero-scrim" />
               <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-t-deep/70 to-transparent" />
+              {/* Phones: the text spans the width, so darken the whole lower half beneath it. */}
+              <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-t-deep via-t-deep/85 to-transparent sm:hidden" />
 
-              <div className="relative mx-auto flex h-full max-w-6xl flex-col justify-end px-4 pb-10 pt-[72px] min-[400px]:px-5 min-[400px]:pb-12 sm:justify-center sm:px-6 sm:pb-14 sm:pt-20">
+              <div className="relative mx-auto flex h-full w-full max-w-6xl flex-col justify-center px-5 pb-16 pt-[88px] sm:px-6 sm:pt-24">
                 <div className="max-w-2xl md:max-w-[56%] lg:max-w-[60%]">
                   {slide.headlineAm && (
                     <div className={cn(reveal(active, reduced), "delay-150")}>
@@ -229,7 +236,7 @@ export function ShowcaseHero() {
                         "delay-200",
                       )}
                     >
-                      {slide.headline}
+                      <Highlighted text={slide.headline} highlight={slide.highlight} />
                     </h1>
                   ) : (
                     <h2
@@ -240,12 +247,12 @@ export function ShowcaseHero() {
                         "delay-200",
                       )}
                     >
-                      {slide.headline}
+                      <Highlighted text={slide.headline} highlight={slide.highlight} />
                     </h2>
                   )}
                   <p
                     className={cn(
-                      "mt-3 line-clamp-3 max-w-xl text-[15px] leading-relaxed text-white/90 sm:mt-4 sm:text-lg",
+                      "mt-2.5 line-clamp-3 max-w-xl text-sm leading-relaxed text-white/90 min-[400px]:text-[15px] sm:mt-4 sm:text-lg",
                       reveal(active, reduced),
                       "delay-300",
                     )}
@@ -290,7 +297,20 @@ const reveal = (active: boolean, reduced: boolean) =>
       );
 
 const headline =
-  "mt-3 line-clamp-3 max-w-2xl text-balance sm:mt-4 font-display font-semibold leading-tight tracking-tight";
-const headlineLarge = "text-[clamp(24px,7.2vw,30px)] sm:text-[2.6rem] lg:text-[3.4rem]";
+  "mt-3 line-clamp-3 max-w-2xl text-balance sm:mt-4 font-display font-extrabold leading-[1.08] tracking-tight [text-shadow:0_2px_18px_rgba(0,0,0,0.35)]";
+
+/** The headline with its key words in the accent colour. */
+function Highlighted({ text, highlight }: { text: string; highlight?: string | undefined }) {
+  const at = highlight ? text.indexOf(highlight) : -1;
+  if (!highlight || at === -1) return <>{text}</>;
+  return (
+    <>
+      {text.slice(0, at)}
+      <span className="text-t-money">{highlight}</span>
+      {text.slice(at + highlight.length)}
+    </>
+  );
+}
+const headlineLarge = "text-[clamp(26px,8vw,34px)] sm:text-[2.6rem] lg:text-[3.4rem]";
 // A bilingual bulletin already has the Amharic headline above, so the English one steps down.
 const headlineSmall = "text-[clamp(19px,5.6vw,23px)] sm:text-3xl lg:text-[2.6rem]";

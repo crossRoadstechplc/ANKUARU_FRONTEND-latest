@@ -1,4 +1,6 @@
-import { MessageCircle } from "lucide-react";
+import { Heart, MessageCircle } from "lucide-react";
+
+import { cn } from "@/shared/lib/utils";
 
 import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
 
@@ -22,16 +24,21 @@ export function MobileActionBar({
   const saved = savedIds.includes(postId);
   const onSave = () => toggleSaved(postId);
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-t-border bg-t-surface/95 p-4 backdrop-blur md:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-t-border bg-t-surface/95 px-4 pt-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur md:hidden">
       {contactHint && (
         <p className="mx-auto mb-2 max-w-5xl text-center text-xs text-t-muted">{contactHint}</p>
       )}
-      <div className="mx-auto flex max-w-5xl gap-3 pb-[env(safe-area-inset-bottom)]">
+      <div className="mx-auto flex max-w-5xl gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={onSave}
-          className="ank-btn h-12 flex-1 rounded-xl border border-t-border text-sm font-semibold md:max-w-[10rem]"
+          aria-pressed={saved}
+          className={cn(
+            "ank-btn inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold",
+            saved ? "border-t-primary bg-t-soft text-t-primary" : "border-t-border text-t-ink",
+          )}
         >
+          <Heart className={cn("h-4 w-4", saved && "fill-current")} aria-hidden />
           {saved ? "Saved" : "Save"}
         </button>
         <button
@@ -39,10 +46,10 @@ export function MobileActionBar({
           onClick={onContact}
           onPointerEnter={() => void onContactIntent()}
           onFocus={() => void onContactIntent()}
-          className="ank-btn inline-flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-xl bg-t-primary text-sm font-bold text-white"
+          className="ank-btn inline-flex h-12 min-w-0 flex-[1.6] items-center justify-center gap-2 rounded-xl bg-t-primary px-3 text-sm font-bold text-white"
         >
-          <MessageCircle className="h-4 w-4" />
-          {primaryLabel}
+          <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
+          <span className="truncate">{primaryLabel}</span>
         </button>
       </div>
     </div>

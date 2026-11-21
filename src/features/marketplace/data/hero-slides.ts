@@ -18,6 +18,8 @@ export type HeroSlide = {
   id: string;
   badge: string;
   headline: string;
+  /** The words of the headline shown in the accent colour. */
+  highlight?: string;
   subheadline: string;
   primaryCta: HeroCta;
   secondaryCta?: HeroCta;
@@ -33,6 +35,7 @@ export const heroSlides: HeroSlide[] = [
     id: "welcome",
     badge: "Welcome to ANKUARU",
     headline: "Ethiopia's commodity marketplace.",
+    highlight: "commodity marketplace",
     subheadline:
       "ANKUARU brings buyers and sellers of Ethiopian agricultural commodities together in one trusted place.",
     primaryCta: { label: "Explore the market", to: "/explore/offers" },
@@ -46,6 +49,7 @@ export const heroSlides: HeroSlide[] = [
     id: "sellers",
     badge: "For sellers",
     headline: "Reach buyers across the country.",
+    highlight: "buyers",
     subheadline: "Post a sell offer in minutes and let serious buyers find your product.",
     primaryCta: { label: "Post a sell offer", to: "/post" },
     secondaryCta: {
@@ -62,6 +66,7 @@ export const heroSlides: HeroSlide[] = [
     id: "buyers",
     badge: "For buyers",
     headline: "Find the supply you need.",
+    highlight: "supply",
     subheadline:
       "Compare offers by product, grade, region and quantity, then talk to the seller directly.",
     primaryCta: {
@@ -79,6 +84,7 @@ export const heroSlides: HeroSlide[] = [
     id: "coffee",
     badge: "Trade with confidence",
     headline: "Verified traders. Clear listings.",
+    highlight: "Verified traders.",
     subheadline:
       "From coffee to pulses and oilseeds, every listing shows what you need to know before you trade.",
     primaryCta: { label: "Browse listings", to: "/explore/offers" },

@@ -18,7 +18,8 @@ import { lazy, Suspense, useState } from "react";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { ListingPhotoCard } from "@/features/marketplace/components/simple-home/listing-photo-card";
 import { getSimilarPosts } from "@/features/marketplace/data/market-posts";
-import { useMarketPosts } from "@/features/marketplace/hooks/use-market-posts";
+import { useIsNewListing, useMarketPosts } from "@/features/marketplace/hooks/use-market-posts";
+import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
 import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
@@ -117,10 +118,11 @@ export function OfferDetail({ post }: { post: MarketPost }) {
         <ArrowLeft className="h-4 w-4" aria-hidden />
         Back to marketplace
       </Link>
+      <div className="h-2 sm:hidden" aria-hidden />
 
       <nav
         aria-label="Breadcrumb"
-        className="mb-5 mt-2 flex flex-wrap items-center gap-2 text-sm text-t-muted"
+        className="mb-5 mt-2 hidden flex-wrap items-center gap-2 text-sm text-t-muted sm:flex"
       >
         <Link to="/explore/offers" search={true} className="hover:text-t-primary">
           Marketplace
@@ -136,11 +138,14 @@ export function OfferDetail({ post }: { post: MarketPost }) {
         <span aria-hidden>/</span>
         <span aria-current="page">{post.productName}</span>
       </nav>
-      <div className="grid items-start gap-8 lg:grid-cols-[1.08fr_1fr] lg:gap-10">
+      <div className="grid items-start gap-5 sm:gap-8 lg:grid-cols-[1.08fr_1fr] lg:gap-10">
         <ListingPhoto post={post} title={title} />
 
-        <section aria-labelledby="listing-title">
-          <div className="flex flex-wrap items-center gap-2">
+        <section
+          aria-labelledby="listing-title"
+          className="relative z-10 -mx-4 -mt-10 rounded-t-[28px] bg-t-surface px-4 pt-5 shadow-[0_-12px_24px_-16px_rgba(0,0,0,0.3)] sm:mx-0 sm:mt-0 sm:rounded-none sm:bg-transparent sm:px-0 sm:pt-0 sm:shadow-none"
+        >
+          <div className="hidden flex-wrap items-center gap-2 sm:flex">
             <span className="rounded-full bg-t-soft px-3 py-1 text-sm font-semibold text-t-primary">
               {post.intent === "sell" ? "For sale" : "Wanted"}
             </span>
@@ -173,7 +178,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
               <MapPin className="h-4 w-4" aria-hidden />
               {location}
             </span>
-            <span className="inline-flex items-center gap-1">
+            <span className="hidden items-center gap-1 sm:inline-flex">
               <span className="mr-1" aria-hidden>
                 ·
               </span>
@@ -181,10 +186,10 @@ export function OfferDetail({ post }: { post: MarketPost }) {
             </span>
           </p>
 
-          <div className="mt-6">
+          <div className="mt-4 sm:mt-6">
             {post.intent === "buy" && <p className="mb-1 text-sm text-t-muted">Target price</p>}
             {locked ? (
-              <SignInLink className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-t-soft px-4 py-2 text-sm font-semibold text-t-primary hover:bg-t-primary hover:text-white">
+              <SignInLink className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-t-primary to-t-deep px-4 py-2 text-sm font-semibold text-white shadow-[var(--ank-elev)] sm:inline-flex sm:min-h-11 sm:w-auto sm:rounded-lg sm:bg-none sm:bg-t-soft sm:text-t-primary sm:shadow-none sm:hover:bg-t-primary sm:hover:text-white">
                 <Lock className="size-4" aria-hidden />
                 Become a member to see price
               </SignInLink>
@@ -196,14 +201,14 @@ export function OfferDetail({ post }: { post: MarketPost }) {
                 )}
               </p>
             )}
-            <p className="mt-2 text-sm leading-relaxed text-t-muted sm:text-base">
+            <p className="mt-2 hidden text-sm leading-relaxed text-t-muted sm:block sm:text-base">
               Contact the {post.intent === "buy" ? "buyer" : "seller"} for pricing and order
               details.
             </p>
           </div>
 
-          <dl className="mt-4 grid grid-cols-2 divide-x divide-t-border border-y border-t-border py-4">
-            <div className="pr-5">
+          <dl className="mt-4 grid grid-cols-2 gap-3 sm:gap-0 sm:divide-x sm:divide-t-border sm:border-y sm:border-t-border sm:py-4">
+            <div className="rounded-2xl bg-t-bg/70 p-3 ring-1 ring-inset ring-t-border/70 sm:rounded-none sm:bg-transparent sm:p-0 sm:pr-5 sm:ring-0">
               <dt className="text-xs text-t-muted sm:text-sm">
                 {post.packaging ? "Packaging" : "Quantity"}
               </dt>
@@ -211,7 +216,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
                 {post.packaging || quantityText(post)}
               </dd>
             </div>
-            <div className="pl-5">
+            <div className="rounded-2xl bg-t-bg/70 p-3 ring-1 ring-inset ring-t-border/70 sm:rounded-none sm:bg-transparent sm:p-0 sm:pl-5 sm:ring-0">
               <dt className="text-xs text-t-muted sm:text-sm">
                 {post.intent === "buy" ? "Needed from" : "Availability"}
               </dt>
@@ -225,7 +230,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
             </div>
           </dl>
 
-          <div className="flex items-center gap-4 py-4">
+          <div className="mt-3 flex items-center gap-4 rounded-2xl bg-t-bg/70 p-3 ring-1 ring-inset ring-t-border/70 sm:mt-0 sm:rounded-none sm:bg-transparent sm:px-0 sm:py-4 sm:ring-0">
             <span className="grid size-12 shrink-0 place-items-center rounded-full bg-t-soft text-xl font-bold text-t-primary">
               {post.displayName.slice(0, 1).toUpperCase()}
             </span>
@@ -250,7 +255,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
           </div>
 
           {contactHint && (
-            <p className="flex items-center gap-3 rounded-lg bg-t-bg px-4 py-3 text-sm text-t-muted">
+            <p className="hidden items-center gap-3 rounded-lg bg-t-bg px-4 py-3 text-sm text-t-muted md:flex">
               <ShieldCheck className="size-5 shrink-0 text-t-primary" aria-hidden />
               {contactHint}
             </p>
@@ -260,19 +265,19 @@ export function OfferDetail({ post }: { post: MarketPost }) {
             onClick={contact}
             onPointerEnter={() => void loadInquiryDialog()}
             onFocus={() => void loadInquiryDialog()}
-            className="mt-4 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-t-primary px-4 py-3 font-semibold text-white transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
+            className="mt-4 hidden min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-t-primary px-4 py-3 font-semibold text-white md:inline-flex transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
           >
             <MessageCircle className="size-5" aria-hidden />
             {contactLabel}
           </button>
-          <div className="mt-3 grid grid-cols-2 gap-3">
+          <div className="mt-1 grid grid-cols-1 gap-3 md:mt-3 md:grid-cols-2">
             <button
               type="button"
               aria-pressed={saved}
               aria-label={saved ? "Remove from saved" : "Save listing"}
               onClick={() => toggleSaved(post.id)}
               className={cn(
-                "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary",
+                "hidden min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors md:inline-flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary",
                 saved
                   ? "border-t-primary bg-t-soft text-t-primary"
                   : "border-t-border text-t-ink hover:border-t-primary hover:text-t-primary",
@@ -286,44 +291,60 @@ export function OfferDetail({ post }: { post: MarketPost }) {
         </section>
       </div>
 
-      <section className="mt-10 border-t border-t-border pt-5">
-        <h2 className="font-display text-2xl font-bold text-t-ink">About this product</h2>
-        <p className="mt-3 max-w-3xl leading-relaxed text-t-muted">
+      <section className="mt-5 rounded-3xl bg-t-bg/70 p-4 ring-1 ring-inset ring-t-border/70 sm:mt-10 sm:rounded-none sm:border-t sm:border-t-border sm:bg-transparent sm:p-0 sm:pt-5 sm:ring-0">
+        <h2 className="font-display text-xl font-bold text-t-ink sm:text-2xl">
+          About
+          <span className="hidden sm:inline"> this product</span>
+        </h2>
+        <p className="mt-2 line-clamp-3 max-w-3xl text-sm leading-relaxed text-t-muted sm:mt-3 sm:line-clamp-none sm:text-base">
           {post.description ??
             `Contact the ${post.intent === "buy" ? "buyer" : "seller"} for full specifications, available quantities and delivery options.`}
         </p>
         {details(post).length > 0 && (
-          <dl className="mt-5 grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
+          <dl className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-x-8 sm:gap-y-4 lg:grid-cols-3">
             {details(post).map((d) => (
               <div
                 key={d.label}
-                className="flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-1"
+                className={cn(
+                  "min-w-0 flex-col gap-0.5 rounded-xl bg-t-surface p-2.5 sm:flex-row sm:flex-wrap sm:items-baseline sm:gap-x-1.5 sm:bg-transparent sm:p-0",
+                  // Phones: the trade specs only; category and location are above, the reference is for desktop.
+                  MOBILE_SPECS.has(d.label) ? "flex" : "hidden sm:flex",
+                )}
               >
-                <dt className="text-sm font-semibold text-t-muted">{d.label}:</dt>
-                <dd className="break-words text-sm text-t-ink">{d.value}</dd>
+                <dt className="text-xs font-semibold text-t-muted sm:text-sm">
+                  {d.label}
+                  <span className="hidden sm:inline">:</span>
+                </dt>
+                <dd className="break-words text-sm font-medium text-t-ink sm:font-normal">
+                  {d.value}
+                </dd>
               </div>
             ))}
           </dl>
         )}
       </section>
 
-      <p className="mt-5 border-t border-t-border pt-3 text-xs italic text-t-muted">
+      <p className="mt-5 hidden border-t border-t-border pt-3 text-xs italic text-t-muted sm:block">
         Product details are provided by the {post.intent === "buy" ? "buyer" : "seller"}.
       </p>
 
       {similar.length > 0 && (
-        <section className="mt-16">
-          <h2 className="font-display text-2xl font-bold text-t-ink">You may also like</h2>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {similar.map((p) => (
-              <ListingPhotoCard
-                key={p.id}
-                post={p}
-                size="compact"
-                showPrices={showPrices}
-                saved={savedIds.includes(p.id)}
-                onToggleSave={toggleSaved}
-              />
+        <section className="mt-10 sm:mt-16">
+          <h2 className="font-display text-xl font-bold text-t-ink sm:text-2xl">
+            You may also like
+          </h2>
+          <div className="mt-4 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
+            {similar.map((p, index) => (
+              // Phones show two; the rest from tablets up.
+              <div key={p.id} className={index >= 2 ? "hidden sm:block" : undefined}>
+                <ListingPhotoCard
+                  post={p}
+                  size="compact"
+                  showPrices={showPrices}
+                  saved={savedIds.includes(p.id)}
+                  onToggleSave={toggleSaved}
+                />
+              </div>
             ))}
           </div>
         </section>
@@ -407,6 +428,9 @@ export function OfferDetail({ post }: { post: MarketPost }) {
   );
 }
 
+/** The specs worth a phone's space: what the product is and how it trades. */
+const MOBILE_SPECS = new Set(["Grade", "Processing", "Trade type", "Packaging"]);
+
 function quantityText(post: MarketPost) {
   return post.quantityValue != null && post.quantityUnit
     ? `${post.quantityValue} ${post.quantityUnit}`
@@ -437,6 +461,7 @@ function details(post: MarketPost): { label: string; value: string }[] {
 }
 
 function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
+  const isNew = useIsNewListing(post.id);
   const [failed, setFailed] = useState<string[]>([]);
   const [zoomOpen, setZoomOpen] = useState(false);
   const own = post.imageUrl && !failed.includes(post.imageUrl) ? post.imageUrl : undefined;
@@ -444,7 +469,7 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
   const photo = own ?? (fallback && !failed.includes(fallback) ? fallback : undefined);
   return (
     <div>
-      <div className="group relative aspect-[16/10] overflow-hidden rounded-3xl bg-t-soft">
+      <div className="group relative -mx-4 aspect-[4/3] overflow-hidden bg-t-soft sm:mx-0 sm:aspect-[16/10] sm:rounded-3xl">
         {photo ? (
           <button
             type="button"
@@ -470,14 +495,34 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
             <CategoryGlyph id={post.categoryId} tinted />
           </div>
         )}
+        {isNew && <NewRibbon />}
+        {/* Phones: what it is, over the photo (the info sheet below covers its foot). */}
+        <div className="pointer-events-none absolute inset-x-4 bottom-14 flex flex-wrap items-center gap-2 sm:hidden">
+          <span
+            className={cn(
+              "rounded-full px-3 py-1 text-xs font-bold shadow-sm",
+              post.intent === "sell" ? "bg-t-primary text-white" : "bg-t-cta text-white",
+            )}
+          >
+            {post.intent === "sell" ? "For sale" : "Wanted"}
+          </span>
+          <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-t-ink shadow-sm backdrop-blur">
+            {categoryLabel(post.categoryId)}
+          </span>
+          {post.status === "Closing Soon" && (
+            <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900 shadow-sm">
+              Closing soon
+            </span>
+          )}
+        </div>
         {!own && photo && photo !== FALLBACK_IMAGE.listing && (
-          <span className="pointer-events-none absolute bottom-3 left-3 rounded-md bg-black/50 px-2 py-1 text-xs text-white backdrop-blur">
+          <span className="pointer-events-none absolute right-3 top-3 rounded-md bg-black/50 px-2 py-1 text-xs text-white backdrop-blur sm:bottom-3 sm:left-3 sm:right-auto sm:top-auto">
             Example photo
           </span>
         )}
       </div>
       {own && (
-        <div className="mt-3 flex gap-3" aria-label="Product images">
+        <div className="mt-3 hidden gap-3 sm:flex" aria-label="Product images">
           <button
             type="button"
             aria-label="View product image 1"
