@@ -5,8 +5,8 @@ import { heroSlides } from "@/features/marketplace/data/hero-slides";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
-/** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
-const SLIDE_MS = 15000;
+/** The hero moves on to the next slide every 8 seconds, long enough to read it. */
+const SLIDE_MS = 8000;
 const heroClassName =
   "relative isolate -mt-[69px] grid min-h-[clamp(400px,66svh,520px)] sm:min-h-[max(520px,min(78vh,650px))] lg:min-h-[max(560px,min(82vh,700px))] overflow-hidden bg-t-deep text-white";
 
@@ -91,8 +91,7 @@ export function ShowcaseHero() {
   const [current, setCurrent] = useState(0);
   const [bgCurrent, setBgCurrent] = useState(0);
   const [interacting, setInteracting] = useState(false);
-  /** Mouse over the hero, or keyboard focus inside it: hold the slide so it can be read. */
-  const [hovered, setHovered] = useState(false);
+  /** Keyboard focus inside the hero: hold the slide so it can be read. */
   const [focused, setFocused] = useState(false);
   const gesture = useRef<{ x: number; y: number; pointerId: number } | null>(null);
   const dragged = useRef(false);
@@ -107,7 +106,10 @@ export function ShowcaseHero() {
     window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   };
   // Moves on by itself (swipe or arrow keys change slides); reduced motion keeps it still.
-  const running = !reduced && count > 1 && !interacting && !hovered && !focused;
+  // A resting mouse does not pause it: the hero fills most of the screen, so the
+  // cursor is usually over it and the text would never change. Swiping and
+  // keyboard focus inside it still hold the slide.
+  const running = !reduced && count > 1 && !interacting && !focused;
 
   const go = useCallback((i: number) => setCurrent(((i % count) + count) % count), [count]);
   const goBg = useCallback(
@@ -178,8 +180,7 @@ export function ShowcaseHero() {
           dragged.current = false;
           setInteracting(false);
         }}
-        onPointerLeave={(e) => {
-          if (e.pointerType === "mouse") setHovered(false);
+        onPointerLeave={() => {
           if (dragged.current) return;
           gesture.current = null;
           setInteracting(false);
@@ -191,7 +192,6 @@ export function ShowcaseHero() {
           dragged.current = false;
         }}
         onDragStart={(e) => e.preventDefault()}
-        onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(true)}
         onFocus={() => setFocused(true)}
         onBlur={(e) => {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
@@ -209,8 +209,12 @@ export function ShowcaseHero() {
               decoding="async"
               draggable={false}
               className={cn(
-                // Every photo covers the whole hero, the same size each time.
+                // Phones: every photo covers the whole hero. Wider screens: every photo
+                // covers the same right-hand panel (60% wide, full height), so the
+                // portrait photos are barely enlarged instead of ~1.8×; its left edge
+                // blends into the green behind the headline.
                 "absolute inset-0 h-full w-full object-cover object-[center_40%] transition-opacity duration-[1400ms] ease-in-out",
+                "md:left-auto md:w-[60%] md:[mask-image:linear-gradient(to_right,transparent,black_25%)]",
                 index === bgCurrent ? "opacity-100" : "opacity-0",
               )}
             />

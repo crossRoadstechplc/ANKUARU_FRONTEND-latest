@@ -1,7 +1,7 @@
 import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, Plus, User } from "lucide-react";
-import { useEffect, useState, type ReactNode } from "react";
+import { ArrowRight, ChevronDown, LayoutDashboard, LogOut, Menu, Plus, User } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { MobileNav } from "@/shared/components/layout/mobile-nav";
@@ -58,6 +58,19 @@ export function SiteHeader({
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  // Discover opens on hover (and still on click / keyboard). A short delay before
+  // closing lets the pointer cross the gap between the button and the menu.
+  const [discoverOpen, setDiscoverOpen] = useState(false);
+  const discoverClose = useRef<number | undefined>(undefined);
+  const openDiscover = () => {
+    window.clearTimeout(discoverClose.current);
+    setDiscoverOpen(true);
+  };
+  const closeDiscoverSoon = () => {
+    window.clearTimeout(discoverClose.current);
+    discoverClose.current = window.setTimeout(() => setDiscoverOpen(false), 160);
+  };
+  useEffect(() => () => window.clearTimeout(discoverClose.current), []);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
@@ -177,28 +190,48 @@ export function SiteHeader({
             >
               {t("nav.insights")}
             </Link>
-            <DropdownMenu>
+            <DropdownMenu open={discoverOpen} onOpenChange={setDiscoverOpen} modal={false}>
               <DropdownMenuTrigger
-                className={cn(navLinkClass(moreActive), "outline-none")}
+                className={cn(navLinkClass(moreActive || discoverOpen), "outline-none")}
                 aria-current={moreActive ? "page" : undefined}
+                onPointerEnter={(e) => e.pointerType === "mouse" && openDiscover()}
+                onPointerLeave={(e) => e.pointerType === "mouse" && closeDiscoverSoon()}
               >
                 {t("nav.more")}
               </DropdownMenuTrigger>
               <DropdownMenuContent
                 align="center"
-                sideOffset={8}
-                className="theme-digital w-64 p-1.5"
+                sideOffset={10}
+                onPointerEnter={openDiscover}
+                onPointerLeave={closeDiscoverSoon}
+                className="theme-digital w-[340px] overflow-hidden rounded-2xl border-t-border/70 bg-t-surface p-0 shadow-[0_24px_48px_-16px_rgba(15,23,42,0.28)]"
               >
-                {DISCOVER_LINKS.map(({ to, label, text }) => (
-                  <DropdownMenuItem key={to} asChild className="rounded-lg px-3 py-2.5">
-                    <Link to={to}>
-                      <span className="grid gap-0.5">
-                        <span className="text-sm font-semibold text-t-ink">{t(label)}</span>
-                        <span className="text-xs leading-4 text-t-muted">{text}</span>
-                      </span>
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
+                <div className="grid gap-0.5 p-2">
+                  {DISCOVER_LINKS.map(({ to, label, text }) => (
+                    <DropdownMenuItem
+                      key={to}
+                      asChild
+                      className="group/item relative cursor-pointer rounded-xl px-3 py-2.5 focus:bg-t-soft data-[highlighted]:bg-t-soft"
+                    >
+                      <Link to={to} onClick={() => setDiscoverOpen(false)}>
+                        <span
+                          aria-hidden
+                          className="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-t-primary opacity-0 transition-opacity group-data-[highlighted]/item:opacity-100"
+                        />
+                        <span className="grid min-w-0 flex-1 gap-0.5">
+                          <span className="text-sm font-semibold text-t-ink group-data-[highlighted]/item:text-t-primary">
+                            {t(label)}
+                          </span>
+                          <span className="text-xs leading-4 text-t-muted">{text}</span>
+                        </span>
+                        <ArrowRight
+                          aria-hidden
+                          className="h-4 w-4 shrink-0 -translate-x-1 text-t-primary opacity-0 transition-all group-data-[highlighted]/item:translate-x-0 group-data-[highlighted]/item:opacity-100"
+                        />
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </div>
               </DropdownMenuContent>
             </DropdownMenu>
           </nav>
