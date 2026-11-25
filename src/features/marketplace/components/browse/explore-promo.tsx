@@ -1,3 +1,4 @@
+import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { Link } from "@tanstack/react-router";
 import { Coffee, Sprout, Wheat } from "lucide-react";
 
@@ -32,13 +33,14 @@ export function ExplorePromo({ mode = "sell" }: { mode?: "buy" | "sell" }) {
         >
           {copy.title}
         </h2>
-        <Link
-          to="/post"
-          search={{ intent: copy.intent }}
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => openPostListing(copy.intent)}
           className="mt-5 inline-flex min-h-10 items-center rounded-full bg-white px-5 text-sm font-semibold text-t-deep transition-colors hover:bg-white/90"
         >
           {copy.cta}
-        </Link>
+        </button>
       </div>
       <div
         aria-hidden

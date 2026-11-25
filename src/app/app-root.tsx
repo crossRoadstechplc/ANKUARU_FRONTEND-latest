@@ -5,6 +5,7 @@ import { useEffect } from "react";
 import { refreshAccount } from "@/features/auth/api/auth.api";
 import { SignInModal } from "@/features/auth/components/sign-in-modal";
 import { useTraderCacheReset } from "@/features/auth/hooks/use-trader-cache-reset";
+import { PostListingDialog } from "@/features/marketplace/components/posting-form/post-listing-dialog";
 import { SampleDataNotice } from "@/shared/components/layout/sample-data-notice";
 import { clearDemoData } from "@/shared/lib/clear-demo-data";
 
@@ -26,6 +27,8 @@ export function AppRoot() {
       <SampleDataNotice />
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
+      {/* "Post a listing", open to everyone; guests sign in only when they post. */}
+      <PostListingDialog />
       {/* Sign-in happens in this modal, over whatever page asked for it. */}
       <SignInModal />
     </QueryClientProvider>

@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 
 import { signOut } from "@/features/auth/api/auth.api";
+import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { useSignedIn } from "@/features/auth/hooks/use-session";
 import {
   Sheet,
@@ -36,6 +37,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
             { to: "/news" as const, label: "News" },
             { to: "/tenders" as const, label: "Tenders" },
             { to: "/events" as const, label: "Events" },
+            { to: "/forex" as const, label: "Forex rates" },
             { to: "/resources" as const, label: "Resources" },
           ].map((link) => (
             <Link
@@ -47,6 +49,16 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               {link.label}
             </Link>
           ))}
+          <button
+            type="button"
+            onClick={() => {
+              onOpenChange(false);
+              openPostListing();
+            }}
+            className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-primary hover:bg-t-bg"
+          >
+            + Post a listing
+          </button>
         </nav>
         <div className="mt-6 border-t border-t-border pt-6">
           {signedIn ? (

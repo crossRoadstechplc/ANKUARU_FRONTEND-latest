@@ -1,3 +1,4 @@
+import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, BadgeCheck, Bookmark, ShieldAlert } from "lucide-react";
@@ -37,9 +38,9 @@ function AccountCard() {
           <SignInLink next="/explore/offers" className={primaryLink}>
             Sign in
           </SignInLink>
-          <Link to="/post" className={outlineLink}>
+          <button type="button" onClick={() => openPostListing()} className={outlineLink}>
             Post a listing
-          </Link>
+          </button>
         </div>
       </AsideCard>
     );

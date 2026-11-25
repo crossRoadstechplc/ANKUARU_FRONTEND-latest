@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { createListing, type ListingRecord } from "@/features/marketplace/api/marketplace.api";
 import { useSession } from "@/features/auth/hooks/use-session";
+import { openSignIn } from "@/features/auth/stores/sign-in-modal-store";
 import {
   LISTING_STEP_FIELDS,
   LISTING_STEPS,
@@ -31,7 +32,11 @@ const ALL_INTENTS: readonly PostIntent[] = ["buy", "sell"];
 const BUY_INTENT: readonly PostIntent[] = ["buy"];
 const SELL_INTENT: readonly PostIntent[] = ["sell"];
 
-/** Four steps: intent, product, details, review; the draft survives reloads. */
+/**
+ * Four steps: intent, product, details, review; the draft survives reloads.
+ * Guests can fill in every step; posting asks them to sign in, and the listing
+ * is then saved to their new session's account as a draft.
+ */
 export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
   useHydrated(useListingDraftStore);
   const hydrated = useListingDraftStore((state) => state.hydrated);
@@ -40,12 +45,32 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [published, setPublished] = useState<ListingRecord | null>(null);
+  // A guest pressed Post: save the listing as a draft once they have signed in.
+  const [awaitingSignIn, setAwaitingSignIn] = useState(false);
   const user = useSession().user;
   const allowedIntents =
     user?.role === "buyer" ? BUY_INTENT : user?.role === "seller" ? SELL_INTENT : ALL_INTENTS;
   const canPublish = Boolean(user?.verified && user.phone_verified);
   const savedHint = useDraftSavedHint(draft, hydrated);
   const queryClient = useQueryClient();
+
+  // Signed in after pressing Post as a guest: save it to the account as a draft.
+  // Runs before the intent check below, which would otherwise quietly switch a
+  // side this account may not post.
+  useEffect(() => {
+    if (!awaitingSignIn || !user || !hydrated) return;
+    setAwaitingSignIn(false);
+    const current = useListingDraftStore.getState().draft;
+    if (current.intent && !allowedIntents.includes(current.intent)) {
+      setError(
+        `Your account can only post ${allowedIntents[0] === "buy" ? "buy" : "sell"} listings. Change the listing type to save it.`,
+      );
+      setStep(0);
+      return;
+    }
+    publish.mutate({ ...toCreateListingInput(current), draft: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per sign-in
+  }, [awaitingSignIn, user, hydrated]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -86,13 +111,21 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
   const submit = () => {
     const problem = listingDraftError(draft);
     setError(problem ?? "");
-    if (!problem) publish.mutate(toCreateListingInput(draft));
+    if (problem) return;
+    if (!user) {
+      // Guests sign in here; the draft is kept and saved once they have.
+      setAwaitingSignIn(true);
+      openSignIn(null);
+      return;
+    }
+    publish.mutate(toCreateListingInput(draft));
   };
 
   if (published) {
     return (
       <PublishedNotice
         listing={published}
+        verified={canPublish}
         onCreateAnother={() => {
           setStep(0);
           setPublished(null);
@@ -177,10 +210,21 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
             disabled={publish.isPending}
             className="ank-btn h-12 flex-[1.4] rounded-xl bg-t-cta text-sm font-semibold text-white disabled:opacity-60"
           >
-            {publish.isPending ? "Saving…" : canPublish ? "Submit for approval" : "Save as draft"}
+            {publish.isPending
+              ? "Saving…"
+              : !user
+                ? "Post listing"
+                : canPublish
+                  ? "Submit for approval"
+                  : "Save as draft"}
           </button>
         )}
       </div>
+      {!user && step === LISTING_STEPS.length - 1 && (
+        <p className="text-center text-xs leading-5 text-t-muted">
+          You&apos;ll sign in next. Your listing is kept and saved to your account as a draft.
+        </p>
+      )}
     </div>
   );
 }

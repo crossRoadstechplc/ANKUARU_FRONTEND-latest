@@ -1,8 +1,9 @@
 import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ChevronDown, LayoutDashboard, LogOut, Menu, User } from "lucide-react";
+import { ChevronDown, LayoutDashboard, LogOut, Menu, Plus, User } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
+import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { MobileNav } from "@/shared/components/layout/mobile-nav";
 import { BrandLogo } from "@/shared/components/layout/brand-logo";
 import {
@@ -23,6 +24,22 @@ import {
   useLanguage,
 } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
+
+/** The "Discover" dropdown: site sections beyond listings. */
+const DISCOVER_LINKS = [
+  {
+    to: "/events",
+    label: "nav.events",
+    text: "Trade fairs, cuppings and meetups",
+  },
+  { to: "/tenders", label: "nav.tenders", text: "Open tenders and procurement calls" },
+  { to: "/forex", label: "nav.forex", text: "Today's bank exchange rates" },
+  {
+    to: "/resources",
+    label: "nav.resources",
+    text: "Guides, standards and documents",
+  },
+] as const;
 
 export function SiteHeader({
   containerClassName,
@@ -72,12 +89,13 @@ export function SiteHeader({
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const homeActive = pathname === "/";
   const marketActive = pathname.startsWith("/explore");
+  const moreActive = ["/events", "/tenders", "/forex", "/resources"].some((path) =>
+    pathname.startsWith(path),
+  );
   const navLinkClass = (active = false) =>
     cn(
-      "whitespace-nowrap px-4 text-sm font-medium transition-colors",
-      marketplace
-        ? "inline-flex h-[60px] items-center border-b-2"
-        : cn("ank-btn rounded-full", large ? "py-2" : "py-1.5"),
+      "inline-flex items-center whitespace-nowrap px-3 text-sm font-medium transition-colors xl:px-4",
+      marketplace ? "h-[68px] border-b-2" : cn("ank-btn rounded-full", large ? "py-2" : "py-1.5"),
       marketplace
         ? active
           ? "border-t-primary text-t-primary"
@@ -123,8 +141,8 @@ export function SiteHeader({
       >
         <div
           className={cn(
-            "relative mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-5 sm:px-8 lg:px-12",
-            large ? "h-[60px]" : "h-14",
+            "relative mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:gap-8 lg:px-10 xl:px-12",
+            large ? "h-[68px]" : "h-16",
             containerClassName,
           )}
         >
@@ -133,8 +151,8 @@ export function SiteHeader({
           {/* Home, the marketplace (all listings) and insights are open to everyone. */}
           <nav
             className={cn(
-              "absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 lg:flex",
-              marketplace ? "top-0" : "top-1/2 -translate-y-1/2",
+              "hidden flex-1 items-center justify-center gap-1 lg:flex xl:gap-2",
+              marketplace && "self-stretch",
             )}
             aria-label="Primary"
           >
@@ -159,16 +177,33 @@ export function SiteHeader({
             >
               {t("nav.insights")}
             </Link>
-            <Link
-              to="/resources"
-              aria-current={pathname === "/resources" ? "page" : undefined}
-              className={navLinkClass(pathname === "/resources")}
-            >
-              {t("nav.resources")}
-            </Link>
+            <DropdownMenu>
+              <DropdownMenuTrigger
+                className={cn(navLinkClass(moreActive), "outline-none")}
+                aria-current={moreActive ? "page" : undefined}
+              >
+                {t("nav.more")}
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                align="center"
+                sideOffset={8}
+                className="theme-digital w-64 p-1.5"
+              >
+                {DISCOVER_LINKS.map(({ to, label, text }) => (
+                  <DropdownMenuItem key={to} asChild className="rounded-lg px-3 py-2.5">
+                    <Link to={to}>
+                      <span className="grid gap-0.5">
+                        <span className="text-sm font-semibold text-t-ink">{t(label)}</span>
+                        <span className="text-xs leading-4 text-t-muted">{text}</span>
+                      </span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
 
-          <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             {LANGUAGE_SWITCH_ENABLED && (
               <div
                 role="group"
@@ -209,6 +244,22 @@ export function SiteHeader({
                 ))}
               </div>
             )}
+            {/* Opens the posting modal for everyone; guests sign in only when they post. */}
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => openPostListing()}
+              className={cn(
+                "ank-btn hidden items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold sm:inline-flex",
+                large ? "h-10" : "h-9",
+                overHero
+                  ? "bg-white text-t-deep hover:bg-white/90"
+                  : "bg-t-primary text-white hover:bg-t-primary/90",
+              )}
+            >
+              <Plus className="h-4 w-4" aria-hidden />
+              {t("nav.post")}
+            </button>
             {signedIn ? (
               <DropdownMenu>
                 <DropdownMenuTrigger

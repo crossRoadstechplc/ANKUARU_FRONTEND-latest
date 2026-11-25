@@ -130,7 +130,7 @@ export async function fetchPublicPost(
   kind: "news" | "tenders" | "events",
   id: string,
 ): Promise<NewsItem> {
-  // Full stories, tenders and events are for signed-in accounts only.
+  // News stories are public; full tenders and events need a signed-in account.
   const response = await authorizedFetch(`/api/content/${kind}/${encodeURIComponent(id)}`);
   const label = kind === "news" ? "news story" : kind === "tenders" ? "tender" : "event";
   if (!response.ok) throw await apiError(response, `Unable to load ${label}`);

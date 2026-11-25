@@ -8,7 +8,7 @@ import { cn } from "@/shared/lib/utils";
 /** The hero moves on to the next slide every 15 seconds, leaving time to read it. */
 const SLIDE_MS = 15000;
 const heroClassName =
-  "relative isolate -mt-[61px] grid min-h-[clamp(400px,66svh,520px)] sm:min-h-[max(520px,min(78vh,650px))] lg:min-h-[max(560px,min(82vh,700px))] overflow-hidden bg-t-deep text-white";
+  "relative isolate -mt-[69px] grid min-h-[clamp(400px,66svh,520px)] sm:min-h-[max(520px,min(78vh,650px))] lg:min-h-[max(560px,min(82vh,700px))] overflow-hidden bg-t-deep text-white";
 
 type Slide = {
   id: string;

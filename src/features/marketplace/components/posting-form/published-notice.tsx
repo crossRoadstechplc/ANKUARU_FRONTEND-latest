@@ -4,9 +4,12 @@ import type { ListingRecord } from "@/features/marketplace/api/marketplace.api";
 
 export function PublishedNotice({
   listing,
+  verified = false,
   onCreateAnother,
 }: {
   listing: ListingRecord;
+  /** A verified trader's draft only needs submitting; others must verify first. */
+  verified?: boolean;
   onCreateAnother: () => void;
 }) {
   return (
@@ -26,7 +29,9 @@ export function PublishedNotice({
           ? `${listing.reference} is live on the market. Inquiries will appear in your dashboard.`
           : listing.status === "Pending Review"
             ? `${listing.reference} is with our team for review. It goes live once approved; you can follow its status in My listings.`
-            : `${listing.reference} is saved as a draft. Verify your phone and identity to submit it for approval and contact other traders.`}
+            : verified
+              ? `${listing.reference} is saved as a draft in My listings. Review it there and submit it for approval when you're ready.`
+              : `${listing.reference} is saved as a draft. Verify your phone and identity to submit it for approval and contact other traders.`}
       </p>
       <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
         {listing.status === "Active" ? (

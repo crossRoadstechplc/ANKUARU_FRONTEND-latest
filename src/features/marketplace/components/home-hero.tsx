@@ -44,7 +44,7 @@ function StaticHero() {
   return (
     <section
       aria-labelledby="home-heading"
-      className="relative isolate -mt-[61px] overflow-hidden bg-t-deep text-white"
+      className="relative isolate -mt-[69px] overflow-hidden bg-t-deep text-white"
     >
       <img
         src="/hero/coffee.jpg"
@@ -107,7 +107,7 @@ function HighlightsCarousel({ items }: { items: HomeHighlight[] }) {
     <section
       aria-labelledby="home-heading"
       aria-roledescription="carousel"
-      className="relative isolate -mt-[61px] overflow-hidden bg-t-deep text-white"
+      className="relative isolate -mt-[69px] overflow-hidden bg-t-deep text-white"
     >
       <h1 id="home-heading" className="sr-only">
         Find your next trade.

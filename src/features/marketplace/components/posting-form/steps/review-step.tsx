@@ -43,9 +43,9 @@ function DraftSummary({ draft }: { draft: ListingDraft }) {
     ? getProductsForCategory(draft.categoryId).find((p) => p.id === draft.productId)
     : undefined;
   const rows: [string, string][] = [
-    ["Intent", draft.intent ? intentLabel(draft.intent) : "—"],
-    ["Category", draft.categoryId ? categoryLabel(draft.categoryId) : "—"],
-    ["Product", product?.name ?? "—"],
+    ["Intent", draft.intent ? intentLabel(draft.intent) : "Not set"],
+    ["Category", draft.categoryId ? categoryLabel(draft.categoryId) : "Not set"],
+    ["Product", product?.name ?? "Not set"],
   ];
   if (draft.categoryId === "coffee") {
     rows.push(

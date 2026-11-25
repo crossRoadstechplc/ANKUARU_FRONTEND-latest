@@ -1,3 +1,4 @@
+import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link } from "@tanstack/react-router";
 
@@ -14,9 +15,13 @@ export function UtilityStrip() {
           <Link to="/news" className="font-semibold text-t-ink/70 hover:text-t-primary">
             News
           </Link>
-          <Link to="/post" className="font-semibold text-t-ink/70 hover:text-t-primary">
+          <button
+            type="button"
+            onClick={() => openPostListing("sell")}
+            className="font-semibold text-t-ink/70 hover:text-t-primary"
+          >
             Sell on Ankuaru
-          </Link>
+          </button>
           <SignInLink className="font-semibold text-t-ink/70 hover:text-t-primary">
             Sign in
           </SignInLink>

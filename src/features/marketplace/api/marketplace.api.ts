@@ -85,6 +85,8 @@ export type CreateListingInput = Pick<ListingRecord, "intent" | "category" | "pr
   grade?: string;
   process?: string;
   transaction_type?: string;
+  /** Save as a draft even for a verified trader, instead of submitting for approval. */
+  draft?: boolean;
 };
 
 export type TelegramImportResult = {

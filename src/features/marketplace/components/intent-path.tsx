@@ -1,3 +1,4 @@
+import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { Link } from "@tanstack/react-router";
 import { ArrowUpRight, ClipboardList, PackageSearch, Plus } from "lucide-react";
 
@@ -61,9 +62,11 @@ export function IntentPath() {
             aria-hidden
           />
         </Link>
-        <Link
-          to="/post"
-          className="ank-surface group flex items-start gap-4 rounded-2xl p-5 transition-transform duration-200 hover:-translate-y-0.5"
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => openPostListing()}
+          className="ank-surface group flex items-start gap-4 rounded-2xl p-5 text-left transition-transform duration-200 hover:-translate-y-0.5"
         >
           <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-t-primary text-white">
             <Plus className="h-5 w-5" aria-hidden />
@@ -80,7 +83,7 @@ export function IntentPath() {
             className="ml-auto h-4 w-4 shrink-0 text-t-muted transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
             aria-hidden
           />
-        </Link>
+        </button>
       </div>
     </section>
   );

@@ -3,13 +3,25 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   CalendarDays,
+  ChartArea,
+  ChartColumn,
+  ChartLine,
   ChevronDown,
   Search,
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
 import { useMemo, useState } from "react";
-import { CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from "recharts";
+import {
+  Area,
+  Bar,
+  CartesianGrid,
+  ComposedChart,
+  Line,
+  ReferenceLine,
+  XAxis,
+  YAxis,
+} from "recharts";
 
 import {
   fetchBankForex,
@@ -31,6 +43,12 @@ import {
   sideStats,
 } from "@/features/marketplace/components/simple-home/forex-stats";
 import { queryKeys } from "@/shared/api/query-keys";
+import {
+  FOREX_RANGES,
+  forexBuckets,
+  forexTimestamp,
+  forexTrend,
+} from "@/features/marketplace/lib/forex-trend";
 import { ChartContainer, ChartTooltip, type ChartConfig } from "@/shared/components/ui/chart";
 import { Calendar } from "@/shared/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
@@ -49,12 +67,10 @@ const chartConfig = {
   selling: { label: "Selling", color: SELLING },
 } satisfies ChartConfig;
 
-const RANGES = [
-  { days: 7, label: "7D" },
-  { days: 30, label: "30D" },
-  { days: 90, label: "90D" },
-  { days: 365, label: "1Y" },
-  { days: Infinity, label: "All" },
+const CHART_TYPES = [
+  { value: "line", label: "Line", icon: ChartLine },
+  { value: "area", label: "Area", icon: ChartArea },
+  { value: "bar", label: "Bar", icon: ChartColumn },
 ] as const;
 
 type Side = "buying" | "selling";
@@ -495,34 +511,23 @@ function BankHistory({
   /** This bank's rates on each day it published, oldest first. */
   const days = useMemo(
     () =>
-      allDays.flatMap((day): Point[] => {
-        const rate = day.rates.find((r) => r.bank === bank);
-        return rate && (rate.buying !== null || rate.selling !== null)
-          ? [{ date: day.date, buying: rate.buying, selling: rate.selling }]
-          : [];
-      }),
+      allDays
+        .flatMap((day): Point[] => {
+          const rate = day.rates.find((r) => r.bank === bank);
+          return rate && (rate.buying !== null || rate.selling !== null)
+            ? [{ date: day.date, buying: rate.buying, selling: rate.selling }]
+            : [];
+        })
+        .sort((a, b) => a.date.localeCompare(b.date)),
     [allDays, bank],
   );
   const today = days.at(-1);
   const [range, setRange] = useState<number>(30);
+  const [chartType, setChartType] = useState<(typeof CHART_TYPES)[number]["value"]>("line");
   const [showAll, setShowAll] = useState(false);
+  const trend = useMemo(() => forexTrend(days, range), [days, range]);
 
-  // Offer a range only when the history reaches past the one before it.
-  const first = days[0];
-  const span =
-    first && today
-      ? (fromKey(today.date).getTime() - fromKey(first.date).getTime()) / DAY_MS + 1
-      : 0;
-  const ranges = RANGES.filter((_, index) => index === 0 || span > RANGES[index - 1]!.days);
-  const shownRange = ranges.some((r) => r.days === range) ? range : (ranges.at(-1)?.days ?? 7);
-
-  const points = useMemo(() => {
-    if (!today) return [];
-    const cutoff = fromKey(today.date).getTime() - (shownRange - 1) * DAY_MS;
-    return days.filter((day) => fromKey(day.date).getTime() >= cutoff);
-  }, [days, today, shownRange]);
-
-  if (!today) {
+  if (!today || !trend) {
     return (
       <div className={CARD}>
         <BankHeader bank={bank} publishedAt={undefined} />
@@ -532,12 +537,21 @@ function BankHistory({
       </div>
     );
   }
+  const { points, start, end, ticks } = trend;
+  // Daily bars get hairline-thin past a month, so long periods show one bar per week or month.
+  const bucket = chartType !== "bar" || range <= 30 ? null : range <= 90 ? "week" : "month";
+  const chartPoints = bucket ? forexBuckets(points, start, end, bucket) : points;
 
   // The day on show: the chosen date (or the last one published before it), else the latest.
   const view = date === undefined ? today : (lastOnOrBefore(days, date) ?? days[0] ?? today);
   const viewIndex = days.indexOf(view);
   const before = viewIndex > 0 ? days[viewIndex - 1] : undefined;
   const isLatest = view === today;
+  // Where the chosen day sits on the chart: its own point, or the week/month bar holding it.
+  const viewTime = forexTimestamp(view.date);
+  const viewPoint = bucket
+    ? chartPoints.filter((p) => p.timestamp <= viewTime).at(-1)
+    : chartPoints.find((p) => p.date === view.date);
   // A chosen day without its own rates shows the last ones before it.
   const carried = date !== undefined && date !== view.date;
   // Every bank's rates on that day, for the ranking and the converter tip.
@@ -647,22 +661,59 @@ function BankHistory({
           <div
             role="group"
             aria-label="Date range"
-            className="flex rounded-xl bg-t-bg/70 p-0.5 ring-1 ring-inset ring-t-border/70"
+            className="flex gap-0.5 rounded-full bg-t-bg p-1 ring-1 ring-inset ring-t-border/70"
           >
-            {ranges.map((r) => (
+            {FOREX_RANGES.map((r) => (
               <button
                 key={r.days}
                 type="button"
-                aria-pressed={shownRange === r.days}
+                aria-pressed={range === r.days}
                 onClick={() => setRange(r.days)}
                 className={cn(
-                  "h-7 rounded-lg px-2.5 text-xs font-semibold transition-colors",
-                  shownRange === r.days
-                    ? "bg-t-surface text-t-ink shadow-sm"
-                    : "text-t-muted hover:text-t-ink",
+                  "h-8 min-w-10 rounded-full px-3 text-xs font-semibold transition-all",
+                  range === r.days
+                    ? "bg-t-surface text-t-primary shadow-sm ring-1 ring-t-border/70"
+                    : "text-t-muted hover:bg-t-surface hover:text-t-ink",
                 )}
               >
                 {r.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-t-border/60 pt-4">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-t-primary/10 text-t-primary">
+              <CalendarDays className="h-[18px] w-[18px]" aria-hidden />
+            </span>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-semibold text-t-ink">
+                {historyDate.format(start)} – {historyDate.format(end)}
+              </p>
+              <p className="text-[11px] leading-4 text-t-muted">Ends on the latest published day</p>
+            </div>
+          </div>
+          <div
+            role="group"
+            aria-label="Chart type"
+            className="flex gap-0.5 rounded-full bg-t-bg p-1 ring-1 ring-inset ring-t-border/70"
+          >
+            {CHART_TYPES.map(({ value, label, icon: Icon }) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={chartType === value}
+                onClick={() => setChartType(value)}
+                className={cn(
+                  "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-all",
+                  chartType === value
+                    ? "bg-t-primary text-white shadow-[0_4px_12px_-4px_var(--t-primary)]"
+                    : "text-t-muted hover:bg-t-surface hover:text-t-ink",
+                )}
+              >
+                <Icon className="h-4 w-4" aria-hidden />
+                {label}
               </button>
             ))}
           </div>
@@ -672,40 +723,95 @@ function BankHistory({
           config={chartConfig}
           className="mt-2 aspect-auto h-52 w-full sm:h-60 [&_.recharts-cartesian-axis-tick_text]:fill-[var(--t-muted)]"
         >
-          <LineChart
-            data={points}
+          <ComposedChart
+            // Redraw from scratch on a new range or chart type instead of morphing the old lines.
+            key={`${range}-${chartType}`}
+            data={chartPoints}
             margin={{ top: 8, right: 4, bottom: 0, left: 0 }}
             onClick={(state) => {
-              const key = (state as { activeLabel?: string } | null)?.activeLabel;
+              const key = (state as { activePayload?: { payload?: Point }[] } | null)
+                ?.activePayload?.[0]?.payload?.date;
               if (key) onDateChange(key === today.date ? undefined : key);
             }}
           >
             <CartesianGrid vertical={false} stroke="var(--t-border)" strokeOpacity={0.7} />
-            <XAxis
-              dataKey="date"
-              tickLine={false}
-              axisLine={false}
-              minTickGap={32}
-              tickFormatter={(key: string) =>
-                (shownRange > 365 ? monthYear : shortDate).format(fromKey(key))
-              }
-            />
+            {bucket ? (
+              // Weekly / monthly bars: one even slot each, labelled by the period's start.
+              <XAxis
+                dataKey="timestamp"
+                type="category"
+                tickLine={false}
+                axisLine={false}
+                minTickGap={16}
+                tickFormatter={(timestamp: number) =>
+                  (bucket === "month" ? monthYear : shortDate).format(timestamp)
+                }
+              />
+            ) : (
+              <XAxis
+                dataKey="timestamp"
+                type="number"
+                scale="time"
+                domain={start === end ? [start - DAY_MS / 2, end + DAY_MS / 2] : [start, end]}
+                ticks={ticks}
+                padding={{ left: 16, right: 16 }}
+                allowDataOverflow
+                tickLine={false}
+                axisLine={false}
+                minTickGap={32}
+                tickFormatter={(timestamp: number) =>
+                  (range >= 365 && end - start > 90 * DAY_MS ? monthYear : shortDate).format(
+                    timestamp,
+                  )
+                }
+              />
+            )}
             <YAxis
               width={52}
               tickLine={false}
               axisLine={false}
-              domain={["auto", "auto"]}
+              domain={chartType === "bar" ? [0, "auto"] : ["auto", "auto"]}
               tickFormatter={(value: number) => formatRate(value)}
             />
             <ChartTooltip
               cursor={{ stroke: "var(--t-muted)", strokeDasharray: "3 3" }}
               content={<ChartTip />}
             />
-            {!isLatest && points.some((p) => p.date === view.date) ? (
-              <ReferenceLine x={view.date} stroke="var(--t-cta)" strokeDasharray="4 3" />
+            {!isLatest && viewPoint ? (
+              <ReferenceLine
+                x={viewPoint.timestamp}
+                stroke="var(--t-cta)"
+                strokeDasharray="4 3"
+              />
             ) : null}
             {(["buying", "selling"] as const).map((side) => {
               const color = side === "buying" ? BUYING : SELLING;
+              if (chartType === "bar") {
+                return (
+                  <Bar
+                    key={side}
+                    dataKey={side}
+                    fill={color}
+                    maxBarSize={bucket ? 28 : 16}
+                    radius={[4, 4, 0, 0]}
+                  />
+                );
+              }
+              if (chartType === "area") {
+                return (
+                  <Area
+                    key={side}
+                    dataKey={side}
+                    stroke={color}
+                    fill={color}
+                    fillOpacity={0.12}
+                    strokeWidth={2}
+                    baseValue="dataMin"
+                    dot={points.length <= 10 ? { r: 3, fill: color, strokeWidth: 0 } : false}
+                    activeDot={{ r: 5, stroke: "var(--t-surface)", strokeWidth: 2 }}
+                  />
+                );
+              }
               return (
                 <Line
                   key={side}
@@ -714,11 +820,10 @@ function BankHistory({
                   strokeWidth={2}
                   dot={points.length <= 10 ? { r: 3, fill: color, strokeWidth: 0 } : false}
                   activeDot={{ r: 5, stroke: "var(--t-surface)", strokeWidth: 2 }}
-                  connectNulls
                 />
               );
             })}
-          </LineChart>
+          </ComposedChart>
         </ChartContainer>
       </section>
 
