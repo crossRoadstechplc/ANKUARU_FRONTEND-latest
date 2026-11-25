@@ -27,8 +27,32 @@ type Slide = {
   secondary?: { label: string; to: "/explore/offers" | "/post"; search?: object | undefined };
 };
 
-/** The ANKUARU emblem shown on the right of the hero. */
-const HERO_EMBLEM = "/hero/ankuaru-logo.jpg";
+/**
+ * Photos behind the hero, crossfading one into the next. (Two very small photos,
+ * 236×354 and 420×746, were left out: they turned to blur at full hero width.)
+ */
+const HERO_BG_IMAGES = [
+  "/hero/photo_1_2026-11-25_11-40-52.jpg",
+  "/hero/photo_2_2026-11-25_11-40-52.jpg",
+  "/hero/photo_3_2026-11-25_11-40-52.jpg",
+  "/hero/photo_4_2026-11-25_11-40-52.jpg",
+  "/hero/photo_5_2024-12-03_12-48-29.jpg",
+  "/hero/photo_6_2026-11-25_11-40-52.jpg",
+  "/hero/photo_8_2026-11-25_11-40-52.jpg",
+  "/hero/photo_9_2026-11-25_11-40-52.jpg",
+  "/hero/photo_10_2026-11-25_11-40-52.jpg",
+  "/hero/photo_11_2026-11-25_11-40-52.jpg",
+  "/hero/photo_12_2026-11-25_11-40-52.jpg",
+  "/hero/photo_12_2024-12-03_11-56-54.jpg",
+  "/hero/photo_13_2026-11-25_11-40-52.jpg",
+  "/hero/photo_14_2026-11-25_11-40-52.jpg",
+  "/hero/photo_15_2026-11-25_11-40-52.jpg",
+  "/hero/photo_16_2026-11-25_11-40-52.jpg",
+  "/hero/photo_17_2026-11-25_11-40-52.jpg",
+  "/hero/photo_18_2026-11-25_11-40-52.jpg",
+];
+
+const BG_INTERVAL_MS = 6000;
 
 /** The hero introduces ANKUARU; news has its own section and page. */
 const slides: Slide[] = heroSlides.map((s) => ({
@@ -62,8 +86,10 @@ function useReducedMotion() {
 export function ShowcaseHero() {
   const { t } = useLanguage();
   const count = slides.length;
+  const bgCount = HERO_BG_IMAGES.length;
   const reduced = useReducedMotion();
   const [current, setCurrent] = useState(0);
+  const [bgCurrent, setBgCurrent] = useState(0);
   const [interacting, setInteracting] = useState(false);
   /** Mouse over the hero, or keyboard focus inside it: hold the slide so it can be read. */
   const [hovered, setHovered] = useState(false);
@@ -84,12 +110,28 @@ export function ShowcaseHero() {
   const running = !reduced && count > 1 && !interacting && !hovered && !focused;
 
   const go = useCallback((i: number) => setCurrent(((i % count) + count) % count), [count]);
+  const goBg = useCallback(
+    (i: number) => setBgCurrent(((i % bgCount) + bgCount) % bgCount),
+    [bgCount],
+  );
 
   useEffect(() => {
     if (!running) return;
     const timer = window.setTimeout(() => go(current + 1), SLIDE_MS);
     return () => window.clearTimeout(timer);
   }, [running, current, go]);
+
+  // Background photos change every 6s, each fading into the next.
+  useEffect(() => {
+    if (reduced) return;
+    const timer = window.setTimeout(() => goBg(bgCurrent + 1), BG_INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [reduced, bgCurrent, goBg]);
+  // Only the photo on show, the one fading out and the next one are in the page,
+  // so the rest are not all downloaded at once.
+  const bgPrevious = (bgCurrent - 1 + bgCount) % bgCount;
+  const bgNext = (bgCurrent + 1) % bgCount;
+  const bgMounted = [...new Set([bgPrevious, bgCurrent, bgNext])];
 
   return (
     <>
@@ -155,30 +197,24 @@ export function ShowcaseHero() {
           if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
         }}
       >
-        {/*
-          The ANKUARU picture, large on the right and the same on every slide. Its edges
-          dissolve into the hero's green (no frame or border), so it reads as part of the
-          brand backdrop rather than a pasted-in photo.
-        */}
-        <div className="pointer-events-none absolute inset-0 z-[5] mx-auto flex max-w-6xl items-center justify-center pt-10 sm:px-6 md:justify-end">
-          <img
-            src={HERO_EMBLEM}
-            alt=""
-            width={640}
-            height={640}
-            draggable={false}
-            className={cn(
-              "aspect-square h-auto object-cover saturate-[1.15] contrast-[1.05]",
-              // Phones: a large, faint backdrop behind the text.
-              "w-[min(100vw,460px)] opacity-25",
-              // Tablets up: large in the right-hand column beside the text, fully visible.
-              "md:w-[min(30vw,340px)] md:opacity-100 lg:w-[min(30vw,380px)]",
-              // Its edges dissolve into the green either way.
-              "[mask-image:radial-gradient(ellipse_at_center,black_52%,transparent_71%)]",
-              reduced ? "" : "transition-transform duration-[20000ms] ease-out",
-              !reduced && "scale-[1.02]",
-            )}
-          />
+        {/* The background photos, once behind every slide, crossfading. */}
+        <div aria-hidden className="pointer-events-none absolute inset-0 z-0 overflow-hidden">
+          {bgMounted.map((index) => (
+            <img
+              key={HERO_BG_IMAGES[index]}
+              src={HERO_BG_IMAGES[index]}
+              alt=""
+              loading="eager"
+              fetchPriority={index === 0 ? "high" : "low"}
+              decoding="async"
+              draggable={false}
+              className={cn(
+                // Every photo covers the whole hero, the same size each time.
+                "absolute inset-0 h-full w-full object-cover object-[center_40%] transition-opacity duration-[1400ms] ease-in-out",
+                index === bgCurrent ? "opacity-100" : "opacity-0",
+              )}
+            />
+          ))}
         </div>
 
         {slides.map((slide, index) => {
@@ -199,7 +235,7 @@ export function ShowcaseHero() {
                 active ? "z-10 opacity-100" : "pointer-events-none opacity-0",
               )}
             >
-              <div className="absolute inset-0 ank-hero-scrim" />
+              <div className="absolute inset-0 ank-photo-scrim" />
               <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-t-deep/70 to-transparent" />
               {/* Phones: the text spans the width, so darken the whole lower half beneath it. */}
               <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-t-deep via-t-deep/85 to-transparent sm:hidden" />

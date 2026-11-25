@@ -36,45 +36,148 @@ export function HomeHero({ news }: { news?: NewsItem[] } = {}) {
     .sort((a, b) => b.publishedAt.localeCompare(a.publishedAt))
     .slice(0, 3)
     .map((item) => ({ kind: "news" as const, id: item.id, news: item }));
-  if (items.length === 0) return <StaticHero />;
-  return <HighlightsCarousel items={items} />;
+  return <StaticHero newsItems={items} />;
 }
 
-function StaticHero() {
+const HERO_IMAGES = [
+  "/hero/photo_1_2026-11-25_11-40-52.jpg",
+  "/hero/photo_2_2026-11-25_11-40-52.jpg",
+  "/hero/photo_3_2026-11-25_11-40-52.jpg",
+  "/hero/photo_4_2026-11-25_11-40-52.jpg",
+  "/hero/photo_5_2026-11-25_11-40-52.jpg",
+  "/hero/photo_5_2024-12-03_12-48-29.jpg",
+  "/hero/photo_6_2026-11-25_11-40-52.jpg",
+  "/hero/photo_7_2026-11-25_11-40-52.jpg",
+  "/hero/photo_8_2026-11-25_11-40-52.jpg",
+  "/hero/photo_9_2026-11-25_11-40-52.jpg",
+  "/hero/photo_10_2026-11-25_11-40-52.jpg",
+  "/hero/photo_11_2026-11-25_11-40-52.jpg",
+  "/hero/photo_12_2026-11-25_11-40-52.jpg",
+  "/hero/photo_12_2024-12-03_11-56-54.jpg",
+  "/hero/photo_13_2026-11-25_11-40-52.jpg",
+  "/hero/photo_14_2026-11-25_11-40-52.jpg",
+  "/hero/photo_15_2026-11-25_11-40-52.jpg",
+  "/hero/photo_16_2026-11-25_11-40-52.jpg",
+  "/hero/photo_17_2026-11-25_11-40-52.jpg",
+  "/hero/photo_18_2026-11-25_11-40-52.jpg",
+];
+
+function StaticHero({ newsItems = [] }: { newsItems?: HomeHighlight[] }) {
+  const [userPaused, setUserPaused] = useState(false);
+  const { api, playing, reducedMotion, setApi, ...pauseHandlers } = useCarouselAutoplay(5000, {
+    paused: userPaused,
+  });
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    if (!api) return;
+    const update = () => setCurrent(api.selectedScrollSnap());
+    update();
+    api.on("select", update);
+    api.on("reInit", update);
+    return () => {
+      api.off("select", update);
+      api.off("reInit", update);
+    };
+  }, [api]);
+
   return (
     <section
       aria-labelledby="home-heading"
+      aria-roledescription="carousel"
       className="relative isolate -mt-[69px] overflow-hidden bg-t-deep text-white"
     >
-      <img
-        src="/hero/coffee.jpg"
-        alt=""
-        width={1536}
-        height={1024}
-        fetchPriority="high"
-        className="absolute inset-0 -z-20 h-full w-full object-cover"
-      />
-      <div className="absolute inset-0 -z-10 ank-hero-scrim" />
-      <div className={cn("mx-auto max-w-4xl", SLIDE_SPACING)}>
-        <p className="text-sm font-semibold text-white/80">Ethiopian commodity marketplace</p>
-        <h1
-          id="home-heading"
-          className="mt-3 max-w-2xl text-balance font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl"
-        >
-          Find your next trade.
-        </h1>
-        <p className="mt-4 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
-          Coffee, sesame, pulses, spices and grains. Tell us what you want to do and we'll show you
-          the right listings.
-        </p>
-        <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/85">
-          {PROMISES.map(({ icon: Icon, label }) => (
-            <li key={label} className="inline-flex items-center gap-1.5">
-              <Icon className="h-4 w-4 text-lime-200" aria-hidden />
-              {label}
-            </li>
+      <Carousel
+        setApi={setApi}
+        opts={{ loop: true, duration: reducedMotion ? 0 : 30 }}
+        aria-label="Hero images"
+        {...pauseHandlers}
+      >
+        <CarouselContent className="ml-0">
+          {HERO_IMAGES.map((src, index) => (
+            <CarouselItem
+              key={src}
+              aria-roledescription="slide"
+              aria-label={`${index + 1} of ${HERO_IMAGES.length}`}
+              className="relative min-h-[32rem] pl-0 sm:min-h-[40rem]"
+            >
+              <img
+                src={src}
+                alt=""
+                width={1536}
+                height={1024}
+                loading={index === 0 ? "eager" : "lazy"}
+                fetchPriority={index === 0 ? "high" : "auto"}
+                className="absolute inset-0 -z-20 h-full w-full object-cover"
+              />
+              <div className="absolute inset-0 -z-10 ank-hero-scrim" />
+              <div className={cn("mx-auto max-w-4xl", SLIDE_SPACING)}>
+                {newsItems[index] ? (
+                  <Slide item={newsItems[index]!} />
+                ) : (
+                  <>
+                    <p className="text-sm font-semibold text-white/80">Ethiopian commodity marketplace</p>
+                    <h1
+                      id="home-heading"
+                      className="mt-3 max-w-2xl text-balance font-display text-4xl font-bold leading-tight tracking-tight sm:text-5xl"
+                    >
+                      Find your next trade.
+                    </h1>
+                    <p className="mt-4 max-w-xl text-base leading-relaxed text-white/85 sm:text-lg">
+                      Coffee, sesame, pulses, spices and grains. Tell us what you want to do and
+                      we'll show you the right listings.
+                    </p>
+                    <ul className="mt-6 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium text-white/85">
+                      {PROMISES.map(({ icon: Icon, label }) => (
+                        <li key={label} className="inline-flex items-center gap-1.5">
+                          <Icon className="h-4 w-4 text-lime-200" aria-hidden />
+                          {label}
+                        </li>
+                      ))}
+                    </ul>
+                  </>
+                )}
+              </div>
+            </CarouselItem>
           ))}
-        </ul>
+        </CarouselContent>
+      </Carousel>
+
+      <div className="pointer-events-none absolute inset-x-0 bottom-[5.5rem] sm:bottom-24">
+        <div className="pointer-events-auto mx-auto flex max-w-4xl items-center gap-2 px-5 sm:px-6">
+          <HeroControl label="Previous" onClick={() => api?.scrollPrev()}>
+            <ChevronLeft className="h-5 w-5" aria-hidden />
+          </HeroControl>
+          <div className="flex gap-1.5">
+            {HERO_IMAGES.map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                aria-label={`Go to slide ${i + 1}`}
+                onClick={() => api?.scrollTo(i)}
+                className={cn(
+                  "h-1.5 rounded-full transition-all",
+                  i === current ? "w-6 bg-white" : "w-1.5 bg-white/40 hover:bg-white/70",
+                )}
+              />
+            ))}
+          </div>
+          <HeroControl label="Next" onClick={() => api?.scrollNext()}>
+            <ChevronRight className="h-5 w-5" aria-hidden />
+          </HeroControl>
+          {!reducedMotion && (
+            <HeroControl
+              label={userPaused ? "Play slideshow" : "Pause slideshow"}
+              onClick={() => setUserPaused((p) => !p)}
+            >
+              {userPaused || !playing ? (
+                <Play className="h-4 w-4" aria-hidden />
+              ) : (
+                <Pause className="h-4 w-4" aria-hidden />
+              )}
+            </HeroControl>
+          )}
+        </div>
       </div>
     </section>
   );

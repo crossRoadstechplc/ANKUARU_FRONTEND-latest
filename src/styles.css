@@ -188,7 +188,7 @@
   --t-surface: oklch(1 0 0);
   --t-primary: oklch(0.5 0.14 152);
   --t-cta: oklch(0.65 0.19 45);
-  --t-success: oklch(0.62 0.16 145);
+  --t-success: oklch(0.45 0.16 145);
   --t-border: oklch(0.9 0.035 150);
   --t-money: oklch(0.9 0.15 115);
   --t-ink: oklch(0.24 0.04 160);
@@ -213,6 +213,7 @@
   --t-muted: oklch(0.52 0 0);
   --t-primary: oklch(0.65 0.19 45);
   --t-cta: oklch(0.65 0.19 45);
+  --t-success: oklch(0.45 0.16 145);
   --t-bg: oklch(0.97 0 0);
   --t-surface: oklch(1 0 0);
   --t-soft: oklch(0.955 0.035 48);
@@ -524,6 +525,19 @@
     color-mix(in oklch, var(--t-deep) 18%, transparent) 78%,
     color-mix(in oklch, var(--t-deep) 6%, transparent) 100%
   );
+}
+/* Home hero: the brand green behind the headline, fading out so the photo on the
+   right stays clear. A light shade at the top keeps the header readable. */
+.ank-photo-scrim {
+  background:
+    linear-gradient(
+      90deg,
+      color-mix(in oklch, var(--t-deep) 96%, black 4%) 0%,
+      color-mix(in oklch, var(--t-deep) 88%, transparent) 34%,
+      color-mix(in oklch, var(--t-deep) 45%, transparent) 58%,
+      color-mix(in oklch, var(--t-deep) 8%, transparent) 100%
+    ),
+    linear-gradient(180deg, rgb(0 0 0 / 0.22) 0%, transparent 28%);
 }
 .ank-banner-scrim {
   background: linear-gradient(
