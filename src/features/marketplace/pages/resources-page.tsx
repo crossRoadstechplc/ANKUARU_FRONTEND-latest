@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Download,
   FileBarChart,
-  FileSpreadsheet,
   type LucideIcon,
   PlayCircle,
   Scale,
@@ -28,6 +27,12 @@ import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
 import { formatNewsDate } from "@/features/marketplace/data/news";
 import { dateTile } from "@/features/marketplace/lib/content-details";
 import { queryKeys } from "@/shared/api/query-keys";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
 
 const TYPES: { id: ResourceType; label: string; icon: LucideIcon }[] = [
@@ -40,12 +45,6 @@ const TYPE_ICON = Object.fromEntries(TYPES.map((type) => [type.id, type.icon])) 
   ResourceType,
   LucideIcon
 >;
-const typeTone: Record<ResourceType, string> = {
-  Report: "bg-emerald-500/10 text-emerald-700",
-  Guide: "bg-sky-500/10 text-sky-700",
-  Regulation: "bg-amber-500/15 text-amber-800",
-  Video: "bg-violet-500/10 text-violet-700",
-};
 
 const categoryName = (id: string) =>
   id === "all"
@@ -464,113 +463,133 @@ function ResourceFiltersPanel({
   );
 }
 
-/** One resource, laid out like an event / tender card; the whole card opens the file. */
-function ResourceCard({ resource }: { resource: Resource }) {
-  const Icon = TYPE_ICON[resource.type] ?? BookOpen;
-  const tile = dateTile(resource.created_at);
-  const period = periodOf(resource);
-  const summary = cleanText(resource.summary) || cleanText(resource.body);
-  const kind = resource.link ? fileKind(resource.link, resource.type) : "";
+/** The download (or watch / open) button, shared by the card and its details modal. */
+function ResourceAction({ resource, size = "sm" }: { resource: Resource; size?: "sm" | "lg" }) {
+  if (!resource.link) return null;
+  const kind = fileKind(resource.link, resource.type);
   const action =
     resource.type === "Video" ? "Watch video" : kind ? `Download ${kind}` : "Open resource";
   const ActionIcon = resource.type === "Video" ? PlayCircle : kind ? Download : ArrowUpRight;
-
-  const content = (
-    <>
-      <div className="flex flex-1 items-start gap-4 @lg:gap-5">
-        {tile && (
-          <div
-            className="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-t-border bg-t-surface text-center @lg:w-20"
-            aria-hidden
-          >
-            <span className="w-full bg-t-primary py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
-              {tile.month}
-            </span>
-            <span className="pt-1 font-display text-2xl font-bold leading-none text-t-ink @lg:text-3xl">
-              {tile.day}
-            </span>
-            <span className="pb-1.5 pt-0.5 text-[11px] font-medium text-t-muted">
-              {tile.weekday}
-            </span>
-          </div>
-        )}
-
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
-            <span
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold",
-                typeTone[resource.type],
-              )}
-            >
-              <Icon className="size-3.5" aria-hidden />
-              {resource.type}
-            </span>
-            <span className="text-t-muted">{categoryName(resource.category_id)}</span>
-          </div>
-
-          <h2
-            className="mt-2 line-clamp-2 break-words font-display text-base font-semibold leading-snug tracking-tight text-t-ink transition-colors group-hover:text-t-primary @lg:text-lg"
-            title={resource.title}
-          >
-            {resource.title}
-          </h2>
-
-          {summary && (
-            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-t-muted">{summary}</p>
-          )}
-
-          {(period || kind) && (
-            <ul className="mt-3 flex flex-wrap gap-2">
-              {period && (
-                <li className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg bg-t-soft/50 px-2.5 py-1 text-xs font-medium text-t-ink">
-                  <CalendarRange className="size-3.5 shrink-0 text-t-primary" aria-hidden />
-                  <span className="truncate">Week of {period}</span>
-                </li>
-              )}
-              {kind && kind !== "Video" && (
-                <li className="inline-flex items-center gap-1.5 rounded-lg bg-t-soft/50 px-2.5 py-1 text-xs font-medium text-t-ink">
-                  <FileSpreadsheet className="size-3.5 shrink-0 text-t-primary" aria-hidden />
-                  {kind} file
-                </li>
-              )}
-            </ul>
-          )}
-        </div>
-      </div>
-
-      <div className="mt-4 flex items-center justify-between gap-4 border-t border-t-border/50 pt-3">
-        <span className="text-xs text-t-muted">
-          Posted <time dateTime={resource.created_at}>{formatNewsDate(resource.created_at)}</time>
-        </span>
-        {resource.link ? (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-t-primary/10 px-3.5 py-1.5 text-xs font-semibold text-t-primary transition-colors group-hover:bg-t-primary group-hover:text-white @lg:text-sm">
-            <ActionIcon className="size-4 shrink-0" aria-hidden />
-            {action}
-            <ArrowRight
-              className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5"
-              aria-hidden
-            />
-          </span>
-        ) : null}
-      </div>
-    </>
-  );
-
-  const cardClass =
-    "group @container flex h-full flex-col rounded-2xl border border-t-border/70 bg-t-surface p-4 transition-[border-color,box-shadow] duration-200 hover:border-t-primary/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary sm:p-5";
-
-  return resource.link ? (
+  return (
     <a
       href={resource.link}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={`${action}: ${resource.title}${period ? `, week of ${period}` : ""}`}
-      className={cardClass}
+      // Only this button downloads; the rest of the card opens the details.
+      onClick={(event) => event.stopPropagation()}
+      className={cn(
+        "relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary",
+        size === "lg"
+          ? "h-11 bg-t-primary px-5 text-sm text-white hover:bg-t-primary/90"
+          : "bg-t-primary/10 px-3.5 py-1.5 text-xs text-t-primary hover:bg-t-primary hover:text-white @lg:text-sm",
+      )}
     >
-      {content}
+      <ActionIcon className="size-4 shrink-0" aria-hidden />
+      {action}
     </a>
-  ) : (
-    <article className={cardClass}>{content}</article>
+  );
+}
+
+/**
+ * One resource, laid out like an event / tender card. Clicking the card shows its
+ * details in a modal; only the Download button downloads the file.
+ */
+function ResourceCard({ resource }: { resource: Resource }) {
+  const [open, setOpen] = useState(false);
+  const tile = dateTile(resource.created_at);
+  const period = periodOf(resource);
+  const summary = cleanText(resource.summary) || cleanText(resource.body);
+  const body = cleanText(resource.body);
+  const meta = [
+    period ? `Week of ${period}` : "",
+    resource.category_id !== "all" ? categoryName(resource.category_id) : "",
+  ].filter(Boolean);
+
+  return (
+    <>
+      <article className="group @container relative flex h-full flex-col rounded-2xl border border-t-border/70 bg-t-surface p-4 transition-[border-color,box-shadow] duration-200 focus-within:border-t-primary/40 hover:border-t-primary/40 hover:shadow-md sm:p-5">
+        <div className="flex flex-1 items-start gap-4 @lg:gap-5">
+          {tile && (
+            <div
+              className="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-t-border bg-t-surface text-center @lg:w-20"
+              aria-hidden
+            >
+              <span className="w-full bg-t-primary py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
+                {tile.month}
+              </span>
+              <span className="pt-1 font-display text-2xl font-bold leading-none text-t-ink @lg:text-3xl">
+                {tile.day}
+              </span>
+              <span className="pb-1.5 pt-0.5 text-[11px] font-medium text-t-muted">
+                {tile.weekday}
+              </span>
+            </div>
+          )}
+
+          <div className="min-w-0 flex-1">
+            <h2 className="line-clamp-2 break-words font-display text-base font-semibold leading-snug tracking-tight text-t-ink transition-colors group-hover:text-t-primary @lg:text-lg">
+              {/* The title button stretches over the whole card, so any click opens the details. */}
+              <button
+                type="button"
+                onClick={() => setOpen(true)}
+                aria-haspopup="dialog"
+                title={resource.title}
+                className="text-left outline-none after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-t-primary"
+              >
+                {resource.title}
+              </button>
+            </h2>
+
+            {meta.length > 0 && (
+              <p className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-t-primary">
+                <CalendarRange className="size-4 shrink-0" aria-hidden />
+                <span className="truncate">{meta.join(" · ")}</span>
+              </p>
+            )}
+
+            {summary && (
+              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-t-muted">{summary}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between gap-4 border-t border-t-border/50 pt-3">
+          <span className="text-xs text-t-muted">
+            Posted <time dateTime={resource.created_at}>{formatNewsDate(resource.created_at)}</time>
+          </span>
+          <ResourceAction resource={resource} />
+        </div>
+      </article>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent className="theme-digital max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border-t-border bg-t-surface p-6 text-t-ink sm:p-7">
+          <div className="pr-6">
+            <DialogTitle className="font-display text-xl font-bold leading-snug text-t-ink">
+              {resource.title}
+            </DialogTitle>
+            <DialogDescription className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-t-muted">
+              {meta.length > 0 && (
+                <span className="inline-flex items-center gap-1.5 font-medium text-t-primary">
+                  <CalendarRange className="size-4" aria-hidden />
+                  {meta.join(" · ")}
+                </span>
+              )}
+              <span>
+                Posted{" "}
+                <time dateTime={resource.created_at}>{formatNewsDate(resource.created_at)}</time>
+              </span>
+            </DialogDescription>
+          </div>
+          {(body || summary) && (
+            <p className="whitespace-pre-line text-sm leading-relaxed text-t-ink">
+              {body || summary}
+            </p>
+          )}
+          <div className="flex justify-end border-t border-t-border/60 pt-4">
+            <ResourceAction resource={resource} size="lg" />
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
