@@ -28,25 +28,56 @@ export function BrandWordmark({
   );
 }
 
-/** `onDark` renders the wordmark in white for dark hero backgrounds; `large` is the landing-page size. */
+/** The ANKUARU logo (farmer emblem with the name), trimmed with a transparent background. */
+const LOGO_SRC = "/brand/ankuaru-logo.png";
+/** The same logo with light lettering, for dark backgrounds and the dark theme. */
+const LOGO_DARK_SRC = "/brand/ankuaru-logo-dark.png";
+
+/**
+ * The site logo, linking home. `large` is the landing-page / marketplace size.
+ * `onDark` (e.g. over the home hero) and the dark theme use the light-lettering version.
+ */
 export function BrandLogo({
   onDark = false,
   large = false,
 }: { onDark?: boolean; large?: boolean } = {}) {
+  const size = cn("w-auto select-none", large ? "h-10 sm:h-12" : "h-9 sm:h-10");
   return (
     <Link
       to="/"
       aria-label="ANKUARU home"
       title="ANKUARU home"
-      className={cn(
-        "ank-btn inline-flex w-fit shrink-0 items-center rounded-lg px-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary",
-        large ? "min-h-10" : "min-h-9",
-      )}
+      className="ank-btn inline-flex w-fit shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
     >
-      <BrandWordmark
-        onDark={onDark}
-        className={large ? "text-[26px] sm:text-[28px]" : "text-[24px] sm:text-[26px]"}
-      />
+      {onDark ? (
+        <img
+          src={LOGO_DARK_SRC}
+          alt="ANKUARU"
+          width={196}
+          height={192}
+          draggable={false}
+          className={size}
+        />
+      ) : (
+        <>
+          <img
+            src={LOGO_SRC}
+            alt="ANKUARU"
+            width={196}
+            height={192}
+            draggable={false}
+            className={cn(size, "dark:hidden")}
+          />
+          <img
+            src={LOGO_DARK_SRC}
+            alt="ANKUARU"
+            width={196}
+            height={192}
+            draggable={false}
+            className={cn(size, "hidden dark:block")}
+          />
+        </>
+      )}
     </Link>
   );
 }

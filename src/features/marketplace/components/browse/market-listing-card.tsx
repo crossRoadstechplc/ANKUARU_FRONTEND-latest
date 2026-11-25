@@ -1,13 +1,12 @@
 import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { Link } from "@tanstack/react-router";
 import {
+  ArrowRight,
   BadgeCheck,
   Bookmark,
   BookmarkCheck,
   CalendarDays,
-  FileText,
   MapPin,
-  MessageSquare,
   Package,
   Tag,
   Target,
@@ -224,12 +223,8 @@ export function MarketListingCard({
                 : "border-2 border-t-primary text-t-primary hover:bg-t-primary/5",
             )}
           >
-            {selling ? (
-              <MessageSquare className="h-4 w-4" aria-hidden />
-            ) : (
-              <FileText className="h-4 w-4" aria-hidden />
-            )}
-            {selling ? "Contact seller" : "Submit quotation"}
+            View details
+            <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
       </div>
