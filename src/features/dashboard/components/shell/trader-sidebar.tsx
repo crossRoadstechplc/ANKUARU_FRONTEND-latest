@@ -3,7 +3,7 @@ import { ChevronLeft, ChevronRight, Plus } from "lucide-react";
 
 import { useSession } from "@/features/auth/hooks/use-session";
 import { useMyInquiries } from "@/features/dashboard/hooks/use-trader-desk";
-import { BrandWordmark } from "@/shared/components/layout/brand-logo";
+import { BrandMark } from "@/shared/components/layout/brand-logo";
 import { cn } from "@/shared/lib/utils";
 
 import { isActive, TRADER_NAV } from "./trader-nav";
@@ -41,10 +41,10 @@ export function TraderSidebar({
         )}
       >
         {collapsed ? (
-          <img src="/ankuaru-icon.svg" alt="" width={32} height={32} className="h-8 w-8" />
+          <BrandMark className="h-10" />
         ) : (
           <>
-            <BrandWordmark className="text-[24px]" />
+            <BrandMark className="h-11" />
             <span className="mt-1 rounded border border-t-border px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-t-muted">
               Trader
             </span>

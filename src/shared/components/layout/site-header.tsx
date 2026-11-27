@@ -159,7 +159,7 @@ export function SiteHeader({
             containerClassName,
           )}
         >
-          <BrandLogo onDark={overHero} large={large} />
+          <BrandLogo nav onDark={overHero} large={large} />
 
           {/* Home, the marketplace (all listings) and insights are open to everyone. */}
           <nav

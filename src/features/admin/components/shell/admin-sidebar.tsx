@@ -6,7 +6,7 @@ import { useAdminAccess } from "@/features/admin/hooks/use-admin-access";
 import { useNavBadges } from "@/features/admin/hooks/use-nav-badges";
 import { useAdminUiStore } from "@/features/admin/stores/admin-ui-store";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
-import { BrandWordmark } from "@/shared/components/layout/brand-logo";
+import { BrandMark } from "@/shared/components/layout/brand-logo";
 import { useHydrated } from "@/shared/lib/persisted-store";
 import { cn } from "@/shared/lib/utils";
 
@@ -60,10 +60,10 @@ export function AdminSidebar({
         )}
       >
         {collapsed ? (
-          <img src="/ankuaru-icon.svg" alt="" width={32} height={32} className="h-8 w-8" />
+          <BrandMark onDark className="h-10" />
         ) : (
           <>
-            <BrandWordmark onDark className="text-[24px]" />
+            <BrandMark onDark className="h-11" />
             <span className="mt-1 rounded border border-[var(--as-border)] px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-[var(--as-label)]">
               Admin
             </span>

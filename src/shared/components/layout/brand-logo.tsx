@@ -36,12 +36,21 @@ const LOGO_DARK_SRC = "/brand/ankuaru-logo-dark.png";
 /**
  * The site logo, linking home. `large` is the landing-page / marketplace size.
  * `onDark` (e.g. over the home hero) and the dark theme use the light-lettering version.
+ * `nav` (the site header) shows it 15% larger than elsewhere.
  */
 export function BrandLogo({
   onDark = false,
   large = false,
-}: { onDark?: boolean; large?: boolean } = {}) {
-  const size = cn("w-auto select-none", large ? "h-10 sm:h-12" : "h-9 sm:h-10");
+  nav = false,
+}: { onDark?: boolean; large?: boolean; nav?: boolean } = {}) {
+  const height = nav
+    ? large
+      ? "h-[46px] sm:h-[55px]" // 15% over h-10 / h-12
+      : "h-[41px] sm:h-[46px]" // 15% over h-9 / h-10
+    : large
+      ? "h-10 sm:h-12"
+      : "h-9 sm:h-10";
+  const size = cn("w-auto select-none", height);
   return (
     <Link
       to="/"
@@ -79,5 +88,47 @@ export function BrandLogo({
         </>
       )}
     </Link>
+  );
+}
+
+/**
+ * The logo image alone, without a link, for places that wrap it themselves
+ * (the admin and trader sidebars). `onDark` always uses the light-lettering
+ * version; otherwise it follows the site theme (`data-marketplace-theme`).
+ * Set the height with `className`, e.g. "h-11".
+ */
+export function BrandMark({ onDark = false, className }: { onDark?: boolean; className?: string }) {
+  const size = cn("w-auto select-none", className);
+  if (onDark) {
+    return (
+      <img
+        src={LOGO_DARK_SRC}
+        alt="ANKUARU"
+        width={196}
+        height={192}
+        draggable={false}
+        className={size}
+      />
+    );
+  }
+  return (
+    <>
+      <img
+        src={LOGO_SRC}
+        alt="ANKUARU"
+        width={196}
+        height={192}
+        draggable={false}
+        className={cn(size, "brand-mark-light")}
+      />
+      <img
+        src={LOGO_DARK_SRC}
+        alt=""
+        width={196}
+        height={192}
+        draggable={false}
+        className={cn(size, "brand-mark-dark")}
+      />
+    </>
   );
 }

@@ -8,21 +8,15 @@
 /*
  * The one page column every public page uses (header, sections, footer), so
  * left and right edges line up on every page and at every screen size.
+ * No maximum width: content fills the screen. The side gutter is a share of
+ * the screen width (2.5vw + 12px), kept between 20px and 64px:
+ *   360px phone -> 21px, 768px tablet -> 31px, 1366px laptop -> 46px,
+ *   1920px desktop -> 60px, 2560px TV -> 64px.
  */
 @utility page-container {
   width: 100%;
-  max-width: 120rem; /* 1920px: fills laptops, desktops and 1080p TVs */
   margin-inline: auto;
-  padding-inline: 1rem;
-  @media (width >= 40rem) {
-    padding-inline: 1.5rem;
-  }
-  @media (width >= 64rem) {
-    padding-inline: 2rem;
-  }
-  @media (width >= 80rem) {
-    padding-inline: 2.5rem;
-  }
+  padding-inline: clamp(1.25rem, 2.5vw + 0.75rem, 4rem);
 }
 
 /*
@@ -204,7 +198,8 @@
 }
 /* Digital — fresh light-green marketplace palette (src/shared/lib/ankuaru-theme.ts). */
 .theme-digital {
-  --t-bg: oklch(0.975 0.02 150);
+  /* Every page is plain white; cards are set apart by borders and shadows. */
+  --t-bg: oklch(1 0 0);
   --t-surface: oklch(1 0 0);
   --t-primary: oklch(0.5 0.14 152);
   --t-cta: oklch(0.65 0.19 45);
@@ -234,7 +229,7 @@
   --t-primary: oklch(0.65 0.19 45);
   --t-cta: oklch(0.65 0.19 45);
   --t-success: oklch(0.45 0.16 145);
-  --t-bg: oklch(0.97 0 0);
+  --t-bg: oklch(1 0 0);
   --t-surface: oklch(1 0 0);
   --t-soft: oklch(0.955 0.035 48);
   --t-deep: oklch(0.35 0.09 42);
@@ -920,5 +915,197 @@
   .ank-new-card,
   .ank-new-dot {
     animation: none;
+  }
+}
+
+/* BrandMark (brand-logo.tsx): the light-lettering logo only in the dark theme. */
+.brand-mark-dark {
+  display: none;
+}
+[data-marketplace-theme="dark"] .brand-mark-light {
+  display: none;
+}
+[data-marketplace-theme="dark"] .brand-mark-dark {
+  display: block;
+}
+
+/* ===== Logo loader (src/shared/components/layout/page-loader.tsx) ===== */
+/* The logo with its blue circle drawn round and round behind the man. */
+.logo-spinner {
+  position: relative;
+  aspect-ratio: 196 / 192;
+}
+.logo-spinner__ring,
+.logo-spinner__logo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.logo-spinner__logo {
+  object-fit: contain;
+  animation: logo-spinner-breathe 2.4s ease-in-out infinite;
+}
+.logo-spinner__circle {
+  fill: none;
+  /* The logo's own circle: same blue and thickness. */
+  stroke: #8abbdc;
+  stroke-width: 8.2;
+  stroke-linecap: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: logo-spinner-draw 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+/* Draw the circle in, hold it complete, then let its tail run off the end. */
+@keyframes logo-spinner-draw {
+  0% {
+    stroke-dashoffset: 100;
+  }
+  55%,
+  70% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -100;
+  }
+}
+@keyframes logo-spinner-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.02);
+  }
+}
+
+/*
+ * First load (`.logo-spinner--intro`, one 3s cycle, kept in sync with
+ * INTRO_CYCLE_MS in page-loader.tsx): the circle draws behind the man
+ * (0-45%), then ANKUARU fades in (45-58%), the full logo holds (to 86%) and
+ * both clear for the next round. The image is split at row 165 of 192: the
+ * man and water above, the lettering below.
+ */
+.logo-spinner--intro .logo-spinner__logo {
+  animation: none;
+  clip-path: inset(0 0 14.0625% 0);
+}
+.logo-spinner__wordmark {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  clip-path: inset(85.9375% 0 0 0);
+  opacity: 0;
+  animation: logo-intro-wordmark 3s ease-out infinite;
+}
+.logo-spinner--intro .logo-spinner__circle {
+  animation: logo-intro-draw 3s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+}
+@keyframes logo-intro-draw {
+  0% {
+    stroke-dashoffset: 100;
+    opacity: 1;
+  }
+  45%,
+  86% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+  96%,
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0;
+  }
+}
+@keyframes logo-intro-wordmark {
+  0%,
+  45% {
+    opacity: 0;
+    transform: translateY(6%);
+  }
+  58%,
+  86% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: translateY(0);
+  }
+}
+
+/* First load: full screen, white. */
+.page-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  transition: opacity 400ms ease, visibility 400ms ease;
+}
+.page-loader--done {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.page-loader__spinner {
+  width: clamp(140px, 14vw, 220px);
+}
+
+/* Slow page changes and long saves: the same logo in a pop-up over the page. */
+.loading-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  /* A light dim only; the card itself does the frosting. */
+  background: rgb(15 23 42 / 0.12);
+  animation: loading-modal-in 200ms ease-out;
+}
+/* No card: just the animated logo, floating over the page. */
+.loading-modal__card {
+  display: grid;
+  place-items: center;
+  animation: loading-modal-card-in 240ms cubic-bezier(0.2, 0.9, 0.3, 1.2);
+}
+.loading-modal__spinner {
+  width: clamp(110px, 10vw, 150px);
+}
+/* The pop-up shows the man and the circle only, without the ANKUARU lettering
+   (the image is cut at row 165 of 192, between the water and the lettering). */
+.loading-modal__spinner .logo-spinner__logo {
+  clip-path: inset(0 0 14.0625% 0);
+}
+/* Re-centre what is left: move down by half the hidden lettering strip. */
+.loading-modal__spinner {
+  translate: 0 7%;
+}
+@keyframes loading-modal-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes loading-modal-card-in {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-spinner__logo,
+  .logo-spinner__wordmark,
+  .loading-modal,
+  .loading-modal__card {
+    animation: none;
+  }
+  .logo-spinner__circle {
+    animation-duration: 4s;
   }
 }

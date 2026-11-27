@@ -107,11 +107,11 @@ export function PublishedContentCard({
       )}
     >
       <div className="flex flex-1 items-start gap-4 @lg:gap-5">
-        {/* Events lead with when; tenders with the image or sector icon. */}
+        {/* Events lead with when; tenders with the image or sector icon (10% over the old 64/80px). */}
         {tile ? (
           <div
             className={cn(
-              "flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-t-border bg-t-surface text-center @lg:w-20",
+              "flex w-[70px] shrink-0 flex-col items-center overflow-hidden rounded-xl border border-t-border bg-t-surface text-center @lg:w-[88px]",
               closed && "opacity-60",
             )}
             aria-hidden
@@ -129,7 +129,7 @@ export function PublishedContentCard({
         ) : (
           <div
             className={cn(
-              "flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-t-soft/60 text-t-primary @lg:size-20",
+              "flex size-[70px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-t-soft/60 text-t-primary @lg:size-[88px]",
               closed && "opacity-60 grayscale",
             )}
           >

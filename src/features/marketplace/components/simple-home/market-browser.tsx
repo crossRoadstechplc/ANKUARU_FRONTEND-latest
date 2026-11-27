@@ -18,7 +18,7 @@ import { cn } from "@/shared/lib/utils";
 const HOME_LISTINGS = 4;
 
 /** One row of four on wide screens, two on tablets, one on phones. */
-const GRID_CLASS = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 2xl:grid-cols-5";
+const GRID_CLASS = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4";
 
 /** Placeholder cards laid out like the grid, so nothing jumps when listings arrive. */
 function HomeListingsSkeleton() {

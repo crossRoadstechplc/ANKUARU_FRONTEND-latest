@@ -6,6 +6,7 @@ import { refreshAccount } from "@/features/auth/api/auth.api";
 import { SignInModal } from "@/features/auth/components/sign-in-modal";
 import { useTraderCacheReset } from "@/features/auth/hooks/use-trader-cache-reset";
 import { PostListingDialog } from "@/features/marketplace/components/posting-form/post-listing-dialog";
+import { RouteLoadingModal, usePageLoaderDismiss } from "@/shared/components/layout/page-loader";
 import { SampleDataNotice } from "@/shared/components/layout/sample-data-notice";
 import { clearDemoData } from "@/shared/lib/clear-demo-data";
 
@@ -15,6 +16,8 @@ const root = getRouteApi("__root__");
 export function AppRoot() {
   const { queryClient } = root.useRouteContext();
   useEffect(clearDemoData, []);
+  // Fade out the first-load logo screen once images and API requests are done.
+  usePageLoaderDismiss(queryClient);
   // Check in once per visit: keeps the account current and renews a trader's session,
   // so someone who keeps coming back is not asked for their phone and PIN again.
   useEffect(() => {
@@ -29,6 +32,8 @@ export function AppRoot() {
       <Outlet />
       {/* "Post a listing", open to everyone; guests sign in only when they post. */}
       <PostListingDialog />
+      {/* Every page change shows the logo loader in a pop-up until the new page has loaded. */}
+      <RouteLoadingModal queryClient={queryClient} />
       {/* Sign-in happens in this modal, over whatever page asked for it. */}
       <SignInModal />
     </QueryClientProvider>
