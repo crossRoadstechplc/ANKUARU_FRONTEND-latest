@@ -29,7 +29,7 @@ export function SellerCta({ mode }: { mode: MarketplaceMode }) {
   const text = copy[mode];
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-14">
+    <section className="page-container pb-12 sm:pb-14">
       <div className="relative overflow-hidden rounded-[1.25rem] bg-t-deep px-6 py-7 text-white sm:flex sm:items-center sm:justify-between sm:gap-8 sm:px-8">
         <div className="absolute inset-0 ank-banner-scrim" aria-hidden />
         <div className="relative">

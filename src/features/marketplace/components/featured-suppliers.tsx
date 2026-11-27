@@ -18,7 +18,7 @@ export function FeaturedSuppliers() {
       className="scroll-mt-20 bg-t-surface/60 py-14"
       aria-labelledby="suppliers-heading"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="page-container">
         <Reveal>
           <p className="text-xs font-bold uppercase tracking-widest text-t-ink/45">
             Featured suppliers

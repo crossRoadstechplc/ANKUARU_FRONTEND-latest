@@ -10,7 +10,7 @@ export function HomeWorkspace() {
   return (
     <section
       aria-labelledby="workspace-heading"
-      className="mx-auto max-w-7xl px-4 pb-12 sm:px-6 sm:pb-16"
+      className="page-container pb-12 sm:pb-16"
     >
       <div className="rounded-3xl border border-t-border bg-t-surface p-6 sm:p-8 lg:grid lg:grid-cols-[1fr_1.4fr] lg:items-center lg:gap-10">
         <div>

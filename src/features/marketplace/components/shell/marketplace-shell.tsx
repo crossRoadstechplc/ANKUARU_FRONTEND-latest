@@ -17,22 +17,18 @@ import { cn } from "@/shared/lib/utils";
  */
 export function MarketplaceShell({
   children,
-  width = "wide",
   sectionBar = false,
 }: {
   children: ReactNode;
   /** The Marketplace / Auctions / Insights tab row under the header. */
   sectionBar?: boolean;
-  /** `wide` for browsing grids, `narrow` for reading pages. */
-  width?: "wide" | "narrow";
 }) {
-  const container = width === "wide" ? "max-w-[1600px] lg:px-10" : "max-w-7xl";
   return (
     <div className="theme-digital min-h-dvh overflow-x-clip bg-t-bg font-sans text-t-ink">
-      <SiteHeader containerClassName={container} variant="marketplace" />
-      {sectionBar && <SectionBar className={container} />}
+      <SiteHeader variant="marketplace" />
+      {sectionBar && <SectionBar />}
       {children}
-      <SiteFooter containerClassName={container} />
+      <SiteFooter />
     </div>
   );
 }
@@ -43,7 +39,7 @@ export function SectionBar({ className }: { className?: string }) {
   const current = activeSection(pathname);
   return (
     <nav aria-label="Marketplace sections" className="border-b border-t-border/70 bg-t-surface">
-      <ul className={cn("mx-auto flex gap-1 overflow-x-auto px-4 sm:px-6 ank-rail", className)}>
+      <ul className={cn("page-container flex gap-1 overflow-x-auto ank-rail", className)}>
         {MARKET_SECTIONS.map((section) => (
           <li key={section.id} className="shrink-0">
             <SectionTab section={section} active={section.id === current?.id} />

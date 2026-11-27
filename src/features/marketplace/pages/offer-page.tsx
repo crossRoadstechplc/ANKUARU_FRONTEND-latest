@@ -9,9 +9,9 @@ export function OfferPage() {
   const { post } = route.useLoaderData();
 
   return (
-    <MarketplaceShell width="narrow">
+    <MarketplaceShell>
       <main id="main-content" className="bg-t-surface">
-        <div className="mx-auto max-w-6xl px-4 pb-6 pt-3 sm:px-8 sm:pt-6 md:pb-24 lg:px-12">
+        <div className="page-container pb-6 pt-3 sm:pt-6 md:pb-24">
           <OfferDetail post={post} />
         </div>
       </main>

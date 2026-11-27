@@ -18,7 +18,7 @@ export function MarketStats() {
 
   return (
     <section
-      className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12"
+      className="page-container pb-10 sm:pb-12"
       aria-labelledby="market-stats-heading"
     >
       <Reveal>

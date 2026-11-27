@@ -106,9 +106,9 @@ function OptionSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <FormField label={label}>
+    <FormField label={label} hint="Optional">
       <select value={value} onChange={(e) => onChange(e.target.value)} className={fieldClass}>
-        <option value="">Optional</option>
+        <option value="">Select {label.toLowerCase()}</option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>
             {option.label}

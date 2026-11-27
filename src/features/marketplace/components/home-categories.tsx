@@ -24,7 +24,7 @@ export function HomeCategories({ mode }: { mode: MarketplaceMode }) {
   return (
     <section
       id="categories"
-      className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-8 sm:px-6 sm:pb-10"
+      className="page-container scroll-mt-24 pb-8 sm:pb-10"
       aria-label="Browse categories"
     >
       {/* Swipe-only: auto-advancing rows make it hard to find a category. */}

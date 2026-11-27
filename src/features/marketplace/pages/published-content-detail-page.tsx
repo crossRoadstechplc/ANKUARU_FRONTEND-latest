@@ -164,8 +164,8 @@ export function PublishedContentDetailPage({
     "inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-t-primary text-sm font-semibold text-t-primary transition-colors hover:bg-t-primary/5";
 
   return (
-    <MarketplaceShell width="narrow">
-      <main id="main-content" className="mx-auto max-w-6xl px-4 pb-20 pt-6 sm:px-5 sm:pt-7">
+    <MarketplaceShell>
+      <main id="main-content" className="page-container pb-20 pt-6 sm:pt-7">
         <nav aria-label="Breadcrumb" className="text-sm text-t-muted">
           <ol className="flex flex-wrap items-center gap-2">
             <li>

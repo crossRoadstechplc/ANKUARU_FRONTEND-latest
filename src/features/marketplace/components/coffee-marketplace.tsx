@@ -33,7 +33,7 @@ export function CoffeeMarketplace({
   return (
     <section
       id="explore-coffee"
-      className="scroll-mt-20 mx-auto max-w-7xl px-4 py-14 sm:px-6"
+      className="page-container scroll-mt-20 py-14"
       aria-labelledby="marketplace-heading"
     >
       <Reveal>

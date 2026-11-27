@@ -244,7 +244,7 @@ export function ShowcaseHero() {
               {/* Phones: the text spans the width, so darken the whole lower half beneath it. */}
               <div className="absolute inset-x-0 bottom-0 h-3/4 bg-gradient-to-t from-t-deep via-t-deep/85 to-transparent sm:hidden" />
 
-              <div className="relative mx-auto flex h-full w-full max-w-6xl flex-col justify-center px-5 pb-16 pt-[88px] sm:px-6 sm:pt-24">
+              <div className="page-container relative flex h-full flex-col justify-center pb-16 pt-[88px] sm:pt-24">
                 <div className="max-w-2xl md:max-w-[56%] lg:max-w-[60%]">
                   {slide.headlineAm && (
                     <div className={cn(reveal(active, reduced), "delay-150")}>

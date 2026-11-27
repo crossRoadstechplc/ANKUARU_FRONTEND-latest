@@ -66,7 +66,7 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
       <div
         className={cn(
           // Phones: the two link columns side by side; wider screens: four columns.
-          "mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-7 px-4 py-8 sm:px-6 sm:py-10 md:grid-cols-[1.2fr_.65fr_.8fr_1.25fr]",
+          "page-container grid grid-cols-2 gap-x-6 gap-y-7 py-8 sm:py-10 md:grid-cols-[1.2fr_.65fr_.8fr_1.25fr]",
           containerClassName,
         )}
       >
@@ -126,7 +126,7 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
       <div className="border-t border-white/20">
         <div
           className={cn(
-            "mx-auto flex max-w-7xl flex-col items-center gap-4 px-4 py-5 sm:px-6 md:flex-row md:justify-between",
+            "page-container flex flex-col items-center gap-4 py-5 md:flex-row md:justify-between",
             containerClassName,
           )}
         >

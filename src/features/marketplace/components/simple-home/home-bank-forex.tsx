@@ -262,7 +262,7 @@ export function HomeBankForex() {
     <section
       id="daily-bank-forex"
       aria-labelledby="bank-forex-heading"
-      className="mx-auto mt-12 max-w-6xl scroll-mt-24 px-4 sm:mt-16 sm:px-5"
+      className="page-container mt-12 scroll-mt-24 sm:mt-16"
     >
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
         <div>

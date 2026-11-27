@@ -2,7 +2,7 @@ import { scrollToSection } from "@/shared/lib/format";
 
 export function FinalCta() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6" aria-labelledby="cta-heading">
+    <section className="page-container py-14" aria-labelledby="cta-heading">
       <div className="flex flex-col items-start justify-between gap-6 rounded-3xl bg-t-primary p-8 text-t-surface sm:p-10 md:flex-row md:items-center">
         <div>
           <h2 id="cta-heading" className="font-display text-3xl font-bold sm:text-4xl">

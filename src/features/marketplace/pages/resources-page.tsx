@@ -164,7 +164,7 @@ export function ResourcesPage() {
   return (
     <MarketplaceShell>
       <main id="main-content" className="bg-t-soft/25 pb-20">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 pt-6 sm:px-6">
+        <div className="page-container flex flex-wrap items-center justify-between gap-3 pt-6">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-t-muted">
             <Link to="/" className="hover:text-t-primary">
               Home
@@ -177,7 +177,7 @@ export function ResourcesPage() {
           <h1 className="sr-only">Resources</h1>
         </div>
 
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-4 sm:px-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
+        <div className="page-container grid gap-6 pt-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
           <div className="min-w-0">
             {/* Toolbar: search, sort, type tabs */}
             <div className="rounded-2xl border border-t-border bg-t-surface p-3 shadow-sm sm:p-4">

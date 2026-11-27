@@ -9,7 +9,7 @@ export function BankForexPage({ bank }: { bank: string }) {
   return (
     <MarketplaceShell>
       <main id="main-content" className="pb-24 sm:pb-32">
-        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-5 sm:pt-8">
+        <div className="page-container pt-6 sm:pt-8">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-t-muted">
             <Link to="/" className="text-t-primary hover:underline">
               Home
@@ -22,7 +22,7 @@ export function BankForexPage({ bank }: { bank: string }) {
             </span>
           </nav>
         </div>
-        <div className="mx-auto max-w-7xl px-4 pt-4 sm:px-5">
+        <div className="page-container pt-4">
           <BankForexDetail bank={bank} />
         </div>
       </main>

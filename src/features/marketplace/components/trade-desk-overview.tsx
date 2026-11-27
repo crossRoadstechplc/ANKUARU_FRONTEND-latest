@@ -83,7 +83,7 @@ export function TradeDeskOverview() {
       className="border-y border-t-border bg-t-surface/70 py-12 sm:py-16"
       aria-labelledby="trade-desk-heading"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="page-container">
         <Reveal>
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-2xl">

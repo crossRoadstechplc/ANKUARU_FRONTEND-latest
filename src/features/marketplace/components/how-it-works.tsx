@@ -51,7 +51,7 @@ const steps: Record<MarketplaceMode, Step[]> = {
 export function HowItWorks({ mode }: { mode: MarketplaceMode }) {
   return (
     <section id="how-it-works" className="scroll-mt-24 py-8 sm:py-10" aria-labelledby="how-heading">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="page-container">
         <h2
           id="how-heading"
           className="font-display text-2xl font-semibold tracking-tight sm:text-3xl"

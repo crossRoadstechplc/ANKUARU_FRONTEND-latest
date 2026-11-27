@@ -66,7 +66,7 @@ function SlideMedia({
 
 function SlideContent({ slide, active }: { slide: HeroSlide; active: boolean }) {
   return (
-    <div className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col justify-end px-4 pb-16 pt-24 sm:px-6 md:justify-center md:pb-20 md:pt-28">
+    <div className="page-container relative z-10 flex h-full flex-col justify-end pb-16 pt-24 md:justify-center md:pb-20 md:pt-28">
       <div
         className={cn(
           "max-w-2xl text-left text-white transition-all duration-500 ease-out",

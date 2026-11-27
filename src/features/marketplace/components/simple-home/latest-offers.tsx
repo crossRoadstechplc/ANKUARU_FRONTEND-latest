@@ -36,7 +36,7 @@ export function LatestOffers({ posts, isPending }: { posts: MarketPost[]; isPend
 
   return (
     <section
-      className="mx-auto mt-16 max-w-6xl px-4 sm:mt-24 sm:px-5"
+      className="page-container mt-16 sm:mt-24"
       aria-labelledby="latest-offers"
     >
       <div className="mb-6 flex flex-wrap items-end justify-between gap-3 sm:mb-8">

@@ -30,7 +30,7 @@ export function ValueStrip() {
       className="scroll-mt-24 border-y border-t-border bg-t-surface/70 py-11 sm:py-14"
       aria-labelledby="how-it-works-heading"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="page-container">
         <Reveal>
           <h2
             id="how-it-works-heading"

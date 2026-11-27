@@ -86,7 +86,7 @@ export function OffersBanner() {
               <div className="absolute inset-0 bg-gradient-to-r from-t-bg via-t-bg/90 to-t-bg/30" />
               <div className="absolute inset-0 bg-gradient-to-t from-t-bg via-transparent to-transparent" />
             </div>
-            <div className="mx-auto flex min-h-[340px] w-full max-w-[1600px] flex-col justify-center px-4 pb-20 pt-7 sm:min-h-[300px] sm:px-6 sm:pt-8 lg:px-10">
+            <div className="page-container flex min-h-[340px] flex-col justify-center pb-20 pt-7 sm:min-h-[300px] sm:pt-8">
               <p className="mb-3 text-[11px] font-bold uppercase tracking-[0.16em] text-t-primary">
                 {slide.label}
               </p>
@@ -100,7 +100,7 @@ export function OffersBanner() {
           </CarouselItem>
         ))}
       </CarouselContent>
-      <div className="pointer-events-none absolute inset-x-0 bottom-3 mx-auto flex max-w-[1600px] items-center justify-between gap-4 px-4 sm:px-6 lg:px-10">
+      <div className="page-container pointer-events-none absolute inset-x-0 bottom-3 flex items-center justify-between gap-4">
         <div
           className="pointer-events-auto flex gap-1"
           role="group"

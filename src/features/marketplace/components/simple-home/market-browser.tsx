@@ -81,7 +81,7 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
   return (
     <section
       id="market"
-      className="mx-auto max-w-6xl scroll-mt-20 px-4 pt-8 sm:px-5 sm:pt-10"
+      className="page-container scroll-mt-20 pt-8 sm:pt-10"
       aria-label="Latest listings"
     >
       <div

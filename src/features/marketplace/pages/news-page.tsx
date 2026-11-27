@@ -20,7 +20,7 @@ export function NewsPage() {
   const items = news.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <MarketplaceShell width="narrow">
+    <MarketplaceShell>
       <main id="main-content">
         <NewsFeed
           items={items}

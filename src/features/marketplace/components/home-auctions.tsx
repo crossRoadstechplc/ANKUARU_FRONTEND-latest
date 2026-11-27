@@ -10,7 +10,7 @@ export function HomeAuctions() {
     <section
       id="auctions"
       aria-labelledby="auctions-heading"
-      className="mx-auto max-w-7xl scroll-mt-24 px-4 pb-12 sm:px-6 sm:pb-16"
+      className="page-container scroll-mt-24 pb-12 sm:pb-16"
     >
       <div className="relative overflow-hidden rounded-3xl bg-t-deep p-6 text-white sm:p-9 lg:p-12">
         <div

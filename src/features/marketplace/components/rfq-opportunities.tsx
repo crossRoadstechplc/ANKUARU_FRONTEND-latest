@@ -15,7 +15,7 @@ export function RfqOpportunities() {
   return (
     <section
       id="rfq-opportunities"
-      className="scroll-mt-20 mx-auto max-w-7xl px-4 py-10 sm:px-6"
+      className="page-container scroll-mt-20 py-10"
       aria-labelledby="rfq-heading"
     >
       <Reveal>

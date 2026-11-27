@@ -162,7 +162,7 @@ export function HomeTendersEvents() {
   return (
     <>
       <section
-        className="mx-auto mt-12 max-w-6xl px-4 sm:mt-16 sm:px-5"
+        className="page-container mt-12 sm:mt-16"
         aria-labelledby="home-tenders"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
@@ -191,7 +191,7 @@ export function HomeTendersEvents() {
       </section>
 
       <section
-        className="mx-auto mt-12 max-w-6xl px-4 sm:mt-16 sm:px-5"
+        className="page-container mt-12 sm:mt-16"
         aria-labelledby="home-events"
       >
         <div className="mb-4 flex items-center justify-between gap-3">
@@ -239,7 +239,7 @@ export function HomeNews() {
   const [lead, ...rest] = items;
 
   return (
-    <section className="mx-auto mt-12 max-w-6xl px-4 sm:mt-16 sm:px-5" aria-labelledby="home-news">
+    <section className="page-container mt-12 sm:mt-16" aria-labelledby="home-news">
       <div className="mb-4 flex items-end justify-between gap-3">
         <h2 id="home-news" className="font-display text-2xl font-semibold text-t-ink sm:text-3xl">
           News

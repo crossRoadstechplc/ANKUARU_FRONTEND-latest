@@ -20,7 +20,7 @@ export function HomeNewsStrip() {
   if (latest.length === 0 && !error) return null;
 
   return (
-    <section className="mx-auto mt-16 max-w-6xl px-4 sm:mt-24 sm:px-5">
+    <section className="page-container mt-16 sm:mt-24">
       <div className="mb-6 flex items-end justify-between gap-3 sm:mb-8">
         <h2 className="font-display text-2xl font-bold text-t-ink sm:text-4xl">
           {t("news.title")}

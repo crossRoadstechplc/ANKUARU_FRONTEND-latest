@@ -102,7 +102,13 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
     setError("");
   };
 
+  // Buy or sell must be picked by hand on the first step, even when a saved
+  // draft, the posting page or the account role already filled it in.
+  const [intentChosen, setIntentChosen] = useState(false);
+  const continueDisabled = step === 0 && (!intentChosen || !draft.intent);
+
   const next = () => {
+    if (continueDisabled) return;
     const problem = listingDraftError(draft, LISTING_STEP_FIELDS[step]);
     setError(problem ?? "");
     if (!problem) setStep((s) => Math.min(s + 1, LISTING_STEPS.length - 1));
@@ -128,6 +134,7 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
         verified={canPublish}
         onCreateAnother={() => {
           setStep(0);
+          setIntentChosen(false);
           setPublished(null);
         }}
       />
@@ -163,10 +170,11 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
       <div className="rounded-2xl border border-t-border bg-t-surface p-4 sm:p-5">
         {step === 0 && (
           <IntentStep
-            intent={draft.intent}
+            intent={intentChosen ? draft.intent : ""}
             allowedIntents={allowedIntents}
             onChoose={(intent) => {
               update("intent", intent);
+              setIntentChosen(true);
               window.setTimeout(() => setStep(1), 220);
             }}
           />
@@ -199,7 +207,8 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
           <button
             type="button"
             onClick={next}
-            className="ank-btn h-12 flex-[1.4] rounded-xl bg-t-cta text-sm font-semibold text-white"
+            disabled={continueDisabled}
+            className="ank-btn h-12 flex-[1.4] rounded-xl bg-t-cta text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
           >
             Continue
           </button>

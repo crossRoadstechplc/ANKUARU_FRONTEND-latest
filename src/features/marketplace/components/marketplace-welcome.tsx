@@ -4,7 +4,7 @@ import { MarketplaceSearch } from "./marketplace-search";
 
 export function MarketplaceWelcome() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-12">
+    <section className="page-container py-8 sm:py-12">
       <div className="grid overflow-hidden rounded-3xl border border-t-border bg-t-surface lg:grid-cols-[1.4fr_1fr]">
         <div className="p-6 sm:p-10">
           <p className="text-xs font-bold uppercase tracking-widest text-t-primary">

@@ -9,7 +9,7 @@ import { SignInRequired, SignInRequiredError } from "./sign-in-required";
 export function SignInRouteError(props: ErrorComponentProps) {
   if (props.error instanceof SignInRequiredError) {
     return (
-      <MarketplaceShell width="narrow">
+      <MarketplaceShell>
         <SignInRequired message="Sign in to read the full details." />
       </MarketplaceShell>
     );

@@ -29,7 +29,7 @@ export function FeaturedIois({ mode }: { mode: MarketplaceMode }) {
 
   return (
     <section
-      className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12"
+      className="page-container pb-10 sm:pb-12"
       aria-labelledby="market-opportunities-heading"
     >
       <div className="flex flex-wrap items-end justify-between gap-3">

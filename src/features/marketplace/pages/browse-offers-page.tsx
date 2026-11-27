@@ -109,7 +109,7 @@ export function BrowseOffersPage() {
       <main id="main-content" className="pb-24 sm:pb-32">
         <h1 className="sr-only">Explore the market</h1>
         {/* Featured listings banner; follows the All / Buy / Sell switch below. */}
-        <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-5 sm:pt-8">
+        <div className="page-container pt-6 sm:pt-8">
           <FeaturedCarousel
             posts={browse.shownPosts}
             intent={intent}
@@ -119,7 +119,7 @@ export function BrowseOffersPage() {
         </div>
         <div
           className={cn(
-            "mx-auto max-w-7xl px-4 pt-6 animate-in fade-in duration-300 motion-reduce:animate-none sm:px-5 sm:pt-8",
+            "page-container pt-6 animate-in fade-in duration-300 motion-reduce:animate-none sm:pt-8",
             showFilters && "lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-8",
           )}
         >

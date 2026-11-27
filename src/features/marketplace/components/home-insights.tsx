@@ -17,7 +17,7 @@ export function HomeInsights() {
     <section
       id="news"
       aria-labelledby="market-insights-heading"
-      className="mx-auto max-w-7xl scroll-mt-24 px-4 py-8 sm:px-6 sm:py-10"
+      className="page-container scroll-mt-24 py-8 sm:py-10"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2

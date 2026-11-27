@@ -51,7 +51,7 @@ export function NewsFeed({
 
   return (
     <section
-      className="mx-auto max-w-6xl px-4 pb-20 pt-10 sm:px-5 sm:pt-14"
+      className="page-container pb-20 pt-10 sm:pt-14"
       aria-labelledby="news-heading"
     >
       <header>

@@ -12,7 +12,7 @@ const icons = {
 
 export function HomeChannels() {
   return (
-    <nav aria-label="Ways to trade" className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-14">
+    <nav aria-label="Ways to trade" className="page-container pb-10 sm:pb-14">
       <div className="grid grid-cols-1 gap-px overflow-hidden rounded-2xl border border-t-border bg-t-border sm:grid-cols-2 lg:grid-cols-4">
         {marketplaceChannels.map((channel) => {
           const Icon = icons[channel.id];

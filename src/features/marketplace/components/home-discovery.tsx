@@ -41,7 +41,7 @@ const chips: {
 export function HomeDiscovery() {
   return (
     <section
-      className="mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-12"
+      className="page-container py-10 sm:py-12"
       aria-labelledby="discovery-heading"
     >
       <Reveal>

@@ -5,7 +5,7 @@ import { ArrowUpRight, ClipboardList, PackageSearch, Plus } from "lucide-react";
 export function IntentPath() {
   return (
     <section
-      className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 sm:pb-12"
+      className="page-container pb-10 sm:pb-12"
       aria-labelledby="start-here-heading"
     >
       <div className="mb-4 flex items-end justify-between gap-3">

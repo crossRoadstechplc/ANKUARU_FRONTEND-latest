@@ -100,10 +100,10 @@ export function NewsDetailPage() {
   const original = item.href && item.href !== "/news" ? item.href : undefined;
 
   return (
-    <MarketplaceShell width="narrow">
+    <MarketplaceShell>
       <main
         id="main-content"
-        className="mx-auto w-full max-w-[1180px] px-4 pb-20 pt-6 sm:px-6 sm:pt-7"
+        className="page-container pb-20 pt-6 sm:pt-7"
       >
         <nav aria-label="Breadcrumb" className="text-sm text-t-muted">
           <ol className="flex flex-wrap items-center gap-2">

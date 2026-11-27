@@ -72,7 +72,7 @@ export function OpsStrip({ variant = "full", name = "Trader", className }: OpsSt
       className={cn("bg-transparent", variant === "compact" ? "py-4" : "py-6", className)}
       aria-label="Market snapshot"
     >
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <div className="page-container">
         <div>
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-t-muted">
             {formatShortDate(now)}

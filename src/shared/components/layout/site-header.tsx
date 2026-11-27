@@ -154,7 +154,7 @@ export function SiteHeader({
       >
         <div
           className={cn(
-            "relative mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-5 sm:px-8 lg:gap-8 lg:px-10 xl:px-12",
+            "page-container relative flex items-center justify-between gap-4 lg:gap-8",
             large ? "h-[68px]" : "h-16",
             containerClassName,
           )}

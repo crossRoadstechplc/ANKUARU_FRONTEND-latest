@@ -185,7 +185,7 @@ function StaticHero({ newsItems = [] }: { newsItems?: HomeHighlight[] }) {
 
 // Room for the sticky header above, and for the controls and overlapping card below.
 const SLIDE_LAYOUT =
-  "mx-auto flex min-h-[30rem] max-w-6xl flex-col justify-center px-5 pb-36 pt-24 sm:min-h-[36rem] sm:px-6 sm:pb-40 sm:pt-28";
+  "page-container flex min-h-[30rem] flex-col justify-center pb-36 pt-24 sm:min-h-[36rem] sm:pb-40 sm:pt-28";
 
 function HighlightsCarousel({ items }: { items: HomeHighlight[] }) {
   const [userPaused, setUserPaused] = useState(false);
@@ -250,7 +250,7 @@ function HighlightsCarousel({ items }: { items: HomeHighlight[] }) {
       </Carousel>
 
       <div className="pointer-events-none absolute inset-x-0 bottom-[5.5rem] sm:bottom-24">
-        <div className="pointer-events-auto mx-auto flex max-w-6xl items-center gap-2 px-5 sm:px-6">
+        <div className="page-container pointer-events-auto flex items-center gap-2">
           <HeroControl label="Previous" onClick={() => api?.scrollPrev()}>
             <ChevronLeft className="h-5 w-5" aria-hidden />
           </HeroControl>
