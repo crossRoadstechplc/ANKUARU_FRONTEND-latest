@@ -175,8 +175,8 @@ export function BrowseOffersPage() {
               />
             </div>
 
-            {/* Listings sit in a centred column with room around them (full width beside open filters). */}
-            <div className={cn("pb-6", !showFilters && "mx-auto max-w-6xl")}>
+            {/* Listings use the full page width, like the rest of the site. */}
+            <div className="pb-6">
               <div className="mt-8 flex flex-wrap items-center gap-2 border-t border-t-border pt-6">
                 <h2
                   id="results-heading"
@@ -280,7 +280,7 @@ export function BrowseOffersPage() {
 
               <div className="mt-5">
                 {pending ? (
-                  <div className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3")} role="status">
+                  <div className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4")} role="status">
                     <span className="sr-only">Loading listings</span>
                     {Array.from({ length: PRODUCTS_PER_PAGE }, (_, i) => (
                       <div key={i} className="h-72 animate-pulse rounded-2xl bg-t-soft" />
@@ -324,7 +324,7 @@ export function BrowseOffersPage() {
                     ) : (
                       <div
                         key={resultsKey}
-                        className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3")}
+                        className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4")}
                       >
                         {pageItems.map((post, index) => (
                           <div key={post.id} className={ENTER} style={enterDelay(index)}>

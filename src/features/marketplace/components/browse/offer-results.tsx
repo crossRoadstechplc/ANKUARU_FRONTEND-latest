@@ -147,7 +147,7 @@ export function OfferResults({
         aria-busy={refreshing}
         className={cn(
           "mt-3 grid gap-3",
-          listView ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3",
+          listView ? "grid-cols-1" : "grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4",
         )}
       >
         {shown.map((post) => {
