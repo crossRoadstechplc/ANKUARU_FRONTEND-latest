@@ -68,7 +68,7 @@ export function OffersListingCard({
         >
           <FallbackImage
             src={post.imageUrl}
-            fallback={listingFallback(post.categoryId)}
+            fallback={listingFallback(post)}
             alt={post.productName}
             loading="lazy"
             decoding="async"

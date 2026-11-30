@@ -49,7 +49,7 @@ export function ListingRowCard({
       ? `${post.quantityValue} ${post.quantityUnit}`
       : formatQuantity(post);
   const own = post.imageUrl && !failed.includes(post.imageUrl) ? post.imageUrl : undefined;
-  const fallback = listingFallback(post.categoryId);
+  const fallback = listingFallback(post);
   const photo = own ?? (fallback && !failed.includes(fallback) ? fallback : undefined);
   const ended = post.status === "Expired" || post.status === "Closed";
   const specs = [

@@ -55,7 +55,7 @@ export function MarketPostCard({
           {fresh && <NewRibbon />}
           <FallbackImage
             src={post.imageUrl}
-            fallback={listingFallback(post.categoryId)}
+            fallback={listingFallback(post)}
             alt={post.productName}
             loading="lazy"
             decoding="async"
@@ -108,7 +108,7 @@ export function MarketPostCard({
       >
         <FallbackImage
           src={post.imageUrl}
-          fallback={listingFallback(post.categoryId)}
+          fallback={listingFallback(post)}
           alt={post.productName}
           loading="lazy"
           decoding="async"

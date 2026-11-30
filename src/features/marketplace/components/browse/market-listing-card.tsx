@@ -69,7 +69,7 @@ export function MarketListingCard({
   const fresh = !ended && isNew;
 
   const own = post.imageUrl && !failed.includes(post.imageUrl) ? post.imageUrl : undefined;
-  const fallback = listingFallback(post.categoryId);
+  const fallback = listingFallback(post);
   const photo = own ?? (fallback && !failed.includes(fallback) ? fallback : undefined);
   const isExample = !own && Boolean(photo) && photo !== FALLBACK_IMAGE.listing;
 

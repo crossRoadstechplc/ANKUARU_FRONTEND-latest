@@ -195,7 +195,7 @@ function FeaturedSlide({
   const { t } = useLanguage();
   const [failed, setFailed] = useState(false);
   // The listing's own photo, else its commodity's example photo (labelled below).
-  const example = post.imageUrl ? undefined : listingFallback(post.categoryId);
+  const example = post.imageUrl ? undefined : listingFallback(post);
   const photo = post.imageUrl ?? example;
   const price = maskPrice(
     formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),

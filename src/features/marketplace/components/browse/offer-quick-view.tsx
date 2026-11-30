@@ -177,7 +177,7 @@ function QuickViewBody({ post, showPrices }: { post: MarketPost; showPrices: boo
       <div className="relative aspect-[16/10] overflow-hidden rounded-xl bg-t-primary/5">
         <FallbackImage
           src={post.imageUrl}
-          fallback={listingFallback(post.categoryId)}
+          fallback={listingFallback(post)}
           alt={post.productName}
           className="h-full w-full object-cover"
         />

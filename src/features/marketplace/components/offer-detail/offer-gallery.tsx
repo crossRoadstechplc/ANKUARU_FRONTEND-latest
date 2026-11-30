@@ -39,7 +39,7 @@ export function OfferGallery({ post, title }: { post: MarketPost; title: string 
       <div className="relative h-72 overflow-hidden rounded-2xl bg-t-bg shadow-sm sm:h-96 lg:h-[27rem]">
         <FallbackImage
           src={selectedImage || null}
-          fallback={listingFallback(post.categoryId)}
+          fallback={listingFallback(post)}
           alt={title}
           className="absolute inset-0 h-full w-full object-cover"
         />
