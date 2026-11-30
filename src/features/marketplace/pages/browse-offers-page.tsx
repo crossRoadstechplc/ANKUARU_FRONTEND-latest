@@ -54,8 +54,8 @@ export function BrowseOffersPage() {
   const { savedIds, toggleSaved } = useSavedListings();
   const { language } = useLanguage();
   const [view, changeView] = useResultsView();
-  /** Wide screens: the filter column starts open on the left; the visitor can hide it. */
-  const [filtersOpen, setFiltersOpen] = useState(true);
+  /** Wide screens: the filter column starts hidden; the visitor can open it on the left. */
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   // Commodity pills: only those with listings on the chosen side, plus the chosen one.
   const sidePosts = useMemo(
@@ -280,7 +280,10 @@ export function BrowseOffersPage() {
 
               <div className="mt-5">
                 {pending ? (
-                  <div className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4")} role="status">
+                  <div className={cn(
+                    "grid gap-6 sm:grid-cols-2",
+                    showFilters ? "lg:grid-cols-3 2xl:grid-cols-4" : "lg:grid-cols-4",
+                  )} role="status">
                     <span className="sr-only">Loading listings</span>
                     {Array.from({ length: PRODUCTS_PER_PAGE }, (_, i) => (
                       <div key={i} className="h-72 animate-pulse rounded-2xl bg-t-soft" />
@@ -324,7 +327,10 @@ export function BrowseOffersPage() {
                     ) : (
                       <div
                         key={resultsKey}
-                        className={cn("grid gap-6 sm:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4")}
+                        className={cn(
+                          "grid gap-6 sm:grid-cols-2",
+                          showFilters ? "lg:grid-cols-3 2xl:grid-cols-4" : "lg:grid-cols-4",
+                        )}
                       >
                         {pageItems.map((post, index) => (
                           <div key={post.id} className={ENTER} style={enterDelay(index)}>
@@ -347,7 +353,7 @@ export function BrowseOffersPage() {
             </div>
           </section>
 
-          {/* On the left of the listings on wide screens (open by default); phones use the Filters panel. */}
+          {/* On the left of the listings on wide screens (hidden by default); phones use the Filters panel. */}
           {showFilters && (
             <aside
               id="market-filters"

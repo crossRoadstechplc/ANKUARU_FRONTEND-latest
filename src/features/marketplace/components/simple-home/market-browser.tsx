@@ -2,20 +2,24 @@ import { Link } from "@tanstack/react-router";
 import { ChevronRight, PackageSearch, Store } from "lucide-react";
 import { useMemo, useState } from "react";
 
-import { latestAcrossCategories } from "@/features/marketplace/lib/new-listings";
+import { latestPerCategory } from "@/features/marketplace/lib/new-listings";
 import { HomeListingCard } from "@/features/marketplace/components/simple-home/home-listing-card";
 import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
 import { useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import type { MarketPost, PostIntent } from "@/features/marketplace/types/commodity";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/shared/components/ui/carousel";
 import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
-/**
- * How many listings the home page shows: one row of four, each from a different
- * commodity while there are enough, so the row spans the categories.
- */
-const HOME_LISTINGS = 4;
+/** Placeholder cards shown while loading: one row of four. */
+const SKELETON_CARDS = 4;
 
 /** One row of four on wide screens, two on tablets, one on phones. */
 const GRID_CLASS = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4";
@@ -24,7 +28,7 @@ const GRID_CLASS = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4";
 function HomeListingsSkeleton() {
   return (
     <LoadingRegion label="Loading listings" className={GRID_CLASS}>
-      {Array.from({ length: HOME_LISTINGS }, (_, index) => (
+      {Array.from({ length: SKELETON_CARDS }, (_, index) => (
         <div
           key={index}
           className="flex flex-col overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-[var(--ank-elev)]"
@@ -62,7 +66,7 @@ const TABS = [
 }[];
 
 /**
- * The newest open listings on the chosen side, one per commodity first, with a way
+ * The newest open listing of each product category on the chosen side, with a way
  * into the full marketplace. Prices stay hidden until the visitor signs in.
  */
 export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPending: boolean }) {
@@ -72,11 +76,8 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
   const [intent, setIntent] = useState<PostIntent>("sell");
   const tab = TABS.find((item) => item.intent === intent) ?? TABS[0];
 
-  // The newest open listings on this side, spread across every commodity.
-  const latest = useMemo(
-    () => latestAcrossCategories(posts, intent, HOME_LISTINGS),
-    [posts, intent],
-  );
+  // The newest open listing of every product category on this side.
+  const latest = useMemo(() => latestPerCategory(posts, intent), [posts, intent]);
 
   return (
     <section
@@ -122,19 +123,32 @@ export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPen
             {t(tab.emptyKey)}
           </p>
         ) : (
-          <ul aria-label="Latest listings" className={GRID_CLASS}>
-            {latest.map((post) => (
-              <li key={post.id} className="min-w-0">
-                <HomeListingCard
-                  post={post}
-                  showPrices={showPrices}
-                  locked={locked}
-                  saved={savedIds.includes(post.id)}
-                  onToggleSave={toggleSaved}
-                />
-              </li>
-            ))}
-          </ul>
+          // key={intent}: switching Buy/Sell starts the carousel from the first card again.
+          <Carousel
+            key={intent}
+            opts={{ align: "start", containScroll: "trimSnaps", dragFree: true }}
+            aria-label="Latest listings"
+            className="cursor-grab touch-pan-y active:cursor-grabbing"
+          >
+            <CarouselContent className="-ml-4 py-2">
+              {latest.map((post) => (
+                <CarouselItem
+                  key={post.id}
+                  className="min-w-0 basis-[85%] pl-4 sm:basis-1/2 lg:basis-1/4"
+                >
+                  <HomeListingCard
+                    post={post}
+                    showPrices={showPrices}
+                    locked={locked}
+                    saved={savedIds.includes(post.id)}
+                    onToggleSave={toggleSaved}
+                  />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="-left-3 hidden border-t-border bg-t-surface text-t-ink sm:flex" />
+            <CarouselNext className="-right-3 hidden border-t-border bg-t-surface text-t-ink sm:flex" />
+          </Carousel>
         )}
       </div>
 

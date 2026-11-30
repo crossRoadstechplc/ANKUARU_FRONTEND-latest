@@ -165,58 +165,38 @@ export function HomeTendersEvents() {
         className="page-container mt-12 sm:mt-16"
         aria-labelledby="home-tenders"
       >
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2
-              id="home-tenders"
-              className="font-display text-2xl font-semibold text-t-ink sm:text-3xl"
-            >
-              Tenders
-            </h2>
-          </div>
-          <Link
-            to="/tenders"
-            className="inline-flex items-center gap-0.5 text-sm font-medium text-t-muted transition-colors hover:text-t-primary"
-          >
-            See all
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
+        <h2
+          id="home-tenders"
+          className="mb-4 font-display text-2xl font-semibold text-t-ink sm:text-3xl"
+        >
+          Tenders
+        </h2>
         <FeedContents
           items={tenders.data}
           isPending={tenders.isPending}
           error={tenders.error}
           kind="tender"
         />
+        <SeeAllLink to="/tenders" />
       </section>
 
       <section
         className="page-container mt-12 sm:mt-16"
         aria-labelledby="home-events"
       >
-        <div className="mb-4 flex items-center justify-between gap-3">
-          <div>
-            <h2
-              id="home-events"
-              className="font-display text-2xl font-semibold text-t-ink sm:text-3xl"
-            >
-              Events
-            </h2>
-          </div>
-          <Link
-            to="/events"
-            className="inline-flex items-center gap-0.5 text-sm font-medium text-t-muted transition-colors hover:text-t-primary"
-          >
-            See all
-            <ChevronRight className="h-4 w-4" aria-hidden />
-          </Link>
-        </div>
+        <h2
+          id="home-events"
+          className="mb-4 font-display text-2xl font-semibold text-t-ink sm:text-3xl"
+        >
+          Events
+        </h2>
         <FeedContents
           items={events.data}
           isPending={events.isPending}
           error={events.error}
           kind="event"
         />
+        <SeeAllLink to="/events" />
       </section>
     </>
   );
@@ -240,18 +220,12 @@ export function HomeNews() {
 
   return (
     <section className="page-container mt-12 sm:mt-16" aria-labelledby="home-news">
-      <div className="mb-4 flex items-end justify-between gap-3">
-        <h2 id="home-news" className="font-display text-2xl font-semibold text-t-ink sm:text-3xl">
-          News
-        </h2>
-        <Link
-          to="/news"
-          className="inline-flex items-center gap-0.5 text-sm font-semibold text-t-primary hover:underline"
-        >
-          See all news
-          <ChevronRight className="h-4 w-4" aria-hidden />
-        </Link>
-      </div>
+      <h2
+        id="home-news"
+        className="mb-4 font-display text-2xl font-semibold text-t-ink sm:text-3xl"
+      >
+        News
+      </h2>
       {news.isPending || news.error || !lead ? (
         <FeedContents items={news.data} isPending={news.isPending} error={news.error} kind="news" />
       ) : (
@@ -333,7 +307,29 @@ export function HomeNews() {
           ) : null}
         </div>
       )}
+      <SeeAllLink to="/news" label="See all news" />
     </section>
+  );
+}
+
+/** The centred "See all" link under a home section, matching the listings section. */
+function SeeAllLink({
+  to,
+  label = "See all",
+}: {
+  to: "/news" | "/tenders" | "/events";
+  label?: string;
+}) {
+  return (
+    <div className="mt-6 text-center">
+      <Link
+        to={to}
+        className="inline-flex items-center gap-0.5 text-sm font-medium text-t-muted transition-colors hover:text-t-primary"
+      >
+        {label}
+        <ChevronRight className="h-4 w-4" aria-hidden />
+      </Link>
+    </div>
   );
 }
 
