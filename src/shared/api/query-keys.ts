@@ -7,6 +7,8 @@ export const queryKeys = {
   listings: {
     all: ["listings"] as const,
     detail: (listingId: string) => ["listings", listingId] as const,
+    /** The newest listing of every category on one side, for the home page. */
+    latestPerCategory: (intent: string) => ["listings", "latest-per-category", intent] as const,
   },
   catalog: ["catalog"] as const,
   bankForex: ["catalog", "forex", "latest"] as const,

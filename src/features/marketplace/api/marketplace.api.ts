@@ -128,6 +128,18 @@ export function fetchListings(): Promise<ListingRecord[]> {
   );
 }
 
+/** The newest live listings on one side of one category (one page, newest first). */
+export async function fetchCategoryListings(
+  intent: "buy" | "sell",
+  category: string,
+  limit = 10,
+): Promise<ListingRecord[]> {
+  const query = new URLSearchParams({ intent, category, limit: String(limit) });
+  const response = await fetch(`${API_BASE_URL}/api/listings?${query}`);
+  if (!response.ok) throw await apiError(response, "Unable to load listings");
+  return (await response.json()) as ListingRecord[];
+}
+
 /** A live listing, or null when it does not exist or is no longer live. */
 export async function fetchListing(listingId: string): Promise<ListingRecord | null> {
   const response = await fetch(`${API_BASE_URL}/api/listings/${encodeURIComponent(listingId)}`);

@@ -1,9 +1,14 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-import { fetchListing, fetchListings } from "@/features/marketplace/api/marketplace.api";
+import {
+  fetchCategoryListings,
+  fetchListing,
+  fetchListings,
+} from "@/features/marketplace/api/marketplace.api";
 import { listingToPost } from "@/features/marketplace/lib/listing-post";
 import { newListingIds } from "@/features/marketplace/lib/new-listings";
-import type { MarketPost } from "@/features/marketplace/types/commodity";
+import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
+import type { MarketPost, PostIntent } from "@/features/marketplace/types/commodity";
 import { queryKeys } from "@/shared/api/query-keys";
 
 /**
@@ -45,6 +50,41 @@ export function useMarketPosts({ live = false }: { live?: boolean } = {}) {
     isPending: query.isPending,
     isFetching: query.isFetching,
     // A failed refetch keeps showing the listings already loaded.
+    error: query.data ? null : query.error,
+  };
+}
+
+const isOpen = (post: MarketPost) => post.status === "Active" || post.status === "Closing Soon";
+
+/**
+ * The newest open listing of every category in the category list, on one side,
+ * newest first. Each category is asked for on its own, so a busy category can never
+ * push a quieter one off the home page. A category with no open listing is left out.
+ */
+export function useLatestPerCategory(intent: PostIntent) {
+  const query = useQuery({
+    queryKey: queryKeys.listings.latestPerCategory(intent),
+    queryFn: async (): Promise<MarketPost[]> => {
+      const perCategory = await Promise.all(
+        CATEGORIES.map(async (category) => {
+          const listings = await fetchCategoryListings(intent, category.id);
+          for (const listing of listings) {
+            const post = listingToPost(listing);
+            if (post && post.intent === intent && isOpen(post)) return post;
+          }
+          return null;
+        }),
+      );
+      return perCategory
+        .filter((post): post is MarketPost => post !== null)
+        .sort((a, b) => b.postedAt.localeCompare(a.postedAt));
+    },
+    refetchInterval: LIVE_REFRESH_MS,
+    refetchIntervalInBackground: false,
+  });
+  return {
+    posts: query.data ?? NO_POSTS,
+    isPending: query.isPending,
     error: query.data ? null : query.error,
   };
 }

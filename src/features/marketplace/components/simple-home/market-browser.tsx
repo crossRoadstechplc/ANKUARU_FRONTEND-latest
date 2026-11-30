@@ -1,12 +1,12 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight, PackageSearch, Store } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
-import { latestPerCategory } from "@/features/marketplace/lib/new-listings";
 import { HomeListingCard } from "@/features/marketplace/components/simple-home/home-listing-card";
+import { useLatestPerCategory } from "@/features/marketplace/hooks/use-market-posts";
 import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
 import { useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
-import type { MarketPost, PostIntent } from "@/features/marketplace/types/commodity";
+import type { PostIntent } from "@/features/marketplace/types/commodity";
 import {
   Carousel,
   CarouselContent,
@@ -69,15 +69,15 @@ const TABS = [
  * The newest open listing of each product category on the chosen side, with a way
  * into the full marketplace. Prices stay hidden until the visitor signs in.
  */
-export function MarketBrowser({ posts, isPending }: { posts: MarketPost[]; isPending: boolean }) {
+export function MarketBrowser() {
   const { showPrices, locked } = useShowPrices();
   const { savedIds, toggleSaved } = useSavedListings();
   const { t } = useLanguage();
   const [intent, setIntent] = useState<PostIntent>("sell");
   const tab = TABS.find((item) => item.intent === intent) ?? TABS[0];
 
-  // The newest open listing of every product category on this side.
-  const latest = useMemo(() => latestPerCategory(posts, intent), [posts, intent]);
+  // The newest open listing of every product category on this side, fetched per category.
+  const { posts: latest, isPending } = useLatestPerCategory(intent);
 
   return (
     <section

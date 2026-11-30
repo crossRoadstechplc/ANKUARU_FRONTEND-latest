@@ -38,21 +38,6 @@ export function latestAcrossCategories(
   return picked;
 }
 
-/**
- * The single newest open listing of every category on one side, newest first.
- */
-export function latestPerCategory(posts: MarketPost[], intent: PostIntent): MarketPost[] {
-  const seen = new Set<string>();
-  return posts
-    .filter((post) => post.intent === intent && isOpen(post))
-    .sort((a, b) => b.postedAt.localeCompare(a.postedAt))
-    .filter((post) => {
-      if (seen.has(post.categoryId)) return false;
-      seen.add(post.categoryId);
-      return true;
-    });
-}
-
 const cache = new WeakMap<MarketPost[], Set<string>>();
 
 /**
