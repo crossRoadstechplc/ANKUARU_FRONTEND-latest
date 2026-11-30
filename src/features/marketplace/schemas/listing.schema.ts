@@ -12,6 +12,14 @@ import type {
 } from "@/features/marketplace/types/commodity";
 import { optionalText } from "@/shared/lib/validation";
 
+/**
+ * Units a listing's quantity can be given in. The API stores quantity as one
+ * text, e.g. "500 Quintal"; the marketplace reads the number and unit back
+ * from it to sort by quantity.
+ */
+export const QUANTITY_UNITS = ["Quintal", "MT", "kg", "Bag", "FCL", "Piece"] as const;
+export type QuantityUnit = (typeof QUANTITY_UNITS)[number];
+
 /** The posting form's values; selects use "" for "nothing chosen yet". */
 export type ListingDraft = {
   intent: PostIntent | "";
@@ -21,7 +29,9 @@ export type ListingDraft = {
   grade: CoffeeGrade | "";
   process: CoffeeProcess | "";
   transaction: CoffeeTransaction | "";
+  /** The amount only, e.g. "500"; the unit is `quantityUnit`. */
   quantity: string;
+  quantityUnit: QuantityUnit;
   priceAmount: string;
   priceOnRequest: boolean;
   availableFrom: string;
@@ -38,6 +48,7 @@ export const EMPTY_LISTING_DRAFT: ListingDraft = {
   process: "",
   transaction: "",
   quantity: "",
+  quantityUnit: "Quintal",
   priceAmount: "",
   priceOnRequest: false,
   availableFrom: "",
@@ -74,7 +85,14 @@ export const listingDraftSchema = z.object({
   grade: z.string(),
   process: z.string(),
   transaction: z.string(),
-  quantity: optionalText(),
+  quantity: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === "" || (Number.isFinite(Number(value)) && Number(value) > 0),
+      "Enter the quantity as a number greater than 0.",
+    ),
+  quantityUnit: z.enum(QUANTITY_UNITS, { message: "Choose a unit." }),
   priceOnRequest: z.boolean(),
   priceAmount: z
     .string()
@@ -100,7 +118,7 @@ export const listingDraftSchema = z.object({
 /** The fields each step checks before moving on. */
 export const LISTING_STEP_FIELDS: (keyof ListingDraft)[][] = [
   ["intent"],
-  ["categoryId", "productId", "quantity"],
+  ["categoryId", "productId", "quantity", "quantityUnit"],
   ["priceAmount", "availableFrom", "description"],
   ["imageUrl"],
 ];
@@ -127,7 +145,7 @@ export function toCreateListingInput(draft: ListingDraft): CreateListingInput {
       valid.priceOnRequest || valid.priceAmount === "" ? null : Number(valid.priceAmount),
     price_currency: "USD",
   };
-  if (valid.quantity) input.quantity = valid.quantity;
+  if (valid.quantity) input.quantity = formatQuantity(valid.quantity, valid.quantityUnit);
   if (isCoffee && valid.region) input.region = valid.region;
   if (isCoffee && valid.grade) input.grade = valid.grade;
   if (isCoffee && valid.process) input.process = valid.process;
@@ -136,4 +154,10 @@ export function toCreateListingInput(draft: ListingDraft): CreateListingInput {
   if (valid.description) input.description = valid.description;
   if (valid.imageUrl) input.image_url = valid.imageUrl;
   return input;
+}
+
+/** "500" and "Quintal" → "500 Quintal", the form the API stores. */
+export function formatQuantity(amount: string, unit: string) {
+  const value = amount.trim();
+  return value ? `${value} ${unit}` : "";
 }

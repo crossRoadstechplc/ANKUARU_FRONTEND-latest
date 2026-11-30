@@ -11,7 +11,7 @@ import {
   regionLabel,
   transactionLabel,
 } from "@/features/marketplace/lib/commodity-labels";
-import type { ListingDraft } from "@/features/marketplace/schemas/listing.schema";
+import { formatQuantity, type ListingDraft } from "@/features/marketplace/schemas/listing.schema";
 
 import { fieldClass, FormField } from "../form-field";
 import type { StepProps } from "./step-props";
@@ -55,7 +55,7 @@ function DraftSummary({ draft }: { draft: ListingDraft }) {
       ["Transaction", draft.transaction ? transactionLabel(draft.transaction) : "N/A"],
     );
   }
-  rows.push(["Quantity", displayOrNA(draft.quantity)]);
+  rows.push(["Quantity", displayOrNA(formatQuantity(draft.quantity, draft.quantityUnit))]);
 
   return (
     <dl className="mt-3 space-y-2 text-sm">

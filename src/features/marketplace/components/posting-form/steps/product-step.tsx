@@ -7,7 +7,7 @@ import {
   COFFEE_TRANSACTIONS,
   getProductsForCategory,
 } from "@/features/marketplace/data/commodity-taxonomy";
-import type { ListingDraft } from "@/features/marketplace/schemas/listing.schema";
+import { QUANTITY_UNITS, type ListingDraft } from "@/features/marketplace/schemas/listing.schema";
 
 import { fieldClass, FormField } from "../form-field";
 import type { StepProps } from "./step-props";
@@ -82,13 +82,32 @@ export function ProductStep({ draft, setField, error }: StepProps) {
           />
         </>
       )}
-      <FormField label="Quantity">
-        <input
-          value={draft.quantity}
-          onChange={(e) => setField("quantity", e.target.value)}
-          placeholder="e.g. 500 MT"
-          className={fieldClass}
-        />
+      <FormField label="Quantity" hint="Optional">
+        <div className="flex gap-2">
+          <input
+            value={draft.quantity}
+            onChange={(e) => setField("quantity", e.target.value)}
+            inputMode="decimal"
+            placeholder="e.g. 500"
+            aria-label="Quantity amount"
+            aria-invalid={Boolean(error && draft.quantity && !(Number(draft.quantity) > 0))}
+            className={`${fieldClass} min-w-0 flex-1`}
+          />
+          <select
+            value={draft.quantityUnit}
+            onChange={(e) =>
+              setField("quantityUnit", e.target.value as ListingDraft["quantityUnit"])
+            }
+            aria-label="Quantity unit"
+            className={`${fieldClass} w-32 shrink-0 sm:w-36`}
+          >
+            {QUANTITY_UNITS.map((unit) => (
+              <option key={unit} value={unit}>
+                {unit}
+              </option>
+            ))}
+          </select>
+        </div>
       </FormField>
     </div>
   );
