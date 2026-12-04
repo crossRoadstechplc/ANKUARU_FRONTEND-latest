@@ -60,7 +60,7 @@ export function ContentFeedSkeleton({
             className={cn(
               "min-w-0",
               carousel &&
-                "shrink-0 basis-[70%] pl-4 sm:basis-[45%] md:basis-[33.3%] lg:basis-[25%]",
+                "shrink-0 basis-[85%] pl-4 sm:basis-[60%] md:basis-[45%] lg:basis-[33.3%]",
             )}
           >
             <div
@@ -75,7 +75,7 @@ export function ContentFeedSkeleton({
                   listView
                     ? "aspect-[16/9] sm:aspect-auto sm:w-52"
                     : carousel
-                      ? "aspect-[16/9]"
+                      ? "aspect-[4/3]"
                       : "aspect-[4/3]",
                 )}
               />

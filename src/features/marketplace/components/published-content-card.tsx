@@ -107,7 +107,7 @@ export function PublishedContentCard({
       )}
     >
       <div className="flex flex-1 items-start gap-4 @lg:gap-5">
-        {/* Events lead with when; tenders with the image or sector icon (10% over the old 64/80px). */}
+        {/* Events lead with when; tenders with the image or sector icon. */}
         {tile ? (
           <div
             className={cn(
@@ -129,7 +129,7 @@ export function PublishedContentCard({
         ) : (
           <div
             className={cn(
-              "flex size-[70px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-t-soft/60 text-t-primary @lg:size-[88px]",
+              "flex size-[104px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-t-soft/60 text-t-primary @lg:size-[136px]",
               closed && "opacity-60 grayscale",
             )}
           >

@@ -255,7 +255,7 @@ export function PublishedContentDetailPage({
                 </p>
               )}
 
-              <div className="mt-6 aspect-[16/7] overflow-hidden rounded-2xl bg-t-soft/60">
+              <div className="mt-6 aspect-[16/9] overflow-hidden rounded-2xl bg-t-soft/60">
                 <FallbackImage
                   src={item.imageUrl}
                   fallback={contentFallback(kind)}

@@ -40,7 +40,7 @@ function ContentCard({
       <div
         className={cn(
           "relative overflow-hidden bg-gradient-to-br from-t-soft to-t-bg",
-          compact ? "aspect-[2/1]" : "aspect-[16/9]",
+          compact ? "aspect-[16/10]" : "aspect-[4/3]",
         )}
       >
         <FallbackImage
@@ -135,7 +135,7 @@ function FeedContents({
         {items.map((item) => (
           <CarouselItem
             key={item.id}
-            className="basis-[70%] pl-4 sm:basis-[45%] md:basis-[33.3%] lg:basis-[25%]"
+            className="basis-[85%] pl-4 sm:basis-[60%] md:basis-[45%] lg:basis-[33.3%]"
           >
             <ContentCard item={item} kind={kind} />
           </CarouselItem>
