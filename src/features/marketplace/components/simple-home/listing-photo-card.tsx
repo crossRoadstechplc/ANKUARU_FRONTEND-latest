@@ -84,11 +84,6 @@ export function ListingPhotoCard({
           ) : null}
           <div className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/40 to-transparent" />
           <StatusBadge status={post.status} />
-          {isExample && (
-            <span className="absolute bottom-3 right-3 rounded-md bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur">
-              {t("card.examplePhoto")}
-            </span>
-          )}
         </div>
 
         <div

@@ -124,11 +124,6 @@ export function MarketListingCard({
             </span>
           )}
         </div>
-        {isExample && (
-          <span className="absolute bottom-2 right-2 rounded-md bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur">
-            {t("card.examplePhoto")}
-          </span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">

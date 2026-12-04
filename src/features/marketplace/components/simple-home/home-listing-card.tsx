@@ -12,7 +12,7 @@ import {
   productLabel,
   regionLabel,
 } from "@/features/marketplace/lib/commodity-labels";
-import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
+import { listingFallback } from "@/features/marketplace/lib/fallback-images";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
@@ -43,8 +43,6 @@ export function HomeListingCard({
   const own = post.imageUrl && !failed.includes(post.imageUrl) ? post.imageUrl : undefined;
   const fallback = listingFallback(post);
   const photo = own ?? (fallback && !failed.includes(fallback) ? fallback : undefined);
-  // A category stock photo, not the trader's own: say so, so nobody mistakes it for the goods.
-  const isExample = !own && Boolean(photo) && photo !== FALLBACK_IMAGE.listing;
   const verified = Boolean(post.verifiedSupplier || post.phoneVerified);
   const onRequest = post.priceAmount == null || Number.isNaN(post.priceAmount);
   const fresh = useIsNewListing(post.id);
@@ -101,11 +99,6 @@ export function HomeListingCard({
               </span>
             )}
           </div>
-          {isExample && (
-            <span className="absolute bottom-2 right-2 rounded-md bg-black/50 px-2 py-0.5 text-xs font-medium text-white/90 backdrop-blur">
-              {t("card.examplePhoto")}
-            </span>
-          )}
         </div>
 
         <div className="flex flex-1 flex-col p-4">

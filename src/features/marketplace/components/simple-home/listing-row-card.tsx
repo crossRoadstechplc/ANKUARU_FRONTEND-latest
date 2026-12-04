@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { PriceLock } from "@/features/marketplace/components/simple-home/price-lock";
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
-import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
+import { listingFallback } from "@/features/marketplace/lib/fallback-images";
 import {
   categoryLabel,
   formatPostedDate,
@@ -80,11 +80,6 @@ export function ListingRowCard({
               )}
             />
           ) : null}
-          {!own && photo && photo !== FALLBACK_IMAGE.listing && (
-            <span className="absolute bottom-2 left-2 rounded bg-black/50 px-1.5 py-0.5 text-[10px] text-white/90">
-              {t("card.examplePhoto")}
-            </span>
-          )}
         </div>
 
         <div className="flex min-w-0 flex-1 flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-6 sm:p-5">

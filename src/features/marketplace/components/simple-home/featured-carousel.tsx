@@ -11,8 +11,7 @@ import {
 } from "@/features/marketplace/lib/commodity-labels";
 import type { MarketPost, OfferSearch } from "@/features/marketplace/types/commodity";
 import { cn } from "@/shared/lib/utils";
-import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
-import { useLanguage } from "@/shared/i18n/use-language";
+import { listingFallback } from "@/features/marketplace/lib/fallback-images";
 
 const MAX_FEATURED = 6;
 const SLIDE_MS = 6000;
@@ -20,7 +19,7 @@ const SLIDE_MS = 6000;
 /**
  * Featured = open listings: those with their own photo first, then verified
  * traders, then the newest. Listings without a photo still qualify and show
- * their commodity's example photo (labelled) or icon. Follows the Buy/Sell
+ * their commodity's example photo or icon. Follows the Buy/Sell
  * choice so it never shows the wrong side.
  */
 function pickFeatured(posts: MarketPost[], intent: NonNullable<OfferSearch["intent"]>) {
@@ -192,9 +191,8 @@ function FeaturedSlide({
   label: string;
 }) {
   const { locked } = useShowPrices();
-  const { t } = useLanguage();
   const [failed, setFailed] = useState(false);
-  // The listing's own photo, else its commodity's example photo (labelled below).
+  // The listing's own photo, else its commodity's example photo.
   const example = post.imageUrl ? undefined : listingFallback(post);
   const photo = post.imageUrl ?? example;
   const price = maskPrice(
@@ -235,11 +233,6 @@ function FeaturedSlide({
         />
       ) : null}
       <div className="absolute inset-0 ank-hero-scrim" />
-      {example && example !== FALLBACK_IMAGE.listing && !failed && (
-        <span className="absolute right-4 top-4 z-10 rounded-md bg-black/50 px-2 py-0.5 text-[11px] font-medium text-white/90 backdrop-blur">
-          {t("card.examplePhoto")}
-        </span>
-      )}
 
       <div className="relative flex h-full max-w-xl flex-col justify-center px-6 pb-8 md:px-16">
         <h2

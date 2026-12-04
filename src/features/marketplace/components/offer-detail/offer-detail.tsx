@@ -22,7 +22,7 @@ import { useIsNewListing, useMarketPosts } from "@/features/marketplace/hooks/us
 import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
 import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
-import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
+import { listingFallback } from "@/features/marketplace/lib/fallback-images";
 import {
   categoryLabel,
   formatPostedAt,
@@ -515,11 +515,6 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
             </span>
           )}
         </div>
-        {!own && photo && photo !== FALLBACK_IMAGE.listing && (
-          <span className="pointer-events-none absolute right-3 top-3 rounded-md bg-black/50 px-2 py-1 text-xs text-white backdrop-blur sm:bottom-3 sm:left-3 sm:right-auto sm:top-auto">
-            Example photo
-          </span>
-        )}
       </div>
       {own && (
         <div className="mt-3 hidden gap-3 sm:flex" aria-label="Product images">
