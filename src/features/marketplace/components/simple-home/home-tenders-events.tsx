@@ -135,7 +135,7 @@ function FeedContents({
         {items.map((item) => (
           <CarouselItem
             key={item.id}
-            className="basis-[85%] pl-4 sm:basis-[60%] md:basis-[45%] lg:basis-[33.3%]"
+            className="basis-[85%] pl-4 sm:basis-[60%] md:basis-[33.3%] lg:basis-1/4"
           >
             <ContentCard item={item} kind={kind} />
           </CarouselItem>

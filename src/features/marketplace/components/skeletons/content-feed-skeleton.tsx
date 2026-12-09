@@ -60,7 +60,7 @@ export function ContentFeedSkeleton({
             className={cn(
               "min-w-0",
               carousel &&
-                "shrink-0 basis-[85%] pl-4 sm:basis-[60%] md:basis-[45%] lg:basis-[33.3%]",
+                "shrink-0 basis-[85%] pl-4 sm:basis-[60%] md:basis-[33.3%] lg:basis-1/4",
             )}
           >
             <div
