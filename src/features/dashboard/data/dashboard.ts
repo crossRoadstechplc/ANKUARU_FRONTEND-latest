@@ -11,7 +11,16 @@ import {
 
 export type DashActivity = {
   id: string;
-  kind: "inquiry" | "view" | "reply" | "post" | "save" | "moderation";
+  kind:
+    | "inquiry"
+    | "view"
+    | "reply"
+    | "post"
+    | "save"
+    | "moderation"
+    | "inquiry_update"
+    | "alert_match"
+    | "resource_access";
   title: string;
   detail: string;
   at: string;

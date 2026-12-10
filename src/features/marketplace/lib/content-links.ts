@@ -6,14 +6,25 @@ export type ContentLink = {
   host: string;
 };
 
+const FILE_TYPES = "pdf|docx?|xlsx?|csv|pptx?|odt|ods|rtf|txt|zip|rar|7z";
+/** Where uploaded documents are stored: links there are files to download. */
+const FILE_HOSTS = [".digitaloceanspaces.com"];
+
 /** Only web destinations become actions; pasted markup is never rendered as HTML. */
 export function contentLink(value: string, label?: string): ContentLink | null {
   try {
     const url = new URL(value.startsWith("www.") ? `https://${value}` : value);
     if (url.protocol !== "https:" && url.protocol !== "http:") return null;
-    const name = decodeURIComponent(url.pathname.split("/").pop() || "");
-    const extension = /\.(pdf|docx?|xlsx?|csv|pptx?|odt|ods|rtf|txt|zip|rar|7z)$/i.exec(name)?.[1];
-    const fileName = extension ? name.replace(/^\d{10,}-/, "") : null;
+    let name = decodeURIComponent(url.pathname.split("/").pop() || "").replace(/^\d{10,}-/, "");
+    let extension = new RegExp(`\\.(${FILE_TYPES})$`, "i").exec(name)?.[1];
+    const stored = FILE_HOSTS.some((host) => url.hostname.endsWith(host));
+    if (!extension && stored) {
+      // Uploads sometimes lose the dot ("Notice-CCpdf"): put it back.
+      extension = new RegExp(`(${FILE_TYPES})$`, "i").exec(name)?.[1];
+      if (extension) name = `${name.slice(0, -extension.length)}.${extension}`;
+    }
+    // Anything on the file storage is a download, even without a known extension.
+    const fileName = extension || (stored && name) ? name : null;
     return {
       href: url.href,
       label: label && !/^(https?:\/\/|www\.)/i.test(label) ? label : fileName || url.hostname,

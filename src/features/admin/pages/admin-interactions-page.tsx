@@ -27,7 +27,15 @@ const KINDS: { value: InteractionKind | "all"; label: string }[] = [
 
 const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
 
-function TraderCell({ id, name, phone }: { id: string | null; name: string | null; phone: string | null }) {
+function TraderCell({
+  id,
+  name,
+  phone,
+}: {
+  id: string | null;
+  name: string | null;
+  phone: string | null;
+}) {
   if (!id) return <span className="text-t-muted">—</span>;
   return (
     <div className="min-w-0">
@@ -55,7 +63,9 @@ const columns = [
   column.accessor("created_at", {
     header: "When",
     cell: (info) => (
-      <span className="whitespace-nowrap text-t-muted">{when.format(new Date(info.getValue()))}</span>
+      <span className="whitespace-nowrap text-t-muted">
+        {when.format(new Date(info.getValue()))}
+      </span>
     ),
   }),
   column.accessor((event) => event.actor_name ?? event.actor_id, {
@@ -82,7 +92,11 @@ const columns = [
           {event.buyer_name ?? "Buyer"} · {event.seller_name ?? "Seller"}
         </span>
       ) : (
-        <TraderCell id={event.counterpart_id} name={event.counterpart_name} phone={event.counterpart_phone} />
+        <TraderCell
+          id={event.counterpart_id}
+          name={event.counterpart_name}
+          phone={event.counterpart_phone}
+        />
       ),
   }),
   column.accessor((event) => describe(event), {
@@ -96,7 +110,8 @@ const columns = [
       <div className="min-w-0 max-w-[14rem]">
         <p className="truncate text-t-ink">{event.listing_product}</p>
         <p className="truncate font-mono text-xs text-t-muted">
-          {event.listing_reference} · {event.listing_intent === "buy" ? "Buy request" : "Sell offer"}
+          {event.listing_reference} ·{" "}
+          {event.listing_intent === "buy" ? "Buy request" : "Sell offer"}
         </p>
       </div>
     ),
@@ -137,7 +152,7 @@ export function AdminInteractionsPage() {
   return (
     <>
       <AdminPageHeader title="Trader interactions" />
-      
+
       {log.error && (
         <div className="mb-4">
           <FormAlert message={`Interactions could not be loaded: ${log.error.message}`} />
@@ -193,7 +208,9 @@ export function AdminInteractionsPage() {
             disabled={log.isFetchingNextPage}
             className={cn(btnGhost, "h-10 border border-t-border px-4 text-sm text-t-ink")}
           >
-            {log.isFetchingNextPage && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />}
+            {log.isFetchingNextPage && (
+              <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+            )}
             Load older interactions
           </button>
         </div>

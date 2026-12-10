@@ -1,5 +1,4 @@
 import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
-import { Link } from "@tanstack/react-router";
 import { Coffee, Sprout, Wheat } from "lucide-react";
 
 const COPY = {

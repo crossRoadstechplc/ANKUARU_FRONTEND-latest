@@ -180,7 +180,10 @@ export function NewsDetailPage() {
 
             {/* A real summary leads the story; an excerpt of the body would only repeat it. */}
             {!summaryIsExcerpt && (
-              <p lang={lang} className="mt-6 max-w-prose text-[17px] font-medium leading-8 text-t-ink">
+              <p
+                lang={lang}
+                className="mt-6 max-w-prose text-[17px] font-medium leading-8 text-t-ink"
+              >
                 {item.summary}
               </p>
             )}

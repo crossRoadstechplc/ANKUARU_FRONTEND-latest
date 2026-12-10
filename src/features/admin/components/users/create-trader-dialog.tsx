@@ -108,7 +108,8 @@ export function CreateTraderDialog({ onCreated }: { onCreated: (name: string) =>
             </select>
           </label>
           <p className="text-xs text-t-muted">
-            The trader signs in with this number: an SMS code the first time, then a PIN they choose.
+            The trader signs in with this number: an SMS code the first time, then a PIN they
+            choose.
           </p>
           <FormAlert message={create.error?.message ?? ""} />
           <button

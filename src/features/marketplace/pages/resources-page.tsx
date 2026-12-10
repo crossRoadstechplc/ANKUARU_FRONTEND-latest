@@ -1,7 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import {
-  ArrowRight,
   ArrowUpRight,
   BookOpen,
   CalendarRange,
@@ -19,10 +18,16 @@ import { useState } from "react";
 
 import {
   fetchPublicResources,
+  type PublicResource,
   type Resource,
   type ResourceType,
 } from "@/features/admin/api/content.api";
+import { useSession } from "@/features/auth/hooks/use-session";
 import { EmptyHint } from "@/features/marketplace/components/empty-state";
+import {
+  RequestAccessButton,
+  ResourceProvider,
+} from "@/features/marketplace/components/resources/resource-access";
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
 import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
 import { formatNewsDate } from "@/features/marketplace/data/news";
@@ -107,8 +112,10 @@ const defaultFilters: Filters = {
 
 /** Market reports, price sheets and guides from the past three months, like Events and Tenders. */
 export function ResourcesPage() {
+  const { user } = useSession();
+  // Restricted documents open per trader, so each account has its own copy.
   const query = useQuery({
-    queryKey: queryKeys.content.publicResources,
+    queryKey: queryKeys.content.resourcesFor(user?.id ?? null),
     queryFn: fetchPublicResources,
     staleTime: 60_000,
   });
@@ -458,7 +465,14 @@ function ResourceFiltersPanel({
 }
 
 /** The download (or watch / open) button, shared by the card and its details modal. */
-function ResourceAction({ resource, size = "sm" }: { resource: Resource; size?: "sm" | "lg" }) {
+function ResourceAction({
+  resource,
+  size = "sm",
+}: {
+  resource: PublicResource;
+  size?: "sm" | "lg";
+}) {
+  if (resource.locked) return <RequestAccessButton resource={resource} size={size} />;
   if (!resource.link) return null;
   const kind = fileKind(resource.link, resource.type);
   const action =
@@ -488,7 +502,7 @@ function ResourceAction({ resource, size = "sm" }: { resource: Resource; size?: 
  * One resource, laid out like an event / tender card. Clicking the card shows its
  * details in a modal; only the Download button downloads the file.
  */
-function ResourceCard({ resource }: { resource: Resource }) {
+function ResourceCard({ resource }: { resource: PublicResource }) {
   const [open, setOpen] = useState(false);
   const period = periodOf(resource);
   const TypeIcon = TYPE_ICON[resource.type];
@@ -503,7 +517,10 @@ function ResourceCard({ resource }: { resource: Resource }) {
     <>
       <article className="group @container relative flex h-full flex-col rounded-2xl border border-t-border/70 bg-t-surface p-4 transition-[border-color,box-shadow] duration-200 focus-within:border-t-primary/40 hover:border-t-primary/40 hover:shadow-md sm:p-5">
         <div className="flex flex-1 items-start gap-4 @lg:gap-5">
-          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-t-border bg-t-soft text-t-primary @lg:size-14" aria-hidden>
+          <div
+            className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-t-border bg-t-soft text-t-primary @lg:size-14"
+            aria-hidden
+          >
             <TypeIcon className="size-5" />
           </div>
           <div className="min-w-0 flex-1">
@@ -519,6 +536,8 @@ function ResourceCard({ resource }: { resource: Resource }) {
                 {resource.title}
               </button>
             </h2>
+
+            <ResourceProvider resource={resource} />
 
             {meta.length > 0 && (
               <p className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-t-primary">
@@ -560,9 +579,17 @@ function ResourceCard({ resource }: { resource: Resource }) {
               </span>
             </DialogDescription>
           </div>
+          <ResourceProvider resource={resource} />
           {(body || summary) && (
             <p className="whitespace-pre-line text-sm leading-relaxed text-t-ink">
               {body || summary}
+            </p>
+          )}
+          {resource.locked && (
+            <p className="rounded-xl bg-t-soft px-4 py-3 text-sm text-t-muted">
+              {resource.access_status === "Rejected"
+                ? "Your last request was declined. You can explain your need and ask again."
+                : "The full document is shared with traders an admin has approved."}
             </p>
           )}
           <div className="flex justify-end border-t border-t-border/60 pt-4">

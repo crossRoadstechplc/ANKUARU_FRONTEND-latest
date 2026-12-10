@@ -23,3 +23,37 @@ export async function fetchTraderDashboard(days: RangeDays): Promise<TraderDashb
   if (!response.ok) throw await apiError(response, "Unable to load your dashboard");
   return (await response.json()) as TraderDashboard;
 }
+
+/** What happened around the trader's own listings and conversations. */
+export type TraderInteractions = {
+  inquiry_updates: {
+    id: string;
+    inquiry_id: string;
+    listing_id: string;
+    listing_reference: string;
+    product: string;
+    from_status: string | null;
+    to_status: string;
+    /** The trader made the change themselves. */
+    by_me: boolean;
+    /** The trader is the seller: the inquiry came to them. */
+    incoming: boolean;
+    counterpart_name: string | null;
+    created_at: string;
+  }[];
+  alert_matches: {
+    listing_id: string;
+    listing_reference: string;
+    product: string;
+    listing_status: string | null;
+    /** How many traders' alerts the listing matched. */
+    traders: number;
+    last_at: string;
+  }[];
+};
+
+export async function fetchTraderInteractions(): Promise<TraderInteractions> {
+  const response = await authorizedFetch("/api/my-activity");
+  if (!response.ok) throw await apiError(response, "Unable to load your activity");
+  return (await response.json()) as TraderInteractions;
+}

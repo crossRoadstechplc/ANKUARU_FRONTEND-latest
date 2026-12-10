@@ -373,11 +373,17 @@ function BankSidebar({
   const shown = query ? sorted.filter((rate) => rate.bank.toLowerCase().includes(query)) : sorted;
 
   const bestBuying = useMemo(
-    () => [...sorted].filter((r) => r.buying !== null).sort((a, b) => (b.buying ?? 0) - (a.buying ?? 0))[0],
+    () =>
+      [...sorted]
+        .filter((r) => r.buying !== null)
+        .sort((a, b) => (b.buying ?? 0) - (a.buying ?? 0))[0],
     [sorted],
   );
   const bestSelling = useMemo(
-    () => [...sorted].filter((r) => r.selling !== null).sort((a, b) => (a.selling ?? 0) - (b.selling ?? 0))[0],
+    () =>
+      [...sorted]
+        .filter((r) => r.selling !== null)
+        .sort((a, b) => (a.selling ?? 0) - (b.selling ?? 0))[0],
     [sorted],
   );
 
@@ -392,15 +398,23 @@ function BankSidebar({
           {bestBuying && (
             <div className="rounded-2xl bg-emerald-50 px-3 py-2.5 ring-1 ring-emerald-200">
               <p className="text-[11px] font-semibold text-emerald-700">Best Buying</p>
-              <p className="mt-0.5 truncate text-xs font-bold text-t-ink">{shortBankName(bestBuying.bank)}</p>
-              <p className="text-sm font-extrabold tabular-nums text-emerald-700">{formatRate(bestBuying.buying)}</p>
+              <p className="mt-0.5 truncate text-xs font-bold text-t-ink">
+                {shortBankName(bestBuying.bank)}
+              </p>
+              <p className="text-sm font-extrabold tabular-nums text-emerald-700">
+                {formatRate(bestBuying.buying)}
+              </p>
             </div>
           )}
           {bestSelling && (
             <div className="rounded-2xl bg-blue-50 px-3 py-2.5 ring-1 ring-blue-200">
               <p className="text-[11px] font-semibold text-blue-700">Best Selling</p>
-              <p className="mt-0.5 truncate text-xs font-bold text-t-ink">{shortBankName(bestSelling.bank)}</p>
-              <p className="text-sm font-extrabold tabular-nums text-blue-700">{formatRate(bestSelling.selling)}</p>
+              <p className="mt-0.5 truncate text-xs font-bold text-t-ink">
+                {shortBankName(bestSelling.bank)}
+              </p>
+              <p className="text-sm font-extrabold tabular-nums text-blue-700">
+                {formatRate(bestSelling.selling)}
+              </p>
             </div>
           )}
         </div>
@@ -461,7 +475,12 @@ function BankSidebar({
         <p className="text-sm text-t-muted">No banks match “{search.trim()}”.</p>
       ) : (
         <div className="relative">
-          <div className={cn("thin-scroll -mx-2 overflow-x-hidden pr-1", isLoggedIn ? "max-h-[60dvh] overflow-y-auto" : "overflow-hidden")}>
+          <div
+            className={cn(
+              "thin-scroll -mx-2 overflow-x-hidden pr-1",
+              isLoggedIn ? "max-h-[60dvh] overflow-y-auto" : "overflow-hidden",
+            )}
+          >
             {/* Fixed columns: long names shorten with "…" so both rates always fit. */}
             <table className="w-full table-fixed text-sm">
               <caption className="sr-only">USD / ETB rates by bank, largest banks first</caption>
@@ -511,7 +530,9 @@ function BankSidebar({
                           <span className="truncate">{shortBankName(rate.bank)}</span>
                         </Link>
                       </th>
-                      <td className="px-1 py-1.5 text-right text-t-ink">{formatRate(rate.buying)}</td>
+                      <td className="px-1 py-1.5 text-right text-t-ink">
+                        {formatRate(rate.buying)}
+                      </td>
                       <td className="py-1.5 pl-1 pr-2 text-right text-t-ink">
                         {formatRate(rate.selling)}
                       </td>
@@ -523,7 +544,9 @@ function BankSidebar({
           </div>
           {!isLoggedIn && shown.length > 1 && (
             <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 rounded-b-2xl bg-gradient-to-t from-t-surface via-t-surface/90 to-transparent pb-4 pt-16">
-              <p className="text-xs font-semibold text-t-ink">Sign in to see all {shown.length} banks</p>
+              <p className="text-xs font-semibold text-t-ink">
+                Sign in to see all {shown.length} banks
+              </p>
               <Link
                 to="/login"
                 className="inline-flex h-9 items-center rounded-xl bg-t-primary px-4 text-sm font-bold text-white shadow-sm hover:bg-t-primary/90"
@@ -825,11 +848,7 @@ function BankHistory({
               content={<ChartTip />}
             />
             {!isLatest && viewPoint ? (
-              <ReferenceLine
-                x={viewPoint.timestamp}
-                stroke="var(--t-cta)"
-                strokeDasharray="4 3"
-              />
+              <ReferenceLine x={viewPoint.timestamp} stroke="var(--t-cta)" strokeDasharray="4 3" />
             ) : null}
             {(["buying", "selling"] as const).map((side) => {
               const color = side === "buying" ? BUYING : SELLING;

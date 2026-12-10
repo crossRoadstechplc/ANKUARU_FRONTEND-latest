@@ -8,7 +8,7 @@ import { isSampleRecordId } from "@/shared/lib/demo-mode";
 import { formatMoney, formatPostedDate } from "@/features/marketplace/lib/commodity-labels";
 import { listingSummary } from "@/features/marketplace/lib/listing-summary";
 import { cn } from "@/shared/lib/utils";
-import type { CategoryId, MarketPost } from "@/features/marketplace/types/commodity";
+import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { listingFallback } from "@/features/marketplace/lib/fallback-images";
 import { FallbackImage } from "@/shared/components/ui/fallback-image";
 

@@ -56,7 +56,6 @@ import {
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
 import { EmptyHint, emptyHintActionClass } from "@/features/marketplace/components/empty-state";
-import { PostingForm } from "@/features/marketplace/components/posting-form";
 import type { PostIntent } from "@/features/marketplace/types/commodity";
 import {
   Sheet,

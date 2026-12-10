@@ -20,4 +20,3 @@ export const COMMODITY_SECTIONS: { slug: string; label: string; categoryId: Cate
   { slug: "building-materials", label: "Building Materials", categoryId: "building-materials" },
   { slug: "grains-cereals", label: "Grains And Cereals", categoryId: "grains-cereals" },
 ];
-

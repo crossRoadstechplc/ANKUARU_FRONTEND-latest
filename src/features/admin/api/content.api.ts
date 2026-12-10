@@ -258,18 +258,92 @@ export type Resource = {
   body: string;
   link: string;
   status: "Draft" | "Published";
+  /** Who supplied the document, e.g. a regulator or cooperative. */
+  provider: string | null;
+  /** "restricted": the body and link need an approved access request. */
+  access: "open" | "restricted";
   created_at: string;
   updated_at: string;
 };
 
 export type ResourceInput = Omit<Resource, "id" | "created_at" | "updated_at">;
 
-/** Published resources, for the public Resources page. */
-export async function fetchPublicResources(): Promise<Resource[]> {
-  const response = await fetch(new URL("/api/content/resources", API_BASE_URL).toString());
+export type AccessStatus = "Pending" | "Approved" | "Rejected";
+
+/** A resource as the signed-in trader (or a visitor) may see it. */
+export type PublicResource = Resource & {
+  /** Where the trader's access request stands, if they made one. */
+  access_status: AccessStatus | null;
+  /** Restricted and not yet approved: the body and link are withheld. */
+  locked: boolean;
+};
+
+/** Published resources, for the public Resources page; sent with the session, if any. */
+export async function fetchPublicResources(): Promise<PublicResource[]> {
+  const response = await authorizedFetch("/api/content/resources");
   if (!response.ok) throw await apiError(response, "Unable to load resources");
-  return (await response.json()) as Resource[];
+  return (await response.json()) as PublicResource[];
 }
+
+/** Asks the admins for access to a restricted resource. */
+export async function requestResourceAccess(
+  id: string,
+  reason: string,
+): Promise<{ id: string; status: AccessStatus }> {
+  const response = await authorizedFetch(
+    `/api/content/resources/${encodeURIComponent(id)}/access-requests`,
+    {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ reason }),
+    },
+  );
+  if (!response.ok) throw await apiError(response, "Unable to send the request");
+  return (await response.json()) as { id: string; status: AccessStatus };
+}
+
+/** An access request, as its trader or staff see it. */
+export type ResourceAccessRequest = {
+  id: string;
+  resource_id: string;
+  resource_title: string;
+  resource_provider: string | null;
+  reason: string;
+  status: AccessStatus;
+  decision_note: string | null;
+  decided_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type StaffAccessRequest = ResourceAccessRequest & {
+  account_id: string;
+  requester_name: string | null;
+  requester_verified: boolean;
+};
+
+/** The signed-in trader's own access requests, latest change first. */
+export async function fetchMyResourceRequests(): Promise<ResourceAccessRequest[]> {
+  const response = await authorizedFetch("/api/content/my-resource-requests");
+  if (!response.ok) throw await apiError(response, "Unable to load your access requests");
+  return (await response.json()) as ResourceAccessRequest[];
+}
+
+/** Access requests in one status, for staff: pending ones oldest first. */
+export const fetchResourceRequests = (status: AccessStatus) =>
+  adminRequest<StaffAccessRequest[]>(
+    `/api/content/admin/resource-requests?${new URLSearchParams({ status })}`,
+  );
+
+export const decideResourceRequest = (
+  id: string,
+  decision: "approve" | "reject",
+  note: string | null,
+) =>
+  adminRequest<{ id: string; status: AccessStatus }>(
+    `/api/content/admin/resource-requests/${encodeURIComponent(id)}/decision`,
+    { method: "POST", body: JSON.stringify({ decision, note }) },
+  );
 
 export const fetchAdminResources = () => adminRequest<Resource[]>("/api/content/admin/resources");
 

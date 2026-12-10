@@ -1,5 +1,4 @@
 import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
-import type { CategoryId } from "@/features/marketplace/types/commodity";
 import { useHydrated } from "@/shared/lib/persisted-store";
 
 import { createDemoData, type DemoOffer, type DemoPrice, type DemoProduct } from "./demo-data";

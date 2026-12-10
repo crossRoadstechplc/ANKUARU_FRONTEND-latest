@@ -1,5 +1,5 @@
 /**
- * How to reach the team, shown on the About page's "Contact us" section.
+ * How to reach the team, shown on the Contact us page beside the form.
  * Fill these in with the real details: an empty value is simply not shown.
  */
 export const CONTACT = {

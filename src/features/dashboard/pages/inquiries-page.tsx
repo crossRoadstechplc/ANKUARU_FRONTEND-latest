@@ -193,9 +193,7 @@ export function InquiriesPage() {
               icon={MessageSquare}
               title={view === "received" ? "No inquiries yet" : "You haven't sent an inquiry yet"}
               description={
-                view === "received"
-                  ? "No inquiries yet."
-                  : "You haven't sent an inquiry yet."
+                view === "received" ? "No inquiries yet." : "You haven't sent an inquiry yet."
               }
               action={
                 <Link to="/explore/offers" className={emptyHintActionClass}>

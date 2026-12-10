@@ -1,27 +1,19 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, MapPin, Search, X } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
-import { useMarketPosts } from "@/features/marketplace/hooks/use-market-posts";
-import { categoryLabel, regionLabel } from "@/features/marketplace/lib/commodity-labels";
-import { matchesSearch } from "@/features/marketplace/lib/market-post-filters";
+import {
+  useListedCategories,
+  useListingSearch,
+} from "@/features/marketplace/hooks/use-listing-lookups";
+import { regionLabel } from "@/features/marketplace/lib/commodity-labels";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { Dialog, DialogContent, DialogTitle } from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
 import { CategoryGlyph } from "@/features/marketplace/components/category-icon";
 
 const MAX_RESULTS = 6;
-
-function haystack(post: MarketPost) {
-  return [
-    post.productName,
-    post.productNameAm ?? "",
-    categoryLabel(post.categoryId),
-    post.region ? regionLabel(post.region) : "",
-    post.displayName,
-  ].join(" ");
-}
 
 /**
  * Site-wide listing search in a pop-up: results appear as you type, a click opens the
@@ -36,25 +28,12 @@ export function SearchDialog({
 }) {
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
-  const { posts, isPending } = useMarketPosts();
   const term = query.trim();
-
-  const results = useMemo(() => {
-    if (!term) return [];
-    return posts
-      .filter(
-        (p) =>
-          (p.status === "Active" || p.status === "Closing Soon") &&
-          matchesSearch(haystack(p), term),
-      )
-      .slice(0, MAX_RESULTS + 1);
-  }, [posts, term]);
-
+  // Searched by the server, and only while the dialog is open.
+  const { posts: results, isPending } = useListingSearch(term, MAX_RESULTS, open);
   // Only offer categories that have listings.
-  const categories = useMemo(() => {
-    const present = new Set(posts.map((p) => p.categoryId));
-    return CATEGORIES.filter((c) => present.has(c.id));
-  }, [posts]);
+  const listed = useListedCategories(open);
+  const categories = listed ? CATEGORIES.filter((c) => listed.has(c.id)) : [];
 
   const close = () => {
     onOpenChange(false);
@@ -119,7 +98,7 @@ export function SearchDialog({
                     {c.name}
                   </Link>
                 ))}
-                {categories.length === 0 && !isPending && (
+                {listed && categories.length === 0 && (
                   <p className="text-sm text-t-muted">No listings yet.</p>
                 )}
               </div>

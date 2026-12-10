@@ -1,14 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { createColumnHelper } from "@tanstack/react-table";
-import { Check, ClipboardCheck, Download, Eye, Flag, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { Check, ClipboardCheck, Eye, Flag, X } from "lucide-react";
+import { useState } from "react";
 
-import {
-  approveAdminListing,
-  fetchAdminListings,
-  rejectAdminListing,
-  updateAdminListingStatus,
-} from "@/features/admin/api/admin.api";
+import type { AdminListing } from "@/features/admin/api/admin.api";
 import { ReviewActions } from "@/features/admin/components/listings/review-actions";
 import { AdminPageHeader } from "@/features/admin/components/page/admin-page";
 import { FormDialog } from "@/features/admin/components/page/form-dialog";
@@ -25,7 +20,11 @@ import {
   RowMenu,
   StatusDot,
 } from "@/features/admin/components/tables/table-cells";
-import { downloadCsv, outlineButtonClass } from "@/features/admin/components/tables/table-utils";
+import { downloadCsv } from "@/features/admin/components/tables/table-utils";
+import {
+  useAdminListingActions,
+  useAdminListingTable,
+} from "@/features/admin/hooks/use-admin-listings";
 import type { ReviewDecision } from "@/features/admin/hooks/use-listing-review";
 import { formatDashDate, type AdminListingRow } from "@/features/dashboard/data/dashboard";
 
@@ -39,101 +38,78 @@ const STATUSES = [
 ] as const;
 const column = createColumnHelper<AdminListingRow>();
 
-/** Every listing from the API in a table, with review and flag actions. */
-export function AdminListingsPage() {
-  const [remoteItems, setRemoteItems] = useState<AdminListingRow[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState<string | null>(null);
-  const [status, setStatus] = useState<
-    "All" | "Active" | "Flagged" | "Closing Soon" | "Pending Review" | "Rejected" | "Draft"
-  >("All");
-  const items = remoteItems;
+/** Staff fields shown in this table. */
+const toRow = (listing: AdminListing): AdminListingRow => ({
+  id: listing.id,
+  reference: listing.reference,
+  trader: listing.owner_name ?? listing.owner_id,
+  intent: listing.intent,
+  product: `${listing.product_name ?? listing.product}${listing.grade ? ` — ${listing.grade}` : ""}`,
+  status: listing.status as AdminListingRow["status"],
+  postedAt: listing.created_at,
+});
 
-  useEffect(() => {
-    let active = true;
-    void fetchAdminListings()
-      .then((listings) => {
-        if (!active) return;
-        setRemoteItems(
-          listings.map((listing) => ({
-            id: listing.id,
-            reference: listing.reference,
-            trader: listing.owner_name ?? listing.owner_id,
-            intent: listing.intent,
-            product: `${listing.product_name ?? listing.product}${listing.grade ? ` — ${listing.grade}` : ""}`,
-            status: listing.status as AdminListingRow["status"],
-            postedAt: listing.created_at,
-          })),
-        );
-        setLoadError(null);
-      })
-      .catch((error: unknown) => {
-        if (active)
-          setLoadError(
-            error instanceof Error ? error.message : "Unable to load database listings.",
-          );
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+const errorText = (error: unknown, fallback: string) =>
+  error instanceof Error ? error.message : fallback;
+
+/** Every listing in a table paged by the API, with review and flag actions. */
+export function AdminListingsPage() {
+  const [status, setStatus] = useState<"All" | (typeof STATUSES)[number]>("All");
+  const listings = useAdminListingTable(
+    { status: status === "All" ? undefined : status },
+    { pageSize: 10, sortedBy: "postedAt" },
+  );
+  const actions = useAdminListingActions();
+  const [actionError, setActionError] = useState("");
+  const items = listings.rows.map(toRow);
+  const filtered = status !== "All" || listings.server.query.trim() !== "";
+  const loadError = listings.isError
+    ? errorText(listings.error, "Unable to load database listings.")
+    : actionError;
 
   /** Approval and rejection go through review, which checks the owner. */
   const decide = ({ id, decision, reason }: ReviewDecision) => {
-    void (decision === "approve" ? approveAdminListing(id) : rejectAdminListing(id, reason ?? ""))
-      .then((listing) =>
-        setRemoteItems((current) =>
-          current.map((item) =>
-            item.id === id
-              ? { ...item, status: listing.status as AdminListingRow["status"] }
-              : item,
-          ),
-        ),
-      )
-      .catch((error: unknown) =>
-        setLoadError(error instanceof Error ? error.message : "Unable to review listing."),
-      );
+    setActionError("");
+    const onError = (error: unknown) =>
+      setActionError(errorText(error, "Unable to review listing."));
+    if (decision === "approve") actions.approve.mutate(id, { onError });
+    else actions.reject.mutate({ id, reason: reason ?? "" }, { onError });
   };
 
   const updateStatus = (id: string, nextStatus: "Flagged") => {
-    void updateAdminListingStatus(id, nextStatus)
-      .then((listing) => {
-        setRemoteItems((current) =>
-          current.map((item) =>
-            item.id === id
-              ? { ...item, status: listing.status as AdminListingRow["status"] }
-              : item,
-          ),
-        );
-      })
-      .catch((error: unknown) =>
-        setLoadError(error instanceof Error ? error.message : "Unable to update listing status."),
-      );
+    setActionError("");
+    actions.setStatus.mutate(
+      { id, status: nextStatus },
+      {
+        onError: (error) => setActionError(errorText(error, "Unable to update listing status.")),
+      },
+    );
   };
   const [viewingId, setViewingId] = useState<string | null>(null);
   const viewing = items.find((row) => row.id === viewingId) ?? null;
 
-  const filtered = useMemo(
-    () => items.filter((row) => status === "All" || row.status === status),
-    [items, status],
-  );
-
-  const exportCsv = (list: AdminListingRow[]) =>
+  /** Downloads every listing matching the status and search, not just this page. */
+  const exportCsv = async () => {
+    const list = await listings.fetchAllMatching().catch((error: unknown) => {
+      setActionError(errorText(error, "Unable to export listings."));
+      return null;
+    });
+    if (!list) return;
     downloadCsv(
       "listings",
       ["Reference", "Product", "Type", "Trader", "Status", "Posted"],
-      list.map((row) => [
-        row.reference,
-        row.product,
-        row.intent === "buy" ? "Buy request" : "Sell offer",
-        row.trader,
-        row.status,
-        row.postedAt.slice(0, 10),
-      ]),
+      list
+        .map(toRow)
+        .map((row) => [
+          row.reference,
+          row.product,
+          row.intent === "buy" ? "Buy request" : "Sell offer",
+          row.trader,
+          row.status,
+          row.postedAt.slice(0, 10),
+        ]),
     );
+  };
 
   const columns = [
     column.accessor("product", {
@@ -220,7 +196,7 @@ export function AdminListingsPage() {
     <>
       <AdminPageHeader
         title="Listings"
-        count={loading ? undefined : items.length}
+        count={listings.data && !filtered ? listings.data.total : undefined}
         actions={
           <>
             <Link
@@ -243,10 +219,10 @@ export function AdminListingsPage() {
       <AdminDataTable
         ariaLabel="All listings"
         columns={columns}
-        data={filtered}
-        loading={loading}
+        data={items}
+        loading={listings.isPending}
+        server={listings.server}
         getRowId={(row) => row.id}
-        initialSorting={[{ id: "postedAt", desc: true }]}
         minWidth="860px"
         search={{
           placeholder: "Search listings…",
@@ -267,12 +243,12 @@ export function AdminListingsPage() {
         }
         tabs={undefined}
         columnMenu
-        onExport={exportCsv}
+        onRefresh={() => void listings.refetch()}
+        onExport={() => void exportCsv()}
         itemNoun="listings"
-        pageSize={10}
         emptyMessage={
-          items.length
-            ? "No listings with this status."
+          filtered
+            ? "No listings match."
             : "No listings yet. They appear here as soon as traders post them."
         }
       />

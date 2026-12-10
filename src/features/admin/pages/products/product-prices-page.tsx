@@ -82,7 +82,7 @@ export function ProductPricesPage() {
   const [actionError, setActionError] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [commodity, setCommodity] = useState("all");
-  const [tab, setTab] = useState<"all" | "priced" | "missing">("all");
+  const [tab] = useState<"all" | "priced" | "missing">("all");
   const product = catalog.products.find((item) => item.id === productId);
 
   // Oldest first, for the chart; the table view lists them newest first.

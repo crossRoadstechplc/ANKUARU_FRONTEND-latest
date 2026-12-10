@@ -1,13 +1,6 @@
 import { useInfiniteQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import {
-  CalendarDays,
-  ChevronRight,
-  FileText,
-  Search,
-  SlidersHorizontal,
-  X,
-} from "lucide-react";
+import { CalendarDays, ChevronRight, FileText, Search, SlidersHorizontal, X } from "lucide-react";
 import { useState } from "react";
 
 import {
@@ -214,8 +207,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
               <p className="text-sm text-t-muted" role="status" aria-live="polite">
                 {query.isPending ? null : (
                   <>
-                    <span className="font-semibold text-t-ink">{filtered.length}</span>{" "}
-                    {noun}
+                    <span className="font-semibold text-t-ink">{filtered.length}</span> {noun}
                   </>
                 )}
               </p>

@@ -40,10 +40,7 @@ const chips: {
 
 export function HomeDiscovery() {
   return (
-    <section
-      className="page-container py-10 sm:py-12"
-      aria-labelledby="discovery-heading"
-    >
+    <section className="page-container py-10 sm:py-12" aria-labelledby="discovery-heading">
       <Reveal>
         <div className="flex flex-wrap items-end justify-between gap-3">
           <h2

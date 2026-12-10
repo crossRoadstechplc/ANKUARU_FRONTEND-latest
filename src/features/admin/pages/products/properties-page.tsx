@@ -57,7 +57,7 @@ export function PropertiesPage() {
   const [actionError, setActionError] = useState("");
   const [formOpen, setFormOpen] = useState(false);
   const [commodity, setCommodity] = useState("all");
-  const [tab, setTab] = useState<"all" | AttributeInputType>("all");
+  const [tab] = useState<"all" | AttributeInputType>("all");
   const navigate = useNavigate();
 
   const categoryName = (id: string) =>

@@ -107,7 +107,8 @@ export const events: TradeEvent[] = [
   {
     id: "e1",
     title: "Coffee Export & Trade Forum",
-    description: "Annual gathering of exporters, buyers and regulators shaping Ethiopia's coffee trade.",
+    description:
+      "Annual gathering of exporters, buyers and regulators shaping Ethiopia's coffee trade.",
     organiser: "Ethiopian Coffee Exporters Association",
     location: "Addis Ababa",
     date: "Dec 8, 2026",
@@ -157,7 +158,8 @@ export const events: TradeEvent[] = [
   {
     id: "e6",
     title: "Digital Trade & Fintech for Agriculture",
-    description: "Exploring digital platforms, mobile payments and fintech for smallholder farmers.",
+    description:
+      "Exploring digital platforms, mobile payments and fintech for smallholder farmers.",
     organiser: "Ankuaru & Partners",
     location: "Addis Ababa",
     date: "Mar 12, 2027",
@@ -177,7 +179,8 @@ export const events: TradeEvent[] = [
   {
     id: "e8",
     title: "Logistics & Cold Chain Forum",
-    description: "Addressing post-harvest losses through improved cold chain and logistics infrastructure.",
+    description:
+      "Addressing post-harvest losses through improved cold chain and logistics infrastructure.",
     organiser: "Ethiopian Logistics Association",
     location: "Addis Ababa",
     date: "Apr 10, 2027",

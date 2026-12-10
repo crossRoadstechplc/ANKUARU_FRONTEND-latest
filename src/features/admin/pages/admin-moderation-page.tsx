@@ -18,7 +18,8 @@ export function AdminModerationPage() {
   const review = useReviewListing();
   const { user } = useSession();
   const [notice, setNotice] = useState("");
-  const listings = queue.data ?? [];
+  const listings = queue.data?.items ?? [];
+  const waiting = queue.data?.total ?? 0;
 
   return (
     <>
@@ -40,7 +41,14 @@ export function AdminModerationPage() {
       )}
       <AdminCard
         title="Waiting for review"
-        {...(queue.isPending ? {} : { description: `${listings.length} to review` })}
+        {...(queue.isPending
+          ? {}
+          : {
+              description:
+                waiting > listings.length
+                  ? `${waiting} to review · showing the oldest ${listings.length}`
+                  : `${waiting} to review`,
+            })}
         flush
       >
         {queue.isPending ? (

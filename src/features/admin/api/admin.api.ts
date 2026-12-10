@@ -150,23 +150,35 @@ export type NewAdminListing = {
   description?: string | null;
 };
 
-/**
- * Every listing (optionally one intent), newest first, following the API's
- * page cursor so tables can search, sort and count all of them.
- */
-export async function fetchAllAdminListings(intent?: "sell" | "buy", maxPages = 50) {
-  const all: AdminListing[] = [];
-  let cursor: string | null = null;
-  for (let page = 0; page < maxPages; page += 1) {
-    const query = new URLSearchParams({ limit: "100" });
-    if (intent) query.set("intent", intent);
-    if (cursor) query.set("cursor", cursor);
-    const response = await send(`/api/admin/listings?${query}`);
-    all.push(...((await response.json()) as AdminListing[]));
-    cursor = response.headers.get("x-next-cursor");
-    if (!cursor) break;
-  }
-  return all;
+/** Filters, search, sort and page for the staff listing tables. */
+export type AdminListingSearch = {
+  intent?: "buy" | "sell" | undefined;
+  status?: string | undefined;
+  category?: string | undefined;
+  q?: string | undefined;
+  sort?: string | undefined;
+  dir?: "asc" | "desc" | undefined;
+  page?: number | undefined;
+  page_size?: number | undefined;
+};
+
+export type AdminListingPage = {
+  items: AdminListing[];
+  /** Listings matching the filters and search, on every page. */
+  total: number;
+  page: number;
+  page_size: number;
+};
+
+/** The most rows the search endpoint returns at once. */
+export const ADMIN_LISTING_MAX_PAGE = 100;
+
+/** One page of listings, filtered, searched and sorted by the API. */
+export function fetchAdminListingPage(search: AdminListingSearch) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(search))
+    if (value !== undefined && value !== "") query.set(key, String(value));
+  return request<AdminListingPage>(`/api/admin/listings/search?${query}`);
 }
 
 /** Posts a listing on a trader's behalf. */
@@ -179,11 +191,12 @@ export const deleteAdminListing = (id: string) =>
     method: "DELETE",
   });
 
-/** Listings newest first, optionally in one status such as "Pending Review". */
-export const fetchAdminListings = (status?: string) =>
-  request<AdminListing[]>(
-    `/api/admin/listings${status ? `?${new URLSearchParams({ status, limit: "100" })}` : ""}`,
-  );
+/** Listings newest first (one page of at most 100), optionally in one status such as "Pending Review". */
+export const fetchAdminListings = (status?: string, limit = 100) => {
+  const query = new URLSearchParams({ limit: String(limit) });
+  if (status) query.set("status", status);
+  return request<AdminListing[]>(`/api/admin/listings?${query}`);
+};
 
 /** Puts a listing awaiting review on the market. */
 export const approveAdminListing = (id: string) =>

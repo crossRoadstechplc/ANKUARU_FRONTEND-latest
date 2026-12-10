@@ -1,4 +1,5 @@
 import { authorizedFetch } from "@/features/auth/api/auth.api";
+import type { ListingRecord } from "@/features/marketplace/api/marketplace.api";
 import { apiError } from "@/shared/api/client";
 
 export type AlertStatus = "Active" | "Closing Soon";
@@ -66,4 +67,17 @@ export async function deleteListingAlert(id: string): Promise<void> {
     method: "DELETE",
   });
   if (!response.ok) throw await apiError(response, "Unable to delete the alert");
+}
+
+/** Live listings an alert would match right now, as the server's matching engine decides. */
+export type AlertPreview = { total: number; items: ListingRecord[] };
+
+export async function previewListingAlert(input: ListingAlertInput): Promise<AlertPreview> {
+  const response = await authorizedFetch("/api/my-alerts/preview", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify(input),
+  });
+  if (!response.ok) throw await apiError(response, "Unable to check matching listings");
+  return (await response.json()) as AlertPreview;
 }

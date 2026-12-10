@@ -319,3 +319,50 @@ export function subscribeToRealtime(onEvent: (event: RealtimeEvent) => void): ()
 
   return () => controller.abort();
 }
+
+/** One page of the browse page, filtered and sorted by the API, with its counts. */
+export type BrowseResponse = {
+  items: ListingRecord[];
+  /** Listings matching every filter, on every page. */
+  total: number;
+  page: number;
+  page_size: number;
+  facets?: {
+    intent: { buy: number; sell: number };
+    /** Per category on the chosen side (the commodity pills). */
+    category: Record<string, number>;
+    /** Per region as stored (lower case), under every other filter. */
+    region: Record<string, number>;
+    /** Every public listing, to tell "no listings yet" from "nothing matches". */
+    market_total: number;
+  };
+};
+
+/** The browse page's listings for `query` (built by `browseQueryString`). */
+export async function fetchBrowsePage(query: string): Promise<BrowseResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/listings/browse?${query}`);
+  if (!response.ok) throw await apiError(response, "Unable to load listings");
+  return (await response.json()) as BrowseResponse;
+}
+
+/** The ids of the listings that carry the "New" ribbon. */
+export async function fetchNewListingIds(): Promise<string[]> {
+  const response = await fetch(`${API_BASE_URL}/api/listings/new-ids`);
+  if (!response.ok) throw await apiError(response, "Unable to load new listings");
+  return ((await response.json()) as { ids: string[] }).ids;
+}
+
+/** A count of live listings under one category and value (a product or a location). */
+export type ListingTally = { category: string; name: string; count: number };
+export type ListingOptions = {
+  categories: Record<string, number>;
+  products: ListingTally[];
+  regions: ListingTally[];
+};
+
+/** Live listing, product and location counts per category. */
+export async function fetchListingOptions(): Promise<ListingOptions> {
+  const response = await fetch(`${API_BASE_URL}/api/listings/options`);
+  if (!response.ok) throw await apiError(response, "Unable to load listing options");
+  return (await response.json()) as ListingOptions;
+}

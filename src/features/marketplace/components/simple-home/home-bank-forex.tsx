@@ -10,11 +10,7 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
-import {
-  fetchBankForex,
-  type BankForexDay,
-  type BankForexRate,
-} from "@/features/marketplace/api/forex.api";
+import { fetchBankForex, type BankForexRate } from "@/features/marketplace/api/forex.api";
 import { queryKeys } from "@/shared/api/query-keys";
 import {
   Carousel,
@@ -29,18 +25,6 @@ import { cn } from "@/shared/lib/utils";
 const dateFormat = new Intl.DateTimeFormat("en", {
   dateStyle: "medium",
   timeZone: "Africa/Addis_Ababa",
-});
-/** The table's date column: "Nov 20". */
-const shortDate = new Intl.DateTimeFormat("en", {
-  month: "short",
-  day: "numeric",
-  timeZone: "Africa/Addis_Ababa",
-});
-/** A "2026-11-20" day key, already in Addis Ababa: formatted as UTC so it never shifts. */
-const shortKeyDate = new Intl.DateTimeFormat("en", {
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
 });
 const rateFormat = new Intl.NumberFormat("en", {
   minimumFractionDigits: 2,

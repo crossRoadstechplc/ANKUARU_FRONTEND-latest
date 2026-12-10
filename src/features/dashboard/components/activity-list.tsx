@@ -1,4 +1,15 @@
-import { Bell, Bookmark, Eye, Flag, MessageSquare, PenLine, Send } from "lucide-react";
+import {
+  Bell,
+  BellRing,
+  Bookmark,
+  Eye,
+  Flag,
+  KeyRound,
+  MessageSquare,
+  PenLine,
+  RefreshCw,
+  Send,
+} from "lucide-react";
 
 import { formatDashDate, type DashActivity } from "@/features/dashboard/data/dashboard";
 import { EmptyHint } from "@/features/marketplace/components/empty-state";
@@ -11,6 +22,9 @@ const KINDS = {
   post: { icon: PenLine, dot: "border-t-primary text-t-primary" },
   save: { icon: Bookmark, dot: "border-amber-500 text-amber-600" },
   moderation: { icon: Flag, dot: "border-red-500 text-red-600" },
+  inquiry_update: { icon: RefreshCw, dot: "border-sky-500 text-sky-600" },
+  alert_match: { icon: BellRing, dot: "border-emerald-600 text-emerald-700" },
+  resource_access: { icon: KeyRound, dot: "border-amber-500 text-amber-600" },
 } as const;
 
 /** Events as a vertical timeline, newest first, as Ant Design's Timeline. */

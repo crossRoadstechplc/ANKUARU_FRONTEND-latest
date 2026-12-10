@@ -1121,14 +1121,6 @@ function RatesPage() {
   );
 }
 
-function LoadingMessage() {
-  return (
-    <p className="flex items-center justify-center gap-2 py-10 text-sm text-t-muted">
-      <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> Loading…
-    </p>
-  );
-}
-
 function RequestError({ error }: { error: unknown }) {
   return (
     <p

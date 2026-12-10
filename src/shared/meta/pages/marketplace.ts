@@ -21,6 +21,11 @@ export const marketplaceMeta = {
     description:
       "Who we are: ANKUARU connects buyers and sellers of Ethiopian agricultural commodities. Find out how it works and how to contact us.",
   },
+  contact: {
+    title: "Contact us",
+    description:
+      "Send the ANKUARU team a message about buying, selling, verification or partnerships.",
+  },
   news: {
     title: "News",
     description:

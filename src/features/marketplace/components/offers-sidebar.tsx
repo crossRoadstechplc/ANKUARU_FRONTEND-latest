@@ -3,8 +3,7 @@ import { useId, useMemo, useState, type ReactNode } from "react";
 
 import { OfferFilters } from "@/features/marketplace/components/offer-filters";
 import { regionLabel } from "@/features/marketplace/lib/commodity-labels";
-import { filterMarketPosts } from "@/features/marketplace/lib/market-post-filters";
-import type { CoffeeRegion, MarketPost, OfferSearch } from "@/features/marketplace/types/commodity";
+import type { CoffeeRegion, OfferSearch } from "@/features/marketplace/types/commodity";
 import { cn } from "@/shared/lib/utils";
 
 /** Listing types, chosen with the tabs above the results. */
@@ -22,14 +21,14 @@ const control =
  * details. Commodity is picked with the pills above the results.
  */
 export function OffersSidebar({
-  posts,
+  regionCounts,
   filters,
   onChange,
   onReset,
   resultCount,
 }: {
-  /** The listings on show, before filtering; the counts come from these. */
-  posts: MarketPost[];
+  /** Listings per location under the other filters, counted by the server. */
+  regionCounts: Map<CoffeeRegion, number>;
   filters: OfferSearch;
   onChange: (filters: OfferSearch) => void;
   onReset: () => void;
@@ -39,15 +38,13 @@ export function OffersSidebar({
   const [advanced, setAdvanced] = useState(false);
   // Locations that have listings under the other filters, plus the chosen one.
   const locations = useMemo(() => {
-    const counts = new Map<CoffeeRegion, number>();
-    for (const post of filterMarketPosts(posts, { ...filters, region: "all" }))
-      if (post.region) counts.set(post.region, (counts.get(post.region) ?? 0) + 1);
+    const counts = new Map(regionCounts);
     if (filters.region && filters.region !== "all" && !counts.has(filters.region))
       counts.set(filters.region, 0);
     return [...counts]
       .map(([region, count]) => ({ region, count, label: regionLabel(region) }))
       .sort((a, b) => a.label.localeCompare(b.label));
-  }, [posts, filters]);
+  }, [regionCounts, filters.region]);
 
   return (
     <div className="space-y-5">

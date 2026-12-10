@@ -1,6 +1,6 @@
 import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { openSignIn } from "@/features/auth/stores/sign-in-modal-store";
-import { Link, useLocation, useNavigate, useRouter } from "@tanstack/react-router";
+import { Link, useLocation, useRouter } from "@tanstack/react-router";
 import {
   ArrowLeft,
   BadgeCheck,
@@ -17,8 +17,8 @@ import { lazy, Suspense, useState } from "react";
 
 import { useSession } from "@/features/auth/hooks/use-session";
 import { ListingPhotoCard } from "@/features/marketplace/components/simple-home/listing-photo-card";
-import { getSimilarPosts } from "@/features/marketplace/data/market-posts";
-import { useIsNewListing, useMarketPosts } from "@/features/marketplace/hooks/use-market-posts";
+import { useSimilarPosts } from "@/features/marketplace/hooks/use-listing-lookups";
+import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
 import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
@@ -62,9 +62,8 @@ export function OfferDetail({ post }: { post: MarketPost }) {
   const { showPrices, locked } = useShowPrices();
   const { savedIds, toggleSaved } = useSavedListings();
   const saved = savedIds.includes(post.id);
-  const similar = getSimilarPosts(useMarketPosts().posts, post);
+  const similar = useSimilarPosts(post);
   const { status, user } = useSession();
-  const navigate = useNavigate();
   const router = useRouter();
   const fromBrowse = useLocation({ select: (location) => location.state.fromBrowse === true });
   const title =

@@ -317,8 +317,7 @@ export function ShowcaseHero() {
                       <ArrowRight className="h-4 w-4" aria-hidden />
                     </Link>
                     <Link
-                      to="/about"
-                      hash="contact"
+                      to="/contact"
                       tabIndex={active ? undefined : -1}
                       className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base"
                     >

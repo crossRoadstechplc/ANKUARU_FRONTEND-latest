@@ -4,7 +4,7 @@ import { CategoryGlyph } from "@/features/marketplace/components/category-icon";
 import { MarketplaceSearch } from "@/features/marketplace/components/marketplace-search";
 import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
 import { cn } from "@/shared/lib/utils";
-import type { CategoryId, OfferSearch } from "@/features/marketplace/types/commodity";
+import type { OfferSearch } from "@/features/marketplace/types/commodity";
 
 export function OffersHero({
   filters,

@@ -19,5 +19,4 @@ export const usePostListingModal = create<PostListingModalState>()((set) => ({
 }));
 
 /** Opens the "Post a listing" modal over the current page. */
-export const openPostListing = (intent?: PostIntent) =>
-  usePostListingModal.getState().show(intent);
+export const openPostListing = (intent?: PostIntent) => usePostListingModal.getState().show(intent);

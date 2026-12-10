@@ -3,6 +3,7 @@ import { useMemo } from "react";
 
 import { fetchTraderDashboard } from "@/features/dashboard/api/trader-dashboard.api";
 import type { DashActivity, UserIoiRow } from "@/features/dashboard/data/dashboard";
+import { useTraderInteractions } from "@/features/dashboard/hooks/use-trader-interactions";
 import type { RangeDays } from "@/features/dashboard/lib/trader-stats";
 import { useSession } from "@/features/auth/hooks/use-session";
 import {
@@ -131,6 +132,7 @@ export function useTraderActivity(): { items: DashActivity[]; isPending: boolean
   const { user } = useSession();
   const { rows, isPending } = useMyListingRows();
   const { inquiries, isPending: inquiriesPending } = useMyInquiries();
+  const interactions = useTraderInteractions();
 
   const items = useMemo(() => {
     const posted: DashActivity[] = rows.map((row) => ({
@@ -155,12 +157,12 @@ export function useTraderActivity(): { items: DashActivity[]; isPending: boolean
         at: inquiry.created_at,
       };
     });
-    return [...posted, ...messages].sort(
+    return [...posted, ...messages, ...interactions.items].sort(
       (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime(),
     );
-  }, [rows, inquiries, user?.id]);
+  }, [rows, inquiries, interactions.items, user?.id]);
 
-  return { items, isPending: isPending || inquiriesPending };
+  return { items, isPending: isPending || inquiriesPending || interactions.isPending };
 }
 
 export const INQUIRY_STATUSES: InquiryStatus[] = ["New", "Responded", "Resolved", "Closed"];

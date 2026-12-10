@@ -117,7 +117,13 @@ export function TraderTopbar({
             {alertMatches.map((item) => (
               <DropdownMenuItem key={item.id} asChild className="rounded-none px-4 py-3">
                 <Link
-                  to={item.listing_id ? "/explore/offers/$postId" : "/dashboard/alerts"}
+                  to={
+                    item.kind === "resource_access"
+                      ? "/resources"
+                      : item.listing_id
+                        ? "/explore/offers/$postId"
+                        : "/dashboard/alerts"
+                  }
                   params={item.listing_id ? { postId: item.listing_id } : {}}
                   onClick={() => markRead.mutate(item.id)}
                   className="flex items-start gap-3"

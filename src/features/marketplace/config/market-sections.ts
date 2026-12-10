@@ -1,4 +1,12 @@
-import { CalendarDays, FileText, Gavel, LayoutGrid, Newspaper, Store, type LucideIcon } from "lucide-react";
+import {
+  CalendarDays,
+  FileText,
+  Gavel,
+  LayoutGrid,
+  Newspaper,
+  Store,
+  type LucideIcon,
+} from "lucide-react";
 
 /**
  * How far along a marketplace section is:
@@ -15,7 +23,7 @@ export type MarketSection = {
   description: string;
   icon: LucideIcon;
   /** Where the section starts. Planned sections have none yet. */
-  to?: "/explore/offers" | "/explore/auctions" | "/news" | "/tenders" | "/events";
+  to?: "/explore/offers" | "/news" | "/tenders" | "/events";
   /** Paths that belong to the section, for highlighting it. */
   match: string[];
   status: SectionStatus;
@@ -41,7 +49,7 @@ export const MARKET_SECTIONS: MarketSection[] = [
     label: "Auctions",
     description: "Timed bidding on commodity lots",
     icon: Gavel,
-    to: "/explore/auctions",
+    // No page yet: shown as a disabled tab until auctions launch.
     match: ["/explore/auctions"],
     status: "preview",
   },

@@ -29,7 +29,7 @@ export function ContentLinkCard({
           {link.label}
         </span>
         <span className="mt-0.5 block break-all text-xs leading-5 text-t-muted">
-          {link.fileType ? `${link.fileType} document` : link.host}
+          {link.fileType ? `${link.fileType} document` : link.fileName ? "Document" : link.host}
         </span>
       </span>
       <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-t-primary/10 px-3 py-2 text-xs font-semibold text-t-primary group-hover:bg-t-primary group-hover:text-white">

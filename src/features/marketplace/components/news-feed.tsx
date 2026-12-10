@@ -50,11 +50,10 @@ export function NewsFeed({
   const filtered = category !== "All" || Boolean(searchTerm);
 
   return (
-    <section
-      className="page-container pb-20 pt-6 sm:pt-8"
-      aria-labelledby="news-heading"
-    >
-      <h1 id="news-heading" className="sr-only">Market news</h1>
+    <section className="page-container pb-20 pt-6 sm:pt-8" aria-labelledby="news-heading">
+      <h1 id="news-heading" className="sr-only">
+        Market news
+      </h1>
 
       <div className="flex flex-wrap items-center gap-2 border-b border-t-border pb-4">
         <div className="flex flex-wrap gap-1.5" role="group" aria-label="News categories">

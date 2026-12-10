@@ -5,10 +5,12 @@ import {
   getPaginationRowModel,
   getSortedRowModel,
   type ColumnDef,
+  type PaginationState,
   type Row,
   type RowData,
   type RowSelectionState,
   type SortingState,
+  type Updater,
   type VisibilityState,
   useReactTable,
 } from "@tanstack/react-table";
@@ -56,6 +58,8 @@ import {
 import { cn } from "@/shared/lib/utils";
 
 declare module "@tanstack/react-table" {
+  // Augmenting the library's interface: its type parameters must keep their names.
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData extends RowData, TValue> {
     /** Right-align numbers and actions. */
     align?: "right";
@@ -73,6 +77,22 @@ export type AdminColumnDef<TData extends RowData> = ColumnDef<TData, any>;
 export type TableTab<T extends string> = { value: T; label: string; count?: number };
 
 type Density = "comfortable" | "compact";
+
+/**
+ * Server mode: the page fetches one page of rows already searched, sorted and
+ * paged, and the table only shows it and reports changes. `page` counts from 1.
+ */
+export type ServerTable = {
+  total: number;
+  page: number;
+  pageSize: number;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
+  sorting: SortingState;
+  onSortingChange: (sorting: SortingState) => void;
+  query: string;
+  onQueryChange: (query: string) => void;
+};
 
 const PAGE_SIZES = [8, 10, 20, 50, 100];
 
@@ -119,6 +139,7 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
   hiddenColumns,
   onRefresh,
   onExport,
+  server,
 }: {
   ariaLabel: string;
   columns: AdminColumnDef<TData>[];
@@ -154,16 +175,39 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
   hiddenColumns?: string[];
   /** Adds a refresh tool, e.g. to refetch from the API. */
   onRefresh?: () => void;
-  /** Adds a download tool; receives the rows that match search and filters. */
+  /** Adds a download tool; receives the rows that match search and filters (in server mode, this page's). */
   onExport?: (rows: TData[]) => void;
+  /** Search, sort and page on the server instead of in the browser. */
+  server?: ServerTable | undefined;
 }) {
-  const [sorting, setSorting] = useState<SortingState>(initialSorting ?? []);
-  const [query, setQuery] = useState("");
+  const [localSorting, setLocalSorting] = useState<SortingState>(initialSorting ?? []);
+  const [localQuery, setLocalQuery] = useState("");
   const [visibility, setVisibility] = useState<VisibilityState>(() =>
     Object.fromEntries((hiddenColumns ?? []).map((id) => [id, false])),
   );
   const [selection, setSelection] = useState<RowSelectionState>({});
-  const [pagination, setPagination] = useState({ pageIndex: 0, pageSize: pageSize ?? 10 });
+  const [localPagination, setLocalPagination] = useState({
+    pageIndex: 0,
+    pageSize: pageSize ?? 10,
+  });
+  // In server mode the page owns search, sorting and paging; the table reports changes.
+  const sorting = server ? server.sorting : localSorting;
+  const query = server ? server.query : localQuery;
+  const setQuery = server ? server.onQueryChange : setLocalQuery;
+  const pagination = server
+    ? { pageIndex: server.page - 1, pageSize: server.pageSize }
+    : localPagination;
+  const setSorting = (update: Updater<SortingState>) => {
+    const next = typeof update === "function" ? update(sorting) : update;
+    if (server) server.onSortingChange(next);
+    else setLocalSorting(next);
+  };
+  const setPagination = (update: Updater<PaginationState>) => {
+    const next = typeof update === "function" ? update(pagination) : update;
+    if (!server) setLocalPagination(next);
+    else if (next.pageSize !== pagination.pageSize) server.onPageSizeChange(next.pageSize);
+    else server.onPageChange(next.pageIndex + 1);
+  };
   const [density, setDensity] = useState<Density>("comfortable");
   const [fullscreen, setFullscreen] = useState(false);
 
@@ -213,14 +257,14 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
       globalFilter: query,
       columnVisibility: visibility,
       rowSelection: selection,
-      ...(pageSize ? { pagination } : {}),
+      ...(pageSize || server ? { pagination } : {}),
     },
     enableRowSelection: selectable,
     onRowSelectionChange: setSelection,
     onSortingChange: setSorting,
     onGlobalFilterChange: setQuery,
     onColumnVisibilityChange: setVisibility,
-    ...(pageSize
+    ...(pageSize || server
       ? { onPaginationChange: setPagination, getPaginationRowModel: getPaginationRowModel() }
       : {}),
     globalFilterFn: (row: Row<TData>, _id, value: string) =>
@@ -229,19 +273,28 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     ...(getRowId ? { getRowId } : {}),
+    ...(server
+      ? {
+          manualPagination: true,
+          manualSorting: true,
+          manualFiltering: true,
+          rowCount: server.total,
+        }
+      : {}),
   });
 
-  const matching = table.getFilteredRowModel().rows.length;
+  const matching = server ? server.total : table.getFilteredRowModel().rows.length;
   const rows = table.getRowModel().rows;
   const leafColumns = table.getVisibleLeafColumns().length;
   const selected = table.getSelectedRowModel().rows.map((row) => row.original);
-  const tools = Boolean(onRefresh || onExport || columnMenu || pageSize);
+  const paged = Boolean(pageSize || server);
+  const tools = Boolean(onRefresh || onExport || columnMenu || paged);
   const hasToolbar = Boolean(title || search || filters || actions || tools);
   const { pageIndex } = table.getState().pagination;
   const pageCount = Math.max(1, table.getPageCount());
   const first = matching ? pageIndex * pagination.pageSize + 1 : 0;
-  const last = pageSize ? Math.min(matching, (pageIndex + 1) * pagination.pageSize) : matching;
-  const sizes = [...new Set([...PAGE_SIZES, pageSize ?? 10])].sort((a, b) => a - b);
+  const last = paged ? Math.min(matching, (pageIndex + 1) * pagination.pageSize) : matching;
+  const sizes = [...new Set([...PAGE_SIZES, pagination.pageSize])].sort((a, b) => a - b);
   const cellPadding = density === "compact" ? "py-2" : "py-3";
 
   return (
@@ -572,7 +625,7 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
           </Table>
         </div>
 
-        {pageSize && !loading && matching > 0 && (
+        {paged && !loading && matching > 0 && (
           <div className="admin-table-bar flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-t-border px-4 py-3 text-sm text-t-ink">
             <p className="tabular-nums text-t-ink/80">
               {first}–{last} of {matching.toLocaleString()} {itemNoun}

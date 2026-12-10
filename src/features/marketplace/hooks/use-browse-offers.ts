@@ -1,22 +1,27 @@
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
 import { startTransition, useMemo, useState } from "react";
 
-import { useMarketPosts } from "@/features/marketplace/hooks/use-market-posts";
+import { fetchBrowsePage } from "@/features/marketplace/api/marketplace.api";
+import { LIVE_REFRESH_MS } from "@/features/marketplace/hooks/use-market-posts";
+import { browseQueryString, regionCountsById } from "@/features/marketplace/lib/browse-query";
+import { listingToPost } from "@/features/marketplace/lib/listing-post";
 import {
   countActiveFilters,
   DEFAULT_OFFER_SEARCH,
-  filterMarketPosts,
   offerFilterChips,
-  relaxSuggestions,
-  sortMarketPosts,
   withoutFilter,
 } from "@/features/marketplace/lib/market-post-filters";
-import type { MarketPost, OfferSearch, OfferSort } from "@/features/marketplace/types/commodity";
+import type {
+  CategoryId,
+  MarketPost,
+  OfferSearch,
+  OfferSort,
+} from "@/features/marketplace/types/commodity";
+import { queryKeys } from "@/shared/api/query-keys";
 
-/** Divides evenly into the 2-, 3- and 4-column grids. */
+/** Listings per page: four rows of three on wide screens (and divides into 2 and 4 columns). */
 export const BROWSE_PAGE_SIZE = 12;
-/** "Show more" loads by itself on scroll up to this many pages, then waits for a click. */
-export const AUTO_LOAD_PAGES = 3;
 
 export type IntentCounts = Record<"all" | "buy" | "sell", number>;
 
@@ -24,59 +29,62 @@ const NO_POSTS: MarketPost[] = [];
 
 /**
  * The browse page's filters, sort order and paging, all kept in the URL so a
- * shared link or the back button reopens exactly the same view.
+ * shared link or the back button reopens exactly the same view. The API does the
+ * filtering, sorting and paging, so only one page of listings is ever loaded,
+ * however large the market grows.
  */
 export function useBrowseOffers() {
   const filters = useSearch({ from: "/explore/offers" });
   const navigate = useNavigate({ from: "/explore/offers" });
-  const market = useMarketPosts({ live: true });
+  const queryClient = useQueryClient();
   const sort: OfferSort = filters.sort ?? "newest";
   const page = filters.page ?? 1;
-  const visible = page * BROWSE_PAGE_SIZE;
+
+  const query = browseQueryString(filters, { sort, page, pageSize: BROWSE_PAGE_SIZE });
+  const results = useQuery({
+    queryKey: queryKeys.listings.browse(query),
+    queryFn: () => fetchBrowsePage(query),
+    // The last results stay on screen while the next filter or page loads.
+    placeholderData: keepPreviousData,
+  });
 
   /*
-   * Listings that arrive while the page is open wait behind a "new listings"
-   * notice instead of shifting the results under the visitor. `knownIds` is
-   * what the visitor has been shown; it starts as the first load.
+   * Listings posted while the page is open wait behind a "new listings" notice
+   * instead of shifting the results under the visitor: once a minute, the API is
+   * asked only how many listings matching these filters arrived since then.
    */
-  const [knownIds, setKnownIds] = useState<ReadonlySet<string> | null>(null);
-  if (knownIds === null && market.posts.length > 0) {
-    setKnownIds(new Set(market.posts.map((post) => post.id)));
-  }
-  const { shownPosts, arrivals } = useMemo(() => {
-    if (!knownIds) return { shownPosts: market.posts, arrivals: NO_POSTS };
-    return {
-      shownPosts: market.posts.filter((post) => knownIds.has(post.id)),
-      arrivals: market.posts.filter((post) => !knownIds.has(post.id)),
-    };
-  }, [market.posts, knownIds]);
-  const newCount = useMemo(() => filterMarketPosts(arrivals, filters).length, [arrivals, filters]);
+  const [since, setSince] = useState(() => new Date().toISOString());
+  const arrivalsQuery = browseQueryString(filters, {
+    page: 1,
+    pageSize: 1,
+    facets: false,
+    createdAfter: since,
+  });
+  const arrivals = useQuery({
+    queryKey: queryKeys.listings.browse(arrivalsQuery),
+    queryFn: () => fetchBrowsePage(arrivalsQuery),
+    refetchInterval: LIVE_REFRESH_MS,
+    refetchIntervalInBackground: false,
+    enabled: results.isSuccess,
+  });
 
+  const data = results.data;
   const posts = useMemo(
-    () => sortMarketPosts(filterMarketPosts(shownPosts, filters), sort),
-    [shownPosts, filters, sort],
+    () => data?.items.flatMap((listing) => listingToPost(listing) ?? []) ?? NO_POSTS,
+    [data],
   );
-
-  const intentCounts = useMemo((): IntentCounts => {
-    const all = filterMarketPosts(shownPosts, { ...filters, intent: "all" });
-    return {
-      all: all.length,
-      sell: all.filter((post) => post.intent === "sell").length,
-      buy: all.filter((post) => post.intent === "buy").length,
-    };
-  }, [shownPosts, filters]);
-
-  /** No live listings at all, so filtering cannot help: invite the first posts instead. */
-  const marketEmpty = useMemo(
-    () => filterMarketPosts(shownPosts, DEFAULT_OFFER_SEARCH).length === 0,
-    [shownPosts],
+  const facets = data?.facets;
+  const total = data?.total ?? 0;
+  const intentCounts: IntentCounts = {
+    all: (facets?.intent.buy ?? 0) + (facets?.intent.sell ?? 0),
+    buy: facets?.intent.buy ?? 0,
+    sell: facets?.intent.sell ?? 0,
+  };
+  const categoryCounts = useMemo(
+    () => new Map(Object.entries(facets?.category ?? {}) as [CategoryId, number][]),
+    [facets],
   );
-
-  /** With no results: which single filter to drop to get some back. */
-  const suggestions = useMemo(
-    () => (posts.length === 0 && !marketEmpty ? relaxSuggestions(shownPosts, filters) : []),
-    [posts.length, marketEmpty, shownPosts, filters],
-  );
+  const regionCounts = useMemo(() => regionCountsById(facets?.region), [facets]);
 
   const updateSearch = (next: OfferSearch) => {
     startTransition(() => {
@@ -88,36 +96,48 @@ export function useBrowseOffers() {
 
   /** New filters start again from the first page, in the same order. */
   const setFilters = (next: OfferSearch) => updateSearch({ ...next, sort, page: 1 });
-
   const reset = () =>
     setFilters({ ...DEFAULT_OFFER_SEARCH, intent: filters.intent ?? "all", sort });
-
   const removeFilter = (key: keyof OfferSearch) => setFilters(withoutFilter(filters, key));
 
   return {
     filters,
-    market,
-    /** The listings the visitor has been shown, before filtering. */
-    shownPosts,
+    market: {
+      /** Nothing to show yet (the first load). */
+      isPending: results.isPending,
+      /** A new filter, sort or page is loading; the previous results are still shown. */
+      isFetching: results.isFetching,
+      // A failed refetch keeps showing the listings already loaded.
+      error: data ? null : results.error,
+    },
+    /** This page's listings, already filtered and sorted. */
     posts,
-    shown: posts.slice(0, visible),
-    suggestions,
+    /** Listings matching the filters on every page. */
+    total,
+    pageCount: Math.max(1, Math.ceil(total / BROWSE_PAGE_SIZE)),
     /** Listings that arrived since the page opened and match the filters. */
-    newCount,
-    showNewListings: () => setKnownIds(new Set(market.posts.map((post) => post.id))),
+    newCount: arrivals.data?.total ?? 0,
+    showNewListings: () => {
+      setSince(new Date().toISOString());
+      void queryClient.invalidateQueries({ queryKey: queryKeys.listings.all });
+    },
     intentCounts,
-    marketEmpty,
+    /** Listings per commodity on the chosen side (the commodity pills). */
+    categoryCounts,
+    /** Listings per coffee region under the other filters (the filter column). */
+    regionCounts,
+    /** No live listings at all, so filtering cannot help: invite the first posts instead. */
+    marketEmpty: facets ? facets.market_total === 0 : false,
     /** Filters besides the listing type, which the tabs control. */
     advancedCount: countActiveFilters({ ...filters, intent: "all" }),
     chips: offerFilterChips(filters).filter((chip) => chip.key !== "intent"),
-    canSaveSearch: !marketEmpty && countActiveFilters(filters) > 0,
+    canSaveSearch: (facets?.market_total ?? 0) > 0 && countActiveFilters(filters) > 0,
     searchLabel: offerFilterChips(filters)
       .map((chip) => chip.label)
       .join(" · "),
     sort,
     setSort: (next: OfferSort) => updateSearch({ ...filters, sort: next, page: 1 }),
     page,
-    showMore: () => updateSearch({ ...filters, page: page + 1 }),
     /** Jump straight to one page of results (numbered pagination). */
     setPage: (next: number) => updateSearch({ ...filters, page: Math.max(1, next) }),
     setFilters,
@@ -125,4 +145,22 @@ export function useBrowseOffers() {
     reset,
     removeFilter,
   };
+}
+
+/** Featured listings for the banner, chosen by the API: own photo, then verified, then newest. */
+export function useFeaturedPosts(intent: NonNullable<OfferSearch["intent"]>, limit: number) {
+  const query = browseQueryString(
+    { intent, status: "active-only" },
+    { sort: "featured", page: 1, pageSize: limit, facets: false },
+  );
+  const featured = useQuery({
+    queryKey: queryKeys.listings.browse(query),
+    queryFn: () => fetchBrowsePage(query),
+    placeholderData: keepPreviousData,
+  });
+  const posts = useMemo(
+    () => featured.data?.items.flatMap((listing) => listingToPost(listing) ?? []) ?? NO_POSTS,
+    [featured.data],
+  );
+  return { posts, isPending: featured.isPending };
 }

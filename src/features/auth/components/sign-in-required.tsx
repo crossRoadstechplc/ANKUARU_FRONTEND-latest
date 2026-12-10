@@ -15,8 +15,9 @@ export function SignInRequired({ message = "Sign in to see this page." }: { mess
   const open = useSignInModal((state) => state.open);
   const opened = useRef(false);
 
+  // Already signed in (the page is reloading after a sign-in): don't ask again.
   useEffect(() => {
-    openSignIn();
+    if (!readSession()) openSignIn();
   }, []);
 
   // Closing the modal without signing in leaves this locked page: back to where the
@@ -42,7 +43,7 @@ export function SignInRequired({ message = "Sign in to see this page." }: { mess
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
             type="button"
-            onClick={() => openSignIn()}
+            onClick={() => (readSession() ? void router.invalidate() : openSignIn())}
             className="ank-btn inline-flex min-h-11 items-center rounded-xl bg-t-primary px-5 text-sm font-semibold text-white"
           >
             Sign in
@@ -57,12 +58,4 @@ export function SignInRequired({ message = "Sign in to see this page." }: { mess
       </div>
     </div>
   );
-}
-
-/** Thrown by route guards when the visitor must sign in; routes render `SignInRequired`. */
-export class SignInRequiredError extends Error {
-  constructor() {
-    super("Sign in required");
-    this.name = "SignInRequiredError";
-  }
 }

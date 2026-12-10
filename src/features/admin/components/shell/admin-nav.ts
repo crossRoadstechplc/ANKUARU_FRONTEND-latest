@@ -226,6 +226,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       {
         label: "Resources",
         to: "/admin/content/resources",
+        exact: true,
+        permission: "content.manage",
+      },
+      {
+        label: "Access requests",
+        to: "/admin/content/resources/requests",
         permission: "content.manage",
       },
       {
@@ -250,6 +256,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Unclaimed profiles",
         to: "/admin/users/unclaimed",
         exact: true,
+        permission: "users.manage",
+      },
+      {
+        label: "Contact messages",
+        to: "/admin/messages",
         permission: "users.manage",
       },
       {

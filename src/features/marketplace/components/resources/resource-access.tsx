@@ -1,0 +1,175 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Clock3, KeyRound, Lock } from "lucide-react";
+import { useState, type FormEvent } from "react";
+
+import { requestResourceAccess, type PublicResource } from "@/features/admin/api/content.api";
+import { useSession } from "@/features/auth/hooks/use-session";
+import { queryKeys } from "@/shared/api/query-keys";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/shared/components/ui/dialog";
+import { cn } from "@/shared/lib/utils";
+
+const MIN_REASON = 10;
+const MAX_REASON = 500;
+
+const pill = (size: "sm" | "lg") =>
+  cn(
+    "relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary",
+    size === "lg" ? "h-11 px-5 text-sm" : "px-3.5 py-1.5 text-xs @lg:text-sm",
+  );
+
+/** "Restricted" with who provides it, under a resource's title. */
+export function ResourceProvider({ resource }: { resource: PublicResource }) {
+  if (!resource.provider && resource.access !== "restricted") return null;
+  return (
+    <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-t-muted">
+      {resource.provider && <span>Provided by {resource.provider}</span>}
+      {resource.access === "restricted" && (
+        <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-800">
+          <Lock className="size-3" aria-hidden />
+          {resource.locked ? "Restricted" : "Access granted"}
+        </span>
+      )}
+    </p>
+  );
+}
+
+/**
+ * In place of the download button on a locked resource: sign in, ask for access,
+ * or show that the request is waiting for an admin.
+ */
+export function RequestAccessButton({
+  resource,
+  size = "sm",
+}: {
+  resource: PublicResource;
+  size?: "sm" | "lg";
+}) {
+  const { status } = useSession();
+  const [open, setOpen] = useState(false);
+
+  if (status !== "signed-in") {
+    return (
+      <Link
+        to="/login"
+        search={{ next: "/resources" }}
+        onClick={(event) => event.stopPropagation()}
+        className={cn(
+          pill(size),
+          "bg-t-primary/10 text-t-primary hover:bg-t-primary hover:text-white",
+        )}
+      >
+        <Lock className="size-4 shrink-0" aria-hidden />
+        Sign in to request access
+      </Link>
+    );
+  }
+  if (resource.access_status === "Pending") {
+    return (
+      <span className={cn(pill(size), "bg-t-soft text-t-muted")} role="status">
+        <Clock3 className="size-4 shrink-0" aria-hidden />
+        Access requested
+      </span>
+    );
+  }
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation();
+          setOpen(true);
+        }}
+        className={cn(pill(size), "bg-t-primary text-white hover:bg-t-primary/90")}
+      >
+        <KeyRound className="size-4 shrink-0" aria-hidden />
+        {resource.access_status === "Rejected" ? "Request again" : "Request access"}
+      </button>
+      <RequestAccessDialog resource={resource} open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+function RequestAccessDialog({
+  resource,
+  open,
+  onOpenChange,
+}: {
+  resource: PublicResource;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const queryClient = useQueryClient();
+  const [reason, setReason] = useState("");
+  const send = useMutation({
+    mutationFn: () => requestResourceAccess(resource.id, reason.trim()),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: queryKeys.content.publicResources });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.me.resourceRequests });
+      onOpenChange(false);
+      setReason("");
+    },
+  });
+  const tooShort = reason.trim().length < MIN_REASON;
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!tooShort) send.mutate();
+  };
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="theme-digital w-[calc(100%-2rem)] max-w-md rounded-2xl border-t-border bg-t-surface p-6 text-t-ink">
+        <DialogTitle className="font-display text-lg font-bold">Request access</DialogTitle>
+        <DialogDescription className="text-sm text-t-muted">
+          {resource.title}
+          {resource.provider ? ` · ${resource.provider}` : ""}. An admin reviews your request and
+          you are notified of the decision.
+        </DialogDescription>
+        <form onSubmit={submit} className="space-y-3">
+          <label className="block text-sm font-medium" htmlFor={`reason-${resource.id}`}>
+            Why do you need this document?
+          </label>
+          <textarea
+            id={`reason-${resource.id}`}
+            value={reason}
+            onChange={(event) => setReason(event.target.value)}
+            maxLength={MAX_REASON}
+            rows={4}
+            required
+            placeholder="e.g. We export washed coffee and need the grading standard for our contracts."
+            className="w-full rounded-xl border border-t-border bg-t-bg px-3 py-2 text-sm outline-none focus:border-t-primary"
+          />
+          <p className="text-xs text-t-muted">
+            {reason.trim().length}/{MAX_REASON} · at least {MIN_REASON} characters
+          </p>
+          {send.error && (
+            <p role="alert" className="text-sm text-red-600">
+              {send.error.message}
+            </p>
+          )}
+          <div className="flex justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => onOpenChange(false)}
+              className="h-10 rounded-lg border border-t-border px-4 text-sm font-medium"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={tooShort || send.isPending}
+              className="h-10 rounded-lg bg-t-primary px-4 text-sm font-semibold text-white disabled:opacity-50"
+            >
+              {send.isPending ? "Sending…" : "Send request"}
+            </button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

@@ -9,6 +9,12 @@ export const queryKeys = {
     detail: (listingId: string) => ["listings", listingId] as const,
     /** The newest listing of every category on one side, for the home page. */
     latestPerCategory: (intent: string) => ["listings", "latest-per-category", intent] as const,
+    /** One page of the browse page's results, for its query string. */
+    browse: (query: string) => ["listings", "browse", query] as const,
+    /** Which listings carry the "New" ribbon. */
+    newIds: ["listings", "new-ids"] as const,
+    /** Listing, product and location counts per category. */
+    options: ["listings", "options"] as const,
   },
   catalog: ["catalog"] as const,
   bankForex: ["catalog", "forex", "latest"] as const,
@@ -37,6 +43,9 @@ export const queryKeys = {
       ["content", "admin", "news-statistics", days, postId] as const,
     resources: ["content", "admin", "resources"] as const,
     publicResources: ["content", "resources"] as const,
+    /** The Resources page as one account (or a visitor) sees it: access differs per trader. */
+    resourcesFor: (accountId: string | null) =>
+      ["content", "resources", accountId ?? "visitor"] as const,
   },
   /** Administration data; also removed whenever the signed-in account changes. */
   admin: {
@@ -50,14 +59,16 @@ export const queryKeys = {
     access: ["admin", "access"] as const,
     roles: ["admin", "roles"] as const,
     listings: (status: string | null) => ["admin", "listings", status] as const,
-    /** Every listing of one intent (or all), for the offers and inquiries tables. */
-    allListings: (intent: string | null) => ["admin", "listings", "all", intent] as const,
+    /** One page of a staff listing table, for its filters, search, sort and page. */
+    listingSearch: (search: object) => ["admin", "listings", "search", search] as const,
     analytics: (days: number) => ["admin", "analytics", days] as const,
     userAnalytics: (days: number) => ["admin", "analytics", "users", days] as const,
     newsAnalytics: (days: number, postId?: string) =>
       ["admin", "analytics", "news", days, postId] as const,
     trends: (filters: object) => ["admin", "trends", filters] as const,
     verifications: ["admin", "verifications"] as const,
+    resourceRequests: (status: string) => ["admin", "resource-requests", status] as const,
+    contactMessages: (status: string) => ["admin", "contact-messages", status] as const,
   },
   /** The signed-in trader's own data; removed whenever the trader changes. */
   me: {
@@ -71,5 +82,7 @@ export const queryKeys = {
     preferences: ["me", "preferences"] as const,
     alerts: ["me", "alerts"] as const,
     notifications: ["me", "notifications"] as const,
+    resourceRequests: ["me", "resource-requests"] as const,
+    interactions: ["me", "interactions"] as const,
   },
 };

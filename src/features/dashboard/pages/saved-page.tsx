@@ -6,7 +6,7 @@ import { MarketPostCard } from "@/features/marketplace/components/market-post-ca
 import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
 import { useSavedSearches } from "@/features/marketplace/hooks/use-saved-searches";
 import { ListingGridSkeleton } from "@/features/marketplace/components/skeletons/listing-grid-skeleton";
-import { useMarketPosts } from "@/features/marketplace/hooks/use-market-posts";
+import { useSavedPosts } from "@/features/marketplace/hooks/use-listing-lookups";
 import { parseOfferSearch } from "@/features/marketplace/lib/market-post-filters";
 import { EmptyHint, emptyHintActionClass } from "@/features/marketplace/components/empty-state";
 import { PageHeader } from "@/features/dashboard/components/ui/workspace";
@@ -14,19 +14,14 @@ import { PageHeader } from "@/features/dashboard/components/ui/workspace";
 export function SavedPage() {
   const { savedIds } = useSavedListings();
   const { searches, removeSearch } = useSavedSearches();
-  const { posts, isPending } = useMarketPosts();
-  const savedPosts = posts.filter((post) => savedIds.includes(post.id));
+  // Only the saved listings are fetched; ones no longer live drop out.
+  const { posts: savedPosts, isPending } = useSavedPosts(savedIds);
   return (
     <>
       <PageHeader title="Saved" subtitle="Listings and searches you saved to come back to." />
       <div className="space-y-6">
         <DashPanel title="Saved searches">
-          {searches.length === 0 && (
-            <EmptyHint
-              icon={Search}
-              title="No saved searches yet"
-            />
-          )}
+          {searches.length === 0 && <EmptyHint icon={Search} title="No saved searches yet" />}
           <ul className="divide-y divide-t-border">
             {searches.map((search) => (
               <li key={search.id} className="flex items-center justify-between gap-3 py-2.5">

@@ -4,9 +4,9 @@ import {
   fetchCategoryListings,
   fetchListing,
   fetchListings,
+  fetchNewListingIds,
 } from "@/features/marketplace/api/marketplace.api";
 import { listingToPost } from "@/features/marketplace/lib/listing-post";
-import { newListingIds } from "@/features/marketplace/lib/new-listings";
 import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
 import type { MarketPost, PostIntent } from "@/features/marketplace/types/commodity";
 import { queryKeys } from "@/shared/api/query-keys";
@@ -89,8 +89,18 @@ export function useLatestPerCategory(intent: PostIntent) {
   };
 }
 
-/** Whether a listing is one of the newest that carry the "New" ribbon. */
+const toIdSet = (ids: string[]) => new Set(ids);
+
+/**
+ * Whether a listing is one of the newest that carry the "New" ribbon. The server
+ * picks them; every card shares one cached request.
+ */
 export function useIsNewListing(postId: string): boolean {
-  const { posts } = useMarketPosts();
-  return newListingIds(posts).has(postId);
+  const { data } = useQuery({
+    queryKey: queryKeys.listings.newIds,
+    queryFn: fetchNewListingIds,
+    select: toIdSet,
+    staleTime: LIVE_REFRESH_MS,
+  });
+  return data?.has(postId) ?? false;
 }

@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowUpRight, ChevronRight, Maximize2, Minimize2, Minus, Plus } from "lucide-react";
+import { ArrowUpRight, Maximize2, Minimize2, Minus, Plus } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
 
 import { btnIcon } from "@/features/admin/components/page/buttons";

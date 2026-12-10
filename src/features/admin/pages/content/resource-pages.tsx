@@ -13,7 +13,7 @@ import {
 } from "@/features/admin/api/content.api";
 
 import { formatDay } from "@/features/admin/components/charts/charts";
-import { Field, inputClass, Notice, StatusPill } from "@/features/admin/components/demo-ui";
+import { Field, inputClass, Notice } from "@/features/admin/components/demo-ui";
 import { AdminPageHeader } from "@/features/admin/components/page/admin-page";
 import { btnGhost, btnPrimary } from "@/features/admin/components/page/buttons";
 import { FormDialog, NewButton } from "@/features/admin/components/page/form-dialog";
@@ -54,6 +54,8 @@ type Values = {
   summary: string;
   body: string;
   link: string;
+  provider: string;
+  access: Resource["access"];
 };
 const EMPTY: Values = {
   title: "",
@@ -62,6 +64,8 @@ const EMPTY: Values = {
   summary: "",
   body: "",
   link: "",
+  provider: "",
+  access: "open",
 };
 
 const errorText = (error: unknown) =>
@@ -92,7 +96,7 @@ export function ResourcesPage() {
   const [values, setValues] = useState<Values>(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<keyof Values, string | undefined>>>({});
   const [previewing, setPreviewing] = useState<Resource | null>(null);
-  const [status, setStatus] = useState<"all" | Resource["status"]>("all");
+  const [status] = useState<"all" | Resource["status"]>("all");
   const [notice, setNotice] = useState("");
   const [type, setType] = useState<"all" | Resource["type"]>("all");
   const ofType = resources.filter((resource) => type === "all" || resource.type === type);
@@ -114,6 +118,8 @@ export function ResourcesPage() {
             summary: resource.summary,
             body: resource.body,
             link: resource.link,
+            provider: resource.provider ?? "",
+            access: resource.access,
           }
         : EMPTY,
     );
@@ -149,6 +155,8 @@ export function ResourcesPage() {
           summary: values.summary.trim(),
           body: values.body.trim(),
           link: values.link.trim(),
+          provider: values.provider.trim() || null,
+          access: values.access,
           status: publish ? "Published" : "Draft",
         },
       },
@@ -191,7 +199,17 @@ export function ResourcesPage() {
       enableHiding: false,
       cell: ({ row: { original: resource } }) => (
         <div className="max-w-sm">
-          <AvatarCell name={resource.title} letter={resource.type} sub={resource.summary} />
+          <AvatarCell
+            name={resource.title}
+            letter={resource.type}
+            sub={[
+              resource.access === "restricted" ? "Restricted" : "",
+              resource.provider ?? "",
+              resource.summary,
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          />
         </div>
       ),
     }),
@@ -380,6 +398,36 @@ export function ResourcesPage() {
                 placeholder="https://"
                 className={inputClass}
               />
+            )}
+          </Field>
+          <Field label="Provider" hint="The organisation that supplied the document, if any.">
+            {(id, hint) => (
+              <input
+                id={id}
+                aria-describedby={hint}
+                maxLength={120}
+                value={values.provider}
+                onChange={(e) => set("provider", e.target.value)}
+                placeholder="e.g. Ethiopian Coffee and Tea Authority"
+                className={inputClass}
+              />
+            )}
+          </Field>
+          <Field
+            label="Access"
+            hint="Restricted: traders see the summary and must request access to open it."
+          >
+            {(id, hint) => (
+              <select
+                id={id}
+                aria-describedby={hint}
+                value={values.access}
+                onChange={(e) => set("access", e.target.value as Resource["access"])}
+                className={inputClass}
+              >
+                <option value="open">Open to everyone</option>
+                <option value="restricted">Restricted, on request</option>
+              </select>
             )}
           </Field>
           {/* Publish comes first in the DOM so Enter publishes; order- keeps it on the right. */}

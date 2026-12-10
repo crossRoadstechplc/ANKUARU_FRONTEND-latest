@@ -100,7 +100,7 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
           <Link to="/about" className={linkClass}>
             About us
           </Link>
-          <Link to="/about" hash="contact" className={linkClass}>
+          <Link to="/contact" className={linkClass}>
             Contact us
           </Link>
         </FooterColumn>

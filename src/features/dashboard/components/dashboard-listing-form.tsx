@@ -1,5 +1,4 @@
 import { SignInLink } from "@/features/auth/components/sign-in-link";
-import { Link } from "@tanstack/react-router";
 
 import { DashPanel } from "@/features/dashboard/components/dash-shell";
 import { PostingForm } from "@/features/marketplace/components/posting-form";

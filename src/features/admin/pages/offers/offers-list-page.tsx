@@ -24,7 +24,7 @@ import {
 import { bulkButtonClass, downloadCsv } from "@/features/admin/components/tables/table-utils";
 import {
   useAdminListingActions,
-  useAllAdminListings,
+  useAdminListingTable,
 } from "@/features/admin/hooks/use-admin-listings";
 import { usePublicCatalog } from "@/features/admin/hooks/use-catalog";
 import { OfferForm } from "@/features/admin/pages/offers/offer-form";
@@ -76,23 +76,27 @@ const errorText = (error: unknown) =>
 export function OffersListPage({ intent }: { intent: "sell" | "buy" }) {
   const copy = COPY[intent];
   const { user } = useSession();
-  const listings = useAllAdminListings(intent);
   const actions = useAdminListingActions();
   const { categories } = usePublicCatalog();
   const [category, setCategory] = useState("all");
   const [tab, setTab] = useState<StatusTab>("all");
+  // Filtered, searched, sorted and paged by the API: only the page on show is loaded.
+  const listings = useAdminListingTable({
+    intent,
+    category: category === "all" ? undefined : category,
+    status: tab === "all" ? undefined : tab,
+  });
+  const filtered = category !== "all" || tab !== "all" || listings.server.query.trim() !== "";
   const [adding, setAdding] = useState(false);
   const [removing, setRemoving] = useState<AdminListing | null>(null);
   const [viewingId, setViewingId] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
   const [actionError, setActionError] = useState("");
 
-  const all = listings.data ?? [];
-  const viewing = all.find((listing) => listing.id === viewingId) ?? null;
+  const rows = listings.rows;
+  const viewing = rows.find((listing) => listing.id === viewingId) ?? null;
   const categoryName = (id: string) => categories.find((item) => item.id === id)?.name ?? id;
   const productName = (listing: AdminListing) => listing.product_name ?? listing.product;
-  const inCategory = all.filter((listing) => category === "all" || listing.category === category);
-  const rows = inCategory.filter((listing) => tab === "all" || listing.status === tab);
   const busy =
     actions.approve.isPending ||
     actions.reject.isPending ||
@@ -144,7 +148,13 @@ export function OffersListPage({ intent }: { intent: "sell" | "buy" }) {
     );
   };
 
-  const exportCsv = (list: AdminListing[]) =>
+  /** Downloads every listing matching the filters and search, not just this page. */
+  const exportCsv = async () => {
+    const list = await listings.fetchAllMatching().catch((error: unknown) => {
+      fail(error);
+      return null;
+    });
+    if (!list) return;
     downloadCsv(
       copy.plural,
       [
@@ -174,6 +184,7 @@ export function OffersListPage({ intent }: { intent: "sell" | "buy" }) {
         listing.created_at.slice(0, 10),
       ]),
     );
+  };
 
   const columns = [
     column.accessor(productName, {
@@ -310,7 +321,7 @@ export function OffersListPage({ intent }: { intent: "sell" | "buy" }) {
     <>
       <AdminPageHeader
         title={copy.title}
-        count={listings.data ? all.length : undefined}
+        count={listings.data && !filtered ? listings.data.total : undefined}
         actions={
           <NewButton
             label={copy.add}
@@ -366,8 +377,8 @@ export function OffersListPage({ intent }: { intent: "sell" | "buy" }) {
         columns={columns}
         data={rows}
         loading={listings.isPending}
+        server={listings.server}
         getRowId={(listing) => listing.id}
-        initialSorting={[{ id: "created_at", desc: true }]}
         minWidth="1000px"
         search={{
           placeholder: `Search ${copy.plural}…`,
@@ -439,14 +450,13 @@ export function OffersListPage({ intent }: { intent: "sell" | "buy" }) {
           </>
         )}
         onRefresh={() => void listings.refetch()}
-        onExport={exportCsv}
+        onExport={() => void exportCsv()}
         columnMenu
         itemNoun={copy.plural}
-        pageSize={10}
         rowClassName={(listing) =>
           (listing.status === "Closed" || listing.status === "Rejected") && "[&_td]:opacity-60"
         }
-        emptyMessage={all.length ? `No ${copy.plural} here.` : `No ${copy.plural} yet.`}
+        emptyMessage={filtered ? `No ${copy.plural} here.` : `No ${copy.plural} yet.`}
       />
 
       <FormDialog

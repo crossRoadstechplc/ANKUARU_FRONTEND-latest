@@ -12,7 +12,7 @@ export function ActivityPage() {
     <>
       <PageHeader
         title="Activity"
-        subtitle="Listings you posted and inquiries you sent or received, newest first."
+        subtitle="Your listings, inquiries and their updates, alerts your listings matched, and resource access requests, newest first."
       />
       <WsCard title="Timeline" icon={History} className="w-full">
         {isPending ? (

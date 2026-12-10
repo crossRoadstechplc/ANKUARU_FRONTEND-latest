@@ -45,7 +45,7 @@ export function AdminVerificationPage() {
       reviewVerification(id, status),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.admin.verifications }),
   });
-  const [tab, setTab] = useState<StatusTab>("Pending");
+  const [tab] = useState<StatusTab>("Pending");
   const [type, setType] = useState<TypeFilter>("all");
   const [viewingId, setViewingId] = useState<string | null>(null);
 

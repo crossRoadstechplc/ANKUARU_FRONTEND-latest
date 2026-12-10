@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as AdminRouteImport } from './routes/admin'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DigitalRouteImport } from './routes/digital'
 import { Route as EventsRouteImport } from './routes/events'
@@ -30,6 +31,7 @@ import { Route as AdminInquiriesRouteImport } from './routes/admin.inquiries'
 import { Route as AdminInteractionsRouteImport } from './routes/admin.interactions'
 import { Route as AdminListingsRouteImport } from './routes/admin.listings'
 import { Route as AdminLoginRouteImport } from './routes/admin.login'
+import { Route as AdminMessagesRouteImport } from './routes/admin.messages'
 import { Route as AdminModerationRouteImport } from './routes/admin.moderation'
 import { Route as AdminRolesRouteImport } from './routes/admin.roles'
 import { Route as AdminSettingsRouteImport } from './routes/admin.settings'
@@ -81,6 +83,7 @@ import { Route as DashboardInquiriesInquiryIdRouteImport } from './routes/dashbo
 import { Route as ExploreOffersIndexRouteImport } from './routes/explore.offers.index'
 import { Route as ExploreOffersPostIdRouteImport } from './routes/explore.offers.$postId'
 import { Route as AdminContentResourcesIndexRouteImport } from './routes/admin.content.resources.index'
+import { Route as AdminContentResourcesRequestsRouteImport } from './routes/admin.content.resources.requests'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -95,6 +98,11 @@ const AboutRoute = AboutRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -185,6 +193,11 @@ const AdminListingsRoute = AdminListingsRouteImport.update({
 const AdminLoginRoute = AdminLoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminMessagesRoute = AdminMessagesRouteImport.update({
+  id: '/messages',
+  path: '/messages',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminModerationRoute = AdminModerationRouteImport.update({
@@ -444,11 +457,18 @@ const AdminContentResourcesIndexRoute =
     path: '/content/resources/',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminContentResourcesRequestsRoute =
+  AdminContentResourcesRequestsRouteImport.update({
+    id: '/content/resources/requests',
+    path: '/content/resources/requests',
+    getParentRoute: () => AdminRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/digital': typeof DigitalRoute
   '/events': typeof EventsRoute
@@ -466,6 +486,7 @@ export interface FileRoutesByFullPath {
   '/admin/interactions': typeof AdminInteractionsRoute
   '/admin/listings': typeof AdminListingsRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/messages': typeof AdminMessagesRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -517,11 +538,13 @@ export interface FileRoutesByFullPath {
   '/admin/products/': typeof AdminProductsIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/explore/offers/': typeof ExploreOffersIndexRoute
+  '/admin/content/resources/requests': typeof AdminContentResourcesRequestsRoute
   '/admin/content/resources/': typeof AdminContentResourcesIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
+  '/contact': typeof ContactRoute
   '/digital': typeof DigitalRoute
   '/events': typeof EventsRoute
   '/explore': typeof ExploreRouteWithChildren
@@ -538,6 +561,7 @@ export interface FileRoutesByTo {
   '/admin/interactions': typeof AdminInteractionsRoute
   '/admin/listings': typeof AdminListingsRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/messages': typeof AdminMessagesRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -588,6 +612,7 @@ export interface FileRoutesByTo {
   '/admin/products': typeof AdminProductsIndexRoute
   '/admin/users': typeof AdminUsersIndexRoute
   '/explore/offers': typeof ExploreOffersIndexRoute
+  '/admin/content/resources/requests': typeof AdminContentResourcesRequestsRoute
   '/admin/content/resources': typeof AdminContentResourcesIndexRoute
 }
 export interface FileRoutesById {
@@ -595,6 +620,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/admin': typeof AdminRouteWithChildren
+  '/contact': typeof ContactRoute
   '/dashboard': typeof DashboardRouteWithChildren
   '/digital': typeof DigitalRoute
   '/events': typeof EventsRoute
@@ -612,6 +638,7 @@ export interface FileRoutesById {
   '/admin/interactions': typeof AdminInteractionsRoute
   '/admin/listings': typeof AdminListingsRoute
   '/admin/login': typeof AdminLoginRoute
+  '/admin/messages': typeof AdminMessagesRoute
   '/admin/moderation': typeof AdminModerationRoute
   '/admin/roles': typeof AdminRolesRoute
   '/admin/settings': typeof AdminSettingsRoute
@@ -663,6 +690,7 @@ export interface FileRoutesById {
   '/admin/products/': typeof AdminProductsIndexRoute
   '/admin/users/': typeof AdminUsersIndexRoute
   '/explore/offers/': typeof ExploreOffersIndexRoute
+  '/admin/content/resources/requests': typeof AdminContentResourcesRequestsRoute
   '/admin/content/resources/': typeof AdminContentResourcesIndexRoute
 }
 export interface FileRouteTypes {
@@ -671,6 +699,7 @@ export interface FileRouteTypes {
     | '/'
     | '/about'
     | '/admin'
+    | '/contact'
     | '/dashboard'
     | '/digital'
     | '/events'
@@ -688,6 +717,7 @@ export interface FileRouteTypes {
     | '/admin/interactions'
     | '/admin/listings'
     | '/admin/login'
+    | '/admin/messages'
     | '/admin/moderation'
     | '/admin/roles'
     | '/admin/settings'
@@ -739,11 +769,13 @@ export interface FileRouteTypes {
     | '/admin/products/'
     | '/admin/users/'
     | '/explore/offers/'
+    | '/admin/content/resources/requests'
     | '/admin/content/resources/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/about'
+    | '/contact'
     | '/digital'
     | '/events'
     | '/explore'
@@ -760,6 +792,7 @@ export interface FileRouteTypes {
     | '/admin/interactions'
     | '/admin/listings'
     | '/admin/login'
+    | '/admin/messages'
     | '/admin/moderation'
     | '/admin/roles'
     | '/admin/settings'
@@ -810,12 +843,14 @@ export interface FileRouteTypes {
     | '/admin/products'
     | '/admin/users'
     | '/explore/offers'
+    | '/admin/content/resources/requests'
     | '/admin/content/resources'
   id:
     | '__root__'
     | '/'
     | '/about'
     | '/admin'
+    | '/contact'
     | '/dashboard'
     | '/digital'
     | '/events'
@@ -833,6 +868,7 @@ export interface FileRouteTypes {
     | '/admin/interactions'
     | '/admin/listings'
     | '/admin/login'
+    | '/admin/messages'
     | '/admin/moderation'
     | '/admin/roles'
     | '/admin/settings'
@@ -884,6 +920,7 @@ export interface FileRouteTypes {
     | '/admin/products/'
     | '/admin/users/'
     | '/explore/offers/'
+    | '/admin/content/resources/requests'
     | '/admin/content/resources/'
   fileRoutesById: FileRoutesById
 }
@@ -891,6 +928,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   AdminRoute: typeof AdminRouteWithChildren
+  ContactRoute: typeof ContactRoute
   DashboardRoute: typeof DashboardRouteWithChildren
   DigitalRoute: typeof DigitalRoute
   EventsRoute: typeof EventsRoute
@@ -930,6 +968,13 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -1056,6 +1101,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/admin/login'
       preLoaderRoute: typeof AdminLoginRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/messages': {
+      id: '/admin/messages'
+      path: '/messages'
+      fullPath: '/admin/messages'
+      preLoaderRoute: typeof AdminMessagesRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/moderation': {
@@ -1415,6 +1467,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContentResourcesIndexRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/content/resources/requests': {
+      id: '/admin/content/resources/requests'
+      path: '/content/resources/requests'
+      fullPath: '/admin/content/resources/requests'
+      preLoaderRoute: typeof AdminContentResourcesRequestsRouteImport
+      parentRoute: typeof AdminRoute
+    }
   }
 }
 
@@ -1424,6 +1483,7 @@ interface AdminRouteChildren {
   AdminInteractionsRoute: typeof AdminInteractionsRoute
   AdminListingsRoute: typeof AdminListingsRoute
   AdminLoginRoute: typeof AdminLoginRoute
+  AdminMessagesRoute: typeof AdminMessagesRoute
   AdminModerationRoute: typeof AdminModerationRoute
   AdminRolesRoute: typeof AdminRolesRoute
   AdminSettingsRoute: typeof AdminSettingsRoute
@@ -1454,6 +1514,7 @@ interface AdminRouteChildren {
   AdminOffersIndexRoute: typeof AdminOffersIndexRoute
   AdminProductsIndexRoute: typeof AdminProductsIndexRoute
   AdminUsersIndexRoute: typeof AdminUsersIndexRoute
+  AdminContentResourcesRequestsRoute: typeof AdminContentResourcesRequestsRoute
   AdminContentResourcesIndexRoute: typeof AdminContentResourcesIndexRoute
 }
 
@@ -1463,6 +1524,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminInteractionsRoute: AdminInteractionsRoute,
   AdminListingsRoute: AdminListingsRoute,
   AdminLoginRoute: AdminLoginRoute,
+  AdminMessagesRoute: AdminMessagesRoute,
   AdminModerationRoute: AdminModerationRoute,
   AdminRolesRoute: AdminRolesRoute,
   AdminSettingsRoute: AdminSettingsRoute,
@@ -1493,6 +1555,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminOffersIndexRoute: AdminOffersIndexRoute,
   AdminProductsIndexRoute: AdminProductsIndexRoute,
   AdminUsersIndexRoute: AdminUsersIndexRoute,
+  AdminContentResourcesRequestsRoute: AdminContentResourcesRequestsRoute,
   AdminContentResourcesIndexRoute: AdminContentResourcesIndexRoute,
 }
 
@@ -1565,6 +1628,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   AdminRoute: AdminRouteWithChildren,
+  ContactRoute: ContactRoute,
   DashboardRoute: DashboardRouteWithChildren,
   DigitalRoute: DigitalRoute,
   EventsRoute: EventsRoute,

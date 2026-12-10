@@ -18,7 +18,7 @@ import { ListingRowCard } from "@/features/marketplace/components/simple-home/li
 import { FeaturedCarousel } from "@/features/marketplace/components/simple-home/featured-carousel";
 import { MarketToolbar } from "@/features/marketplace/components/simple-home/market-toolbar";
 import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
-import { useBrowseOffers } from "@/features/marketplace/hooks/use-browse-offers";
+import { useBrowseOffers, useFeaturedPosts } from "@/features/marketplace/hooks/use-browse-offers";
 import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
 import { useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import type { CategoryId, OfferSearch, OfferSort } from "@/features/marketplace/types/commodity";
@@ -27,8 +27,10 @@ import { cn } from "@/shared/lib/utils";
 
 type Intent = NonNullable<OfferSearch["intent"]>;
 
-/** Listings per page: four rows of three on wide screens. */
+/** Listings per page (the API pages by the same size). */
 const PRODUCTS_PER_PAGE = 12;
+/** Listings in the featured banner. */
+const FEATURED_COUNT = 6;
 
 /** The two sides of the market: buyers browse sell offers, sellers browse buy requests. */
 const SIDES = [
@@ -57,30 +59,36 @@ export function BrowseOffersPage() {
   /** Wide screens: the filter column starts hidden; the visitor can open it on the left. */
   const [filtersOpen, setFiltersOpen] = useState(false);
 
+  const featured = useFeaturedPosts(intent, FEATURED_COUNT);
+
   // Commodity pills: only those with listings on the chosen side, plus the chosen one.
-  const sidePosts = useMemo(
-    () => browse.shownPosts.filter((post) => intent === "all" || post.intent === intent),
-    [browse.shownPosts, intent],
+  const counts = browse.categoryCounts;
+  const categories = useMemo(
+    () =>
+      CATEGORIES.filter((c) => counts.has(c.id) || filters.category === c.id).map((c) => ({
+        id: c.id,
+        name: language === "am" && c.nameAm ? c.nameAm : c.name,
+        count: counts.get(c.id) ?? 0,
+      })),
+    [counts, language, filters.category],
   );
-  const categories = useMemo(() => {
-    const counts = new Map<CategoryId, number>();
-    for (const post of sidePosts)
-      counts.set(post.categoryId, (counts.get(post.categoryId) ?? 0) + 1);
-    return CATEGORIES.filter((c) => counts.has(c.id) || filters.category === c.id).map((c) => ({
-      id: c.id,
-      name: language === "am" && c.nameAm ? c.nameAm : c.name,
-      count: counts.get(c.id) ?? 0,
-    }));
-  }, [sidePosts, language, filters.category]);
+  const sideTotal = useMemo(() => [...counts.values()].reduce((sum, n) => sum + n, 0), [counts]);
   const setCategory = (category: CategoryId | "all") =>
     browse.setFilters({ ...filters, category, product: "all" });
 
   /** The full marketplace shows straight away: every listing, narrowed by side, commodity and filters. */
   const showFilters = filtersOpen;
 
-  const pageCount = Math.max(1, Math.ceil(browse.posts.length / PRODUCTS_PER_PAGE));
+  // The API sends just this page, already filtered and sorted.
+  const pageCount = browse.pageCount;
   const page = Math.min(browse.page, pageCount);
-  const pageItems = browse.posts.slice((page - 1) * PRODUCTS_PER_PAGE, page * PRODUCTS_PER_PAGE);
+  const pageItems = browse.posts;
+  // A page past the end (fewer results after a change, or an old link): go to the last one.
+  const { setPage } = browse;
+  const loaded = !browse.market.isPending && !browse.market.isFetching;
+  useEffect(() => {
+    if (loaded && browse.page > pageCount) setPage(pageCount);
+  }, [loaded, browse.page, pageCount, setPage]);
   const goToPage = (next: number) => {
     browse.setPage(next);
     document
@@ -111,10 +119,10 @@ export function BrowseOffersPage() {
         {/* Featured listings banner; follows the All / Buy / Sell switch below. */}
         <div className="page-container pt-6 sm:pt-8">
           <FeaturedCarousel
-            posts={browse.shownPosts}
+            posts={featured.posts}
             intent={intent}
             showPrices={showPrices}
-            pending={pending}
+            pending={featured.isPending}
           />
         </div>
         <div
@@ -169,7 +177,7 @@ export function BrowseOffersPage() {
                 plain
                 size="compact"
                 categories={categories}
-                allCount={sidePosts.length}
+                allCount={sideTotal}
                 active={filters.category && filters.category !== "all" ? filters.category : "all"}
                 onCategoryChange={setCategory}
               />
@@ -186,7 +194,7 @@ export function BrowseOffersPage() {
                   <span className="sr-only">{RESULT_LABEL[intent]} · </span>
                   {pending || failed
                     ? "Trading opportunities"
-                    : `${browse.posts.length.toLocaleString()} trading ${browse.posts.length === 1 ? "opportunity" : "opportunities"}`}
+                    : `${browse.total.toLocaleString()} trading ${browse.total === 1 ? "opportunity" : "opportunities"}`}
                 </h2>
                 {chips.map((chip) => (
                   <button
@@ -240,11 +248,11 @@ export function BrowseOffersPage() {
                   {/* Phones and tablets: the same filters in a panel. */}
                   <div className="lg:hidden">
                     <FilterSheet
-                      posts={browse.shownPosts}
+                      regionCounts={browse.regionCounts}
                       filters={filters}
                       onChange={browse.setFilters}
                       onReset={browse.reset}
-                      resultCount={browse.posts.length}
+                      resultCount={browse.total}
                       activeCount={browse.advancedCount}
                       onShowResults={() => revealResults(true)}
                     />
@@ -280,10 +288,13 @@ export function BrowseOffersPage() {
 
               <div className="mt-5">
                 {pending ? (
-                  <div className={cn(
-                    "grid gap-6 sm:grid-cols-2",
-                    showFilters ? "lg:grid-cols-3 2xl:grid-cols-4" : "lg:grid-cols-4",
-                  )} role="status">
+                  <div
+                    className={cn(
+                      "grid gap-6 sm:grid-cols-2",
+                      showFilters ? "lg:grid-cols-3 2xl:grid-cols-4" : "lg:grid-cols-4",
+                    )}
+                    role="status"
+                  >
                     <span className="sr-only">Loading listings</span>
                     {Array.from({ length: PRODUCTS_PER_PAGE }, (_, i) => (
                       <div key={i} className="h-72 animate-pulse rounded-2xl bg-t-soft" />
@@ -294,7 +305,7 @@ export function BrowseOffersPage() {
                     title="We couldn't load the market"
                     text="Check your connection and try again in a moment."
                   />
-                ) : browse.posts.length === 0 ? (
+                ) : browse.total === 0 ? (
                   <EmptyCard
                     title={browse.marketEmpty ? "No listings yet" : "Nothing matches these filters"}
                     text={
@@ -361,11 +372,11 @@ export function BrowseOffersPage() {
               className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-3xl border border-t-border bg-t-surface p-5 shadow-[var(--ank-elev)] animate-in fade-in slide-in-from-left-4 duration-300 motion-reduce:animate-none lg:order-first lg:block"
             >
               <OffersSidebar
-                posts={browse.shownPosts}
+                regionCounts={browse.regionCounts}
                 filters={filters}
                 onChange={browse.setFilters}
                 onReset={browse.reset}
-                resultCount={browse.posts.length}
+                resultCount={browse.total}
               />
             </aside>
           )}
