@@ -43,7 +43,7 @@ export function TraderSidebar({
         {collapsed ? (
           <BrandMark withName={false} className="text-[19px]" />
         ) : (
-          <BrandMark title="Trader" className="text-[17px]" />
+          <BrandMark title="Trader" accent="text-[#a55b00]" className="text-[19px]" />
         )}
       </Link>
 

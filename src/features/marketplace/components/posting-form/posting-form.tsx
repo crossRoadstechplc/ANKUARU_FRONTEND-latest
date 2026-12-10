@@ -1,14 +1,19 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { AlertCircle, Check, ChevronLeft, ChevronRight, Loader2, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { createListing, type ListingRecord } from "@/features/marketplace/api/marketplace.api";
+import {
+  createListing,
+  type CreateListingInput,
+  type ListingRecord,
+} from "@/features/marketplace/api/marketplace.api";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { openSignIn } from "@/features/auth/stores/sign-in-modal-store";
 import {
   LISTING_STEP_FIELDS,
   LISTING_STEPS,
   listingDraftError,
-  toCreateListingInput,
+  toCreateListingInputs,
 } from "@/features/marketplace/schemas/listing.schema";
 import { useListingDraftStore } from "@/features/marketplace/stores/listing-draft-store";
 import type { PostIntent } from "@/features/marketplace/types/commodity";
@@ -26,7 +31,38 @@ type PostingFormProps = {
   /** Prefill from the posting page's buy/sell intent. */
   initialIntent?: PostIntent;
   onSubmitted?: (listing: ListingRecord) => void;
+  /** "modal": steps and buttons stay put while the step between them scrolls. */
+  layout?: "modal" | "page";
 };
+
+/** Some products of a multi-product post went through before one failed. */
+class PartialPostError extends Error {
+  constructor(
+    readonly posted: ListingRecord[],
+    readonly total: number,
+    cause: unknown,
+  ) {
+    const reason = cause instanceof Error ? cause.message : "Unable to publish your listing.";
+    super(
+      posted.length > 0
+        ? `${posted.length} of ${total} products were posted. Product ${posted.length + 1} was not: ${reason} The rest are kept here; fix them and post again.`
+        : reason,
+    );
+  }
+}
+
+/** Posts each product as its own listing, in order, stopping at the first failure. */
+async function postAll(inputs: CreateListingInput[]): Promise<ListingRecord[]> {
+  const posted: ListingRecord[] = [];
+  for (const input of inputs) {
+    try {
+      posted.push(await createListing(input));
+    } catch (failure) {
+      throw new PartialPostError(posted, inputs.length, failure);
+    }
+  }
+  return posted;
+}
 
 const ALL_INTENTS: readonly PostIntent[] = ["buy", "sell"];
 const BUY_INTENT: readonly PostIntent[] = ["buy"];
@@ -37,14 +73,17 @@ const SELL_INTENT: readonly PostIntent[] = ["sell"];
  * Guests can fill in every step; posting asks them to sign in, and the listing
  * is then saved to their new session's account as a draft.
  */
-export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
+export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: PostingFormProps) {
+  const modal = layout === "modal";
+  const bodyRef = useRef<HTMLDivElement>(null);
   useHydrated(useListingDraftStore);
   const hydrated = useListingDraftStore((state) => state.hydrated);
   const draft = useListingDraftStore((state) => state.draft);
-  const { setField, preferIntent, reset } = useListingDraftStore.getState();
+  const { setField, setProductField, addProduct, removeProduct, preferIntent, reset, dropPosted } =
+    useListingDraftStore.getState();
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
-  const [published, setPublished] = useState<ListingRecord | null>(null);
+  const [published, setPublished] = useState<ListingRecord[] | null>(null);
   // A guest pressed Post: save the listing as a draft once they have signed in.
   const [awaitingSignIn, setAwaitingSignIn] = useState(false);
   const user = useSession().user;
@@ -68,7 +107,7 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
       setStep(0);
       return;
     }
-    publish.mutate({ ...toCreateListingInput(current), draft: true });
+    publish.mutate(toCreateListingInputs(current).map((input) => ({ ...input, draft: true })));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per sign-in
   }, [awaitingSignIn, user, hydrated]);
 
@@ -84,17 +123,33 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
     }
   }, [allowedIntents, hydrated, initialIntent, preferIntent, setField]);
 
+  const refreshListings = () => {
+    void queryClient.invalidateQueries({ queryKey: queryKeys.listings.all });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.me.listings });
+    void queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboardAll });
+  };
+  // Each step starts at its top.
+  useEffect(() => {
+    bodyRef.current?.scrollTo({ top: 0 });
+  }, [step]);
+
   const publish = useMutation({
-    mutationFn: createListing,
-    onSuccess: (listing) => {
+    mutationFn: postAll,
+    onSuccess: (listings) => {
       reset();
-      void queryClient.invalidateQueries({ queryKey: queryKeys.listings.all });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.me.listings });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboardAll });
-      onSubmitted?.(listing);
-      setPublished(listing);
+      refreshListings();
+      const [first] = listings;
+      if (first) onSubmitted?.(first);
+      setPublished(listings);
     },
-    onError: (failure) => setError(failure.message || "Unable to publish your listing."),
+    onError: (failure) => {
+      // Keep only the products that did not go through, so none is posted twice.
+      if (failure instanceof PartialPostError && failure.posted.length > 0) {
+        dropPosted(failure.posted.length);
+        refreshListings();
+      }
+      setError(failure.message || "Unable to publish your listing.");
+    },
   });
 
   const update: typeof setField = (key, value) => {
@@ -124,50 +179,157 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
       openSignIn(null);
       return;
     }
-    publish.mutate(toCreateListingInput(draft));
+    publish.mutate(toCreateListingInputs(draft));
   };
 
   if (published) {
     return (
-      <PublishedNotice
-        listing={published}
-        verified={canPublish}
-        onCreateAnother={() => {
-          setStep(0);
-          setIntentChosen(false);
-          setPublished(null);
-        }}
-      />
+      <div className={cn(modal && "min-h-0 flex-1 overflow-y-auto px-5 pb-6 sm:px-7")}>
+        <PublishedNotice
+          listings={published}
+          verified={canPublish}
+          onCreateAnother={() => {
+            setStep(0);
+            setIntentChosen(false);
+            setPublished(null);
+          }}
+        />
+      </div>
     );
   }
 
-  const stepProps = { draft, setField: update, error };
+  const clearError = () => setError("");
+  const stepProps = {
+    draft,
+    setField: update,
+    setProductField: ((index, key, value) => {
+      setProductField(index, key, value);
+      clearError();
+    }) as typeof setProductField,
+    addProduct: () => {
+      addProduct();
+      clearError();
+    },
+    removeProduct: (index: number) => {
+      removeProduct(index);
+      clearError();
+    },
+    error,
+  };
+  const productCount = draft.extraProducts.length + 1;
+  const last = step === LISTING_STEPS.length - 1;
+  const hasDraft = Boolean(
+    draft.categoryId || draft.productId || draft.description || draft.extraProducts.length,
+  );
+  const startOver = () => {
+    if (!window.confirm("Clear this draft and start over?")) return;
+    reset();
+    setStep(0);
+    setIntentChosen(false);
+    setError("");
+  };
+  const submitLabel = publish.isPending
+    ? productCount > 1
+      ? `Saving ${productCount} listings…`
+      : "Saving…"
+    : !user
+      ? productCount > 1
+        ? `Post ${productCount} listings`
+        : "Post listing"
+      : canPublish
+        ? productCount > 1
+          ? `Submit ${productCount} for approval`
+          : "Submit for approval"
+        : productCount > 1
+          ? `Save ${productCount} drafts`
+          : "Save as draft";
+
   return (
-    <div className="space-y-5">
-      <ol className="flex gap-2" aria-label="Progress">
-        {LISTING_STEPS.map((label, i) => (
-          <li key={label} className="flex-1">
-            <button
-              type="button"
-              onClick={() => i < step && setStep(i)}
-              className={cn(
-                "h-1.5 w-full rounded-full transition-colors",
-                i <= step ? "bg-t-primary" : "bg-t-border",
-              )}
-              aria-label={`Step ${i + 1}: ${label}`}
-              aria-current={i === step ? "step" : undefined}
-            />
-          </li>
-        ))}
-      </ol>
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-t-ink">
-          Step {step + 1}: {LISTING_STEPS[step]}
-        </p>
-        {savedHint && <p className="text-xs font-medium text-t-success">Draft saved</p>}
+    <div className={cn(modal ? "flex min-h-0 flex-1 flex-col" : "space-y-5")}>
+      {/* Named steps: done ones show a tick and can be revisited. */}
+      <div className={cn(modal && "shrink-0 border-b border-t-border px-5 pb-4 sm:px-7")}>
+        <ol className="grid grid-cols-4 gap-1.5" aria-label="Progress">
+          {LISTING_STEPS.map((label, i) => {
+            const done = i < step;
+            const current = i === step;
+            return (
+              <li key={label}>
+                <button
+                  type="button"
+                  onClick={() => done && setStep(i)}
+                  disabled={!done}
+                  aria-current={current ? "step" : undefined}
+                  className={cn(
+                    "group flex w-full flex-col items-start gap-1.5 text-left disabled:cursor-default",
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "h-1.5 w-full rounded-full transition-colors",
+                      i <= step ? "bg-t-primary" : "bg-t-border",
+                    )}
+                    aria-hidden
+                  />
+                  <span
+                    className={cn(
+                      "inline-flex items-center gap-1 text-xs font-semibold",
+                      current
+                        ? "text-t-primary"
+                        : done
+                          ? "text-t-ink group-hover:text-t-primary"
+                          : "text-t-muted",
+                    )}
+                  >
+                    {done ? (
+                      <Check className="h-3.5 w-3.5" aria-hidden />
+                    ) : (
+                      <span aria-hidden>{i + 1}.</span>
+                    )}
+                    {label}
+                    <span className="sr-only">
+                      {done ? " (done, go back)" : current ? " (current step)" : ""}
+                    </span>
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+        <div className="mt-3 flex min-h-5 items-center justify-between gap-2 text-xs">
+          <span className="text-t-muted">
+            Step {step + 1} of {LISTING_STEPS.length}
+            {productCount > 1 && ` · ${productCount} products`}
+          </span>
+          <span className="flex items-center gap-3">
+            {savedHint && (
+              <span className="inline-flex items-center gap-1 font-medium text-t-success">
+                <Check className="h-3.5 w-3.5" aria-hidden />
+                Draft saved
+              </span>
+            )}
+            {hasDraft && (
+              <button
+                type="button"
+                onClick={startOver}
+                className="inline-flex items-center gap-1 font-medium text-t-muted hover:text-red-700"
+              >
+                <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                Clear draft
+              </button>
+            )}
+          </span>
+        </div>
       </div>
 
-      <div className="rounded-2xl border border-t-border bg-t-surface p-4 sm:p-5">
+      {/* Only this part scrolls in the modal; the steps and buttons stay in view. */}
+      <div
+        ref={bodyRef}
+        className={cn(
+          modal
+            ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7"
+            : "rounded-2xl border border-t-border bg-t-surface p-4 sm:p-5",
+        )}
+      >
         {step === 0 && (
           <IntentStep
             intent={intentChosen ? draft.intent : ""}
@@ -182,58 +344,69 @@ export function PostingForm({ initialIntent, onSubmitted }: PostingFormProps) {
         {step === 1 && <ProductStep {...stepProps} />}
         {step === 2 && <DetailsStep {...stepProps} />}
         {step === 3 && <ReviewStep {...stepProps} />}
+      </div>
 
+      <div
+        className={cn(
+          "space-y-3",
+          modal && "shrink-0 border-t border-t-border bg-t-surface px-5 pb-5 pt-4 sm:px-7",
+        )}
+      >
+        {/* Next to the buttons, so a problem is never scrolled out of sight. */}
         {error && (
           <p
-            className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700"
+            className="flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700"
             role="alert"
           >
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             {error}
           </p>
         )}
-      </div>
-
-      <div className="flex gap-3">
-        {step > 0 && (
-          <button
-            type="button"
-            onClick={() => setStep((s) => s - 1)}
-            className="ank-btn h-12 flex-1 rounded-xl border border-t-border text-sm font-semibold"
-          >
-            Back
-          </button>
+        <div className="flex gap-3">
+          {step > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setError("");
+                setStep((s) => s - 1);
+              }}
+              className="ank-btn inline-flex h-12 flex-1 items-center justify-center gap-1 rounded-xl border border-t-border text-sm font-semibold"
+            >
+              <ChevronLeft className="h-4 w-4" aria-hidden />
+              Back
+            </button>
+          )}
+          {!last ? (
+            <button
+              type="button"
+              onClick={next}
+              disabled={continueDisabled}
+              className="ank-btn inline-flex h-12 flex-[1.4] items-center justify-center gap-1 rounded-xl bg-t-cta text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {step === 0 && continueDisabled
+                ? "Choose buy or sell"
+                : `Continue to ${LISTING_STEPS[step + 1]}`}
+              {!continueDisabled && <ChevronRight className="h-4 w-4" aria-hidden />}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={submit}
+              disabled={publish.isPending}
+              className="ank-btn inline-flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-xl bg-t-cta text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {publish.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+              {submitLabel}
+            </button>
+          )}
+        </div>
+        {!user && last && (
+          <p className="text-center text-xs leading-5 text-t-muted">
+            You&apos;ll sign in next. Your {productCount > 1 ? "listings are" : "listing is"} kept
+            and saved to your account as {productCount > 1 ? "drafts" : "a draft"}.
+          </p>
         )}
-        {step < LISTING_STEPS.length - 1 ? (
-          <button
-            type="button"
-            onClick={next}
-            disabled={continueDisabled}
-            className="ank-btn h-12 flex-[1.4] rounded-xl bg-t-cta text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
-          >
-            Continue
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={submit}
-            disabled={publish.isPending}
-            className="ank-btn h-12 flex-[1.4] rounded-xl bg-t-cta text-sm font-semibold text-white disabled:opacity-60"
-          >
-            {publish.isPending
-              ? "Saving…"
-              : !user
-                ? "Post listing"
-                : canPublish
-                  ? "Submit for approval"
-                  : "Save as draft"}
-          </button>
-        )}
       </div>
-      {!user && step === LISTING_STEPS.length - 1 && (
-        <p className="text-center text-xs leading-5 text-t-muted">
-          You&apos;ll sign in next. Your listing is kept and saved to your account as a draft.
-        </p>
-      )}
     </div>
   );
 }

@@ -3,7 +3,11 @@ import { persist } from "zustand/middleware";
 
 import {
   EMPTY_LISTING_DRAFT,
+  EMPTY_PRODUCT_LINE,
+  MAX_PRODUCTS,
+  withProductField,
   type ListingDraft,
+  type ProductLine,
 } from "@/features/marketplace/schemas/listing.schema";
 import {
   browserStorage,
@@ -15,6 +19,21 @@ type ListingDraftState = Hydratable & {
   draft: ListingDraft;
   /** Sets one field; a new category clears the product and its properties. */
   setField: <K extends keyof ListingDraft>(key: K, value: ListingDraft[K]) => void;
+  /** Adds an empty product to a multi-product listing (up to MAX_PRODUCTS in all). */
+  addProduct: () => void;
+  /** Sets one field of an added product (`index` into `extraProducts`). */
+  setProductField: <K extends keyof ProductLine>(
+    index: number,
+    key: K,
+    value: ProductLine[K],
+  ) => void;
+  /** Removes an added product. */
+  removeProduct: (index: number) => void;
+  /**
+   * Drops the first `count` products, once they have been posted: the next one
+   * becomes the first. Used when only part of a multi-product post went through.
+   */
+  dropPosted: (count: number) => void;
   /** Starts the draft on this side unless the trader already chose one. */
   preferIntent: (intent: ListingDraft["intent"]) => void;
   /** Empties the draft and removes it from this device. */
@@ -32,17 +51,50 @@ export const useListingDraftStore = registerPersistedStore(
           set(({ draft }) => ({
             draft:
               key === "categoryId"
-                ? {
-                    ...draft,
-                    categoryId: value as ListingDraft["categoryId"],
-                    productId: "",
-                    region: "",
-                    grade: "",
-                    process: "",
-                    transaction: "",
-                  }
+                ? withProductField(draft, "categoryId", value as ListingDraft["categoryId"])
                 : { ...draft, [key]: value },
           })),
+        addProduct: () =>
+          set(({ draft }) =>
+            draft.extraProducts.length + 1 >= MAX_PRODUCTS
+              ? {}
+              : {
+                  draft: {
+                    ...draft,
+                    // A new product starts in the same category, the usual case.
+                    extraProducts: [
+                      ...draft.extraProducts,
+                      { ...EMPTY_PRODUCT_LINE, categoryId: draft.categoryId },
+                    ],
+                  },
+                },
+          ),
+        setProductField: (index, key, value) =>
+          set(({ draft }) => ({
+            draft: {
+              ...draft,
+              extraProducts: draft.extraProducts.map((line, i) =>
+                i === index ? withProductField(line, key, value) : line,
+              ),
+            },
+          })),
+        removeProduct: (index) =>
+          set(({ draft }) => ({
+            draft: {
+              ...draft,
+              extraProducts: draft.extraProducts.filter((_, i) => i !== index),
+            },
+          })),
+        dropPosted: (count) =>
+          set(({ draft }) => {
+            const lines: ProductLine[] = [draft, ...draft.extraProducts].slice(count);
+            const [first, ...rest] = lines;
+            if (!first) return { draft: EMPTY_LISTING_DRAFT };
+            const firstLine = Object.fromEntries(
+              Object.keys(EMPTY_PRODUCT_LINE).map((key) => [key, first[key as keyof ProductLine]]),
+            ) as ProductLine;
+            return { draft: { ...draft, ...firstLine, extraProducts: rest } };
+          }),
         preferIntent: (intent) =>
           set(({ draft }) => (draft.intent ? {} : { draft: { ...draft, intent } })),
         reset: () => {
@@ -57,13 +109,20 @@ export const useListingDraftStore = registerPersistedStore(
           raw ? { draft: JSON.parse(raw) as ListingDraft } : undefined,
         ),
         partialize: ({ draft }) => ({ draft }),
-        merge: (persisted, current) => ({
-          ...current,
-          draft: {
-            ...EMPTY_LISTING_DRAFT,
-            ...(persisted as Partial<ListingDraftState> | undefined)?.draft,
-          },
-        }),
+        merge: (persisted, current) => {
+          const saved = (persisted as Partial<ListingDraftState> | undefined)?.draft;
+          return {
+            ...current,
+            draft: {
+              ...EMPTY_LISTING_DRAFT,
+              ...saved,
+              // Drafts saved before multi-product listings have no extra products.
+              extraProducts: Array.isArray(saved?.extraProducts)
+                ? saved.extraProducts.map((line) => ({ ...EMPTY_PRODUCT_LINE, ...line }))
+                : [],
+            },
+          };
+        },
         skipHydration: true,
         onRehydrateStorage: () => () => useListingDraftStore.setState({ hydrated: true }),
       },

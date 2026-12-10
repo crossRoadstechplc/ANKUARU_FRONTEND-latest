@@ -10,7 +10,7 @@ export function FormField({
 }: {
   label: string;
   /** Shown beside the label, e.g. "Optional". */
-  hint?: string;
+  hint?: string | undefined;
   children: ReactNode;
 }) {
   return (

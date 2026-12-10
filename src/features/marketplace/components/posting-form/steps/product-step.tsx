@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import {
   bilingual,
   CATEGORIES,
@@ -7,12 +9,123 @@ import {
   COFFEE_TRANSACTIONS,
   getProductsForCategory,
 } from "@/features/marketplace/data/commodity-taxonomy";
-import { QUANTITY_UNITS, type ListingDraft } from "@/features/marketplace/schemas/listing.schema";
+import { Plus, Trash2 } from "lucide-react";
+
+import {
+  MAX_PRODUCTS,
+  QUANTITY_UNITS,
+  type ListingDraft,
+  type ProductLine,
+} from "@/features/marketplace/schemas/listing.schema";
 
 import { fieldClass, FormField } from "../form-field";
-import type { StepProps } from "./step-props";
+import type { LineChange, StepProps } from "./step-props";
 
-export function ProductStep({ draft, setField, error }: StepProps) {
+/**
+ * The products being posted: one card each, with "Add another product" for a
+ * multi-product listing. Each product becomes its own listing.
+ */
+export function ProductStep({
+  draft,
+  setField,
+  setProductField,
+  addProduct,
+  removeProduct,
+  error,
+}: StepProps) {
+  const extras = draft.extraProducts;
+  const multiple = extras.length > 0;
+  const total = extras.length + 1;
+  return (
+    <div className="space-y-4">
+      {multiple && (
+        <p className="rounded-xl bg-t-soft/60 px-3 py-2 text-xs leading-5 text-t-muted">
+          Each product is posted as its own listing, sharing the details on the next steps.
+        </p>
+      )}
+      <ProductCard title={multiple ? "Product 1" : undefined}>
+        <ProductFields
+          line={draft}
+          // The first product's fields live on the draft itself.
+          onChange={setField as LineChange}
+          error={multiple && !error.startsWith("Product 1:") ? "" : error}
+        />
+      </ProductCard>
+      {extras.map((line, index) => (
+        <ProductCard
+          key={index}
+          title={`Product ${index + 2}`}
+          onRemove={() => removeProduct(index)}
+        >
+          <ProductFields
+            line={line}
+            onChange={(key, value) => setProductField(index, key, value)}
+            error={error.startsWith(`Product ${index + 2}:`) ? error : ""}
+          />
+        </ProductCard>
+      ))}
+      {total < MAX_PRODUCTS ? (
+        <button
+          type="button"
+          onClick={addProduct}
+          className="ank-btn flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-t-primary/60 text-sm font-semibold text-t-primary hover:bg-t-primary/5"
+        >
+          <Plus className="h-4 w-4" aria-hidden />
+          Add another product
+        </button>
+      ) : (
+        <p className="text-center text-xs text-t-muted">
+          You can post up to {MAX_PRODUCTS} products at once.
+        </p>
+      )}
+    </div>
+  );
+}
+
+function ProductCard({
+  title,
+  onRemove,
+  children,
+}: {
+  title?: string | undefined;
+  onRemove?: () => void;
+  children: ReactNode;
+}) {
+  if (!title) return <div>{children}</div>;
+  return (
+    <fieldset className="rounded-2xl border border-t-border p-4">
+      <legend className="sr-only">{title}</legend>
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-sm font-bold text-t-ink" aria-hidden>
+          {title}
+        </p>
+        {onRemove && (
+          <button
+            type="button"
+            onClick={onRemove}
+            aria-label={`Remove ${title.toLowerCase()}`}
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium text-t-muted transition-colors hover:bg-red-50 hover:text-red-700"
+          >
+            <Trash2 className="h-3.5 w-3.5" aria-hidden />
+            Remove
+          </button>
+        )}
+      </div>
+      {children}
+    </fieldset>
+  );
+}
+
+/** Category, product, coffee details and quantity of one product. */
+function ProductFields({
+  line: draft,
+  onChange: setField,
+  error,
+}: {
+  line: ProductLine;
+  onChange: LineChange;
+  error: string;
+}) {
   const products = draft.categoryId ? getProductsForCategory(draft.categoryId) : [];
 
   return (

@@ -37,7 +37,64 @@ export type ListingDraft = {
   availableFrom: string;
   description: string;
   imageUrl: string;
+  /**
+   * More products posted with this one (a multi-product listing). The fields
+   * above are the first product; each line here becomes its own listing sharing
+   * the side, availability, description and photo.
+   */
+  extraProducts: ProductLine[];
 };
+
+/** The fields that belong to one product of a multi-product listing. */
+export const PRODUCT_LINE_FIELDS = [
+  "categoryId",
+  "productId",
+  "region",
+  "grade",
+  "process",
+  "transaction",
+  "quantity",
+  "quantityUnit",
+  "priceAmount",
+  "priceOnRequest",
+] as const satisfies readonly (keyof ListingDraft)[];
+
+export type ProductLine = Pick<ListingDraft, (typeof PRODUCT_LINE_FIELDS)[number]>;
+
+/** At most this many products in one post. */
+export const MAX_PRODUCTS = 10;
+
+export const EMPTY_PRODUCT_LINE: ProductLine = {
+  categoryId: "",
+  productId: "",
+  region: "",
+  grade: "",
+  process: "",
+  transaction: "",
+  quantity: "",
+  quantityUnit: "Quintal",
+  priceAmount: "",
+  priceOnRequest: false,
+};
+
+/** A product line with a new category: its product and coffee details start over. */
+export function withProductField<L extends ProductLine, K extends keyof ProductLine>(
+  line: L,
+  key: K,
+  value: ProductLine[K],
+): L {
+  return key === "categoryId"
+    ? {
+        ...line,
+        categoryId: value as ProductLine["categoryId"],
+        productId: "",
+        region: "",
+        grade: "",
+        process: "",
+        transaction: "",
+      }
+    : { ...line, [key]: value };
+}
 
 export const EMPTY_LISTING_DRAFT: ListingDraft = {
   intent: "",
@@ -54,6 +111,7 @@ export const EMPTY_LISTING_DRAFT: ListingDraft = {
   availableFrom: "",
   description: "",
   imageUrl: "",
+  extraProducts: [],
 };
 
 export const LISTING_STEPS = ["Type", "Product", "Details", "Review"] as const;
@@ -123,14 +181,43 @@ export const LISTING_STEP_FIELDS: (keyof ListingDraft)[][] = [
   ["imageUrl"],
 ];
 
-/** The first problem among `fields`, or null when they are all valid. */
+/** Every product in the draft as a full single-product draft: the first, then the extras. */
+export function draftItems(draft: ListingDraft): ListingDraft[] {
+  return [
+    draft,
+    ...(draft.extraProducts ?? []).map((line) => ({ ...draft, ...line, extraProducts: [] })),
+  ];
+}
+
+const lineFields = new Set<string>(PRODUCT_LINE_FIELDS);
+
+/**
+ * The first problem among `fields`, or null when they are all valid. With more
+ * than one product, a product's problem says which product it is.
+ */
 export function listingDraftError(draft: ListingDraft, fields?: (keyof ListingDraft)[]) {
-  const result = listingDraftSchema.safeParse(draft);
-  if (result.success) return null;
-  const issue = result.error.issues.find(
-    (item) => !fields || fields.includes(item.path[0] as keyof ListingDraft),
-  );
-  return issue?.message ?? null;
+  const items = draftItems(draft);
+  for (const [index, item] of items.entries()) {
+    const result = listingDraftSchema.safeParse(item);
+    if (result.success) continue;
+    const issue = result.error.issues.find((entry) => {
+      const field = entry.path[0] as keyof ListingDraft;
+      // The shared fields are checked once, on the first product.
+      if (index > 0 && !lineFields.has(field)) return false;
+      return !fields || fields.includes(field);
+    });
+    if (!issue) continue;
+    const field = issue.path[0] as string;
+    return items.length > 1 && lineFields.has(field)
+      ? `Product ${index + 1}: ${issue.message}`
+      : issue.message;
+  }
+  return null;
+}
+
+/** One API request per product, for a draft that passed `listingDraftError`. */
+export function toCreateListingInputs(draft: ListingDraft): CreateListingInput[] {
+  return draftItems(draft).map(toCreateListingInput);
 }
 
 /** The API request for a draft that passed `listingDraftSchema`. */

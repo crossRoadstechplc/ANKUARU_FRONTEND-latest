@@ -208,19 +208,24 @@ export function BrandLogo({
 
 /**
  * The logo without a link, for places that wrap it themselves (the admin and
- * trader sidebars). `title` names the area under a small ANKUARU (e.g. "Trader").
- * `withName={false}` shows the emblem alone (a collapsed sidebar). `className`
- * sets the size as a font size, e.g. "text-[16px]".
+ * trader sidebars). With a `title` it follows the section lockups: the emblem,
+ * the area's name ("Trader") in deep green, and a small spaced-out ANKUARU
+ * under it, right-aligned, in the area's `accent` colour. `withName={false}`
+ * shows the emblem alone (a collapsed sidebar). `className` sets the size as a
+ * font size, e.g. "text-[17px]".
  */
 export function BrandMark({
   onDark = false,
   withName = true,
   title,
+  accent = "text-[#008139]",
   className = "text-[16px]",
 }: {
   onDark?: boolean;
   withName?: boolean;
   title?: string;
+  /** The colour of the small ANKUARU under the title, e.g. "text-[#a55b00]". */
+  accent?: string;
   className?: string;
 }) {
   if (!withName) {
@@ -230,13 +235,38 @@ export function BrandMark({
       </span>
     );
   }
+  if (!title) {
+    return (
+      <span role="img" aria-label="ANKUARU" className="inline-flex min-w-0">
+        <Lockup onDark={onDark} className={className} />
+      </span>
+    );
+  }
   return (
     <span
       role="img"
-      aria-label={title ? `ANKUARU ${title}` : "ANKUARU"}
-      className="inline-flex min-w-0"
+      aria-label={`ANKUARU ${title}`}
+      className={cn("inline-flex min-w-0 items-center gap-[0.45em]", className)}
     >
-      <Lockup onDark={onDark} title={title} className={className} />
+      <Emblem />
+      <span className="flex flex-col items-end gap-0.5">
+        <span
+          className={cn(
+            "whitespace-nowrap font-display font-extrabold leading-none tracking-[-0.015em]",
+            onDark ? "text-white" : "text-[#12432e]",
+          )}
+        >
+          {title}
+        </span>
+        <span
+          className={cn(
+            "whitespace-nowrap text-[9px] font-semibold leading-none tracking-[0.16em]",
+            onDark ? "text-white/80" : accent,
+          )}
+        >
+          ANKUARU
+        </span>
+      </span>
     </span>
   );
 }

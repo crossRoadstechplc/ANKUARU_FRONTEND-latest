@@ -62,7 +62,7 @@ export function AdminSidebar({
         {collapsed ? (
           <BrandMark onDark withName={false} className="text-[19px]" />
         ) : (
-          <BrandMark onDark title="Admin" className="text-[17px]" />
+          <BrandMark onDark title="Admin" className="text-[19px]" />
         )}
       </Link>
 
