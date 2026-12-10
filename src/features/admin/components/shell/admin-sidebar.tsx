@@ -60,14 +60,9 @@ export function AdminSidebar({
         )}
       >
         {collapsed ? (
-          <BrandMark onDark className="h-10" />
+          <BrandMark onDark withName={false} className="text-[19px]" />
         ) : (
-          <>
-            <BrandMark onDark className="h-11" />
-            <span className="mt-1 rounded border border-[var(--as-border)] px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-[var(--as-label)]">
-              Admin
-            </span>
-          </>
+          <BrandMark onDark title="Admin" className="text-[17px]" />
         )}
       </Link>
 

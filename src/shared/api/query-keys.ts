@@ -28,6 +28,7 @@ export const queryKeys = {
     events: ["content", "events"] as const,
     eventsPreview: (limit: number) => ["content", "events", "preview", limit] as const,
     eventPages: ["content", "events", "pages"] as const,
+    newsComments: (postId: string) => ["content", "news", "comments", postId] as const,
     posts: (kind: "News" | "Tender" | "Event" = "News") =>
       ["content", "admin", "posts", kind] as const,
     exchangeRates: ["content", "admin", "exchange-rates"] as const,

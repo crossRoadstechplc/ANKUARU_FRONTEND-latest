@@ -71,7 +71,7 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
         )}
       >
         <div className="col-span-2 md:col-span-1">
-          <BrandLogo />
+          <BrandLogo onDark />
           <p className="mt-2 max-w-36 text-xs leading-relaxed text-white/80">
             Connecting markets. Growing opportunities.
           </p>
@@ -96,6 +96,12 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
           </Link>
           <Link to="/events" className={linkClass}>
             Events
+          </Link>
+          <Link to="/about" className={linkClass}>
+            About us
+          </Link>
+          <Link to="/about" hash="contact" className={linkClass}>
+            Contact us
           </Link>
         </FooterColumn>
         <div className="col-span-2 md:col-span-1">

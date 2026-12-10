@@ -7,6 +7,7 @@ import {
   STATUS_LABELS,
   type MarketSection,
 } from "@/features/marketplace/config/market-sections";
+import { PathBreadcrumbs } from "@/shared/components/layout/breadcrumbs";
 import { SiteFooter } from "@/shared/components/layout/site-footer";
 import { SiteHeader } from "@/shared/components/layout/site-header";
 import { cn } from "@/shared/lib/utils";
@@ -18,15 +19,19 @@ import { cn } from "@/shared/lib/utils";
 export function MarketplaceShell({
   children,
   sectionBar = false,
+  breadcrumbs = true,
 }: {
   children: ReactNode;
   /** The Marketplace / Auctions / Insights tab row under the header. */
   sectionBar?: boolean;
+  /** A trail worked out from the address; off for pages that draw a richer one. */
+  breadcrumbs?: boolean;
 }) {
   return (
     <div className="theme-digital min-h-dvh overflow-x-clip bg-t-bg font-sans text-t-ink">
       <SiteHeader variant="marketplace" />
       {sectionBar && <SectionBar />}
+      {breadcrumbs && <PathBreadcrumbs className="page-container pt-5" />}
       {children}
       <SiteFooter />
     </div>

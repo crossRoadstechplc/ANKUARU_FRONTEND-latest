@@ -16,6 +16,7 @@ import { useEffect, useState, type ReactNode } from "react";
 
 import { recordNewsEvent } from "@/features/admin/api/content.api";
 import { useSession } from "@/features/auth/hooks/use-session";
+import { NewsComments } from "@/features/marketplace/components/news-comments";
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
 import { formatNewsDate, type NewsItem } from "@/features/marketplace/data/news";
 import { FALLBACK_IMAGE } from "@/features/marketplace/lib/fallback-images";
@@ -100,11 +101,8 @@ export function NewsDetailPage() {
   const original = item.href && item.href !== "/news" ? item.href : undefined;
 
   return (
-    <MarketplaceShell>
-      <main
-        id="main-content"
-        className="page-container pb-20 pt-6 sm:pt-7"
-      >
+    <MarketplaceShell breadcrumbs={false}>
+      <main id="main-content" className="page-container pb-20 pt-6 sm:pt-7">
         <nav aria-label="Breadcrumb" className="text-sm text-t-muted">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
@@ -250,6 +248,9 @@ export function NewsDetailPage() {
                 {newer && <StepLink story={newer} direction="newer" />}
               </nav>
             )}
+
+            {/* Placeholder stories bundled with the app have nowhere to keep comments. */}
+            {isLiveStory(item.id) && <NewsComments postId={item.id} />}
           </article>
 
           <aside className="space-y-5 lg:sticky lg:top-24">

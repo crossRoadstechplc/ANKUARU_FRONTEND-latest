@@ -28,107 +28,215 @@ export function BrandWordmark({
   );
 }
 
-/** The ANKUARU logo (farmer emblem with the name), trimmed with a transparent background. */
-const LOGO_SRC = "/brand/ankuaru-logo.png";
-/** The same logo with light lettering, for dark backgrounds and the dark theme. */
-const LOGO_DARK_SRC = "/brand/ankuaru-logo-dark.png";
+/** The farmer emblem alone (cropped from the full logo); the name is set beside it as text. */
+const MARK_SRC = "/brand/ankuaru-mark.png";
+const MARK_WIDTH = 179;
+const MARK_HEIGHT = 163;
+
+/*
+ * Every part of the logo is sized in em from one font size (the name's), so the
+ * emblem and the text always keep the same proportions.
+ */
+
+/** The emblem image: 2.3em tall, about the height of the two lines of text beside it. */
+function Emblem() {
+  return (
+    <img
+      src={MARK_SRC}
+      alt=""
+      width={MARK_WIDTH}
+      height={MARK_HEIGHT}
+      draggable={false}
+      className="h-[2.3em] w-auto shrink-0 select-none"
+    />
+  );
+}
 
 /**
- * The site logo, linking home. `large` is the landing-page / marketplace size.
- * `onDark` (e.g. over the home hero) and the dark theme use the light-lettering version.
- * `nav` (the site header) shows it 15% larger than elsewhere.
+ * The emblem, then the name. Inside a section (its own site) the name is two
+ * lines: a small spaced-out "ANKUARU" that says whose site it is, over the
+ * section's name ("Marketplace"). On the main site it is "ANKUARU" alone.
+ * `className` sets the font size, and so the size of the whole logo.
+ */
+function Lockup({
+  onDark,
+  title,
+  className,
+}: {
+  onDark: boolean;
+  /** The section's name; leave out for the main site. */
+  title?: string | undefined;
+  className?: string | undefined;
+}) {
+  const shadow = onDark ? "[text-shadow:0_1px_10px_rgba(0,0,0,0.35)]" : "";
+  return (
+    <span className={cn("inline-flex items-center gap-[0.45em]", className)}>
+      <Emblem />
+      {title ? (
+        <span className="flex min-w-0 flex-col items-start gap-[0.28em]">
+          <span
+            className={cn(
+              "whitespace-nowrap text-[0.6em] font-bold uppercase leading-none tracking-[0.2em]",
+              onDark ? "text-white/90" : "text-t-primary",
+              shadow,
+            )}
+          >
+            ANKUARU
+          </span>
+          <span
+            className={cn(
+              "whitespace-nowrap font-display font-extrabold leading-none tracking-[-0.015em]",
+              onDark ? "text-white" : "brand-name",
+              shadow,
+            )}
+          >
+            {title}
+          </span>
+        </span>
+      ) : (
+        <span
+          className={cn(
+            "whitespace-nowrap font-display font-extrabold uppercase leading-none tracking-[0.02em]",
+            onDark ? "text-white" : "brand-name",
+            shadow,
+          )}
+        >
+          ANKUARU
+        </span>
+      )}
+    </span>
+  );
+}
+
+/** The part of the site a page belongs to, with its own supplied logo. */
+export type BrandSection = {
+  label: string;
+  to: "/explore/offers" | "/events" | "/tenders" | "/resources";
+};
+
+const SECTION_LOGOS = {
+  "/explore/offers": {
+    src: "/brand/ankuaru-marketplace-lockup.png",
+    width: 889,
+    nameColor: "text-[#a55b00]",
+  },
+  "/events": {
+    src: "/brand/ankuaru-events-lockup.png",
+    width: 744,
+    nameColor: "text-[#cf3c00]",
+  },
+  "/tenders": {
+    src: "/brand/ankuaru-tenders-lockup.png",
+    width: 826,
+    nameColor: "text-[#008139]",
+  },
+  "/resources": {
+    src: "/brand/ankuaru-resources-lockup.png",
+    width: 896,
+    nameColor: "text-[#1a73b7]",
+  },
+} satisfies Record<BrandSection["to"], { src: string; width: number; nameColor: string }>;
+
+/**
+ * The main logo links home; section lockups link to their section. In the header,
+ * live text keeps the small ANKUARU name readable at navigation sizes.
+ * `large` is the landing-page / marketplace size; `nav` enlarges the header logo.
+ * `onDark` shows the main logo's text in white over dark backgrounds.
  */
 export function BrandLogo({
   onDark = false,
   large = false,
   nav = false,
-}: { onDark?: boolean; large?: boolean; nav?: boolean } = {}) {
-  const height = nav
+  section,
+}: { onDark?: boolean; large?: boolean; nav?: boolean; section?: BrandSection | null } = {}) {
+  // The font size sets the whole logo: the emblem is 2.3× it.
+  const size = nav
     ? large
-      ? "h-[46px] sm:h-[55px]" // 15% over h-10 / h-12
-      : "h-[41px] sm:h-[46px]" // 15% over h-9 / h-10
+      ? "text-[20px] sm:text-[23px]" // emblem 46 / 53px
+      : "text-[18px] sm:text-[20px]" // emblem 41 / 46px
     : large
-      ? "h-10 sm:h-12"
-      : "h-9 sm:h-10";
-  const size = cn("w-auto select-none", height);
+      ? "text-[18px] sm:text-[20px]" // emblem 41 / 46px
+      : "text-[16px] sm:text-[18px]"; // emblem 37 / 41px
+  const label = section ? `ANKUARU ${section.label} home` : "ANKUARU home";
+  const sectionLogo = section ? SECTION_LOGOS[section.to] : null;
   return (
     <Link
-      to="/"
-      aria-label="ANKUARU home"
-      title="ANKUARU home"
+      to={section?.to ?? "/"}
+      aria-label={label}
+      title={label}
       className="ank-btn inline-flex w-fit shrink-0 items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
     >
-      {onDark ? (
-        <img
-          src={LOGO_DARK_SRC}
-          alt="ANKUARU"
-          width={196}
-          height={192}
-          draggable={false}
-          className={size}
-        />
+      {sectionLogo && section && nav ? (
+        <span className={cn("inline-flex items-center gap-[0.45em]", size)}>
+          <Emblem />
+          <span className="flex flex-col items-end gap-0.5">
+            <span
+              className={cn(
+                "whitespace-nowrap font-display font-extrabold leading-none tracking-[-0.015em]",
+                onDark ? "text-white" : "text-[#12432e]",
+              )}
+            >
+              {section.label}
+            </span>
+            <span
+              className={cn(
+                "whitespace-nowrap text-[8px] font-semibold leading-none tracking-[0.16em] sm:text-[9px]",
+                onDark ? "text-white" : sectionLogo.nameColor,
+              )}
+            >
+              ANKUARU
+            </span>
+          </span>
+        </span>
+      ) : sectionLogo ? (
+        <span className={cn("inline-flex", size)}>
+          <img
+            src={sectionLogo.src}
+            alt=""
+            width={sectionLogo.width}
+            height={256}
+            draggable={false}
+            className="h-[2.3em] w-auto shrink-0 select-none object-contain"
+          />
+        </span>
       ) : (
-        <>
-          <img
-            src={LOGO_SRC}
-            alt="ANKUARU"
-            width={196}
-            height={192}
-            draggable={false}
-            className={cn(size, "dark:hidden")}
-          />
-          <img
-            src={LOGO_DARK_SRC}
-            alt="ANKUARU"
-            width={196}
-            height={192}
-            draggable={false}
-            className={cn(size, "hidden dark:block")}
-          />
-        </>
+        <Lockup onDark={onDark} className={size} />
       )}
     </Link>
   );
 }
 
 /**
- * The logo image alone, without a link, for places that wrap it themselves
- * (the admin and trader sidebars). `onDark` always uses the light-lettering
- * version; otherwise it follows the site theme (`data-marketplace-theme`).
- * Set the height with `className`, e.g. "h-11".
+ * The logo without a link, for places that wrap it themselves (the admin and
+ * trader sidebars). `title` names the area under a small ANKUARU (e.g. "Trader").
+ * `withName={false}` shows the emblem alone (a collapsed sidebar). `className`
+ * sets the size as a font size, e.g. "text-[16px]".
  */
-export function BrandMark({ onDark = false, className }: { onDark?: boolean; className?: string }) {
-  const size = cn("w-auto select-none", className);
-  if (onDark) {
+export function BrandMark({
+  onDark = false,
+  withName = true,
+  title,
+  className = "text-[16px]",
+}: {
+  onDark?: boolean;
+  withName?: boolean;
+  title?: string;
+  className?: string;
+}) {
+  if (!withName) {
     return (
-      <img
-        src={LOGO_DARK_SRC}
-        alt="ANKUARU"
-        width={196}
-        height={192}
-        draggable={false}
-        className={size}
-      />
+      <span role="img" aria-label="ANKUARU" className={cn("inline-flex", className)}>
+        <Emblem />
+      </span>
     );
   }
   return (
-    <>
-      <img
-        src={LOGO_SRC}
-        alt="ANKUARU"
-        width={196}
-        height={192}
-        draggable={false}
-        className={cn(size, "brand-mark-light")}
-      />
-      <img
-        src={LOGO_DARK_SRC}
-        alt=""
-        width={196}
-        height={192}
-        draggable={false}
-        className={cn(size, "brand-mark-dark")}
-      />
-    </>
+    <span
+      role="img"
+      aria-label={title ? `ANKUARU ${title}` : "ANKUARU"}
+      className="inline-flex min-w-0"
+    >
+      <Lockup onDark={onDark} title={title} className={className} />
+    </span>
   );
 }

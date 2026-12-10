@@ -224,6 +224,8 @@ function FeaturedSlide({
         <img
           src={photo}
           alt=""
+          loading={active ? "eager" : "lazy"}
+          decoding="async"
           onError={() => setFailed(true)}
           className={cn(
             "absolute inset-0 h-full w-full object-cover ease-out",

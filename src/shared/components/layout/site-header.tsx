@@ -1,11 +1,21 @@
 import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, LayoutDashboard, LogOut, Menu, Plus, User } from "lucide-react";
+import {
+  ArrowRight,
+  Check,
+  ChevronDown,
+  Languages,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  Plus,
+  User,
+} from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { MobileNav } from "@/shared/components/layout/mobile-nav";
-import { BrandLogo } from "@/shared/components/layout/brand-logo";
+import { BrandLogo, type BrandSection } from "@/shared/components/layout/brand-logo";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -20,6 +30,7 @@ import { useMarketplaceTheme } from "@/features/marketplace/hooks/use-marketplac
 import { SearchDialog } from "@/features/marketplace/components/search/search-dialog";
 import {
   LANGUAGE_SWITCH_ENABLED,
+  LANGUAGES,
   useDocumentLanguage,
   useLanguage,
 } from "@/shared/i18n/use-language";
@@ -39,6 +50,7 @@ const DISCOVER_LINKS = [
     label: "nav.resources",
     text: "Guides, standards and documents",
   },
+  { to: "/about", label: "nav.about", text: "Who we are and how to reach us" },
 ] as const;
 
 export function SiteHeader({
@@ -85,6 +97,7 @@ export function SiteHeader({
   const { user } = useSession();
   const signedIn = user !== null;
   const { language, setLanguage, t } = useLanguage();
+  const currentLanguage = LANGUAGES.find((option) => option.id === language) ?? LANGUAGES[0]!;
   useDocumentLanguage();
   // Ctrl+K / ⌘K opens search from anywhere.
   useEffect(() => {
@@ -101,6 +114,16 @@ export function SiteHeader({
   useMarketplaceTheme();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const homeActive = pathname === "/";
+  // Named after the logo on the pages of these sections.
+  const section: BrandSection | null = pathname.startsWith("/explore")
+    ? { label: t("nav.market"), to: "/explore/offers" }
+    : pathname.startsWith("/events")
+      ? { label: t("nav.events"), to: "/events" }
+      : pathname.startsWith("/tenders")
+        ? { label: t("nav.tenders"), to: "/tenders" }
+        : pathname.startsWith("/resources")
+          ? { label: t("nav.resources"), to: "/resources" }
+          : null;
   const marketActive = pathname.startsWith("/explore");
   const moreActive = ["/events", "/tenders", "/forex", "/resources"].some((path) =>
     pathname.startsWith(path),
@@ -159,7 +182,7 @@ export function SiteHeader({
             containerClassName,
           )}
         >
-          <BrandLogo nav onDark={overHero} large={large} />
+          <BrandLogo nav onDark={overHero} large={large} section={section} />
 
           {/* Home, the marketplace (all listings) and insights are open to everyone. */}
           <nav
@@ -238,44 +261,42 @@ export function SiteHeader({
 
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
             {LANGUAGE_SWITCH_ENABLED && (
-              <div
-                role="group"
-                aria-label={t("header.language")}
-                className={cn(
-                  "flex items-center rounded-full p-1 text-xs font-bold",
-                  large ? "h-10" : "h-9",
-                  roundButtonClass,
-                )}
-              >
-                {(
-                  [
-                    { id: "en", label: "EN", name: "English" },
-                    { id: "am", label: "አማ", name: "አማርኛ (Amharic)" },
-                  ] as const
-                ).map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    lang={option.id}
-                    aria-pressed={language === option.id}
-                    aria-label={option.name}
-                    title={option.name}
-                    onClick={() => setLanguage(option.id)}
-                    className={cn(
-                      "h-full min-w-8 rounded-full px-2 transition-colors sm:min-w-9 sm:px-2.5",
-                      language === option.id
-                        ? overHero
-                          ? "bg-white text-t-deep"
-                          : "bg-t-primary text-white"
-                        : overHero
-                          ? "text-white/85 hover:text-white"
-                          : "text-t-muted hover:text-t-ink",
-                    )}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
+              <DropdownMenu modal={false}>
+                <DropdownMenuTrigger
+                  aria-label={`${t("header.language")}: ${currentLanguage.name}`}
+                  title={t("header.language")}
+                  className={cn(
+                    "inline-flex items-center gap-1 rounded-full px-3 text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-t-primary",
+                    large ? "h-10" : "h-9",
+                    roundButtonClass,
+                  )}
+                >
+                  <Languages className="h-4 w-4" aria-hidden />
+                  <span lang={currentLanguage.id}>{currentLanguage.label}</span>
+                  <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent
+                  align="end"
+                  sideOffset={8}
+                  className="theme-digital min-w-[200px] rounded-xl border-t-border/70 bg-t-surface p-1"
+                >
+                  {LANGUAGES.map((option) => (
+                    <DropdownMenuItem
+                      key={option.id}
+                      lang={option.id}
+                      onSelect={() => setLanguage(option.id)}
+                      aria-current={language === option.id ? "true" : undefined}
+                      className={cn(
+                        "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm",
+                        language === option.id ? "font-semibold text-t-primary" : "text-t-ink",
+                      )}
+                    >
+                      {option.name}
+                      {language === option.id && <Check className="h-4 w-4" aria-hidden />}
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
             )}
             {/* Opens the posting modal for everyone; guests sign in only when they post. */}
             <button

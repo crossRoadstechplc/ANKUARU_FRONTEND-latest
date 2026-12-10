@@ -16,6 +16,11 @@ export const marketplaceMeta = {
     description: "Browse buy requests and sell offers with simple, shareable filters.",
   },
   offer: { title: "Offer" },
+  about: {
+    title: "About us",
+    description:
+      "Who we are: ANKUARU connects buyers and sellers of Ethiopian agricultural commodities. Find out how it works and how to contact us.",
+  },
   news: {
     title: "News",
     description:

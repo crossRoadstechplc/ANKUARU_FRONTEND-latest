@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 
 import type { AccountUser } from "@/features/auth/lib/session";
 import { useTraderUiStore } from "@/features/dashboard/stores/trader-ui-store";
+import { PathBreadcrumbs } from "@/shared/components/layout/breadcrumbs";
 import { Sheet, SheetContent, SheetTitle } from "@/shared/components/ui/sheet";
 import { useHydrated } from "@/shared/lib/persisted-store";
 import { cn } from "@/shared/lib/utils";
@@ -48,6 +49,7 @@ export function TraderShell({
       <div className="flex min-w-0 flex-1 flex-col">
         <TraderTopbar user={user} onOpenMenu={() => setMenuOpen(true)} onSignOut={onSignOut} />
         <main id="main-content" className="mx-auto w-full max-w-[1600px] flex-1 px-4 py-6 sm:px-6">
+          <PathBreadcrumbs className="mb-4" />
           {children}
         </main>
       </div>

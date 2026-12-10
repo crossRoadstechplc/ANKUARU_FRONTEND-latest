@@ -918,15 +918,13 @@
   }
 }
 
-/* BrandMark (brand-logo.tsx): the light-lettering logo only in the dark theme. */
-.brand-mark-dark {
-  display: none;
+/* The logo's name (brand-logo.tsx): the theme's deep green, white in the dark theme. */
+.brand-name {
+  color: var(--t-deep, #133a2a);
 }
-[data-marketplace-theme="dark"] .brand-mark-light {
-  display: none;
-}
-[data-marketplace-theme="dark"] .brand-mark-dark {
-  display: block;
+.dark .brand-name,
+[data-marketplace-theme="dark"] .brand-name {
+  color: #ffffff;
 }
 
 /* ===== Logo loader (src/shared/components/layout/page-loader.tsx) ===== */

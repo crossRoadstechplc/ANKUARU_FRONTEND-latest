@@ -290,3 +290,38 @@ export const deleteResource = (id: string) =>
     `/api/content/admin/resources/${encodeURIComponent(id)}`,
     { method: "DELETE" },
   );
+
+/* ------------------------------------------------------------------ */
+/* Story comments                                                      */
+/* ------------------------------------------------------------------ */
+
+export type NewsComment = {
+  id: string;
+  body: string;
+  /** The author's display name, or "Anonymous". */
+  author: string;
+  anonymous: boolean;
+  /** Whether the signed-in reader wrote it. */
+  mine: boolean;
+  created_at: string;
+};
+
+/** A story's comments, oldest first; sent with the session, if any, to mark the reader's own. */
+export async function fetchNewsComments(postId: string): Promise<NewsComment[]> {
+  const response = await authorizedFetch(
+    `/api/content/news/${encodeURIComponent(postId)}/comments`,
+  );
+  if (!response.ok) throw await apiError(response, "Comments could not be loaded");
+  return (await response.json()) as NewsComment[];
+}
+
+export const postNewsComment = (postId: string, input: { body: string; anonymous: boolean }) =>
+  adminRequest<NewsComment>(`/api/content/news/${encodeURIComponent(postId)}/comments`, {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+
+export const deleteNewsComment = (commentId: string) =>
+  adminRequest<{ deleted: true }>(`/api/content/comments/${encodeURIComponent(commentId)}`, {
+    method: "DELETE",
+  });

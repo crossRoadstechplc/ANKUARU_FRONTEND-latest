@@ -20,6 +20,8 @@ import {
 } from "@/features/marketplace/lib/content-details";
 import { contentFallback } from "@/features/marketplace/lib/fallback-images";
 import { FallbackImage } from "@/shared/components/ui/fallback-image";
+import { googleCalendarUrl } from "@/shared/lib/calendar";
+import { locationLabel, mapsLink } from "@/shared/lib/maps";
 import { cn } from "@/shared/lib/utils";
 
 const statusTone: Record<ContentStatus["tone"], string> = {
@@ -81,28 +83,74 @@ export function PublishedContentCard({
     ? { to: "/tenders/$tenderId" as const, params: { tenderId: item.id } }
     : { to: "/events/$eventId" as const, params: { eventId: item.id } };
 
-  const facts: { icon: LucideIcon; label: string; value: string }[] = (
+  const location = item.location?.trim() || "";
+  const start = item.startsAt ? new Date(item.startsAt) : null;
+  const deadline = item.deadlineAt ? new Date(item.deadlineAt) : null;
+  const valid = (date: Date | null): date is Date => date !== null && !Number.isNaN(date.getTime());
+  const calendarHref = closed
+    ? undefined
+    : isTender
+      ? valid(deadline)
+        ? googleCalendarUrl({ title: `Tender deadline: ${item.title}`, start: deadline, location })
+        : undefined
+      : valid(start)
+        ? googleCalendarUrl({
+            title: item.title,
+            start,
+            end: item.endsAt ? new Date(item.endsAt) : null,
+            location,
+          })
+        : undefined;
+
+  const facts: {
+    icon: LucideIcon;
+    label: string;
+    value: string;
+    href?: string | undefined;
+    hint?: string;
+  }[] = (
     isTender
       ? [
           {
             icon: CalendarClock,
-            label: "Deadline",
-            value: item.deadlineAt ? `Deadline ${formatContentDate(item.deadlineAt)}` : "",
+            label: "Closing date",
+            value: `Closing date: ${formatContentDate(item.deadlineAt) || "Not specified"}`,
+            href: calendarHref,
+            hint: "Add the deadline to Google Calendar",
           },
-          { icon: MapPin, label: "Location", value: item.location ?? "" },
+          {
+            icon: MapPin,
+            label: "Location",
+            value: location ? locationLabel(location) : "",
+            href: location ? mapsLink(location) : undefined,
+            hint: "Open in Google Maps",
+          },
           { icon: Package, label: "Quantity", value: item.quantity ?? "" },
         ]
       : [
-          { icon: Clock, label: "When", value: eventTime(item.startsAt, item.endsAt) },
-          { icon: MapPin, label: "Where", value: item.location ?? "" },
+          {
+            icon: Clock,
+            label: "When",
+            value: eventTime(item.startsAt, item.endsAt),
+            href: calendarHref,
+            hint: "Add to Google Calendar",
+          },
+          {
+            icon: MapPin,
+            label: "Where",
+            value: location ? locationLabel(location) : "",
+            href: location ? mapsLink(location) : undefined,
+            hint: "Open in Google Maps",
+          },
         ]
   ).filter((fact) => fact.value);
 
+  // The title link stretches over the whole card; the date and place chips sit
+  // above it as their own links (a calendar entry, a map).
   return (
-    <Link
-      {...destination}
+    <article
       className={cn(
-        "group @container flex h-full flex-col rounded-2xl border border-t-border/70 bg-t-surface p-4 transition-[border-color,box-shadow] duration-200 hover:border-t-primary/40 hover:shadow-md focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary sm:p-5",
+        "group relative @container flex h-full flex-col rounded-2xl border border-t-border/70 bg-t-surface p-4 transition-[border-color,box-shadow] duration-200 hover:border-t-primary/40 hover:shadow-md has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-4 has-[[data-card-link]:focus-visible]:outline-t-primary sm:p-5",
         closed && "bg-t-surface/70",
       )}
     >
@@ -160,7 +208,13 @@ export function PublishedContentCard({
             )}
             title={item.title}
           >
-            {item.title}
+            <Link
+              {...destination}
+              data-card-link
+              className="outline-none after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+            >
+              {item.title}
+            </Link>
           </Heading>
 
           <p className="mt-1 flex min-w-0 items-center gap-1.5 text-sm text-t-muted">
@@ -175,14 +229,50 @@ export function PublishedContentCard({
 
           {facts.length > 0 && (
             <ul className="mt-3 flex flex-wrap gap-2">
-              {facts.map(({ icon: Icon, label, value }) => (
-                <li
-                  key={label}
-                  className="inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg bg-t-soft/50 px-2.5 py-1 text-xs font-medium text-t-ink"
-                >
-                  <Icon className="size-3.5 shrink-0 text-t-primary" aria-hidden />
-                  <span className="sr-only">{label}: </span>
-                  <span className="truncate">{value}</span>
+              {facts.map(({ icon: Icon, label, value, href, hint }) => (
+                <li key={label} className="min-w-0 max-w-full">
+                  {href ? (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      title={hint}
+                      className={cn(
+                        "relative z-10 inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg bg-t-soft/50 px-2.5 py-1 text-xs font-medium text-t-primary underline-offset-2 transition-colors hover:bg-t-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-t-primary",
+                        isTender &&
+                          label === "Closing date" &&
+                          "rounded-full bg-red-50 font-semibold text-red-600 ring-1 ring-inset ring-red-200 hover:bg-red-100",
+                      )}
+                    >
+                      <Icon className="size-3.5 shrink-0" aria-hidden />
+                      <span className="sr-only">{label}: </span>
+                      <span className={label === "Closing date" ? "whitespace-normal" : "truncate"}>
+                        {value}
+                      </span>
+                      {hint && <span className="sr-only"> ({hint})</span>}
+                    </a>
+                  ) : (
+                    <span
+                      className={cn(
+                        "inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg bg-t-soft/50 px-2.5 py-1 text-xs font-medium text-t-ink",
+                        isTender &&
+                          label === "Closing date" &&
+                          "rounded-full bg-red-50 font-semibold text-red-600 ring-1 ring-inset ring-red-200",
+                      )}
+                    >
+                      <Icon
+                        className={cn(
+                          "size-3.5 shrink-0 text-t-primary",
+                          isTender && label === "Closing date" && "text-red-600",
+                        )}
+                        aria-hidden
+                      />
+                      <span className="sr-only">{label}: </span>
+                      <span className={label === "Closing date" ? "whitespace-normal" : "truncate"}>
+                        {value}
+                      </span>
+                    </span>
+                  )}
                 </li>
               ))}
             </ul>
@@ -194,7 +284,10 @@ export function PublishedContentCard({
         <span className="text-xs text-t-muted">
           Posted <time dateTime={item.publishedAt}>{formatNewsDate(item.publishedAt)}</time>
         </span>
-        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-t-primary/10 px-3.5 py-1.5 text-xs font-semibold text-t-primary transition-colors group-hover:bg-t-primary group-hover:text-white @lg:text-sm">
+        <span
+          aria-hidden
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-t-primary/10 px-3.5 py-1.5 text-xs font-semibold text-t-primary transition-colors group-hover:bg-t-primary group-hover:text-white @lg:text-sm"
+        >
           View {kind}
           <ArrowRight
             className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5"
@@ -202,6 +295,6 @@ export function PublishedContentCard({
           />
         </span>
       </div>
-    </Link>
+    </article>
   );
 }

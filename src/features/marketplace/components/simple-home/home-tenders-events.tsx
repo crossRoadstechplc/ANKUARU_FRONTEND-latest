@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ChevronRight } from "lucide-react";
+import { CalendarClock, ChevronRight, MapPin } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 
 import {
@@ -20,7 +20,11 @@ import {
 import { contentFallback } from "@/features/marketplace/lib/fallback-images";
 import { FallbackImage } from "@/shared/components/ui/fallback-image";
 import { queryKeys } from "@/shared/api/query-keys";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { googleCalendarUrl } from "@/shared/lib/calendar";
+import { locationLabel, mapsLink } from "@/shared/lib/maps";
 import { cn } from "@/shared/lib/utils";
+import { formatContentDate, formatEventWhen } from "@/features/marketplace/lib/content-details";
 import { ContentFeedSkeleton } from "@/features/marketplace/components/skeletons/content-feed-skeleton";
 
 type ContentKind = "tender" | "event" | "news";
@@ -60,8 +64,22 @@ function ContentCard({
             compact ? "text-sm" : "text-[15px]",
           )}
         >
-          {item.title}
+          {kind === "news" ? (
+            item.title
+          ) : (
+            // Stretched over the whole card, so the date and place chips can be links too.
+            <Link
+              {...(kind === "tender"
+                ? { to: "/tenders/$tenderId" as const, params: { tenderId: item.id } }
+                : { to: "/events/$eventId" as const, params: { eventId: item.id } })}
+              data-card-link
+              className="outline-none after:absolute after:inset-0 after:rounded-2xl after:content-['']"
+            >
+              {item.title}
+            </Link>
+          )}
         </h3>
+        {kind !== "news" && <CardFacts item={item} kind={kind} />}
         <div
           className={cn(
             "mt-auto flex items-center justify-between gap-2",
@@ -86,14 +104,90 @@ function ContentCard({
       </Link>
     );
   }
-  return kind === "tender" ? (
-    <Link to="/tenders/$tenderId" params={{ tenderId: item.id }} className={className}>
+  return (
+    <article
+      className={cn(
+        className,
+        "relative has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-4 has-[[data-card-link]:focus-visible]:outline-t-primary",
+      )}
+    >
       {card}
-    </Link>
-  ) : (
-    <Link to="/events/$eventId" params={{ eventId: item.id }} className={className}>
-      {card}
-    </Link>
+    </article>
+  );
+}
+
+/** The event's dates or the tender's deadline (to the calendar) and its place (to the map). */
+function CardFacts({ item, kind }: { item: NewsItem; kind: "tender" | "event" }) {
+  const location = item.location?.trim() || "";
+  const when = kind === "tender" ? item.deadlineAt : item.startsAt;
+  const date = when ? new Date(when) : null;
+  const upcoming = date !== null && !Number.isNaN(date.getTime()) && date.getTime() > Date.now();
+  const label =
+    kind === "tender"
+      ? `Closing date: ${formatContentDate(item.deadlineAt) || "Not specified"}`
+      : item.startsAt
+        ? formatEventWhen(item.startsAt, item.endsAt)
+        : "";
+  const calendar =
+    upcoming && date
+      ? googleCalendarUrl({
+          title: kind === "tender" ? `Tender deadline: ${item.title}` : item.title,
+          start: date,
+          end: kind === "event" && item.endsAt ? new Date(item.endsAt) : null,
+          location,
+        })
+      : null;
+  const chip =
+    "relative z-10 inline-flex min-w-0 max-w-full items-center gap-1 text-xs font-medium text-t-primary underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-t-primary";
+  if (!label && !location) return null;
+  return (
+    <ul className="mt-2 flex flex-col gap-1">
+      {label && (
+        <li className="min-w-0">
+          {calendar ? (
+            <a
+              href={calendar}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Add to Google Calendar"
+              className={cn(
+                chip,
+                kind === "tender" &&
+                  "rounded-full bg-red-50 px-2.5 py-1 font-semibold text-red-600 ring-1 ring-inset ring-red-200 hover:bg-red-100",
+              )}
+            >
+              <CalendarClock className="size-3.5 shrink-0" aria-hidden />
+              <span className={kind === "tender" ? "whitespace-normal" : "truncate"}>{label}</span>
+            </a>
+          ) : (
+            <span
+              className={cn(
+                "inline-flex min-w-0 max-w-full items-center gap-1 text-xs text-t-muted",
+                kind === "tender" &&
+                  "rounded-full bg-red-50 px-2.5 py-1 font-semibold text-red-600 ring-1 ring-inset ring-red-200",
+              )}
+            >
+              <CalendarClock className="size-3.5 shrink-0" aria-hidden />
+              <span className={kind === "tender" ? "whitespace-normal" : "truncate"}>{label}</span>
+            </span>
+          )}
+        </li>
+      )}
+      {location && (
+        <li className="min-w-0">
+          <a
+            href={mapsLink(location)}
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open in Google Maps"
+            className={chip}
+          >
+            <MapPin className="size-3.5 shrink-0" aria-hidden />
+            <span className="truncate">{locationLabel(location)}</span>
+          </a>
+        </li>
+      )}
+    </ul>
   );
 }
 
@@ -148,6 +242,7 @@ function FeedContents({
 }
 
 export function HomeTendersEvents() {
+  const { t } = useLanguage();
   const tenders = useQuery({
     queryKey: queryKeys.content.tendersPreview(HOME_CONTENT_LIMIT),
     queryFn: () => fetchPublicTenders(HOME_CONTENT_LIMIT),
@@ -161,15 +256,12 @@ export function HomeTendersEvents() {
 
   return (
     <>
-      <section
-        className="page-container mt-12 sm:mt-16"
-        aria-labelledby="home-tenders"
-      >
+      <section className="page-container mt-12 sm:mt-16" aria-labelledby="home-tenders">
         <h2
           id="home-tenders"
           className="mb-4 font-display text-2xl font-semibold text-t-ink sm:text-3xl"
         >
-          Tenders
+          {t("nav.tenders")}
         </h2>
         <FeedContents
           items={tenders.data}
@@ -180,15 +272,12 @@ export function HomeTendersEvents() {
         <SeeAllLink to="/tenders" />
       </section>
 
-      <section
-        className="page-container mt-12 sm:mt-16"
-        aria-labelledby="home-events"
-      >
+      <section className="page-container mt-12 sm:mt-16" aria-labelledby="home-events">
         <h2
           id="home-events"
           className="mb-4 font-display text-2xl font-semibold text-t-ink sm:text-3xl"
         >
-          Events
+          {t("nav.events")}
         </h2>
         <FeedContents
           items={events.data}
@@ -210,6 +299,7 @@ const HOME_NEWS_LIMIT = 5;
  * (photo, category, date, title and summary) and the next four as a headline list.
  */
 export function HomeNews() {
+  const { t } = useLanguage();
   const news = useQuery({
     queryKey: queryKeys.content.newsPreview(HOME_NEWS_LIMIT),
     queryFn: () => fetchPublicNews(HOME_NEWS_LIMIT),
@@ -262,7 +352,7 @@ export function HomeNews() {
                 </p>
               ) : null}
               <span className="mt-auto inline-flex items-center gap-0.5 pt-4 text-sm font-semibold text-t-primary">
-                Read story
+                {t("home.readStory")}
                 <ChevronRight
                   className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                   aria-hidden
@@ -274,7 +364,7 @@ export function HomeNews() {
           {/* The next headlines. */}
           {rest.length > 0 ? (
             <ul
-              aria-label="More news"
+              aria-label={t("home.moreNews")}
               className="flex flex-col divide-y divide-t-border rounded-3xl border border-t-border bg-t-surface px-4 shadow-[var(--ank-elev)]"
             >
               {rest.map((item) => (
@@ -307,26 +397,21 @@ export function HomeNews() {
           ) : null}
         </div>
       )}
-      <SeeAllLink to="/news" label="See all news" />
+      <SeeAllLink to="/news" label={t("home.seeAllNews")} />
     </section>
   );
 }
 
 /** The centred "See all" link under a home section, matching the listings section. */
-function SeeAllLink({
-  to,
-  label = "See all",
-}: {
-  to: "/news" | "/tenders" | "/events";
-  label?: string;
-}) {
+function SeeAllLink({ to, label }: { to: "/news" | "/tenders" | "/events"; label?: string }) {
+  const { t } = useLanguage();
   return (
     <div className="mt-6 text-center">
       <Link
         to={to}
         className="inline-flex items-center gap-0.5 text-sm font-medium text-t-muted transition-colors hover:text-t-primary"
       >
-        {label}
+        {label ?? t("home.seeAll")}
         <ChevronRight className="h-4 w-4" aria-hidden />
       </Link>
     </div>

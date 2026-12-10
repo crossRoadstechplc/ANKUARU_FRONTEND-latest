@@ -82,7 +82,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
   const noun = filtered.length === 1 ? copy.singular : copy.plural;
 
   return (
-    <MarketplaceShell>
+    <MarketplaceShell breadcrumbs={false}>
       <main id="main-content" className="pb-20">
         {/* Header band */}
         <div className="page-container flex flex-wrap items-center justify-between gap-3 pt-6">

@@ -13,8 +13,8 @@ type Preferences = {
   showPrices: boolean;
   theme: "light" | "dark";
   recentSearches: string[];
-  /** Interface language: English or Amharic. */
-  language: "en" | "am";
+  /** Interface language: English, Amharic, Afaan Oromoo or Tigrinya. */
+  language: "en" | "am" | "om" | "ti";
 };
 
 type PreferencesState = Hydratable &
@@ -22,7 +22,7 @@ type PreferencesState = Hydratable &
     toggleShowPrices: () => void;
     toggleTheme: () => void;
     addRecentSearch: (query: string) => void;
-    setLanguage: (language: "en" | "am") => void;
+    setLanguage: (language: Preferences["language"]) => void;
   };
 
 /** Reads the separate keys each preference used before the store existed. */
@@ -77,10 +77,9 @@ export const usePreferencesStore = registerPersistedStore(
             showPrices:
               typeof saved.showPrices === "boolean" ? saved.showPrices : current.showPrices,
             theme: saved.theme === "dark" || saved.theme === "light" ? saved.theme : current.theme,
-            language:
-              saved.language === "am" || saved.language === "en"
-                ? saved.language
-                : current.language,
+            language: ["en", "am", "om", "ti"].includes(saved.language as string)
+              ? (saved.language as Preferences["language"])
+              : current.language,
             recentSearches: Array.isArray(saved.recentSearches)
               ? saved.recentSearches
                   .filter((item) => typeof item === "string")

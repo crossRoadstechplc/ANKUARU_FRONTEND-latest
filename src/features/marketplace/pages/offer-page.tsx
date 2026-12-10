@@ -21,7 +21,7 @@ export function OfferPage() {
   if (signedOut) return null;
 
   return (
-    <MarketplaceShell>
+    <MarketplaceShell breadcrumbs={false}>
       <main id="main-content" className="bg-t-surface">
         <div className="page-container pb-6 pt-3 sm:pt-6 md:pb-24">
           <OfferDetail post={post} />

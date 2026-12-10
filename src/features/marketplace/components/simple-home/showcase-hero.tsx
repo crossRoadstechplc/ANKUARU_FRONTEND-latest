@@ -1,4 +1,5 @@
-import { ChevronDown } from "lucide-react";
+import { Link } from "@tanstack/react-router";
+import { ArrowRight, ChevronDown, Mail } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { heroSlides } from "@/features/marketplace/data/hero-slides";
@@ -299,6 +300,32 @@ export function ShowcaseHero() {
                   >
                     {slide.text}
                   </p>
+                  {/* Same two calls to action on every slide; only the visible slide's are focusable. */}
+                  <div
+                    className={cn(
+                      "mt-5 flex flex-wrap items-center gap-3 sm:mt-7",
+                      reveal(active, reduced),
+                      "delay-500",
+                    )}
+                  >
+                    <Link
+                      to="/about"
+                      tabIndex={active ? undefined : -1}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base"
+                    >
+                      {t("hero.aboutUs")}
+                      <ArrowRight className="h-4 w-4" aria-hidden />
+                    </Link>
+                    <Link
+                      to="/about"
+                      hash="contact"
+                      tabIndex={active ? undefined : -1}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base"
+                    >
+                      <Mail className="h-4 w-4" aria-hidden />
+                      {t("hero.contactUs")}
+                    </Link>
+                  </div>
                 </div>
               </div>
             </div>

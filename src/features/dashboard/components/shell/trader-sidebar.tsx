@@ -41,14 +41,9 @@ export function TraderSidebar({
         )}
       >
         {collapsed ? (
-          <BrandMark className="h-10" />
+          <BrandMark withName={false} className="text-[19px]" />
         ) : (
-          <>
-            <BrandMark className="h-11" />
-            <span className="mt-1 rounded border border-t-border px-1.5 py-px text-[10px] font-semibold uppercase tracking-wider text-t-muted">
-              Trader
-            </span>
-          </>
+          <BrandMark title="Trader" className="text-[17px]" />
         )}
       </Link>
 

@@ -191,6 +191,8 @@ function Thumb({ post }: { post: MarketPost }) {
         <img
           src={post.imageUrl}
           alt=""
+          loading="lazy"
+          decoding="async"
           onError={() => setFailed(true)}
           className="h-full w-full object-cover"
         />

@@ -162,7 +162,7 @@ export function ResourcesPage() {
   );
 
   return (
-    <MarketplaceShell>
+    <MarketplaceShell breadcrumbs={false}>
       <main id="main-content" className="pb-20">
         <div className="page-container flex flex-wrap items-center justify-between gap-3 pt-6">
           <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-t-muted">

@@ -3,13 +3,16 @@ import { useState, type ImgHTMLAttributes } from "react";
 /**
  * An <img> that shows `fallback` when `src` is missing or fails to load (and
  * renders nothing if the fallback fails too). `fallbackAlt` labels the fallback,
- * which is decorative by default.
+ * which is decorative by default. Loads lazily unless told otherwise: pass
+ * loading="eager" for an image at the top of the page.
  */
 export function FallbackImage({
   src,
   fallback,
   alt,
   fallbackAlt = "",
+  loading = "lazy",
+  decoding = "async",
   ...props
 }: Omit<ImgHTMLAttributes<HTMLImageElement>, "src" | "onError"> & {
   src: string | null | undefined;
@@ -25,6 +28,8 @@ export function FallbackImage({
     <img
       key={current}
       {...props}
+      loading={loading}
+      decoding={decoding}
       src={current}
       alt={own ? alt : fallbackAlt}
       ref={(element) => {

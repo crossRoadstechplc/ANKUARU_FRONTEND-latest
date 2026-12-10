@@ -482,6 +482,8 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
               src={photo}
               alt={own ? title : ""}
               onError={() => setFailed((list) => [...list, photo])}
+              fetchPriority="high"
+              decoding="async"
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
             />
             <span className="absolute inset-0 flex items-center justify-center bg-black/0 transition-colors duration-300 group-hover:bg-black/20">
@@ -524,7 +526,13 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
             onClick={() => setZoomOpen(true)}
             className="size-18 overflow-hidden rounded-lg border-2 border-t-primary bg-t-bg p-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
           >
-            <img src={own} alt="" className="h-full w-full rounded object-cover" />
+            <img
+              src={own}
+              alt=""
+              loading="lazy"
+              decoding="async"
+              className="h-full w-full rounded object-cover"
+            />
           </button>
         </div>
       )}
@@ -535,6 +543,8 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
               <img
                 src={photo}
                 alt={own ? title : "Example category photo"}
+                loading="lazy"
+                decoding="async"
                 className="max-h-[85dvh] w-full object-contain"
               />
             )}

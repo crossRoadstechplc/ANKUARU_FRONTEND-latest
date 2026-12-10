@@ -41,6 +41,8 @@ export function OfferGallery({ post, title }: { post: MarketPost; title: string 
           src={selectedImage || null}
           fallback={listingFallback(post)}
           alt={title}
+          loading="eager"
+          fetchPriority="high"
           className="absolute inset-0 h-full w-full object-cover"
         />
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-3 p-3 sm:p-4">

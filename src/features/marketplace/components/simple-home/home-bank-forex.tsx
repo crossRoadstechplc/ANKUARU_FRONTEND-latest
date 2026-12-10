@@ -23,6 +23,7 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from "@/shared/components/ui/carousel";
+import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
 const dateFormat = new Intl.DateTimeFormat("en", {
@@ -218,6 +219,7 @@ export function BankLogo({ bank, className }: { bank: string; className?: string
 }
 
 export function HomeBankForex() {
+  const { t } = useLanguage();
   const query = useQuery({
     queryKey: queryKeys.bankForex,
     queryFn: fetchBankForex,
@@ -270,7 +272,7 @@ export function HomeBankForex() {
             id="bank-forex-heading"
             className="font-display text-2xl font-semibold text-t-ink sm:text-3xl"
           >
-            Forex rates
+            {t("nav.forex")}
           </h2>
           <p className="mt-1 text-sm text-t-muted">
             USD / ETB
@@ -287,12 +289,12 @@ export function HomeBankForex() {
         {rates.length > 0 && (
           <div className="flex flex-wrap items-center gap-2">
             <AverageChip
-              label="Avg buying"
+              label={t("forex.avgBuying")}
               value={averages.buying}
               change={averages.buyingChange}
             />
             <AverageChip
-              label="Avg selling"
+              label={t("forex.avgSelling")}
               value={averages.selling}
               change={averages.sellingChange}
             />
@@ -306,15 +308,15 @@ export function HomeBankForex() {
               className="inline-flex items-center gap-1.5 rounded-full bg-t-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-t-primary/90"
             >
               <LineChart className="h-4 w-4" aria-hidden />
-              Rate history
+              {t("forex.history")}
             </Link>
           )}
           <button
             type="button"
             onClick={() => void query.refetch()}
             disabled={query.isFetching}
-            aria-label="Refresh rates"
-            title="Refresh rates"
+            aria-label={t("forex.refresh")}
+            title={t("forex.refresh")}
             className="grid h-9 w-9 place-items-center rounded-full text-t-muted transition-colors hover:bg-t-soft hover:text-t-primary disabled:opacity-50"
           >
             <RefreshCw className={cn("h-4 w-4", query.isFetching && "animate-spin")} aria-hidden />
@@ -374,14 +376,13 @@ export function HomeBankForex() {
         </Carousel>
       )}
 
-      {snapshot && query.isError && (
-        <p className="mt-3 text-xs text-t-muted">Showing the last rates loaded.</p>
-      )}
+      {snapshot && query.isError && <p className="mt-3 text-xs text-t-muted">{t("forex.stale")}</p>}
     </section>
   );
 }
 
 function BankCard({ rate, change }: { rate: BankForexRate; change: Change | undefined }) {
+  const { t } = useLanguage();
   return (
     <article className="relative flex h-full items-center gap-3 rounded-2xl border border-t-border bg-t-surface p-3 shadow-[var(--ank-elev)] transition-[border-color,box-shadow] duration-300 hover:border-t-primary/40 hover:shadow-[var(--ank-elev-hover)] sm:p-4">
       {/* The whole card opens the bank's history; a drag of the carousel does not count as a click. */}
@@ -396,8 +397,12 @@ function BankCard({ rate, change }: { rate: BankForexRate; change: Change | unde
         <h3 className="line-clamp-2 text-sm font-bold leading-snug text-t-ink">{rate.bank}</h3>
       </div>
       <dl className="flex shrink-0 items-start gap-4 text-right">
-        <RateStat label="Buying" value={rate.buying} change={change?.buying ?? null} />
-        <RateStat label="Selling" value={rate.selling} change={change?.selling ?? null} />
+        <RateStat label={t("forex.buying")} value={rate.buying} change={change?.buying ?? null} />
+        <RateStat
+          label={t("forex.selling")}
+          value={rate.selling}
+          change={change?.selling ?? null}
+        />
       </dl>
       <ChevronRight className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
     </article>
