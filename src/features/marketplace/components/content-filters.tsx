@@ -35,7 +35,7 @@ export function ContentFiltersPanel({
   return (
     <>
       <div className="mb-4 flex items-center justify-between gap-2">
-        <h2 className="text-base font-bold text-t-ink">More filters</h2>
+        <h2 className="text-base font-bold text-t-ink">Filters</h2>
         <button
           type="button"
           onClick={clear}

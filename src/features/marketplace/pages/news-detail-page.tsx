@@ -131,21 +131,14 @@ export function NewsDetailPage() {
         </nav>
 
         <header className="mt-6 border-b border-t-border pb-5">
-          <Link
-            to="/news"
-            search={{ category: item.category }}
-            className="text-sm font-bold uppercase tracking-wider text-t-primary hover:underline"
-          >
-            {item.category}
-          </Link>
           <h1
             lang={amharic ? "am" : undefined}
-            className="mt-3 max-w-[52rem] font-display text-2xl font-bold leading-snug text-t-ink sm:text-3xl lg:text-[2.25rem] lg:leading-tight"
+            className="max-w-2xl font-display text-2xl font-bold leading-snug text-t-ink sm:text-3xl lg:text-[2.25rem] lg:leading-tight"
           >
             {headline}
           </h1>
           {amharic && english && (
-            <p className="mt-2 max-w-[52rem] text-lg font-semibold text-t-ink/70 sm:text-xl">
+            <p className="mt-2 max-w-2xl text-lg font-semibold text-t-ink/70 sm:text-xl">
               {english}
             </p>
           )}
@@ -181,13 +174,13 @@ export function NewsDetailPage() {
           </div>
         </header>
 
-        <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
-          <article aria-label="Story" className="min-w-0 max-w-[52rem]">
+        <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
+          <article aria-label="Story" className="min-w-0 lg:col-start-1 lg:row-start-1">
             <StoryImage item={item} />
 
             {/* A real summary leads the story; an excerpt of the body would only repeat it. */}
             {!summaryIsExcerpt && (
-              <p lang={lang} className="mt-6 text-lg font-medium leading-8 text-t-ink">
+              <p lang={lang} className="mt-6 max-w-prose text-[17px] font-medium leading-8 text-t-ink">
                 {item.summary}
               </p>
             )}
@@ -202,7 +195,7 @@ export function NewsDetailPage() {
                 <div
                   lang={lang}
                   className={cn(
-                    "space-y-5 text-base leading-8 text-t-ink/85 sm:text-[17px]",
+                    "max-w-prose space-y-5 text-[15px] leading-7 text-t-ink/85 sm:text-base",
                     !summaryIsExcerpt && "mt-3",
                   )}
                 >
@@ -224,7 +217,7 @@ export function NewsDetailPage() {
               </section>
             ) : (
               original && (
-                <p className="mt-6 border-t border-t-border pt-6 text-t-muted">
+                <p className="mt-6 max-w-prose border-t border-t-border pt-6 text-[15px] leading-7 text-t-muted">
                   The full story is published by {publisher}.{" "}
                   <a
                     href={original}
@@ -253,7 +246,7 @@ export function NewsDetailPage() {
             {isLiveStory(item.id) && <NewsComments postId={item.id} />}
           </article>
 
-          <aside className="space-y-5 lg:sticky lg:top-24">
+          <aside className="space-y-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
             <section className="rounded-2xl border border-t-border bg-t-surface p-6 shadow-sm">
               <h2 className="font-display text-lg font-bold text-t-ink">About this story</h2>
               <dl className="mt-3 divide-y divide-t-border text-sm">

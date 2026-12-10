@@ -51,23 +51,13 @@ export function NewsFeed({
 
   return (
     <section
-      className="page-container pb-20 pt-10 sm:pt-14"
+      className="page-container pb-20 pt-6 sm:pt-8"
       aria-labelledby="news-heading"
     >
-      <header>
-        <h1
-          id="news-heading"
-          className="font-display text-4xl font-bold tracking-tight text-t-ink md:text-6xl"
-        >
-          Market news
-        </h1>
-        <p className="mt-2 max-w-lg text-t-muted sm:text-lg">
-          Prices, harvests and trade updates on Ethiopian commodities.
-        </p>
-      </header>
+      <h1 id="news-heading" className="sr-only">Market news</h1>
 
-      <div className="mt-6 flex flex-col gap-4 border-b border-t-border pb-5 md:flex-row md:items-center md:justify-between">
-        <div className="flex flex-wrap gap-2.5" role="group" aria-label="News categories">
+      <div className="flex flex-wrap items-center gap-2 border-b border-t-border pb-4">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="News categories">
           {newsCategories.map((item) => (
             <button
               key={item}
@@ -75,9 +65,9 @@ export function NewsFeed({
               aria-pressed={category === item}
               onClick={() => onCategoryChange(item)}
               className={cn(
-                "rounded-full border px-5 py-1.5 text-sm transition-colors sm:text-base",
+                "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
                 category === item
-                  ? "border-t-primary bg-t-primary font-semibold text-white"
+                  ? "border-t-primary bg-t-primary text-white"
                   : "border-t-border bg-transparent text-t-ink hover:border-t-primary hover:text-t-primary",
               )}
             >
@@ -85,27 +75,27 @@ export function NewsFeed({
             </button>
           ))}
         </div>
-        <label className="relative block md:w-80">
+        <label className="relative ml-auto block w-48">
           <span className="sr-only">Search news</span>
           <Search
-            className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-t-muted"
+            className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-t-muted"
             aria-hidden
           />
           <input
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search news…"
-            className="w-full rounded-full border border-t-border bg-t-surface py-2.5 text-t-ink pl-10 pr-10 text-sm outline-none transition-colors focus:border-t-primary [&::-webkit-search-cancel-button]:appearance-none"
+            placeholder="Search…"
+            className="w-full rounded-full border border-t-border bg-t-surface py-1.5 pl-8 pr-8 text-xs text-t-ink outline-none transition-colors focus:border-t-primary [&::-webkit-search-cancel-button]:appearance-none"
           />
           {query && (
             <button
               type="button"
               aria-label="Clear search"
               onClick={() => setQuery("")}
-              className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full text-t-muted hover:bg-t-soft"
+              className="absolute right-2 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full text-t-muted hover:bg-t-soft"
             >
-              <X className="h-4 w-4" aria-hidden />
+              <X className="h-3 w-3" aria-hidden />
             </button>
           )}
         </label>

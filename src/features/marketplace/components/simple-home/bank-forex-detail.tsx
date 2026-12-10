@@ -23,6 +23,7 @@ import {
   YAxis,
 } from "recharts";
 
+import { useSession } from "@/features/auth/hooks/use-session";
 import {
   fetchBankForex,
   fetchBankForexHistory,
@@ -355,6 +356,8 @@ function BankSidebar({
   asOf?: string | undefined;
   isPending: boolean;
 }) {
+  const { status } = useSession();
+  const isLoggedIn = status === "signed-in";
   const sorted = useMemo(
     () =>
       (rates ?? [])
@@ -369,11 +372,40 @@ function BankSidebar({
   const query = search.trim().toLowerCase();
   const shown = query ? sorted.filter((rate) => rate.bank.toLowerCase().includes(query)) : sorted;
 
+  const bestBuying = useMemo(
+    () => [...sorted].filter((r) => r.buying !== null).sort((a, b) => (b.buying ?? 0) - (a.buying ?? 0))[0],
+    [sorted],
+  );
+  const bestSelling = useMemo(
+    () => [...sorted].filter((r) => r.selling !== null).sort((a, b) => (a.selling ?? 0) - (b.selling ?? 0))[0],
+    [sorted],
+  );
+
   return (
     <aside
       aria-labelledby="forex-banks-heading"
       className={cn(CARD, "flex flex-col gap-3 lg:sticky lg:top-24")}
     >
+      {/* Best buying / selling highlights */}
+      {(bestBuying ?? bestSelling) && !isPending ? (
+        <div className="grid grid-cols-2 gap-2">
+          {bestBuying && (
+            <div className="rounded-2xl bg-emerald-50 px-3 py-2.5 ring-1 ring-emerald-200">
+              <p className="text-[11px] font-semibold text-emerald-700">Best Buying</p>
+              <p className="mt-0.5 truncate text-xs font-bold text-t-ink">{shortBankName(bestBuying.bank)}</p>
+              <p className="text-sm font-extrabold tabular-nums text-emerald-700">{formatRate(bestBuying.buying)}</p>
+            </div>
+          )}
+          {bestSelling && (
+            <div className="rounded-2xl bg-blue-50 px-3 py-2.5 ring-1 ring-blue-200">
+              <p className="text-[11px] font-semibold text-blue-700">Best Selling</p>
+              <p className="mt-0.5 truncate text-xs font-bold text-t-ink">{shortBankName(bestSelling.bank)}</p>
+              <p className="text-sm font-extrabold tabular-nums text-blue-700">{formatRate(bestSelling.selling)}</p>
+            </div>
+          )}
+        </div>
+      ) : null}
+
       {/* The title, with the average across every bank (not just the search matches). */}
       <div className="flex items-start justify-between gap-3">
         <div>
@@ -428,63 +460,78 @@ function BankSidebar({
       ) : !shown.length ? (
         <p className="text-sm text-t-muted">No banks match “{search.trim()}”.</p>
       ) : (
-        <div className="thin-scroll -mx-2 max-h-[60dvh] overflow-y-auto overflow-x-hidden pr-1">
-          {/* Fixed columns: long names shorten with "…" so both rates always fit. */}
-          <table className="w-full table-fixed text-sm">
-            <caption className="sr-only">USD / ETB rates by bank, largest banks first</caption>
-            <colgroup>
-              <col />
-              <col className="w-[4.75rem]" />
-              <col className="w-[4.75rem]" />
-            </colgroup>
-            <thead className="sticky top-0 z-10 bg-t-bg text-xs text-t-muted">
-              <tr>
-                <th scope="col" className="rounded-l-lg px-2 py-2 text-left font-medium">
-                  Bank
-                </th>
-                <th scope="col" className="px-1 py-2 text-right font-medium">
-                  Buying
-                </th>
-                <th scope="col" className="rounded-r-lg py-2 pl-1 pr-2 text-right font-medium">
-                  Selling
-                </th>
-              </tr>
-            </thead>
-            <tbody className="tabular-nums">
-              {shown.map((rate) => {
-                const mine = rate.bank === bank;
-                return (
-                  <tr
-                    key={rate.bank}
-                    aria-current={mine ? "page" : undefined}
-                    className={cn(
-                      "border-b border-t-border/70 transition-colors last:border-0",
-                      mine ? "bg-t-money/45" : "hover:bg-t-soft/50",
-                    )}
-                  >
-                    <th scope="row" className="px-2 py-1.5 text-left font-medium">
-                      <Link
-                        to="/forex/$bank"
-                        params={{ bank: rate.bank }}
-                        title={rate.bank}
-                        className={cn(
-                          "flex min-w-0 items-center gap-2 text-t-ink",
-                          mine ? "font-semibold" : "hover:text-t-primary",
-                        )}
-                      >
-                        <BankLogo bank={rate.bank} className="h-6 w-6 shrink-0 text-[9px]" />
-                        <span className="truncate">{shortBankName(rate.bank)}</span>
-                      </Link>
-                    </th>
-                    <td className="px-1 py-1.5 text-right text-t-ink">{formatRate(rate.buying)}</td>
-                    <td className="py-1.5 pl-1 pr-2 text-right text-t-ink">
-                      {formatRate(rate.selling)}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+        <div className="relative">
+          <div className={cn("thin-scroll -mx-2 overflow-x-hidden pr-1", isLoggedIn ? "max-h-[60dvh] overflow-y-auto" : "overflow-hidden")}>
+            {/* Fixed columns: long names shorten with "…" so both rates always fit. */}
+            <table className="w-full table-fixed text-sm">
+              <caption className="sr-only">USD / ETB rates by bank, largest banks first</caption>
+              <colgroup>
+                <col />
+                <col className="w-[4.75rem]" />
+                <col className="w-[4.75rem]" />
+              </colgroup>
+              <thead className="sticky top-0 z-10 bg-t-bg text-xs text-t-muted">
+                <tr>
+                  <th scope="col" className="rounded-l-lg px-2 py-2 text-left font-medium">
+                    Bank
+                  </th>
+                  <th scope="col" className="px-1 py-2 text-right font-medium">
+                    Buying
+                  </th>
+                  <th scope="col" className="rounded-r-lg py-2 pl-1 pr-2 text-right font-medium">
+                    Selling
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="tabular-nums">
+                {shown.map((rate, index) => {
+                  const mine = rate.bank === bank;
+                  const locked = !isLoggedIn && index > 0;
+                  return (
+                    <tr
+                      key={rate.bank}
+                      aria-current={mine ? "page" : undefined}
+                      className={cn(
+                        "border-b border-t-border/70 transition-colors last:border-0",
+                        mine ? "bg-t-money/45" : "hover:bg-t-soft/50",
+                        locked && "select-none blur-[6px]",
+                      )}
+                    >
+                      <th scope="row" className="px-2 py-1.5 text-left font-medium">
+                        <Link
+                          to="/forex/$bank"
+                          params={{ bank: rate.bank }}
+                          title={rate.bank}
+                          className={cn(
+                            "flex min-w-0 items-center gap-2 text-t-ink",
+                            mine ? "font-semibold" : "hover:text-t-primary",
+                          )}
+                        >
+                          <BankLogo bank={rate.bank} className="h-6 w-6 shrink-0 text-[9px]" />
+                          <span className="truncate">{shortBankName(rate.bank)}</span>
+                        </Link>
+                      </th>
+                      <td className="px-1 py-1.5 text-right text-t-ink">{formatRate(rate.buying)}</td>
+                      <td className="py-1.5 pl-1 pr-2 text-right text-t-ink">
+                        {formatRate(rate.selling)}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          {!isLoggedIn && shown.length > 1 && (
+            <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 rounded-b-2xl bg-gradient-to-t from-t-surface via-t-surface/90 to-transparent pb-4 pt-16">
+              <p className="text-xs font-semibold text-t-ink">Sign in to see all {shown.length} banks</p>
+              <Link
+                to="/login"
+                className="inline-flex h-9 items-center rounded-xl bg-t-primary px-4 text-sm font-bold text-white shadow-sm hover:bg-t-primary/90"
+              >
+                Sign in
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </aside>

@@ -101,102 +101,98 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
         <div className="page-container grid gap-6 pt-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
           <div className="min-w-0">
             {/* Toolbar: search, sort, status tabs */}
-            <div className="rounded-2xl border border-t-border bg-t-surface p-3 shadow-sm sm:p-4">
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-t-border bg-t-bg px-3.5 focus-within:border-t-primary">
-                  <Search className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
-                  <input
-                    type="search"
-                    aria-label={`Search ${copy.plural}`}
-                    placeholder={`Search ${copy.plural} by title, ${kind === "tenders" ? "issuer" : "organizer"} or location…`}
-                    value={filters.search}
-                    onChange={(event) => update({ search: event.target.value })}
-                    className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-t-ink outline-none placeholder:text-t-muted"
-                  />
-                  {filters.search && (
-                    <button
-                      type="button"
-                      onClick={() => update({ search: "" })}
-                      aria-label="Clear search"
-                      className="rounded-full p-1 text-t-muted hover:bg-t-soft hover:text-t-ink"
-                    >
-                      <X className="h-4 w-4" aria-hidden />
-                    </button>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-t-border bg-t-bg px-3 text-sm text-t-muted sm:flex-none">
-                    <span className="shrink-0">Sort</span>
-                    <select
-                      value={filters.sort}
-                      onChange={(event) =>
-                        update({ sort: event.target.value as ContentFilters["sort"] })
-                      }
-                      className="min-h-11 min-w-0 flex-1 bg-transparent font-medium text-t-ink outline-none"
-                    >
-                      <option value="relevant">{copy.relevant}</option>
-                      <option value="newest">Newest posted</option>
-                      <option value="oldest">Oldest posted</option>
-                    </select>
-                  </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-t-border bg-t-surface px-3.5 focus-within:border-t-primary">
+                <Search className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
+                <input
+                  type="search"
+                  aria-label={`Search ${copy.plural}`}
+                  placeholder={`Search…`}
+                  value={filters.search}
+                  onChange={(event) => update({ search: event.target.value })}
+                  className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-t-ink outline-none placeholder:text-t-muted"
+                />
+                {filters.search && (
                   <button
                     type="button"
-                    onClick={() => setPanelOpen((open) => !open)}
-                    aria-expanded={panelOpen}
-                    aria-controls="content-filters-panel"
+                    onClick={() => update({ search: "" })}
+                    aria-label="Clear search"
+                    className="rounded-full p-1 text-t-muted hover:bg-t-soft hover:text-t-ink"
+                  >
+                    <X className="h-4 w-4" aria-hidden />
+                  </button>
+                )}
+              </div>
+              <label className="flex items-center gap-1.5 rounded-xl border border-t-border bg-t-surface px-3.5 text-sm text-t-muted">
+                <span className="shrink-0">Sort</span>
+                <select
+                  value={filters.sort}
+                  onChange={(event) =>
+                    update({ sort: event.target.value as ContentFilters["sort"] })
+                  }
+                  className="min-h-11 bg-transparent font-medium text-t-ink outline-none"
+                >
+                  <option value="relevant">{copy.relevant}</option>
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                </select>
+              </label>
+              <button
+                type="button"
+                onClick={() => setPanelOpen((open) => !open)}
+                aria-expanded={panelOpen}
+                aria-controls="content-filters-panel"
+                className={cn(
+                  "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors lg:hidden",
+                  panelOpen || panelCount
+                    ? "border-t-primary bg-t-primary/10 text-t-primary"
+                    : "border-t-border bg-t-surface text-t-ink",
+                )}
+              >
+                <SlidersHorizontal className="size-4" aria-hidden />
+                Filters
+                {panelCount > 0 && (
+                  <span className="rounded-full bg-t-primary px-1.5 text-xs text-white">
+                    {panelCount}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <div
+              role="group"
+              aria-label={`Filter ${copy.plural} by status`}
+              className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5"
+            >
+              {STATUS_ORDER.map((status) => {
+                const selected = filters.status === status;
+                return (
+                  <button
+                    key={status}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => update({ status })}
                     className={cn(
-                      "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors lg:hidden",
-                      panelOpen || panelCount
-                        ? "border-t-primary bg-t-primary/10 text-t-primary"
-                        : "border-t-border bg-t-bg text-t-ink",
+                      "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                      selected
+                        ? "bg-t-ink text-t-surface"
+                        : "border border-t-border bg-t-surface text-t-muted hover:bg-t-soft hover:text-t-ink",
                     )}
                   >
-                    <SlidersHorizontal className="size-4" aria-hidden />
-                    Filters
-                    {panelCount > 0 && (
-                      <span className="rounded-full bg-t-primary px-1.5 text-xs text-white">
-                        {panelCount}
+                    {copy.tabs[status]}
+                    {!query.isPending && (
+                      <span
+                        className={cn(
+                          "rounded-full px-1.5 text-[11px] tabular-nums",
+                          selected ? "bg-t-surface/20" : "bg-t-soft",
+                        )}
+                      >
+                        {counts[status]}
                       </span>
                     )}
                   </button>
-                </div>
-              </div>
-
-              <div
-                role="group"
-                aria-label={`Filter ${copy.plural} by status`}
-                className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-0.5"
-              >
-                {STATUS_ORDER.map((status) => {
-                  const selected = filters.status === status;
-                  return (
-                    <button
-                      key={status}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => update({ status })}
-                      className={cn(
-                        "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
-                        selected
-                          ? "bg-t-ink text-t-surface"
-                          : "bg-t-bg text-t-muted hover:bg-t-soft hover:text-t-ink",
-                      )}
-                    >
-                      {copy.tabs[status]}
-                      {!query.isPending && (
-                        <span
-                          className={cn(
-                            "rounded-full px-1.5 text-xs tabular-nums",
-                            selected ? "bg-t-surface/20" : "bg-t-surface",
-                          )}
-                        >
-                          {counts[status]}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                );
+              })}
             </div>
 
             {/* Mobile filter panel */}
@@ -214,17 +210,12 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
               </div>
             )}
 
-            <div className="mb-3 mt-5 flex flex-wrap items-center justify-between gap-2 px-1">
+            <div className="mb-3 mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
               <p className="text-sm text-t-muted" role="status" aria-live="polite">
-                {query.isPending ? (
-                  `Loading ${copy.plural}…`
-                ) : (
+                {query.isPending ? null : (
                   <>
                     <span className="font-semibold text-t-ink">{filtered.length}</span>{" "}
-                    {filters.status === "all"
-                      ? noun
-                      : `${copy.tabs[filters.status].toLowerCase()} ${noun}`}
-                    {query.hasNextPage && " (load more for older posts)"}
+                    {noun}
                   </>
                 )}
               </p>
@@ -296,13 +287,8 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                   disabled={query.isFetchingNextPage}
                   className="rounded-full border border-t-border bg-t-surface px-6 py-3 text-sm font-semibold text-t-ink transition-colors hover:border-t-primary hover:text-t-primary disabled:cursor-wait disabled:opacity-60"
                 >
-                  {query.isFetchingNextPage
-                    ? `Loading ${copy.plural}…`
-                    : `Load more ${copy.plural}`}
+                  {query.isFetchingNextPage ? `Loading…` : `Load more`}
                 </button>
-                <p className="mt-2 text-xs text-t-muted">
-                  Search and filters apply to the {copy.plural} loaded so far.
-                </p>
               </div>
             )}
           </div>
