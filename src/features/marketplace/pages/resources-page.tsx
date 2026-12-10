@@ -22,10 +22,10 @@ import {
   type Resource,
   type ResourceType,
 } from "@/features/admin/api/content.api";
+import { EmptyHint } from "@/features/marketplace/components/empty-state";
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
 import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
 import { formatNewsDate } from "@/features/marketplace/data/news";
-import { dateTile } from "@/features/marketplace/lib/content-details";
 import { queryKeys } from "@/shared/api/query-keys";
 import {
   Dialog,
@@ -180,99 +180,95 @@ export function ResourcesPage() {
         <div className="page-container grid gap-6 pt-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
           <div className="min-w-0">
             {/* Toolbar: search, sort, type tabs */}
-            <div className="rounded-2xl border border-t-border bg-t-surface p-3 shadow-sm sm:p-4">
-              <div className="flex flex-col gap-2 sm:flex-row">
-                <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-t-border bg-t-bg px-3.5 focus-within:border-t-primary">
-                  <Search className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
-                  <input
-                    type="search"
-                    aria-label="Search resources"
-                    placeholder="Search resources by title or week, e.g. “October”…"
-                    value={filters.search}
-                    onChange={(event) => update({ search: event.target.value })}
-                    className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-t-ink outline-none placeholder:text-t-muted"
-                  />
-                  {filters.search && (
-                    <button
-                      type="button"
-                      onClick={() => update({ search: "" })}
-                      aria-label="Clear search"
-                      className="rounded-full p-1 text-t-muted hover:bg-t-soft hover:text-t-ink"
-                    >
-                      <X className="h-4 w-4" aria-hidden />
-                    </button>
-                  )}
-                </div>
-                <div className="flex gap-2">
-                  <label className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-t-border bg-t-bg px-3 text-sm text-t-muted sm:flex-none">
-                    <span className="shrink-0">Sort</span>
-                    <select
-                      value={filters.sort}
-                      onChange={(event) => update({ sort: event.target.value as Filters["sort"] })}
-                      className="min-h-11 min-w-0 flex-1 bg-transparent font-medium text-t-ink outline-none"
-                    >
-                      <option value="newest">Newest posted</option>
-                      <option value="oldest">Oldest posted</option>
-                    </select>
-                  </label>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-t-border bg-t-surface px-3.5 focus-within:border-t-primary">
+                <Search className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
+                <input
+                  type="search"
+                  aria-label="Search resources"
+                  placeholder="Search…"
+                  value={filters.search}
+                  onChange={(event) => update({ search: event.target.value })}
+                  className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-t-ink outline-none placeholder:text-t-muted"
+                />
+                {filters.search && (
                   <button
                     type="button"
-                    onClick={() => setPanelOpen((open) => !open)}
-                    aria-expanded={panelOpen}
-                    aria-controls="resource-filters-panel"
+                    onClick={() => update({ search: "" })}
+                    aria-label="Clear search"
+                    className="rounded-full p-1 text-t-muted hover:bg-t-soft hover:text-t-ink"
+                  >
+                    <X className="h-4 w-4" aria-hidden />
+                  </button>
+                )}
+              </div>
+              <label className="flex items-center gap-1.5 rounded-xl border border-t-border bg-t-surface px-3.5 text-sm text-t-muted">
+                <span className="shrink-0">Sort</span>
+                <select
+                  value={filters.sort}
+                  onChange={(event) => update({ sort: event.target.value as Filters["sort"] })}
+                  className="min-h-11 bg-transparent font-medium text-t-ink outline-none"
+                >
+                  <option value="newest">Newest</option>
+                  <option value="oldest">Oldest</option>
+                </select>
+              </label>
+              <button
+                type="button"
+                onClick={() => setPanelOpen((open) => !open)}
+                aria-expanded={panelOpen}
+                aria-controls="resource-filters-panel"
+                className={cn(
+                  "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors lg:hidden",
+                  panelOpen || panelCount
+                    ? "border-t-primary bg-t-primary/10 text-t-primary"
+                    : "border-t-border bg-t-surface text-t-ink",
+                )}
+              >
+                <SlidersHorizontal className="size-4" aria-hidden />
+                Filters
+                {panelCount > 0 && (
+                  <span className="rounded-full bg-t-primary px-1.5 text-xs text-white">
+                    {panelCount}
+                  </span>
+                )}
+              </button>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Filter resources by type"
+              className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5"
+            >
+              {[{ id: "all" as const, label: "All" }, ...types].map(({ id, label }) => {
+                const selected = filters.type === id;
+                return (
+                  <button
+                    key={id}
+                    type="button"
+                    aria-pressed={selected}
+                    onClick={() => update({ type: id })}
                     className={cn(
-                      "inline-flex min-h-11 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors lg:hidden",
-                      panelOpen || panelCount
-                        ? "border-t-primary bg-t-primary/10 text-t-primary"
-                        : "border-t-border bg-t-bg text-t-ink",
+                      "inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-colors",
+                      selected
+                        ? "bg-t-ink text-t-surface"
+                        : "border border-t-border bg-t-surface text-t-muted hover:bg-t-soft hover:text-t-ink",
                     )}
                   >
-                    <SlidersHorizontal className="size-4" aria-hidden />
-                    Filters
-                    {panelCount > 0 && (
-                      <span className="rounded-full bg-t-primary px-1.5 text-xs text-white">
-                        {panelCount}
+                    {label}
+                    {!query.isPending && (
+                      <span
+                        className={cn(
+                          "rounded-full px-1.5 text-[11px] tabular-nums",
+                          selected ? "bg-t-surface/20" : "bg-t-soft",
+                        )}
+                      >
+                        {countFor(id)}
                       </span>
                     )}
                   </button>
-                </div>
-              </div>
-
-              <div
-                role="group"
-                aria-label="Filter resources by type"
-                className="-mx-1 mt-3 flex gap-1.5 overflow-x-auto px-1 pb-0.5"
-              >
-                {[{ id: "all" as const, label: "All" }, ...types].map(({ id, label }) => {
-                  const selected = filters.type === id;
-                  return (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-pressed={selected}
-                      onClick={() => update({ type: id })}
-                      className={cn(
-                        "inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors",
-                        selected
-                          ? "bg-t-ink text-t-surface"
-                          : "bg-t-bg text-t-muted hover:bg-t-soft hover:text-t-ink",
-                      )}
-                    >
-                      {label}
-                      {!query.isPending && (
-                        <span
-                          className={cn(
-                            "rounded-full px-1.5 text-xs tabular-nums",
-                            selected ? "bg-t-surface/20" : "bg-t-surface",
-                          )}
-                        >
-                          {countFor(id)}
-                        </span>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                );
+              })}
             </div>
 
             {/* Mobile filter panel */}
@@ -331,28 +327,26 @@ export function ResourcesPage() {
                 ))}
               </div>
             ) : filtered.length === 0 ? (
-              <div className="rounded-3xl border border-dashed border-t-border bg-t-surface px-6 py-16 text-center">
-                <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-t-soft/70 text-t-primary">
-                  <FileBarChart className="size-6" aria-hidden />
-                </span>
-                <p className="mt-4 text-lg font-semibold text-t-ink">
-                  {items.length ? "No resources match" : "No resources yet"}
-                </p>
-                <p className="mt-1 text-sm text-t-muted">
-                  {items.length
+              <EmptyHint
+                icon={FileBarChart}
+                title={items.length ? "No resources match" : "No resources yet"}
+                description={
+                  items.length
                     ? "Try another type or reset your filters."
-                    : "New reports and guides are added every night as they are published."}
-                </p>
-                {items.length > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => setFilters({ ...defaultFilters })}
-                    className="mt-5 rounded-full border border-t-border px-5 py-2 text-sm font-semibold text-t-ink hover:border-t-primary hover:text-t-primary"
-                  >
-                    Reset filters
-                  </button>
-                )}
-              </div>
+                    : "New reports and guides are added every night as they are published."
+                }
+                action={
+                  items.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setFilters({ ...defaultFilters })}
+                      className="rounded-full border border-t-border px-5 py-2 text-sm font-semibold text-t-ink hover:border-t-primary hover:text-t-primary"
+                    >
+                      Reset filters
+                    </button>
+                  ) : undefined
+                }
+              />
             ) : (
               <div className="flex flex-col gap-4">
                 {filtered.map((resource) => (
@@ -496,8 +490,8 @@ function ResourceAction({ resource, size = "sm" }: { resource: Resource; size?: 
  */
 function ResourceCard({ resource }: { resource: Resource }) {
   const [open, setOpen] = useState(false);
-  const tile = dateTile(resource.created_at);
   const period = periodOf(resource);
+  const TypeIcon = TYPE_ICON[resource.type];
   const summary = cleanText(resource.summary) || cleanText(resource.body);
   const body = cleanText(resource.body);
   const meta = [
@@ -509,23 +503,9 @@ function ResourceCard({ resource }: { resource: Resource }) {
     <>
       <article className="group @container relative flex h-full flex-col rounded-2xl border border-t-border/70 bg-t-surface p-4 transition-[border-color,box-shadow] duration-200 focus-within:border-t-primary/40 hover:border-t-primary/40 hover:shadow-md sm:p-5">
         <div className="flex flex-1 items-start gap-4 @lg:gap-5">
-          {tile && (
-            <div
-              className="flex w-16 shrink-0 flex-col items-center overflow-hidden rounded-xl border border-t-border bg-t-surface text-center @lg:w-20"
-              aria-hidden
-            >
-              <span className="w-full bg-t-primary py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
-                {tile.month}
-              </span>
-              <span className="pt-1 font-display text-2xl font-bold leading-none text-t-ink @lg:text-3xl">
-                {tile.day}
-              </span>
-              <span className="pb-1.5 pt-0.5 text-[11px] font-medium text-t-muted">
-                {tile.weekday}
-              </span>
-            </div>
-          )}
-
+          <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-t-border bg-t-soft text-t-primary @lg:size-14" aria-hidden>
+            <TypeIcon className="size-5" />
+          </div>
           <div className="min-w-0 flex-1">
             <h2 className="line-clamp-2 break-words font-display text-base font-semibold leading-snug tracking-tight text-t-ink transition-colors group-hover:text-t-primary @lg:text-lg">
               {/* The title button stretches over the whole card, so any click opens the details. */}
