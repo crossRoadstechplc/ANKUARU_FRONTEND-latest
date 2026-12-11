@@ -705,6 +705,16 @@
   transition-property: visibility;
 }
 
+/* An indeterminate bar sliding across (the marketplace while results update). */
+@keyframes ank-progress {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(300%);
+  }
+}
+
 @keyframes ank-hero-progress {
   from {
     transform: scaleX(0);

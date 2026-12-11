@@ -1,8 +1,18 @@
-import { ShoppingBag, Store } from "lucide-react";
+import { Check, ShoppingBag, Store } from "lucide-react";
 
 import { POST_INTENTS } from "@/features/marketplace/data/commodity-taxonomy";
 import type { PostIntent } from "@/features/marketplace/types/commodity";
 import { cn } from "@/shared/lib/utils";
+
+import { StepHeader } from "../form-field";
+
+const COPY: Record<PostIntent, { title: string; text: string }> = {
+  buy: { title: "Buy request", text: "Tell sellers what you need, in what quantity and when." },
+  sell: {
+    title: "Sell offer",
+    text: "Show buyers the product, grade and volume you have available.",
+  },
+};
 
 export function IntentStep({
   intent,
@@ -16,9 +26,12 @@ export function IntentStep({
   const options = POST_INTENTS.filter((option) => allowedIntents.includes(option.id));
 
   return (
-    <div className="space-y-3">
-      <p className="text-sm text-t-muted">What do you want to do?</p>
-      <div className="grid gap-3 sm:grid-cols-2">
+    <div>
+      <StepHeader
+        title="What would you like to post?"
+        description="Choose the type of listing. You can add several products in the next step."
+      />
+      <div role="radiogroup" aria-label="Listing type" className="grid gap-3 sm:grid-cols-2">
         {options.map((opt) => {
           const active = intent === opt.id;
           const Icon = opt.id === "buy" ? ShoppingBag : Store;
@@ -26,31 +39,35 @@ export function IntentStep({
             <button
               key={opt.id}
               type="button"
+              role="radio"
+              aria-checked={active}
               onClick={() => onChoose(opt.id)}
               className={cn(
-                "ank-btn flex min-h-[7.5rem] flex-col items-start gap-2 rounded-2xl px-4 py-4 text-left",
+                "group relative flex flex-col items-start gap-3 rounded-xl border bg-t-surface p-5 text-left transition",
+                "focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-t-primary/15",
                 active
-                  ? "bg-emerald-700 text-white shadow-sm hover:bg-emerald-800"
-                  : "border border-t-border bg-t-bg text-t-ink hover:border-emerald-700",
+                  ? "border-t-primary ring-1 ring-t-primary"
+                  : "border-t-border hover:border-t-primary/50 hover:shadow-sm",
               )}
             >
               <span
                 className={cn(
-                  "grid h-10 w-10 place-items-center rounded-xl",
-                  active ? "bg-white/20" : "bg-t-surface text-emerald-700",
+                  "absolute right-4 top-4 grid size-5 place-items-center rounded-full border transition",
+                  active ? "border-t-primary bg-t-primary text-white" : "border-t-border",
                 )}
+                aria-hidden
               >
+                {active && <Check className="h-3 w-3" strokeWidth={3} />}
+              </span>
+              <span className="grid size-10 place-items-center rounded-lg bg-t-primary/10 text-t-primary">
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
-              <span className="text-base font-bold tracking-tight">I want to {opt.name}</span>
-              <span
-                className={cn(
-                  "text-xs font-medium leading-snug",
-                  active ? "text-white/80" : "text-t-muted",
-                )}
-              >
-                {opt.id === "buy" ? "Tell sellers what you need" : "Show buyers what is available"}
-                <span className="mt-0.5 block opacity-90">{opt.nameAm}</span>
+              <span>
+                <span className="block font-semibold text-t-ink">{COPY[opt.id].title}</span>
+                <span className="mt-1 block text-sm leading-6 text-t-muted">
+                  {COPY[opt.id].text}
+                </span>
+                <span className="mt-1 block text-xs text-t-muted/80">{opt.nameAm}</span>
               </span>
             </button>
           );

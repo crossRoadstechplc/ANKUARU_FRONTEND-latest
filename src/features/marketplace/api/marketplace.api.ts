@@ -366,3 +366,15 @@ export async function fetchListingOptions(): Promise<ListingOptions> {
   if (!response.ok) throw await apiError(response, "Unable to load listing options");
   return (await response.json()) as ListingOptions;
 }
+
+/** Uploads a listing photo (already resized) and returns its public URL. */
+export async function uploadListingImage(image: Blob): Promise<string> {
+  const response = await authorizedFetch("/api/uploads/listing-image", {
+    method: "POST",
+    headers: { "Content-Type": image.type || "image/jpeg" },
+    body: image,
+  });
+  if (!response.ok) throw await apiError(response, "The photo could not be uploaded");
+  const { url } = (await response.json()) as { url: string };
+  return url;
+}

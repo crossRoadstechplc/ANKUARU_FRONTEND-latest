@@ -56,8 +56,8 @@ export function BrowseOffersPage() {
   const { savedIds, toggleSaved } = useSavedListings();
   const { language } = useLanguage();
   const [view, changeView] = useResultsView();
-  /** Wide screens: the filter column starts hidden; the visitor can open it on the left. */
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  /** Wide screens: the filter column starts open on the left; the visitor can hide it. */
+  const [filtersOpen, setFiltersOpen] = useState(true);
 
   const featured = useFeaturedPosts(intent, FEATURED_COUNT);
 
@@ -105,7 +105,10 @@ export function BrowseOffersPage() {
     lastFilterKey.current = filterKey;
     revealResults();
   }, [filterKey]);
-  const resultsKey = `${filterKey}|${browse.sort}|${page}|${view}`;
+  // Keyed on the results actually shown, so cards animate in once, when new results arrive
+  // (not again for the old results the moment a filter is clicked).
+  const resultsKey = `${browse.market.shownQuery}|${view}`;
+  const updating = browse.market.isUpdating;
 
   const pending = browse.market.isPending;
   const failed = !pending && Boolean(browse.market.error);
@@ -217,7 +220,7 @@ export function BrowseOffersPage() {
                   </button>
                 )}
                 <div className="ml-auto flex items-center gap-2">
-                  {/* Wide screens: opens the filter column beside the listings. */}
+                  {/* Wide screens: shows or hides the filter column beside the listings. */}
                   <button
                     type="button"
                     aria-expanded={filtersOpen}
@@ -286,7 +289,23 @@ export function BrowseOffersPage() {
                 </div>
               )}
 
-              <div className="mt-5">
+              <div
+                className={cn(
+                  "relative mt-5 transition-opacity duration-200",
+                  // The old results fade back while the new ones load, so a click visibly did something.
+                  updating && "pointer-events-none opacity-50",
+                )}
+                aria-busy={updating}
+              >
+                {updating && (
+                  <div
+                    className="absolute inset-x-0 -top-3 h-0.5 overflow-hidden rounded-full bg-t-primary/15"
+                    role="status"
+                  >
+                    <span className="sr-only">Updating results</span>
+                    <div className="h-full w-1/3 animate-[ank-progress_1s_ease-in-out_infinite] rounded-full bg-t-primary motion-reduce:animate-none" />
+                  </div>
+                )}
                 {pending ? (
                   <div
                     className={cn(
@@ -364,7 +383,7 @@ export function BrowseOffersPage() {
             </div>
           </section>
 
-          {/* On the left of the listings on wide screens (hidden by default); phones use the Filters panel. */}
+          {/* On the left of the listings on wide screens (open by default); phones use the Filters panel. */}
           {showFilters && (
             <aside
               id="market-filters"

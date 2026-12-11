@@ -1,7 +1,11 @@
+import { useId } from "react";
+
 import { getProductsForCategory } from "@/features/marketplace/data/commodity-taxonomy";
 import type { ProductLine } from "@/features/marketplace/schemas/listing.schema";
 
-import { fieldClass, FormField } from "../form-field";
+import { Switch } from "@/shared/components/ui/switch";
+
+import { fieldClass, FormField, FormSection, StepHeader } from "../form-field";
 import type { LineChange, StepProps } from "./step-props";
 
 /** The product's name for labels, e.g. "Yirgacheffe", or "Product 2" before one is chosen. */
@@ -26,46 +30,64 @@ export function DetailsStep({ draft, setField, setProductField, error }: StepPro
   const multiple = lines.length > 1;
 
   return (
-    <div className="space-y-4">
-      {multiple ? (
-        <fieldset className="space-y-3">
-          <legend className="text-sm font-semibold text-t-ink">Price per product (USD / MT)</legend>
-          {lines.map(({ line, change }, index) => (
-            <PriceFields
-              key={index}
-              line={line}
-              onChange={change}
-              label={productName(line, index)}
-              invalid={Boolean(error.startsWith(`Product ${index + 1}:`) && line.priceAmount)}
-              compact
-            />
-          ))}
-        </fieldset>
-      ) : (
-        <PriceFields
-          line={draft}
-          onChange={setFirst}
-          label="Price (USD / MT)"
-          invalid={Boolean(error && draft.priceAmount)}
-        />
-      )}
-      <FormField label="Available from" hint={multiple ? "All products" : undefined}>
-        <input
-          type="date"
-          value={draft.availableFrom}
-          onChange={(e) => setField("availableFrom", e.target.value)}
-          className={fieldClass}
-        />
-      </FormField>
-      <FormField label="Description" hint={multiple ? "All products" : undefined}>
-        <textarea
-          value={draft.description}
-          onChange={(e) => setField("description", e.target.value)}
-          rows={4}
-          placeholder="Short commercial note for counterparties…"
-          className={`${fieldClass} min-h-[6rem] resize-y`}
-        />
-      </FormField>
+    <div className="space-y-5">
+      <StepHeader
+        title="Pricing and terms"
+        description="Set your price and when the product is available. Counterparties see this on the listing."
+      />
+      <FormSection
+        title="Price"
+        description={multiple ? "USD per metric tonne, for each product." : "USD per metric tonne."}
+      >
+        {multiple ? (
+          <div className="space-y-3">
+            {lines.map(({ line, change }, index) => (
+              <PriceFields
+                key={index}
+                line={line}
+                onChange={change}
+                label={productName(line, index)}
+                invalid={Boolean(error.startsWith(`Product ${index + 1}:`) && line.priceAmount)}
+                compact
+              />
+            ))}
+          </div>
+        ) : (
+          <PriceFields
+            line={draft}
+            onChange={setFirst}
+            label="Price"
+            invalid={Boolean(error && draft.priceAmount)}
+          />
+        )}
+      </FormSection>
+      <FormSection title="Availability and notes">
+        <FormField
+          label="Available from"
+          hint={multiple ? "Applies to all products" : "Optional"}
+          className="sm:max-w-xs"
+        >
+          <input
+            type="date"
+            value={draft.availableFrom}
+            onChange={(e) => setField("availableFrom", e.target.value)}
+            className={fieldClass}
+          />
+        </FormField>
+        <FormField
+          label="Description"
+          hint={multiple ? "Applies to all products" : "Optional"}
+          help="Include delivery terms, packaging, certifications or anything a buyer should know."
+        >
+          <textarea
+            value={draft.description}
+            onChange={(e) => setField("description", e.target.value)}
+            rows={4}
+            placeholder="e.g. FOB Djibouti, 60 kg jute bags, ready for inspection in Addis Ababa."
+            className={`${fieldClass} min-h-[7rem] resize-y leading-6`}
+          />
+        </FormField>
+      </FormSection>
     </div>
   );
 }
@@ -85,56 +107,55 @@ function PriceFields({
   /** One row per product, when there are several. */
   compact?: boolean;
 }) {
+  const switchId = useId();
+  const price = (
+    <div className="relative min-w-0 flex-1">
+      <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-t-muted">
+        $
+      </span>
+      <input
+        type="number"
+        inputMode="decimal"
+        min={0}
+        value={line.priceAmount}
+        aria-label={`Price for ${label}, USD per metric tonne`}
+        aria-invalid={invalid}
+        onChange={(e) => onChange("priceAmount", e.target.value)}
+        placeholder="2,450"
+        className={`${fieldClass} pl-7 pr-20 tabular-nums`}
+      />
+      <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-t-muted">
+        USD / MT
+      </span>
+    </div>
+  );
   const onRequest = (
     <label
-      className={
-        compact
-          ? "flex shrink-0 items-center gap-2 text-xs font-medium text-t-muted"
-          : "flex min-h-12 items-center gap-3 rounded-xl border border-t-border px-3 text-sm font-medium"
-      }
+      htmlFor={switchId}
+      className="flex shrink-0 cursor-pointer items-center gap-2 text-sm text-t-ink"
     >
-      <input
-        type="checkbox"
+      <Switch
+        id={switchId}
         checked={line.priceOnRequest}
-        onChange={(e) => onChange("priceOnRequest", e.target.checked)}
-        className="h-4 w-4 accent-[var(--t-primary)]"
+        onCheckedChange={(checked) => onChange("priceOnRequest", checked)}
       />
-      {compact ? "On request" : "Price on request"}
+      Price on request
     </label>
   );
-  const price = (
-    <input
-      type="number"
-      inputMode="decimal"
-      min={0}
-      value={line.priceAmount}
-      aria-label={compact ? `Price for ${label}` : undefined}
-      aria-invalid={invalid}
-      onChange={(e) => onChange("priceAmount", e.target.value)}
-      placeholder="e.g. 2450"
-      className={compact ? `${fieldClass} min-w-0 flex-1` : fieldClass}
-    />
-  );
 
-  if (compact) {
-    return (
-      <div className="rounded-xl border border-t-border p-3">
-        <p className="mb-2 truncate text-sm font-medium text-t-ink">{label}</p>
-        <div className="flex items-center gap-3">
-          {line.priceOnRequest ? (
-            <p className="flex-1 text-sm text-t-muted">Price on request</p>
-          ) : (
-            price
-          )}
-          {onRequest}
-        </div>
-      </div>
-    );
-  }
   return (
-    <>
-      {onRequest}
-      {!line.priceOnRequest && <FormField label={label}>{price}</FormField>}
-    </>
+    <div className={compact ? "rounded-lg border border-t-border p-3" : undefined}>
+      {compact && <p className="mb-2 truncate text-sm font-medium text-t-ink">{label}</p>}
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+        {line.priceOnRequest ? (
+          <p className="flex min-h-11 flex-1 items-center rounded-lg bg-t-bg px-3 text-sm text-t-muted">
+            Buyers will ask you for a price
+          </p>
+        ) : (
+          price
+        )}
+        {onRequest}
+      </div>
+    </div>
   );
 }

@@ -43,7 +43,8 @@ export function useBrowseOffers() {
   const query = browseQueryString(filters, { sort, page, pageSize: BROWSE_PAGE_SIZE });
   const results = useQuery({
     queryKey: queryKeys.listings.browse(query),
-    queryFn: () => fetchBrowsePage(query),
+    // Tagged with its query, so the page knows which filters the results on screen are for.
+    queryFn: async () => ({ ...(await fetchBrowsePage(query)), query }),
     // The last results stay on screen while the next filter or page loads.
     placeholderData: keepPreviousData,
   });
@@ -107,6 +108,10 @@ export function useBrowseOffers() {
       isPending: results.isPending,
       /** A new filter, sort or page is loading; the previous results are still shown. */
       isFetching: results.isFetching,
+      /** The results on screen are for the previous filters; the new ones are on their way. */
+      isUpdating: results.isPlaceholderData,
+      /** The query the results on screen came from: changes only when new results arrive. */
+      shownQuery: data?.query ?? query,
       // A failed refetch keeps showing the listings already loaded.
       error: data ? null : results.error,
     },

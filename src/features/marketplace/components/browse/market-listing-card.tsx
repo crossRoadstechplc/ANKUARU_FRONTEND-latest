@@ -24,6 +24,7 @@ import {
   regionLabel,
 } from "@/features/marketplace/lib/commodity-labels";
 import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
+import { listingSummary } from "@/features/marketplace/lib/listing-summary";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
@@ -56,6 +57,8 @@ export function MarketListingCard({
   const { t } = useLanguage();
   const selling = post.intent === "sell";
   const name = productLabel(post);
+  // Grade and process: what tells one seller's lots apart.
+  const { specs } = listingSummary(post);
   const location = post.region ? `${regionLabel(post.region)}, Ethiopia` : "Ethiopia";
   const price = maskPrice(
     formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
@@ -138,6 +141,7 @@ export function MarketListingCard({
             {name}
           </Link>
         </h3>
+        {specs && <p className="mt-1 truncate text-sm font-semibold text-t-ink/80">{specs}</p>}
         <p className="mt-1 flex items-center gap-1.5 text-sm text-t-muted">
           <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
           <span className="truncate">{location}</span>

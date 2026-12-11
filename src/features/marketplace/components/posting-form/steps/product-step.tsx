@@ -18,7 +18,7 @@ import {
   type ProductLine,
 } from "@/features/marketplace/schemas/listing.schema";
 
-import { fieldClass, FormField } from "../form-field";
+import { fieldClass, FormField, FormSection, StepHeader } from "../form-field";
 import type { LineChange, StepProps } from "./step-props";
 
 /**
@@ -38,11 +38,14 @@ export function ProductStep({
   const total = extras.length + 1;
   return (
     <div className="space-y-4">
-      {multiple && (
-        <p className="rounded-xl bg-t-soft/60 px-3 py-2 text-xs leading-5 text-t-muted">
-          Each product is posted as its own listing, sharing the details on the next steps.
-        </p>
-      )}
+      <StepHeader
+        title="Product"
+        description={
+          multiple
+            ? "Each product is posted as its own listing and shares the price details and description from the next step."
+            : "Describe what you are listing. Specific details help serious counterparties find you."
+        }
+      />
       <ProductCard title={multiple ? "Product 1" : undefined}>
         <ProductFields
           line={draft}
@@ -68,7 +71,7 @@ export function ProductStep({
         <button
           type="button"
           onClick={addProduct}
-          className="ank-btn flex min-h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-t-primary/60 text-sm font-semibold text-t-primary hover:bg-t-primary/5"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-dashed border-t-border text-sm font-medium text-t-ink transition hover:border-t-primary hover:bg-t-primary/5 hover:text-t-primary"
         >
           <Plus className="h-4 w-4" aria-hidden />
           Add another product
@@ -93,10 +96,10 @@ function ProductCard({
 }) {
   if (!title) return <div>{children}</div>;
   return (
-    <fieldset className="rounded-2xl border border-t-border p-4">
+    <fieldset className="overflow-hidden rounded-xl border border-t-border">
       <legend className="sr-only">{title}</legend>
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <p className="text-sm font-bold text-t-ink" aria-hidden>
+      <div className="flex items-center justify-between gap-2 border-b border-t-border bg-t-bg px-4 py-2.5">
+        <p className="text-sm font-semibold text-t-ink" aria-hidden>
           {title}
         </p>
         {onRemove && (
@@ -111,7 +114,7 @@ function ProductCard({
           </button>
         )}
       </div>
-      {children}
+      <div className="p-4">{children}</div>
     </fieldset>
   );
 }
@@ -129,99 +132,110 @@ function ProductFields({
   const products = draft.categoryId ? getProductsForCategory(draft.categoryId) : [];
 
   return (
-    <div className="space-y-4">
-      <FormField label="Category *">
-        <select
-          value={draft.categoryId}
-          aria-invalid={Boolean(error && !draft.categoryId)}
-          onChange={(e) => setField("categoryId", e.target.value as ListingDraft["categoryId"])}
-          className={fieldClass}
-        >
-          <option value="">Select category</option>
-          {CATEGORIES.map((c) => (
-            <option key={c.id} value={c.id}>
-              {bilingual(c.name, c.nameAm)}
-            </option>
-          ))}
-        </select>
-      </FormField>
-      <FormField label="Product *">
-        <select
-          value={draft.productId}
-          disabled={!draft.categoryId}
-          aria-invalid={Boolean(error && !draft.productId)}
-          onChange={(e) => setField("productId", e.target.value)}
-          className={fieldClass}
-        >
-          <option value="">Select product</option>
-          {products.map((p) => (
-            <option key={`${p.categoryId}-${p.id}`} value={p.id}>
-              {p.nameAm ? bilingual(p.name, p.nameAm) : p.name}
-            </option>
-          ))}
-        </select>
-      </FormField>
-      {draft.categoryId === "coffee" && (
-        <>
-          <OptionSelect
-            label="Grade"
-            value={draft.grade}
-            options={COFFEE_GRADES.map((g) => ({ id: g, label: g }))}
-            onChange={(value) => setField("grade", value as ListingDraft["grade"])}
-          />
-          <OptionSelect
-            label="Region"
-            value={draft.region}
-            options={COFFEE_REGIONS.map((r) => ({ id: r.id, label: r.name }))}
-            onChange={(value) => setField("region", value as ListingDraft["region"])}
-          />
-          <OptionSelect
-            label="Process"
-            value={draft.process}
-            options={COFFEE_PROCESSES.map((p) => ({
-              id: p.id,
-              label: bilingual(p.name, p.nameAm),
-            }))}
-            onChange={(value) => setField("process", value as ListingDraft["process"])}
-          />
-          <OptionSelect
-            label="Transaction"
-            value={draft.transaction}
-            options={COFFEE_TRANSACTIONS.map((t) => ({
-              id: t.id,
-              label: bilingual(t.name, t.nameAm),
-            }))}
-            onChange={(value) => setField("transaction", value as ListingDraft["transaction"])}
-          />
-        </>
-      )}
-      <FormField label="Quantity" hint="Optional">
-        <div className="flex gap-2">
-          <input
-            value={draft.quantity}
-            onChange={(e) => setField("quantity", e.target.value)}
-            inputMode="decimal"
-            placeholder="e.g. 500"
-            aria-label="Quantity amount"
-            aria-invalid={Boolean(error && draft.quantity && !(Number(draft.quantity) > 0))}
-            className={`${fieldClass} min-w-0 flex-1`}
-          />
-          <select
-            value={draft.quantityUnit}
-            onChange={(e) =>
-              setField("quantityUnit", e.target.value as ListingDraft["quantityUnit"])
-            }
-            aria-label="Quantity unit"
-            className={`${fieldClass} w-32 shrink-0 sm:w-36`}
-          >
-            {QUANTITY_UNITS.map((unit) => (
-              <option key={unit} value={unit}>
-                {unit}
-              </option>
-            ))}
-          </select>
+    <div className="space-y-5">
+      <FormSection title="Commodity">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <FormField label="Category" required>
+            <select
+              value={draft.categoryId}
+              aria-invalid={Boolean(error && !draft.categoryId)}
+              onChange={(e) => setField("categoryId", e.target.value as ListingDraft["categoryId"])}
+              className={fieldClass}
+            >
+              <option value="">Select category</option>
+              {CATEGORIES.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {bilingual(c.name, c.nameAm)}
+                </option>
+              ))}
+            </select>
+          </FormField>
+          <FormField label="Product" required>
+            <select
+              value={draft.productId}
+              disabled={!draft.categoryId}
+              aria-invalid={Boolean(error && !draft.productId)}
+              onChange={(e) => setField("productId", e.target.value)}
+              className={fieldClass}
+            >
+              <option value="">Select product</option>
+              {products.map((p) => (
+                <option key={`${p.categoryId}-${p.id}`} value={p.id}>
+                  {p.nameAm ? bilingual(p.name, p.nameAm) : p.name}
+                </option>
+              ))}
+            </select>
+          </FormField>
         </div>
-      </FormField>
+      </FormSection>
+      {draft.categoryId === "coffee" && (
+        <FormSection
+          title="Coffee specification"
+          description="Optional, but buyers filter by these."
+        >
+          <div className="grid gap-4 sm:grid-cols-2">
+            <OptionSelect
+              label="Grade"
+              value={draft.grade}
+              options={COFFEE_GRADES.map((g) => ({ id: g, label: g }))}
+              onChange={(value) => setField("grade", value as ListingDraft["grade"])}
+            />
+            <OptionSelect
+              label="Region"
+              value={draft.region}
+              options={COFFEE_REGIONS.map((r) => ({ id: r.id, label: r.name }))}
+              onChange={(value) => setField("region", value as ListingDraft["region"])}
+            />
+            <OptionSelect
+              label="Process"
+              value={draft.process}
+              options={COFFEE_PROCESSES.map((p) => ({
+                id: p.id,
+                label: bilingual(p.name, p.nameAm),
+              }))}
+              onChange={(value) => setField("process", value as ListingDraft["process"])}
+            />
+            <OptionSelect
+              label="Transaction"
+              value={draft.transaction}
+              options={COFFEE_TRANSACTIONS.map((t) => ({
+                id: t.id,
+                label: bilingual(t.name, t.nameAm),
+              }))}
+              onChange={(value) => setField("transaction", value as ListingDraft["transaction"])}
+            />
+          </div>
+        </FormSection>
+      )}
+      <FormSection title="Volume">
+        <FormField label="Quantity" hint="Optional" help="Leave blank if the volume is flexible.">
+          <div className="flex gap-2">
+            <input
+              value={draft.quantity}
+              onChange={(e) => setField("quantity", e.target.value)}
+              inputMode="decimal"
+              placeholder="e.g. 500"
+              aria-label="Quantity amount"
+              aria-invalid={Boolean(error && draft.quantity && !(Number(draft.quantity) > 0))}
+              className={`${fieldClass} min-w-0 flex-1`}
+            />
+            <select
+              value={draft.quantityUnit}
+              onChange={(e) =>
+                setField("quantityUnit", e.target.value as ListingDraft["quantityUnit"])
+              }
+              aria-label="Quantity unit"
+              className={`${fieldClass} w-32 shrink-0 sm:w-36`}
+            >
+              {QUANTITY_UNITS.map((unit) => (
+                <option key={unit} value={unit}>
+                  {unit}
+                </option>
+              ))}
+            </select>
+          </div>
+        </FormField>
+      </FormSection>
     </div>
   );
 }
@@ -238,9 +252,9 @@ function OptionSelect({
   onChange: (value: string) => void;
 }) {
   return (
-    <FormField label={label} hint="Optional">
+    <FormField label={label}>
       <select value={value} onChange={(e) => onChange(e.target.value)} className={fieldClass}>
-        <option value="">Select {label.toLowerCase()}</option>
+        <option value="">Not specified</option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>
             {option.label}

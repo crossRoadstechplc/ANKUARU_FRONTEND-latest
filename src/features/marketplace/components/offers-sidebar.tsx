@@ -5,6 +5,7 @@ import { OfferFilters } from "@/features/marketplace/components/offer-filters";
 import { regionLabel } from "@/features/marketplace/lib/commodity-labels";
 import type { CoffeeRegion, OfferSearch } from "@/features/marketplace/types/commodity";
 import { cn } from "@/shared/lib/utils";
+import { DebouncedNumberInput } from "@/features/marketplace/components/browse/debounced-number-input";
 
 /** Listing types, chosen with the tabs above the results. */
 export const OFFER_INTENTS = [
@@ -92,27 +93,25 @@ export function OffersSidebar({
       <fieldset>
         <legend className="mb-2 text-sm font-semibold text-t-ink">Quantity (kg)</legend>
         <div className="flex items-center gap-2">
-          <input
-            type="number"
+          <DebouncedNumberInput
             inputMode="numeric"
             min={0}
             aria-label="Minimum quantity in kilograms"
             placeholder="Min"
             value={filters.qtyMin ?? ""}
-            onChange={(event) => onChange({ ...filters, qtyMin: event.target.value })}
+            onCommit={(value) => onChange({ ...filters, qtyMin: value })}
             className={cn(control, "min-w-0")}
           />
           <span className="text-t-muted" aria-hidden>
             –
           </span>
-          <input
-            type="number"
+          <DebouncedNumberInput
             inputMode="numeric"
             min={0}
             aria-label="Maximum quantity in kilograms"
             placeholder="Max"
             value={filters.qtyMax ?? ""}
-            onChange={(event) => onChange({ ...filters, qtyMax: event.target.value })}
+            onCommit={(value) => onChange({ ...filters, qtyMax: value })}
             className={cn(control, "min-w-0")}
           />
         </div>

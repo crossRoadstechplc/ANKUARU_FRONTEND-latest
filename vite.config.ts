@@ -6,7 +6,14 @@ import { defineConfig } from "vite";
 import tsConfigPaths from "vite-tsconfig-paths";
 
 export default defineConfig(({ command }) => ({
-  server: { host: "::", port: 8080 },
+  server: {
+    host: "::",
+    port: 8080,
+    // In development the browser calls /api on this server, which forwards it to
+    // the local API. Works from any address (localhost, the LAN IP, a phone)
+    // without exposing the API itself on the network.
+    proxy: { "/api": { target: process.env["DEV_API_TARGET"] ?? "http://localhost:4000" } },
+  },
   resolve: {
     alias: { "@": `${import.meta.dirname}/src` },
     dedupe: ["react", "react-dom", "@tanstack/react-query", "@tanstack/query-core"],

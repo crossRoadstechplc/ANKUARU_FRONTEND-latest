@@ -19,6 +19,7 @@ import type {
   CoffeeTransaction,
   OfferSearch,
 } from "@/features/marketplace/types/commodity";
+import { DebouncedNumberInput } from "@/features/marketplace/components/browse/debounced-number-input";
 
 const field =
   "w-full min-h-12 rounded-xl border border-t-border bg-t-surface px-3 py-2.5 text-base font-medium outline-none focus:ring-2 focus:ring-t-primary sm:text-sm";
@@ -146,12 +147,11 @@ export function OfferFilters({
         <div className="space-y-5 border-t border-t-border pt-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">More filters</p>
           <Field label="Max price (USD)">
-            <input
-              type="number"
+            <DebouncedNumberInput
               inputMode="decimal"
               min={0}
               value={filters.priceMax ?? ""}
-              onChange={(e) => patch({ ...filters, priceMax: e.target.value })}
+              onCommit={(value) => patch({ ...filters, priceMax: value })}
               placeholder="e.g. 2500"
               className={field}
             />

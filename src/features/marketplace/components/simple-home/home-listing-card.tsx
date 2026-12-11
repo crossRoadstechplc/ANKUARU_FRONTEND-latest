@@ -13,6 +13,7 @@ import {
   regionLabel,
 } from "@/features/marketplace/lib/commodity-labels";
 import { listingFallback } from "@/features/marketplace/lib/fallback-images";
+import { listingSummary } from "@/features/marketplace/lib/listing-summary";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
@@ -40,6 +41,8 @@ export function HomeListingCard({
   const { t } = useLanguage();
   const selling = post.intent === "sell";
   const name = productLabel(post);
+  // Grade and process: what tells one seller's lots apart.
+  const { specs } = listingSummary(post);
   const own = post.imageUrl && !failed.includes(post.imageUrl) ? post.imageUrl : undefined;
   const fallback = listingFallback(post);
   const photo = own ?? (fallback && !failed.includes(fallback) ? fallback : undefined);
@@ -103,6 +106,9 @@ export function HomeListingCard({
 
         <div className="flex flex-1 flex-col p-4">
           <h3 className="line-clamp-1 font-display text-xl font-semibold text-t-ink">{name}</h3>
+          {specs && (
+            <p className="mt-1 truncate text-[15px] font-semibold text-t-ink/80">{specs}</p>
+          )}
           <p className="mt-1.5 flex items-center gap-1.5 text-[15px] text-t-muted">
             <MapPin className="h-4 w-4 shrink-0" aria-hidden />
             <span className="truncate">

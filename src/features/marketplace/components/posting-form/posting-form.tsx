@@ -248,43 +248,50 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
     <div className={cn(modal ? "flex min-h-0 flex-1 flex-col" : "space-y-5")}>
       {/* Named steps: done ones show a tick and can be revisited. */}
       <div className={cn(modal && "shrink-0 border-b border-t-border px-5 pb-4 sm:px-7")}>
-        <ol className="grid grid-cols-4 gap-1.5" aria-label="Progress">
+        <ol className="flex items-center" aria-label="Progress">
           {LISTING_STEPS.map((label, i) => {
             const done = i < step;
             const current = i === step;
             return (
-              <li key={label}>
+              <li key={label} className={cn("flex items-center", i > 0 && "flex-1")}>
+                {i > 0 && (
+                  <span
+                    className={cn(
+                      "mx-2 h-px flex-1 transition-colors sm:mx-3",
+                      i <= step ? "bg-t-primary" : "bg-t-border",
+                    )}
+                    aria-hidden
+                  />
+                )}
                 <button
                   type="button"
                   onClick={() => done && setStep(i)}
                   disabled={!done}
                   aria-current={current ? "step" : undefined}
-                  className={cn(
-                    "group flex w-full flex-col items-start gap-1.5 text-left disabled:cursor-default",
-                  )}
+                  className="group flex items-center gap-2 rounded-md text-left disabled:cursor-default"
                 >
                   <span
                     className={cn(
-                      "h-1.5 w-full rounded-full transition-colors",
-                      i <= step ? "bg-t-primary" : "bg-t-border",
+                      "grid size-7 shrink-0 place-items-center rounded-full text-xs font-semibold transition-colors",
+                      done && "bg-t-primary text-white group-hover:brightness-110",
+                      current && "bg-t-primary/10 text-t-primary ring-2 ring-t-primary",
+                      !done && !current && "border border-t-border text-t-muted",
                     )}
                     aria-hidden
-                  />
+                  >
+                    {done ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : i + 1}
+                  </span>
                   <span
                     className={cn(
-                      "inline-flex items-center gap-1 text-xs font-semibold",
+                      "text-sm font-medium",
                       current
-                        ? "text-t-primary"
+                        ? "text-t-ink"
                         : done
                           ? "text-t-ink group-hover:text-t-primary"
                           : "text-t-muted",
+                      !current && "hidden sm:inline",
                     )}
                   >
-                    {done ? (
-                      <Check className="h-3.5 w-3.5" aria-hidden />
-                    ) : (
-                      <span aria-hidden>{i + 1}.</span>
-                    )}
                     {label}
                     <span className="sr-only">
                       {done ? " (done, go back)" : current ? " (current step)" : ""}
@@ -295,7 +302,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
             );
           })}
         </ol>
-        <div className="mt-3 flex min-h-5 items-center justify-between gap-2 text-xs">
+        <div className="mt-4 flex min-h-5 items-center justify-between gap-2 text-xs">
           <span className="text-t-muted">
             Step {step + 1} of {LISTING_STEPS.length}
             {productCount > 1 && ` · ${productCount} products`}
@@ -327,7 +334,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
         className={cn(
           modal
             ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5 sm:px-7"
-            : "rounded-2xl border border-t-border bg-t-surface p-4 sm:p-5",
+            : "rounded-xl border border-t-border bg-t-surface p-5 sm:p-7",
         )}
       >
         {step === 0 && (
@@ -355,37 +362,37 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
         {/* Next to the buttons, so a problem is never scrolled out of sight. */}
         {error && (
           <p
-            className="flex items-start gap-2 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700"
+            className="flex items-start gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm text-red-700"
             role="alert"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
             {error}
           </p>
         )}
-        <div className="flex gap-3">
-          {step > 0 && (
+        <div className="flex items-center justify-between gap-3">
+          {step > 0 ? (
             <button
               type="button"
               onClick={() => {
                 setError("");
                 setStep((s) => s - 1);
               }}
-              className="ank-btn inline-flex h-12 flex-1 items-center justify-center gap-1 rounded-xl border border-t-border text-sm font-semibold"
+              className="inline-flex h-11 items-center justify-center gap-1 rounded-lg border border-t-border bg-t-surface px-4 text-sm font-medium text-t-ink transition hover:bg-t-bg"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />
               Back
             </button>
+          ) : (
+            <span />
           )}
           {!last ? (
             <button
               type="button"
               onClick={next}
               disabled={continueDisabled}
-              className="ank-btn inline-flex h-12 flex-[1.4] items-center justify-center gap-1 rounded-xl bg-t-cta text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex h-11 min-w-[10rem] items-center justify-center gap-1 rounded-lg bg-t-primary px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {step === 0 && continueDisabled
-                ? "Choose buy or sell"
-                : `Continue to ${LISTING_STEPS[step + 1]}`}
+              {step === 0 && continueDisabled ? "Choose buy or sell" : "Continue"}
               {!continueDisabled && <ChevronRight className="h-4 w-4" aria-hidden />}
             </button>
           ) : (
@@ -393,7 +400,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
               type="button"
               onClick={submit}
               disabled={publish.isPending}
-              className="ank-btn inline-flex h-12 flex-[1.4] items-center justify-center gap-2 rounded-xl bg-t-cta text-sm font-semibold text-white disabled:opacity-60"
+              className="inline-flex h-11 min-w-[10rem] items-center justify-center gap-2 rounded-lg bg-t-primary px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-60"
             >
               {publish.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
               {submitLabel}
