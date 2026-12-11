@@ -33,14 +33,18 @@ export function useNotifications() {
         void queryClient.invalidateQueries({ queryKey: queryKeys.me.inquiries });
         return;
       }
-      queryClient.setQueryData<NotificationFeed>(queryKeys.me.notifications, (feed = EMPTY) =>
-        feed.data.some((item) => item.id === event.notification.id)
-          ? feed
-          : {
-              data: [event.notification, ...feed.data],
-              unread_count: feed.unread_count + 1,
-            },
-      );
+      // A listing-view notification is updated in place, so a known id moves
+      // to the top with its new text instead of being counted again.
+      queryClient.setQueryData<NotificationFeed>(queryKeys.me.notifications, (feed = EMPTY) => {
+        const known = feed.data.some((item) => item.id === event.notification.id);
+        return {
+          data: [
+            event.notification,
+            ...feed.data.filter((item) => item.id !== event.notification.id),
+          ],
+          unread_count: known ? feed.unread_count : feed.unread_count + 1,
+        };
+      });
     });
   }, [signedIn, queryClient]);
 

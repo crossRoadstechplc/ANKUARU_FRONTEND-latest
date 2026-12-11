@@ -42,12 +42,11 @@ export function FormField({
   );
 }
 
-/** A step's heading: what this step is for, in a sentence. */
-export function StepHeader({ title, description }: { title: string; description: string }) {
+/** A step's heading. */
+export function StepHeader({ title }: { title: string }) {
   return (
     <div className="mb-5">
       <h3 className="font-display text-lg font-semibold text-t-ink">{title}</h3>
-      <p className="mt-1 text-sm leading-6 text-t-muted">{description}</p>
     </div>
   );
 }

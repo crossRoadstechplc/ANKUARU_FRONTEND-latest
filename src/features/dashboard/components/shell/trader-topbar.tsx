@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   Bell,
   BellRing,
+  Eye,
   ChevronDown,
   ClipboardList,
   LogOut,
@@ -120,16 +121,31 @@ export function TraderTopbar({
                   to={
                     item.kind === "resource_access"
                       ? "/resources"
-                      : item.listing_id
-                        ? "/explore/offers/$postId"
-                        : "/dashboard/alerts"
+                      : item.kind === "listing_viewed"
+                        ? "/dashboard/iois"
+                        : item.listing_id
+                          ? "/explore/offers/$postId"
+                          : "/dashboard/alerts"
                   }
-                  params={item.listing_id ? { postId: item.listing_id } : {}}
+                  params={
+                    item.kind !== "listing_viewed" && item.listing_id
+                      ? { postId: item.listing_id }
+                      : {}
+                  }
+                  search={
+                    item.kind === "listing_viewed" && item.listing_id
+                      ? { listing: item.listing_id }
+                      : {}
+                  }
                   onClick={() => markRead.mutate(item.id)}
                   className="flex items-start gap-3"
                 >
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-t-primary/10 text-t-primary">
-                    <BellRing className="h-4 w-4" aria-hidden />
+                    {item.kind === "listing_viewed" ? (
+                      <Eye className="h-4 w-4" aria-hidden />
+                    ) : (
+                      <BellRing className="h-4 w-4" aria-hidden />
+                    )}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm text-t-ink">{item.title}</span>

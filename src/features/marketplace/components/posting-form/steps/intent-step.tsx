@@ -6,12 +6,9 @@ import { cn } from "@/shared/lib/utils";
 
 import { StepHeader } from "../form-field";
 
-const COPY: Record<PostIntent, { title: string; text: string }> = {
-  buy: { title: "Buy request", text: "Tell sellers what you need, in what quantity and when." },
-  sell: {
-    title: "Sell offer",
-    text: "Show buyers the product, grade and volume you have available.",
-  },
+const COPY: Record<PostIntent, { title: string }> = {
+  buy: { title: "Buy request" },
+  sell: { title: "Sell offer" },
 };
 
 export function IntentStep({
@@ -27,10 +24,7 @@ export function IntentStep({
 
   return (
     <div>
-      <StepHeader
-        title="What would you like to post?"
-        description="Choose the type of listing. You can add several products in the next step."
-      />
+      <StepHeader title="What would you like to post?" />
       <div role="radiogroup" aria-label="Listing type" className="grid gap-3 sm:grid-cols-2">
         {options.map((opt) => {
           const active = intent === opt.id;
@@ -64,9 +58,6 @@ export function IntentStep({
               </span>
               <span>
                 <span className="block font-semibold text-t-ink">{COPY[opt.id].title}</span>
-                <span className="mt-1 block text-sm leading-6 text-t-muted">
-                  {COPY[opt.id].text}
-                </span>
                 <span className="mt-1 block text-xs text-t-muted/80">{opt.nameAm}</span>
               </span>
             </button>

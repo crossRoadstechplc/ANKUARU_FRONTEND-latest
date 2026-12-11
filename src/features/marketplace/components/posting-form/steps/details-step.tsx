@@ -31,10 +31,7 @@ export function DetailsStep({ draft, setField, setProductField, error }: StepPro
 
   return (
     <div className="space-y-5">
-      <StepHeader
-        title="Pricing and terms"
-        description="Set your price and when the product is available. Counterparties see this on the listing."
-      />
+      <StepHeader title="Pricing and terms" />
       <FormSection
         title="Price"
         description={multiple ? "USD per metric tonne, for each product." : "USD per metric tonne."}

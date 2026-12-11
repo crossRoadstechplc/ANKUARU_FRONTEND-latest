@@ -31,6 +31,7 @@ export function ListingsTable({
             <th className="px-3 py-3 font-medium">Intent</th>
             {!compact && <th className="px-3 py-3 font-medium">Quantity</th>}
             <th className="px-3 py-3 font-medium">Status</th>
+            <th className="px-3 py-3 text-right font-medium">Views</th>
             <th className="px-3 py-3 text-right font-medium">Inquiries</th>
             {!compact && <th className="px-3 py-3 text-right font-medium">Posted</th>}
             {action && <th className="px-5 py-3 text-right font-medium">Action</th>}
@@ -46,7 +47,7 @@ export function ListingsTable({
                     event.stopPropagation();
                     onOpen(row);
                   }}
-                  className="font-medium text-t-primary hover:underline"
+                  className="text-left font-medium text-t-primary hover:underline"
                 >
                   {row.reference}
                 </button>
@@ -64,6 +65,12 @@ export function ListingsTable({
               )}
               <td data-label="Status" className="px-3 py-3 sm:py-2.5">
                 <StatusTag status={row.status} />
+              </td>
+              <td
+                data-label="Views"
+                className="px-3 py-3 text-right tabular-nums text-t-ink sm:py-2.5"
+              >
+                {row.views.toLocaleString()}
               </td>
               <td
                 data-label="Inquiries"

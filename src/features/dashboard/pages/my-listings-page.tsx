@@ -154,6 +154,7 @@ export function MyListingsPage() {
         { header: "Product", value: (row) => row.product },
         { header: "Quantity", value: (row) => row.quantity },
         { header: "Status", value: (row) => row.status },
+        { header: "Views", value: (row) => row.views },
         { header: "Inquiries", value: (row) => row.inquiries },
         { header: "Posted", value: (row) => row.postedAt },
       ]),
@@ -445,10 +446,14 @@ function ListingCards({
               <span className="block text-base font-semibold text-t-ink">{row.product}</span>
               <span className="block text-xs text-t-muted">{row.reference}</span>
             </span>
-            <span className="mt-auto grid grid-cols-2 gap-2 text-sm">
+            <span className="mt-auto grid grid-cols-3 gap-2 text-sm">
               <span>
                 <span className="block text-xs text-t-muted">Quantity</span>
                 <span className="tabular-nums text-t-ink">{row.quantity}</span>
+              </span>
+              <span>
+                <span className="block text-xs text-t-muted">Views</span>
+                <span className="tabular-nums text-t-ink">{row.views.toLocaleString()}</span>
               </span>
               <span>
                 <span className="block text-xs text-t-muted">Inquiries</span>
@@ -532,6 +537,7 @@ function ListingDrawer({
         ["Category", listing.category],
         ["Quantity", listing.quantity],
         ["Price", price],
+        ["Views", row ? row.views.toLocaleString() : null],
         ["Available from", listing.available_from],
         ["Region", listing.region],
         ["Grade", listing.grade],

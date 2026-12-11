@@ -3,7 +3,13 @@ import { apiError } from "@/shared/api/client";
 
 export type AppNotification = {
   id: string;
-  kind: "listing_alert" | "resource_access" | "lot_dispatched" | "lot_discrepancy" | "lot_recall";
+  kind:
+    | "listing_alert"
+    | "listing_viewed"
+    | "resource_access"
+    | "lot_dispatched"
+    | "lot_discrepancy"
+    | "lot_recall";
   title: string;
   body: string | null;
   listing_id: string | null;

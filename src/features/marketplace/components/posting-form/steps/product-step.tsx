@@ -38,14 +38,7 @@ export function ProductStep({
   const total = extras.length + 1;
   return (
     <div className="space-y-4">
-      <StepHeader
-        title="Product"
-        description={
-          multiple
-            ? "Each product is posted as its own listing and shares the price details and description from the next step."
-            : "Describe what you are listing. Specific details help serious counterparties find you."
-        }
-      />
+      <StepHeader title="Product" />
       <ProductCard title={multiple ? "Product 1" : undefined}>
         <ProductFields
           line={draft}
@@ -169,10 +162,7 @@ function ProductFields({
         </div>
       </FormSection>
       {draft.categoryId === "coffee" && (
-        <FormSection
-          title="Coffee specification"
-          description="Optional, but buyers filter by these."
-        >
+        <FormSection title="Coffee specification">
           <div className="grid gap-4 sm:grid-cols-2">
             <OptionSelect
               label="Grade"
@@ -208,7 +198,7 @@ function ProductFields({
         </FormSection>
       )}
       <FormSection title="Volume">
-        <FormField label="Quantity" hint="Optional" help="Leave blank if the volume is flexible.">
+        <FormField label="Quantity" hint="Optional">
           <div className="flex gap-2">
             <input
               value={draft.quantity}

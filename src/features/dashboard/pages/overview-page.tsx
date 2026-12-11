@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowRight,
   ClipboardList,
+  Eye,
   Inbox,
   MessageSquare,
   PackagePlus,
@@ -43,6 +44,7 @@ export function DashboardOverviewPage() {
   const { inquiries, isPending: inquiriesPending } = useMyInquiries();
   const dashboard = useTraderDashboard(30);
 
+  const totalViews = rows.reduce((sum, row) => sum + row.views, 0);
   const firstName = user?.display_name.trim().split(/\s+/)[0];
   const waiting =
     dashboard.summary?.totals.new_received ??
@@ -79,7 +81,7 @@ export function DashboardOverviewPage() {
         {dashboard.isPending ? (
           <KpiGridSkeleton />
         ) : dashboard.summary ? (
-          <section aria-label="At a glance" className="grid gap-4 sm:grid-cols-3">
+          <section aria-label="At a glance" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatTile
               icon={MessageSquare}
               label="Waiting for your reply"
@@ -94,6 +96,13 @@ export function DashboardOverviewPage() {
               value={dashboard.summary.totals.active_listings}
               to="/dashboard/iois"
               action="Manage listings"
+            />
+            <StatTile
+              icon={Eye}
+              label="Views on your listings"
+              value={totalViews}
+              to="/dashboard/iois"
+              action="See per listing"
             />
             <StatTile
               icon={Inbox}

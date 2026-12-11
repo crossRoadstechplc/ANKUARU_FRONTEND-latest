@@ -34,16 +34,11 @@ export function ReviewStep({ draft, setField, error }: StepProps) {
   const items = draftItems(draft);
   return (
     <div className="space-y-5">
-      <StepHeader
-        title="Review and submit"
-        description="Check the details below. Our team reviews each listing before it goes live."
-      />
+      <StepHeader title="Review and submit" />
       <FormSection
         title="Product photo"
         description={
-          items.length > 1
-            ? `Optional. Used for all ${items.length} products. Listings with a photo get more inquiries.`
-            : "Optional. Listings with a photo get more inquiries."
+          items.length > 1 ? `Optional · used for all ${items.length} products` : "Optional"
         }
       >
         <PhotoField

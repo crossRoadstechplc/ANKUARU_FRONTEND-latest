@@ -13,13 +13,7 @@ export function DashboardListingForm({ intent }: { intent?: PostIntent }) {
     <DashPanel title="Listing details" className="mx-auto w-full max-w-4xl">
       <div className="mx-auto w-full max-w-3xl">
         {signedIn ? (
-          <>
-            <p className="mb-4 text-sm leading-6 text-t-muted">
-              Follow the steps to share what you need or what you have available. You can review
-              everything before submitting.
-            </p>
-            <PostingForm key={intent ?? "all"} {...(intent ? { initialIntent: intent } : {})} />
-          </>
+          <PostingForm key={intent ?? "all"} {...(intent ? { initialIntent: intent } : {})} />
         ) : (
           <>
             <p className="text-sm text-t-muted">Sign in to create a listing in your dashboard.</p>
