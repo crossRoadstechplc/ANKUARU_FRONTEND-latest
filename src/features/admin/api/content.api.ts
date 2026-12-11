@@ -375,27 +375,73 @@ export type NewsComment = {
   /** The author's display name, or "Anonymous". */
   author: string;
   anonymous: boolean;
-  /** Whether the signed-in reader wrote it. */
+  /** Whether the author commented without an account. */
+  guest: boolean;
+  /** Whether this reader (signed in, or this browser as a guest) wrote it. */
   mine: boolean;
   created_at: string;
 };
 
-/** A story's comments, oldest first; sent with the session, if any, to mark the reader's own. */
+const COMMENT_KEY = "ankuaru-comment-key";
+
+/**
+ * A random key this browser keeps, sent as X-Comment-Key, so a guest can see
+ * and delete their own comments. Kept apart from the reader id used for counts.
+ */
+function commentKey() {
+  try {
+    const existing = localStorage.getItem(COMMENT_KEY);
+    if (existing && /^[A-Za-z0-9-]{32,64}$/.test(existing)) return existing;
+    const key = crypto.randomUUID();
+    localStorage.setItem(COMMENT_KEY, key);
+    return key;
+  } catch {
+    // Blocked storage: the comment can still be posted, just not deleted later.
+    return crypto.randomUUID();
+  }
+}
+
+const commentHeaders = () => ({ "X-Comment-Key": commentKey() });
+
+/** A story's comments, oldest first; sent with the session and comment key to mark the reader's own. */
 export async function fetchNewsComments(postId: string): Promise<NewsComment[]> {
   const response = await authorizedFetch(
     `/api/content/news/${encodeURIComponent(postId)}/comments`,
+    { headers: commentHeaders() },
   );
   if (!response.ok) throw await apiError(response, "Comments could not be loaded");
   return (await response.json()) as NewsComment[];
 }
 
-export const postNewsComment = (postId: string, input: { body: string; anonymous: boolean }) =>
-  adminRequest<NewsComment>(`/api/content/news/${encodeURIComponent(postId)}/comments`, {
-    method: "POST",
-    body: JSON.stringify(input),
-  });
+export type NewsCommentInput = {
+  body: string;
+  anonymous: boolean;
+  /** A guest's display name; ignored when signed in. */
+  name?: string;
+  /** Honeypot: always empty for people. */
+  website?: string;
+};
 
-export const deleteNewsComment = (commentId: string) =>
-  adminRequest<{ deleted: true }>(`/api/content/comments/${encodeURIComponent(commentId)}`, {
+/** Posts a comment as the signed-in trader, or as a guest when signed out. */
+export async function postNewsComment(postId: string, input: NewsCommentInput) {
+  const response = await authorizedFetch(
+    `/api/content/news/${encodeURIComponent(postId)}/comments`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...commentHeaders() },
+      body: JSON.stringify(input),
+    },
+  );
+  if (!response.ok) throw await apiError(response, "The comment could not be posted");
+  return (await response.json()) as NewsComment;
+}
+
+/** Deletes the reader's own comment (or any, for staff). */
+export async function deleteNewsComment(commentId: string) {
+  const response = await authorizedFetch(`/api/content/comments/${encodeURIComponent(commentId)}`, {
     method: "DELETE",
+    headers: commentHeaders(),
   });
+  if (!response.ok) throw await apiError(response, "The comment could not be deleted");
+  return (await response.json()) as { deleted: true };
+}

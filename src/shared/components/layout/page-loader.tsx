@@ -1,5 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import { useRouter, useRouterState } from "@tanstack/react-router";
+import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 /** The logo with its blue circle taken out; the circle is drawn by LogoSpinner instead. */
@@ -20,8 +20,12 @@ const SETTLE_MS = 250;
 const MAX_VISIBLE_MS = 30_000;
 /** Matches the fade-out transition in styles.css. */
 const FADE_MS = 400;
-/** The page-change pop-up stays at least this long, so the circle is fully drawn. */
-const MODAL_MIN_MS = 1300;
+/** A page change shows the pop-up only if it is still loading after this long. */
+const MODAL_DELAY_MS = 400;
+/** Once shown, the pop-up stays at least this long, so it never just flickers. */
+const MODAL_MIN_MS = 500;
+/** Safety net: the page-change pop-up never stays longer than this, even if a request hangs. */
+const MODAL_MAX_MS = 8000;
 
 /**
  * The animated logo: the logo's own blue circle is drawn behind the man.
@@ -221,42 +225,63 @@ export function LoadingModal({ open, label = "Loading…" }: { open: boolean; la
 }
 
 /**
- * Pops up the logo loader on every page change, so it is always clear the
- * page is changing. It stays at least MODAL_MIN_MS (the circle draws fully)
- * and until the new page and its API requests have finished loading.
+ * Pops up the logo loader when a page change is slow: only if the new page and
+ * its API requests are still loading after MODAL_DELAY_MS. Fast pages open with
+ * no pop-up. Once shown it stays at least MODAL_MIN_MS, and at most MODAL_MAX_MS.
  */
 export function RouteLoadingModal({ queryClient }: { queryClient: QueryClient }) {
   const router = useRouter();
-  const pathname = useRouterState({ select: (state) => state.location.pathname });
+  const [navigation, setNavigation] = useState(0);
+  const [loading, setLoading] = useState(false);
   const [show, setShow] = useState(false);
   const [minDone, setMinDone] = useState(false);
-  const [settled, setSettled] = useState(false);
 
-  // Open as soon as a link to another page is followed (not for filters or
-  // other changes that keep the same page), but never over the first-load screen.
+  // A link to another page was followed (not filters or other changes that keep
+  // the same page), and never over the first-load screen.
   useEffect(
     () =>
       router.subscribe("onBeforeNavigate", (event) => {
         if (!event.pathChanged || !pageLoaderGone()) return;
-        setShow(true);
-        setMinDone(false);
-        setSettled(false);
+        setNavigation((count) => count + 1);
+        setLoading(true);
       }),
     [router],
   );
 
+  // Still loading after the delay: show the pop-up. Give up after the maximum.
+  useEffect(() => {
+    if (!navigation) return;
+    const delay = window.setTimeout(() => setShow(true), MODAL_DELAY_MS);
+    const max = window.setTimeout(() => {
+      setLoading(false);
+      setShow(false);
+    }, MODAL_MAX_MS);
+    return () => {
+      window.clearTimeout(delay);
+      window.clearTimeout(max);
+    };
+  }, [navigation]);
+
   useEffect(() => {
     if (!show) return;
+    setMinDone(false);
     const timer = window.setTimeout(() => setMinDone(true), MODAL_MIN_MS);
     return () => window.clearTimeout(timer);
-    // A new page change restarts the minimum time.
-  }, [show, pathname]);
+  }, [show]);
 
-  useWhenSettled(queryClient, show && !settled, () => setSettled(true));
+  useWhenSettled(queryClient, loading, () => setLoading(false));
 
+  // Done before the delay: cancel the pending pop-up. Done after: close it once
+  // it has been up for the minimum time.
   useEffect(() => {
-    if (show && minDone && settled) setShow(false);
-  }, [show, minDone, settled]);
+    if (loading) return;
+    if (!show) {
+      setNavigation(0);
+    } else if (minDone) {
+      setShow(false);
+      setNavigation(0);
+    }
+  }, [loading, show, minDone]);
 
   return <LoadingModal open={show} label="Loading page…" />;
 }

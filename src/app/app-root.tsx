@@ -32,7 +32,7 @@ export function AppRoot() {
       <Outlet />
       {/* "Post a listing", open to everyone; guests sign in only when they post. */}
       <PostListingDialog />
-      {/* Every page change shows the logo loader in a pop-up until the new page has loaded. */}
+      {/* A slow page change (still loading after 0.4s) shows the logo loader in a pop-up. */}
       <RouteLoadingModal queryClient={queryClient} />
       {/* Sign-in happens in this modal, over whatever page asked for it. */}
       <SignInModal />

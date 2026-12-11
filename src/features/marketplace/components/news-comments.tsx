@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EyeOff, Loader2, MessageSquare, Trash2, UserRound } from "lucide-react";
-import { useId, useState, type FormEvent } from "react";
+import { useEffect, useId, useState, type FormEvent } from "react";
 
 import {
   deleteNewsComment,
@@ -8,13 +8,30 @@ import {
   postNewsComment,
   type NewsComment,
 } from "@/features/admin/api/content.api";
-import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { queryKeys } from "@/shared/api/query-keys";
 import { Switch } from "@/shared/components/ui/switch";
 import { cn } from "@/shared/lib/utils";
 
 const MAX_LENGTH = 2000;
+const GUEST_NAME_KEY = "ankuaru-comment-name";
+
+/** The name a guest last commented under, so they need not type it again. */
+function savedGuestName() {
+  try {
+    return localStorage.getItem(GUEST_NAME_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function saveGuestName(name: string) {
+  try {
+    localStorage.setItem(GUEST_NAME_KEY, name);
+  } catch {
+    // Blocked storage: the name is simply not remembered.
+  }
+}
 
 const when = new Intl.DateTimeFormat("en-GB", {
   day: "numeric",
@@ -25,8 +42,9 @@ const when = new Intl.DateTimeFormat("en-GB", {
 });
 
 /**
- * Readers' comments under a story. Anyone can read them; signed-in readers can
- * comment under their name or anonymously, and remove their own comments.
+ * Readers' comments under a story. Anyone can read and post them: signed-in
+ * readers under their account name, guests under a name they give, and either
+ * anonymously. Readers can remove their own comments.
  */
 export function NewsComments({ postId }: { postId: string }) {
   const queryClient = useQueryClient();
@@ -41,9 +59,20 @@ export function NewsComments({ postId }: { postId: string }) {
 
   const [body, setBody] = useState("");
   const [anonymous, setAnonymous] = useState(false);
+  // Read after mount: browser storage does not exist during the server render.
+  const [guestName, setGuestName] = useState("");
+  const [website, setWebsite] = useState("");
+  useEffect(() => setGuestName(savedGuestName()), []);
+  const needsName = !signedIn && !anonymous;
   const post = useMutation({
-    mutationFn: () => postNewsComment(postId, { body: body.trim(), anonymous }),
+    mutationFn: () =>
+      postNewsComment(postId, {
+        body: body.trim(),
+        anonymous,
+        ...(signedIn ? {} : { name: guestName.trim(), website }),
+      }),
     onSuccess: () => {
+      if (needsName) saveGuestName(guestName.trim());
       setBody("");
       void refresh();
     },
@@ -55,14 +84,17 @@ export function NewsComments({ postId }: { postId: string }) {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (body.trim().length < 2 || post.isPending) return;
+    if (!canPost) return;
     post.mutate();
   };
 
   const fieldId = useId();
   const anonId = useId();
   const list = comments.data ?? [];
-  const displayName = user?.display_name || "your name";
+  const displayName = signedIn ? user?.display_name || "Member" : guestName.trim();
+  const canPost =
+    body.trim().length >= 2 && (!needsName || guestName.trim().length >= 2) && !post.isPending;
+  const nameId = useId();
 
   return (
     <section className="mt-12 border-t border-t-border pt-8" aria-labelledby="comments-heading">
@@ -77,57 +109,91 @@ export function NewsComments({ postId }: { postId: string }) {
         )}
       </h2>
 
-      {signedIn ? (
-        <form
-          onSubmit={submit}
-          className="mt-5 rounded-2xl border border-t-border bg-t-surface p-4 sm:p-5"
-        >
-          <label htmlFor={fieldId} className="text-sm font-semibold text-t-ink">
-            Add a comment
-          </label>
-          <textarea
-            id={fieldId}
-            value={body}
-            onChange={(event) => setBody(event.target.value.slice(0, MAX_LENGTH))}
-            rows={3}
-            placeholder="Share your view on this story…"
-            className="mt-2 w-full resize-y rounded-xl border border-t-border bg-t-bg px-3 py-2.5 text-sm text-t-ink outline-none placeholder:text-t-muted focus:border-t-primary focus:ring-2 focus:ring-t-primary/20"
-          />
-          <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-2.5">
-              <Switch id={anonId} checked={anonymous} onCheckedChange={setAnonymous} />
-              <label htmlFor={anonId} className="cursor-pointer text-sm text-t-ink">
-                Post anonymously
-                <span className="block text-xs text-t-muted">
-                  {anonymous ? "Your name will be hidden." : `Shown as ${displayName}.`}
-                </span>
-              </label>
+      {status !== "unknown" && (
+        <form onSubmit={submit} className="mt-5" aria-label="Add a comment">
+          <div className="overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-sm transition focus-within:border-t-primary/60 focus-within:ring-4 focus-within:ring-t-primary/10">
+            <div className="flex items-center gap-3 px-4 pt-4 sm:px-5">
+              <Avatar name={anonymous ? "" : displayName} anonymous={anonymous} />
+              {signedIn || anonymous ? (
+                <p className="min-w-0 truncate text-sm text-t-muted">
+                  Commenting as{" "}
+                  <span className="font-semibold text-t-ink">
+                    {anonymous ? "Anonymous" : displayName}
+                  </span>
+                </p>
+              ) : (
+                <>
+                  <label htmlFor={nameId} className="sr-only">
+                    Your name
+                  </label>
+                  <input
+                    id={nameId}
+                    value={guestName}
+                    onChange={(event) => setGuestName(event.target.value.slice(0, 60))}
+                    autoComplete="name"
+                    placeholder="Your name"
+                    className="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm font-semibold text-t-ink outline-none placeholder:font-normal placeholder:text-t-muted"
+                  />
+                </>
+              )}
             </div>
-            <div className="flex items-center gap-3">
-              <span className="text-xs text-t-muted" aria-live="polite">
-                {body.length > MAX_LENGTH - 200 ? `${MAX_LENGTH - body.length} left` : ""}
-              </span>
-              <button
-                type="submit"
-                disabled={body.trim().length < 2 || post.isPending}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-t-primary px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
+
+            <label htmlFor={fieldId} className="sr-only">
+              Comment
+            </label>
+            <textarea
+              id={fieldId}
+              value={body}
+              onChange={(event) => setBody(event.target.value.slice(0, MAX_LENGTH))}
+              rows={3}
+              placeholder="Share your perspective on this story…"
+              className="block w-full resize-none border-0 bg-transparent px-4 py-3 text-[15px] leading-6 text-t-ink outline-none placeholder:text-t-muted sm:px-5"
+            />
+
+            {/* Honeypot: hidden from people and screen readers; bots fill it in. */}
+            {!signedIn && (
+              <div aria-hidden className="absolute -left-[9999px] h-0 overflow-hidden">
+                <input
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(event) => setWebsite(event.target.value)}
+                />
+              </div>
+            )}
+
+            <div className="flex items-center justify-between gap-3 border-t border-t-border bg-t-bg/60 px-4 py-2.5 sm:px-5">
+              <label
+                htmlFor={anonId}
+                className="flex cursor-pointer items-center gap-2 text-sm text-t-muted"
               >
-                {post.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-                Post comment
-              </button>
+                <Switch id={anonId} checked={anonymous} onCheckedChange={setAnonymous} />
+                Hide my name
+              </label>
+              <div className="flex items-center gap-3">
+                {body.length > MAX_LENGTH - 200 && (
+                  <span className="text-xs tabular-nums text-t-muted" aria-live="polite">
+                    {MAX_LENGTH - body.length}
+                  </span>
+                )}
+                <button
+                  type="submit"
+                  disabled={!canPost}
+                  className="inline-flex min-h-9 items-center gap-2 rounded-full bg-t-primary px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  {post.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
+                  {post.isPending ? "Posting…" : "Post"}
+                </button>
+              </div>
             </div>
           </div>
+
           {post.error && (
-            <p role="alert" className="mt-3 text-sm text-red-600">
+            <p role="alert" className="mt-2 text-sm text-red-600">
               {post.error.message}
             </p>
           )}
         </form>
-      ) : (
-        <p className="mt-5 rounded-2xl bg-t-soft/60 px-4 py-4 text-sm text-t-ink">
-          <SignInLink className="font-semibold text-t-primary hover:underline">Sign in</SignInLink>{" "}
-          to join the conversation. You can choose to comment anonymously.
-        </p>
       )}
 
       <div className="mt-6">
@@ -140,7 +206,7 @@ export function NewsComments({ postId }: { postId: string }) {
         ) : list.length === 0 ? (
           <p className="text-sm text-t-muted">No comments yet. Be the first to share your view.</p>
         ) : (
-          <ul className="space-y-4">
+          <ul className="divide-y divide-t-border">
             {list.map((comment) => (
               <CommentItem
                 key={comment.id}
@@ -174,7 +240,7 @@ function CommentItem({
 }) {
   const created = new Date(comment.created_at);
   return (
-    <li className={cn("flex gap-3", deleting && "opacity-50")}>
+    <li className={cn("flex gap-3 py-5 first:pt-0", deleting && "opacity-50")}>
       <span
         className={cn(
           "grid size-9 shrink-0 place-items-center rounded-full font-display text-sm font-bold",
@@ -188,7 +254,7 @@ function CommentItem({
           comment.author.charAt(0).toUpperCase() || <UserRound className="h-4 w-4" />
         )}
       </span>
-      <div className="min-w-0 flex-1 rounded-2xl bg-t-surface px-4 py-3 ring-1 ring-t-border">
+      <div className="min-w-0 flex-1 pt-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
           <span
             className={cn(
@@ -198,6 +264,9 @@ function CommentItem({
           >
             {comment.author}
           </span>
+          {comment.guest && !comment.anonymous && (
+            <span className="text-[11px] font-medium text-t-muted">Guest</span>
+          )}
           {comment.mine && (
             <span className="rounded-full bg-t-soft px-2 py-0.5 text-[11px] font-medium text-t-primary">
               You
@@ -224,5 +293,23 @@ function CommentItem({
         </p>
       </div>
     </li>
+  );
+}
+
+/** The commenter's initial, or an icon when anonymous or no name is given yet. */
+function Avatar({ name, anonymous }: { name: string; anonymous: boolean }) {
+  const initial = name.trim().charAt(0).toUpperCase();
+  return (
+    <span
+      className={cn(
+        "grid size-9 shrink-0 place-items-center rounded-full font-display text-sm font-bold",
+        anonymous || !initial
+          ? "bg-t-bg text-t-muted ring-1 ring-t-border"
+          : "bg-t-primary/10 text-t-primary",
+      )}
+      aria-hidden
+    >
+      {anonymous ? <EyeOff className="h-4 w-4" /> : initial || <UserRound className="h-4 w-4" />}
+    </span>
   );
 }
