@@ -1,3 +1,4 @@
+import { useSignedIn } from "@/features/auth/hooks/use-session";
 import { Heart, MessageCircle } from "lucide-react";
 
 import { cn } from "@/shared/lib/utils";
@@ -21,6 +22,8 @@ export function MobileActionBar({
   onContactIntent: () => void;
 }) {
   const { savedIds, toggleSaved } = useSavedListings();
+  // Saving listings is for signed-in traders.
+  const canSave = useSignedIn();
   const saved = savedIds.includes(postId);
   const onSave = () => toggleSaved(postId);
   return (
@@ -29,18 +32,20 @@ export function MobileActionBar({
         <p className="mx-auto mb-2 max-w-5xl text-center text-xs text-t-muted">{contactHint}</p>
       )}
       <div className="mx-auto flex max-w-5xl gap-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <button
-          type="button"
-          onClick={onSave}
-          aria-pressed={saved}
-          className={cn(
-            "ank-btn inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold",
-            saved ? "border-t-primary bg-t-soft text-t-primary" : "border-t-border text-t-ink",
-          )}
-        >
-          <Heart className={cn("h-4 w-4", saved && "fill-current")} aria-hidden />
-          {saved ? "Saved" : "Save"}
-        </button>
+        {canSave && (
+          <button
+            type="button"
+            onClick={onSave}
+            aria-pressed={saved}
+            className={cn(
+              "ank-btn inline-flex h-12 flex-1 items-center justify-center gap-1.5 rounded-xl border text-sm font-semibold",
+              saved ? "border-t-primary bg-t-soft text-t-primary" : "border-t-border text-t-ink",
+            )}
+          >
+            <Heart className={cn("h-4 w-4", saved && "fill-current")} aria-hidden />
+            {saved ? "Saved" : "Save"}
+          </button>
+        )}
         <button
           type="button"
           onClick={onContact}

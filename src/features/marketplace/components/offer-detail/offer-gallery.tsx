@@ -1,3 +1,4 @@
+import { useSignedIn } from "@/features/auth/hooks/use-session";
 import { Bookmark, Share2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -14,6 +15,8 @@ import { FallbackImage } from "@/shared/components/ui/fallback-image";
 /** Photos, save and share actions, and the listing's headline. */
 export function OfferGallery({ post, title }: { post: MarketPost; title: string }) {
   const { savedIds, toggleSaved } = useSavedListings();
+  // Saving listings is for signed-in traders.
+  const canSave = useSignedIn();
   const saved = savedIds.includes(post.id);
   const [selectedImage, setSelectedImage] = useState(post.imageUrl ?? "");
   const [shareFeedback, setShareFeedback] = useState("Share");
@@ -52,15 +55,17 @@ export function OfferGallery({ post, title }: { post: MarketPost; title: string 
             </span>
           </div>
           <div className="flex gap-2">
-            <button
-              type="button"
-              aria-label={saved ? "Remove saved listing" : "Save listing"}
-              aria-pressed={saved}
-              onClick={onSave}
-              className="ank-btn grid h-10 w-10 place-items-center rounded-full bg-white text-t-ink shadow-sm"
-            >
-              <Bookmark className={`h-4 w-4 ${saved ? "fill-t-primary text-t-primary" : ""}`} />
-            </button>
+            {canSave && (
+              <button
+                type="button"
+                aria-label={saved ? "Remove saved listing" : "Save listing"}
+                aria-pressed={saved}
+                onClick={onSave}
+                className="ank-btn grid h-10 w-10 place-items-center rounded-full bg-white text-t-ink shadow-sm"
+              >
+                <Bookmark className={`h-4 w-4 ${saved ? "fill-t-primary text-t-primary" : ""}`} />
+              </button>
+            )}
             <button
               type="button"
               aria-label={shareFeedback === "Share" ? "Copy listing link" : shareFeedback}

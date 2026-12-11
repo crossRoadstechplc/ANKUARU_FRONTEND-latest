@@ -123,7 +123,7 @@ async function fetchAllPages<T>(
 /** Live listings on the public market, newest first. */
 export function fetchListings(): Promise<ListingRecord[]> {
   return fetchAllPages(
-    (query) => fetch(`${API_BASE_URL}/api/listings?${query}`),
+    (query) => authorizedFetch(`/api/listings?${query}`),
     "Unable to load listings",
   );
 }
@@ -135,14 +135,14 @@ export async function fetchCategoryListings(
   limit = 10,
 ): Promise<ListingRecord[]> {
   const query = new URLSearchParams({ intent, category, limit: String(limit) });
-  const response = await fetch(`${API_BASE_URL}/api/listings?${query}`);
+  const response = await authorizedFetch(`/api/listings?${query}`);
   if (!response.ok) throw await apiError(response, "Unable to load listings");
   return (await response.json()) as ListingRecord[];
 }
 
 /** A live listing, or null when it does not exist or is no longer live. */
 export async function fetchListing(listingId: string): Promise<ListingRecord | null> {
-  const response = await fetch(`${API_BASE_URL}/api/listings/${encodeURIComponent(listingId)}`);
+  const response = await authorizedFetch(`/api/listings/${encodeURIComponent(listingId)}`);
   if (response.status === 404) return null;
   if (!response.ok) throw await apiError(response, "Unable to load listing");
   return (await response.json()) as ListingRecord;
@@ -340,7 +340,8 @@ export type BrowseResponse = {
 
 /** The browse page's listings for `query` (built by `browseQueryString`). */
 export async function fetchBrowsePage(query: string): Promise<BrowseResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/listings/browse?${query}`);
+  // Signed in, so the API includes prices (visitors get listings without them).
+  const response = await authorizedFetch(`/api/listings/browse?${query}`);
   if (!response.ok) throw await apiError(response, "Unable to load listings");
   return (await response.json()) as BrowseResponse;
 }

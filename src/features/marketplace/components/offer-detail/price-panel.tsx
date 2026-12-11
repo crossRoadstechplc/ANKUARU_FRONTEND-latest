@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
+import { useLanguage } from "@/shared/i18n/use-language";
 import {
   displayOrNA,
   formatPostedAt,
@@ -35,17 +36,21 @@ export function PricePanel({
   /** Called when a contact action is likely, to start loading the form early. */
   onContactIntent: () => void;
 }) {
-  const { showPrices } = useShowPrices();
+  const { showPrices, locked } = useShowPrices();
+  const { t } = useLanguage();
   return (
     <aside className="rounded-2xl border border-t-border bg-t-surface p-5 shadow-sm sm:p-6">
       <h2 className="font-display text-base font-bold text-t-ink">Price & quantity</h2>
       <div className="mt-4 flex flex-wrap items-end justify-between gap-2 border-b border-t-border pb-5">
         <div>
           <p className="text-xl font-extrabold tracking-tight text-t-ink sm:text-2xl">
-            {maskPrice(
-              formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
-              showPrices,
-            )}
+            {/* Visitors get no prices from the API: a sign-in prompt stands in. */}
+            {locked
+              ? t("card.priceLocked")
+              : maskPrice(
+                  formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
+                  showPrices,
+                )}
           </p>
           <p className="mt-1 text-xs text-t-muted">
             {post.intent === "buy" ? "Target price" : "Indicative price"}

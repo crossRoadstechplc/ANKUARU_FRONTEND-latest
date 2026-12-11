@@ -1,3 +1,4 @@
+import { useSignedIn } from "@/features/auth/hooks/use-session";
 import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { Link } from "@tanstack/react-router";
 import {
@@ -54,6 +55,8 @@ export function MarketListingCard({
 }) {
   const [failed, setFailed] = useState<string[]>([]);
   const { locked } = useShowPrices();
+  // Saving listings is for signed-in traders.
+  const canSave = useSignedIn();
   const { t } = useLanguage();
   const selling = post.intent === "sell";
   const name = productLabel(post);
@@ -228,7 +231,7 @@ export function MarketListingCard({
         </div>
       </div>
 
-      {onToggleSave && (
+      {canSave && onToggleSave && (
         <button
           type="button"
           aria-pressed={saved}

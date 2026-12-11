@@ -1,3 +1,4 @@
+import { useSignedIn } from "@/features/auth/hooks/use-session";
 import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { openSignIn } from "@/features/auth/stores/sign-in-modal-store";
 import { Link, useLocation, useRouter } from "@tanstack/react-router";
@@ -61,6 +62,8 @@ export function OfferDetail({ post }: { post: MarketPost }) {
   const [verificationRequired, setVerificationRequired] = useState(false);
   const { showPrices, locked } = useShowPrices();
   const { savedIds, toggleSaved } = useSavedListings();
+  // Saving listings is for signed-in traders.
+  const canSave = useSignedIn();
   const saved = savedIds.includes(post.id);
   const similar = useSimilarPosts(post);
   const { status, user } = useSession();
@@ -269,22 +272,24 @@ export function OfferDetail({ post }: { post: MarketPost }) {
             <MessageCircle className="size-5" aria-hidden />
             {contactLabel}
           </button>
-          <div className="mt-1 grid grid-cols-1 gap-3 md:mt-3 md:grid-cols-2">
-            <button
-              type="button"
-              aria-pressed={saved}
-              aria-label={saved ? "Remove from saved" : "Save listing"}
-              onClick={() => toggleSaved(post.id)}
-              className={cn(
-                "hidden min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors md:inline-flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary",
-                saved
-                  ? "border-t-primary bg-t-soft text-t-primary"
-                  : "border-t-border text-t-ink hover:border-t-primary hover:text-t-primary",
-              )}
-            >
-              <Heart className={cn("size-5", saved && "fill-current")} aria-hidden />
-              {saved ? "Saved" : "Save"}
-            </button>
+          <div className={cn("mt-1 grid grid-cols-1 gap-3 md:mt-3", canSave && "md:grid-cols-2")}>
+            {canSave && (
+              <button
+                type="button"
+                aria-pressed={saved}
+                aria-label={saved ? "Remove from saved" : "Save listing"}
+                onClick={() => toggleSaved(post.id)}
+                className={cn(
+                  "hidden min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors md:inline-flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary",
+                  saved
+                    ? "border-t-primary bg-t-soft text-t-primary"
+                    : "border-t-border text-t-ink hover:border-t-primary hover:text-t-primary",
+                )}
+              >
+                <Heart className={cn("size-5", saved && "fill-current")} aria-hidden />
+                {saved ? "Saved" : "Save"}
+              </button>
+            )}
             <ShareButton />
           </div>
         </section>

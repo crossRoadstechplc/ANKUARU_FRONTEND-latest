@@ -67,9 +67,9 @@ export function KpiTile({
   const Icon =
     change === undefined || change === 0 ? Minus : change > 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <div className="rounded-lg border border-t-border bg-t-surface px-4 py-3">
+    <div className="rounded-lg border border-t-border bg-t-surface px-3.5 py-2.5">
       <p className="text-xs font-medium text-t-muted">{label}</p>
-      <p className="mt-1 font-display text-xl font-semibold tabular-nums text-t-ink">
+      <p className="mt-0.5 font-display text-lg font-semibold tabular-nums text-t-ink">
         {typeof value === "number" ? formatNumber(value) : value}
       </p>
       {change !== undefined ? (

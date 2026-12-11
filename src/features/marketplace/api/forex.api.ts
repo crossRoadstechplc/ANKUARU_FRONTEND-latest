@@ -1,4 +1,5 @@
-import { API_BASE_URL, apiError } from "@/shared/api/client";
+import { authorizedFetch } from "@/features/auth/api/auth.api";
+import { apiError } from "@/shared/api/client";
 
 export type BankForexRate = { bank: string; buying: number | null; selling: number | null };
 
@@ -22,17 +23,18 @@ export type BankForexDay = { date: string; effective_at: string; rates: BankFore
 
 /**
  * Bank rates come only from our API, which copies them from the legacy site in the
- * nightly sync. Browsers never call the legacy API themselves.
+ * nightly sync. Browsers never call the legacy API themselves. Rates are for
+ * signed-in traders only: the API refuses visitors.
  */
 export async function fetchBankForex(): Promise<BankForex> {
-  const response = await fetch(`${API_BASE_URL}/api/catalog/forex/latest`);
+  const response = await authorizedFetch("/api/catalog/forex/latest");
   if (!response.ok) throw await apiError(response, "Unable to load bank forex rates");
   return (await response.json()) as BankForex;
 }
 
 /** Daily rates from our API's saved history: the last `days` days, or every day on record. */
 export async function fetchBankForexHistory(days: number | "all" = "all"): Promise<BankForexDay[]> {
-  const response = await fetch(`${API_BASE_URL}/api/catalog/forex/history?days=${days}`);
+  const response = await authorizedFetch(`/api/catalog/forex/history?days=${days}`);
   if (!response.ok) throw await apiError(response, "Unable to load forex history");
   const data = (await response.json()) as { days?: BankForexDay[] };
   return data.days ?? [];

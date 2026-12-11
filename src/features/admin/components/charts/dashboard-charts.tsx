@@ -47,11 +47,11 @@ export function Panel({
         className,
       )}
     >
-      <header className="flex min-h-14 items-center justify-between gap-3 border-b border-t-border px-5">
-        <h2 className="text-[15px] font-semibold text-t-ink">{title}</h2>
+      <header className="flex min-h-11 items-center justify-between gap-3 border-b border-t-border px-4">
+        <h2 className="text-sm font-semibold text-t-ink">{title}</h2>
         {action}
       </header>
-      <div className={cn("flex-1", !flush && "p-5")}>{children}</div>
+      <div className={cn("flex-1", !flush && "p-4")}>{children}</div>
     </section>
   );
 }
@@ -76,10 +76,10 @@ export function KpiCard({
   const id = useId().replace(/:/g, "");
   const data = trend.map((y, x) => ({ x, y }));
   return (
-    <section className="rounded-xl border border-t-border bg-t-surface px-5 pb-3 pt-5">
-      <p className="text-sm text-t-muted">{label}</p>
-      <p className="mt-2 flex flex-wrap items-baseline gap-x-2.5">
-        <span className="font-display text-[26px] font-semibold leading-tight tabular-nums text-t-ink">
+    <section className="rounded-xl border border-t-border bg-t-surface px-4 pb-2.5 pt-3.5">
+      <p className="text-[13px] text-t-muted">{label}</p>
+      <p className="mt-1 flex flex-wrap items-baseline gap-x-2.5">
+        <span className="font-display text-[22px] font-semibold leading-tight tabular-nums text-t-ink">
           {value}
         </span>
         {change != null && Number.isFinite(change) && (
@@ -99,7 +99,7 @@ export function KpiCard({
         )}
       </p>
       <p className="mt-1 text-xs text-t-muted">{hint}</p>
-      <div className="-mx-1 mt-3 h-12" aria-hidden>
+      <div className="-mx-1 mt-2 h-10" aria-hidden>
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={data} margin={{ top: 4, right: 0, bottom: 0, left: 0 }}>
             <defs>

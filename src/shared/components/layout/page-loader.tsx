@@ -5,6 +5,15 @@ import { useEffect, useRef, useState } from "react";
 /** The logo with its blue circle taken out; the circle is drawn by LogoSpinner instead. */
 const LOGO_NO_RING_SRC = "/brand/ankuaru-logo-no-ring.png";
 const LOADER_ID = "page-loader";
+/** Set once the intro has played in this browser session (sessionStorage). */
+const INTRO_SEEN_KEY = "ankuaru-intro-seen";
+
+/**
+ * Runs inline, right after the loader's HTML and before the first paint: the
+ * intro plays once per visit, so a refresh or a new tab in the same session
+ * shows the page straight away instead of the logo again.
+ */
+const SKIP_SEEN_INTRO = `(function(){try{var l=document.getElementById("${LOADER_ID}");if(!l)return;if(sessionStorage.getItem("${INTRO_SEEN_KEY}")){l.classList.add("page-loader--done");l.setAttribute("hidden","")}else{sessionStorage.setItem("${INTRO_SEEN_KEY}","1")}}catch(e){}})();`;
 
 /**
  * Length of one first-load cycle. Must match `.logo-spinner--intro` in
@@ -83,17 +92,26 @@ export function LogoSpinner({ className, intro = false }: { className?: string; 
  *
  * It is plain server-rendered HTML animated with CSS, so it shows from the
  * very first paint, before any JavaScript runs. `usePageLoaderDismiss` fades
- * it out once the app is ready.
+ * it out once the app is ready. It plays on the first load of a visit only.
  */
 export function PageLoader() {
   return (
-    <div id={LOADER_ID} className="page-loader" role="status" aria-live="polite">
+    <div
+      id={LOADER_ID}
+      className="page-loader"
+      role="status"
+      aria-live="polite"
+      // The inline script below may hide it before React loads.
+      suppressHydrationWarning
+    >
       <LogoSpinner intro className="page-loader__spinner" />
       <span className="sr-only">Loading ANKUARU…</span>
       {/* Without JavaScript nothing would hide it, so don't show it at all. */}
       <noscript>
         <style>{`#${LOADER_ID}{display:none}`}</style>
       </noscript>
+      {/* A constant script (no user data), so inlining it is safe. */}
+      <script dangerouslySetInnerHTML={{ __html: SKIP_SEEN_INTRO }} />
     </div>
   );
 }

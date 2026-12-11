@@ -34,7 +34,7 @@ export type AdminNavItem = {
   badge?: NavBadge;
 };
 
-export type NavBadge = "kyc" | "approvals" | "offers" | "inquiries";
+export type NavBadge = "kyc" | "approvals" | "offers" | "inquiries" | "messages";
 
 export type AdminNavGroup = {
   label: string;
@@ -42,6 +42,8 @@ export type AdminNavGroup = {
   heading: string;
   icon: LucideIcon;
   items: AdminNavItem[];
+  /** Left out of the sidebar (still reachable from search and the dashboard). */
+  hidden?: boolean;
 };
 
 const analytics = (label: string, slug: string): AdminNavItem => ({
@@ -115,7 +117,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     ],
   },
   {
-    label: "Trader interactions",
+    label: "Contacts",
     heading: "Marketplace",
     icon: MessagesSquare,
     items: [
@@ -123,6 +125,12 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Trader interactions",
         to: "/admin/interactions",
         permission: "moderation.manage",
+      },
+      {
+        label: "Contact messages",
+        to: "/admin/messages",
+        badge: "messages",
+        permission: "users.manage",
       },
     ],
   },
@@ -157,6 +165,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     label: "Market trends",
     heading: "Marketplace",
+    hidden: true,
     icon: TrendingUp,
     items: [
       {
@@ -256,11 +265,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         label: "Unclaimed profiles",
         to: "/admin/users/unclaimed",
         exact: true,
-        permission: "users.manage",
-      },
-      {
-        label: "Contact messages",
-        to: "/admin/messages",
         permission: "users.manage",
       },
       {

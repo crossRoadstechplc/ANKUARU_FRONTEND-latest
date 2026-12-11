@@ -12,6 +12,10 @@ export function useTraderCacheReset(queryClient: QueryClient) {
         if (state.session?.user.id !== previous.session?.user.id) {
           queryClient.removeQueries({ queryKey: queryKeys.me.all });
           queryClient.removeQueries({ queryKey: queryKeys.admin.all });
+          // Prices and exchange rates are for signed-in traders: reload with (or without) them.
+          queryClient.removeQueries({ queryKey: queryKeys.bankForex });
+          queryClient.removeQueries({ queryKey: queryKeys.bankForexHistory });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.listings.all });
         }
       }),
     [queryClient],

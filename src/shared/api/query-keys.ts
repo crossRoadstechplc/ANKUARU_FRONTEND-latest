@@ -69,6 +69,7 @@ export const queryKeys = {
     verifications: ["admin", "verifications"] as const,
     resourceRequests: (status: string) => ["admin", "resource-requests", status] as const,
     contactMessages: (status: string) => ["admin", "contact-messages", status] as const,
+    contactMessagesNew: ["admin", "contact-messages", "new-count"] as const,
   },
   /** The signed-in trader's own data; removed whenever the trader changes. */
   me: {

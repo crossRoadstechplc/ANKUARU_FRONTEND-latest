@@ -1,3 +1,4 @@
+import { useSignedIn } from "@/features/auth/hooks/use-session";
 import { Link } from "@tanstack/react-router";
 import {
   ArrowRight,
@@ -11,7 +12,8 @@ import {
 } from "lucide-react";
 import { useRef, type KeyboardEvent } from "react";
 
-import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
+import { PriceLock } from "@/features/marketplace/components/simple-home/price-lock";
+import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import {
   categoryLabel,
   displayOrNA,
@@ -57,6 +59,8 @@ export function OfferQuickView({
   savedIds: string[];
   onToggleSave: (postId: string) => void;
 }) {
+  // Saving listings is for signed-in traders.
+  const canSave = useSignedIn();
   const index = postId ? posts.findIndex((post) => post.id === postId) : -1;
   const current = index >= 0 ? posts[index] : undefined;
   // Keep the last listing rendered while the panel animates closed.
@@ -101,21 +105,23 @@ export function OfferQuickView({
             </div>
             <div className="shrink-0 space-y-3 border-t border-t-border p-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
               <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => onToggleSave(post.id)}
-                  aria-pressed={savedIds.includes(post.id)}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-t-border px-4 text-sm font-semibold"
-                >
-                  <Heart
-                    className={cn(
-                      "h-4 w-4 text-t-primary",
-                      savedIds.includes(post.id) && "fill-current",
-                    )}
-                    aria-hidden
-                  />
-                  {savedIds.includes(post.id) ? "Saved" : "Save"}
-                </button>
+                {canSave && (
+                  <button
+                    type="button"
+                    onClick={() => onToggleSave(post.id)}
+                    aria-pressed={savedIds.includes(post.id)}
+                    className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-xl border border-t-border px-4 text-sm font-semibold"
+                  >
+                    <Heart
+                      className={cn(
+                        "h-4 w-4 text-t-primary",
+                        savedIds.includes(post.id) && "fill-current",
+                      )}
+                      aria-hidden
+                    />
+                    {savedIds.includes(post.id) ? "Saved" : "Save"}
+                  </button>
+                )}
                 <Link
                   to="/explore/offers/$postId"
                   params={{ postId: post.id }}
@@ -159,10 +165,14 @@ export function OfferQuickView({
 function QuickViewBody({ post, showPrices }: { post: MarketPost; showPrices: boolean }) {
   const { quantity, location, availability, ready, publisher } = listingSummary(post);
   const postedOn = formatPostedDate(post.postedAt);
-  const hasPrice = post.priceAmount != null && !Number.isNaN(post.priceAmount);
-  const price = hasPrice
-    ? maskPrice(formatMoney(post.priceAmount!, post.priceCurrency), showPrices)
-    : "Price on request";
+  // Visitors get no prices from the API: a sign-in prompt stands in.
+  const { locked } = useShowPrices();
+  const hasPrice = !locked && post.priceAmount != null && !Number.isNaN(post.priceAmount);
+  const price = locked
+    ? null
+    : hasPrice
+      ? maskPrice(formatMoney(post.priceAmount!, post.priceCurrency), showPrices)
+      : "Price on request";
   const specs: [string, string][] = [
     ["Commodity", categoryLabel(post.categoryId)],
     ["Grade", gradeDisplay(post.grade)],
@@ -218,7 +228,7 @@ function QuickViewBody({ post, showPrices }: { post: MarketPost; showPrices: boo
                 hasPrice ? "text-2xl" : "text-sm",
               )}
             >
-              {price}
+              {price ?? <PriceLock className="text-t-muted" />}
             </span>
             {hasPrice && post.priceUnit && (
               <span className="text-xs text-t-muted">/ {post.priceUnit}</span>

@@ -327,6 +327,8 @@
 .admin-sidebar {
   /* A deep green panel with white text, in Ankuaru's brand colours. */
   --as-bg: #15301f;
+  /* The icon rail, a shade deeper than the page menu beside it. */
+  --as-rail: #0f2417;
   --as-fg: #ffffff;
   --as-text: rgb(255 255 255 / 0.8);
   --as-label: rgb(255 255 255 / 0.55);
@@ -342,6 +344,7 @@
 
 [data-marketplace-theme="dark"] .admin-sidebar {
   --as-bg: #0c1a11;
+  --as-rail: #08130c;
 }
 
 /* A thin, quiet scrollbar for the sidebar menu: faint until the sidebar is hovered. */
@@ -420,7 +423,6 @@
   --viz-grid: #2b3830;
 }
 
-
 /* Older admin pages use the shared dashboard panel; give it the console's style. */
 .admin-console .dash-panel {
   border-radius: 0.5rem;
@@ -440,8 +442,9 @@
 
 /* Keep admin pages readable at a glance and comfortable to use. */
 .admin-console main {
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  /* Compact: more rows and cards fit beside the rail and page menu. */
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 .admin-console main form {
@@ -451,14 +454,14 @@
 .admin-console
   main
   :is(input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]), select) {
-  min-height: 2.75rem;
-  font-size: 0.9375rem;
+  min-height: 2.5rem;
+  font-size: 0.875rem;
 }
 
 .admin-console main textarea {
-  min-height: 7rem;
-  font-size: 0.9375rem;
-  line-height: 1.55;
+  min-height: 6rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
 }
 
 /* Table toolbars and pagination use compact 32px controls. */
@@ -471,14 +474,14 @@
 }
 
 .admin-console main button:not([data-compact]) {
-  min-height: 2.5rem;
-  min-width: 2.5rem;
+  min-height: 2.25rem;
+  min-width: 2.25rem;
 }
 
 /* Column headings read as labels: small, spaced capitals, set apart from the data. */
 .admin-console main table th {
-  padding: 0.625rem 1rem;
-  font-size: 0.75rem;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.6875rem;
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: 0.04em;
@@ -488,8 +491,9 @@
 }
 
 .admin-console main table td {
-  padding: 0.75rem 1rem;
-  line-height: 1.45;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.8125rem;
+  line-height: 1.4;
   border-bottom: 1px solid color-mix(in oklch, var(--t-border) 60%, transparent);
 }
 
@@ -839,7 +843,6 @@
   }
 }
 
-
 /* Diagonal "New" ribbon across a listing photo's corner, with a passing shine. */
 @keyframes ank-ribbon-shine {
   0%,
@@ -1053,7 +1056,9 @@
   display: grid;
   place-items: center;
   background: #ffffff;
-  transition: opacity 400ms ease, visibility 400ms ease;
+  transition:
+    opacity 400ms ease,
+    visibility 400ms ease;
 }
 .page-loader--done {
   opacity: 0;

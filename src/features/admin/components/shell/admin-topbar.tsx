@@ -4,6 +4,7 @@ import {
   ClipboardCheck,
   Handshake,
   LogOut,
+  Mail,
   Menu,
   Moon,
   PanelLeft,
@@ -16,6 +17,7 @@ import {
 import { currentNav } from "@/features/admin/components/shell/admin-nav";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin-access";
 import { useNavBadges } from "@/features/admin/hooks/use-nav-badges";
+import { STAFF_ROLE_LABELS, type StaffRole } from "@/features/admin/lib/roles";
 import { useMarketplaceTheme } from "@/features/marketplace/hooks/use-marketplace-theme";
 import type { AccountUser } from "@/features/auth/lib/session";
 import {
@@ -44,6 +46,9 @@ export function AdminTopbar({
   onSignOut: () => void;
 }) {
   const { dark, toggleTheme } = useMarketplaceTheme();
+  const role = user?.account_role;
+  const roleLabel =
+    role && role in STAFF_ROLE_LABELS ? STAFF_ROLE_LABELS[role as StaffRole] : "Staff";
   const initials = (user?.display_name ?? "A")
     .split(/\s+/)
     .slice(0, 2)
@@ -70,14 +75,14 @@ export function AdminTopbar({
       </button>
       <Breadcrumb />
 
-      <div className="ml-auto flex shrink-0 items-center gap-1.5">
+      <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-1.5">
         <button
           type="button"
           onClick={onOpenSearch}
-          className="hidden h-9 items-center gap-2 rounded-lg border border-t-border bg-t-surface pl-3 pr-1.5 text-sm text-t-muted transition-colors hover:border-t-primary/40 hover:text-t-ink sm:flex"
+          className="mr-1 hidden h-10 w-full max-w-sm items-center gap-2 rounded-lg border border-t-border bg-t-bg pl-3 pr-1.5 text-sm text-t-muted transition-colors hover:border-t-primary/40 hover:text-t-ink sm:flex"
         >
           <Search className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="pr-6">Search</span>
+          <span className="flex-1 truncate text-left">Search pages, actions or users…</span>
           <kbd className="rounded-md bg-t-bg px-1.5 py-0.5 font-sans text-[11px] font-medium text-t-muted">
             Ctrl K
           </kbd>
@@ -113,6 +118,13 @@ export function AdminTopbar({
           >
             {initials}
           </DropdownMenuTrigger>
+          {/* Who is signed in, and as what: the menu shows only what this role allows. */}
+          <span className="hidden min-w-0 text-left text-xs leading-tight lg:block">
+            <span className="block max-w-40 truncate font-semibold text-t-ink">
+              {user?.display_name}
+            </span>
+            <span className="block text-t-muted">{roleLabel}</span>
+          </span>
           <DropdownMenuContent align="end" className="theme-digital admin-console w-60">
             <DropdownMenuLabel className="font-normal">
               <p className="truncate text-sm font-semibold text-t-ink">{user?.display_name}</p>
@@ -202,6 +214,12 @@ function Notifications() {
       icon: Handshake,
       count: badges.inquiries,
       label: "Inquiries waiting for review",
+    },
+    can("users.manage") && {
+      to: "/admin/messages",
+      icon: Mail,
+      count: badges.messages,
+      label: "New contact messages",
     },
   ].filter((item): item is Exclude<typeof item, false> => Boolean(item));
   const total = items.reduce((sum, item) => sum + item.count, 0);

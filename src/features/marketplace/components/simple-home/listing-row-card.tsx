@@ -1,3 +1,4 @@
+import { useSignedIn } from "@/features/auth/hooks/use-session";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, Bookmark, BookmarkCheck, Clock3, MapPin, Package } from "lucide-react";
 import { useState } from "react";
@@ -39,6 +40,8 @@ export function ListingRowCard({
 }) {
   const [failed, setFailed] = useState<string[]>([]);
   const { locked } = useShowPrices();
+  // Saving listings is for signed-in traders.
+  const canSave = useSignedIn();
   const { t } = useLanguage();
   const price = maskPrice(
     formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
@@ -138,7 +141,7 @@ export function ListingRowCard({
         </div>
       </Link>
 
-      {onToggleSave && (
+      {canSave && onToggleSave && (
         <button
           type="button"
           aria-pressed={saved}

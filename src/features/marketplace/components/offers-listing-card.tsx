@@ -1,9 +1,11 @@
+import { useSignedIn } from "@/features/auth/hooks/use-session";
 import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, ChevronRight, Clock, Eye, Heart, MapPin, Truck } from "lucide-react";
 
 import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
-import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
+import { PriceLock } from "@/features/marketplace/components/simple-home/price-lock";
+import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import { isSampleRecordId } from "@/shared/lib/demo-mode";
 import { formatMoney, formatPostedDate } from "@/features/marketplace/lib/commodity-labels";
 import { listingSummary } from "@/features/marketplace/lib/listing-summary";
@@ -31,10 +33,16 @@ export function OffersListingCard({
   /** Picking the listing for side-by-side comparison. */
   compare?: { selected: boolean; disabled: boolean; onToggle: () => void };
 }) {
-  const hasPrice = post.priceAmount != null && !Number.isNaN(post.priceAmount);
-  const priceAmount = hasPrice
-    ? maskPrice(formatMoney(post.priceAmount!, post.priceCurrency), showPrices)
-    : "Price on request";
+  // Visitors get no prices from the API: a sign-in prompt stands in.
+  const { locked } = useShowPrices();
+  // Saving listings is for signed-in traders.
+  const canSave = useSignedIn();
+  const hasPrice = !locked && post.priceAmount != null && !Number.isNaN(post.priceAmount);
+  const priceAmount = locked
+    ? null
+    : hasPrice
+      ? maskPrice(formatMoney(post.priceAmount!, post.priceCurrency), showPrices)
+      : "Price on request";
   const { quantity, location, availability, specs, publisher } = listingSummary(post);
   const fresh = useIsNewListing(post.id);
   const postedOn = formatPostedDate(post.postedAt);
@@ -135,7 +143,7 @@ export function OffersListingCard({
                     hasPrice ? "text-xl leading-6" : "text-sm leading-6",
                   )}
                 >
-                  {priceAmount}
+                  {priceAmount ?? <PriceLock className="text-t-muted" />}
                 </span>
                 {hasPrice && post.priceUnit && (
                   <span className="text-xs text-t-muted">/ {post.priceUnit}</span>
@@ -207,17 +215,19 @@ export function OffersListingCard({
           <span className="sr-only">{post.productName}</span>
         </label>
       )}
-      <button
-        type="button"
-        aria-label={
-          saved ? `Remove ${post.productName} from saved listings` : `Save ${post.productName}`
-        }
-        aria-pressed={saved}
-        onClick={onSave}
-        className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-t-primary shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary"
-      >
-        <Heart className={cn("h-4 w-4", saved && "fill-current")} aria-hidden />
-      </button>
+      {canSave && (
+        <button
+          type="button"
+          aria-label={
+            saved ? `Remove ${post.productName} from saved listings` : `Save ${post.productName}`
+          }
+          aria-pressed={saved}
+          onClick={onSave}
+          className="absolute right-2.5 top-2.5 grid h-8 w-8 place-items-center rounded-full bg-white/95 text-t-primary shadow-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary"
+        >
+          <Heart className={cn("h-4 w-4", saved && "fill-current")} aria-hidden />
+        </button>
+      )}
       {onQuickView && (
         <button
           type="button"

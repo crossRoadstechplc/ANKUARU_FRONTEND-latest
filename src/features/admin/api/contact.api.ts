@@ -32,6 +32,10 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const fetchContactMessages = (status: ContactStatus) =>
   request<ContactMessage[]>(`/api/admin/contact-messages?${new URLSearchParams({ status })}`);
 
+/** How many messages are still New (the menu badge). */
+export const fetchNewContactCount = () =>
+  request<{ count: number }>("/api/admin/contact-messages/count").then(({ count }) => count);
+
 export const setContactMessageStatus = (id: string, status: ContactStatus) =>
   request<ContactMessage>(`/api/admin/contact-messages/${encodeURIComponent(id)}`, {
     method: "PATCH",

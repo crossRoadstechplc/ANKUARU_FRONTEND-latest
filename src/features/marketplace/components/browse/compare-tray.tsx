@@ -2,7 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight, GitCompareArrows, X } from "lucide-react";
 import { useState } from "react";
 
-import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
+import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
+import { useLanguage } from "@/shared/i18n/use-language";
 import {
   displayOrNA,
   formatMoney,
@@ -133,10 +134,15 @@ function CompareDialog({
   const rows = onlyDifferences
     ? ROWS.filter((row) => new Set(posts.map(row.value)).size > 1)
     : ROWS;
+  // Visitors get no prices from the API: a sign-in prompt stands in.
+  const { locked } = useShowPrices();
+  const { t } = useLanguage();
   const priceText = (post: MarketPost) =>
-    post.priceAmount == null
-      ? "Price on request"
-      : `${maskPrice(formatMoney(post.priceAmount, post.priceCurrency), showPrices)}${post.priceUnit ? ` / ${post.priceUnit}` : ""}`;
+    locked
+      ? t("card.priceLocked")
+      : post.priceAmount == null
+        ? "Price on request"
+        : `${maskPrice(formatMoney(post.priceAmount, post.priceCurrency), showPrices)}${post.priceUnit ? ` / ${post.priceUnit}` : ""}`;
   const pricesDiffer = new Set(posts.map(priceText)).size > 1;
 
   return (

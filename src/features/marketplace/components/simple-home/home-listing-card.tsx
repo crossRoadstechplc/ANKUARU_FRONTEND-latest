@@ -1,3 +1,4 @@
+import { useSignedIn } from "@/features/auth/hooks/use-session";
 import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { Link } from "@tanstack/react-router";
 import { BadgeCheck, Bookmark, BookmarkCheck, MapPin, Package, Tag, Target } from "lucide-react";
@@ -38,6 +39,8 @@ export function HomeListingCard({
   onToggleSave: (id: string) => void;
 }) {
   const [failed, setFailed] = useState<string[]>([]);
+  // Saving listings is for signed-in traders.
+  const canSave = useSignedIn();
   const { t } = useLanguage();
   const selling = post.intent === "sell";
   const name = productLabel(post);
@@ -157,23 +160,25 @@ export function HomeListingCard({
           </div>
         </div>
       </Link>
-      <button
-        type="button"
-        aria-pressed={saved}
-        aria-label={saved ? `Remove ${name} from saved` : `Save ${name}`}
-        title={t(saved ? "card.saved" : "card.save")}
-        onClick={() => onToggleSave(post.id)}
-        className={cn(
-          "absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full shadow-sm transition-all active:scale-90",
-          saved ? "bg-t-primary text-white" : "bg-white/95 text-t-ink hover:bg-white",
-        )}
-      >
-        {saved ? (
-          <BookmarkCheck className="h-5 w-5" aria-hidden />
-        ) : (
-          <Bookmark className="h-5 w-5" aria-hidden />
-        )}
-      </button>
+      {canSave && (
+        <button
+          type="button"
+          aria-pressed={saved}
+          aria-label={saved ? `Remove ${name} from saved` : `Save ${name}`}
+          title={t(saved ? "card.saved" : "card.save")}
+          onClick={() => onToggleSave(post.id)}
+          className={cn(
+            "absolute right-3 top-3 z-10 grid h-10 w-10 place-items-center rounded-full shadow-sm transition-all active:scale-90",
+            saved ? "bg-t-primary text-white" : "bg-white/95 text-t-ink hover:bg-white",
+          )}
+        >
+          {saved ? (
+            <BookmarkCheck className="h-5 w-5" aria-hidden />
+          ) : (
+            <Bookmark className="h-5 w-5" aria-hidden />
+          )}
+        </button>
+      )}
     </div>
   );
 }

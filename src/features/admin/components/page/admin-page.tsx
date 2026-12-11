@@ -51,7 +51,7 @@ export function AdminPageHeader({
 }
 
 const surface =
-  "rounded-2xl border border-t-border bg-t-surface shadow-[0_1px_3px_rgb(28_38_32/0.05)]";
+  "rounded-xl border border-t-border bg-t-surface shadow-[0_1px_3px_rgb(28_38_32/0.05)]";
 
 /**
  * A titled section of an admin page, with collapse and maximize tools.
@@ -191,8 +191,8 @@ export function StatCard({
   link?: { to: string; search?: Record<string, string> };
 }) {
   const body = (
-    <div className="px-5 py-4">
-      <p className="flex items-center justify-between gap-2 text-sm text-t-muted">
+    <div className="px-4 py-3">
+      <p className="flex items-center justify-between gap-2 text-[13px] text-t-muted">
         <span className="truncate">{label}</span>
         {link && (
           <ArrowUpRight
@@ -202,13 +202,13 @@ export function StatCard({
         )}
       </p>
       {value === undefined ? (
-        <Skeleton className="mt-1.5 h-8 w-16" />
+        <Skeleton className="mt-1 h-7 w-14" />
       ) : (
-        <p className="mt-0.5 font-display text-2xl font-bold tabular-nums leading-8 tracking-tight text-t-ink">
+        <p className="mt-0.5 font-display text-xl font-bold tabular-nums leading-7 tracking-tight text-t-ink">
           {value.toLocaleString()}
         </p>
       )}
-      <p className="mt-1 truncate text-xs text-t-muted">{hint ?? "Current total"}</p>
+      <p className="mt-0.5 truncate text-xs text-t-muted">{hint ?? "Current total"}</p>
     </div>
   );
 

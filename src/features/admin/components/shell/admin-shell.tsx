@@ -11,7 +11,7 @@ import { AdminCommandMenu } from "./admin-command-menu";
 import { AdminSidebar } from "./admin-sidebar";
 import { AdminTopbar } from "./admin-topbar";
 
-/** The admin console: a docked sidebar, a top bar and the current page. */
+/** The admin console: the area rail and page menu, a top bar and the current page. */
 export function AdminShell({
   user,
   onSignOut,
@@ -33,14 +33,16 @@ export function AdminShell({
         <aside
           className={cn(
             "sticky top-0 hidden h-dvh shrink-0 transition-[width] duration-200 md:block",
-            collapsed ? "w-[68px]" : "w-60",
+            // The icon rail alone, or the rail and the current area's pages.
+            // Tablets get the rail only; the page menu joins it from laptop width.
+            collapsed ? "w-16" : "w-16 lg:w-64",
           )}
         >
-          <AdminSidebar collapsed={collapsed} />
+          <AdminSidebar collapsed={collapsed} docked />
         </aside>
 
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-          <SheetContent side="left" className="theme-digital admin-console w-60 border-0 p-0">
+          <SheetContent side="left" className="theme-digital admin-console w-64 border-0 p-0">
             <SheetTitle className="sr-only">Admin navigation</SheetTitle>
             <AdminSidebar onNavigate={() => setMenuOpen(false)} />
           </SheetContent>
@@ -56,7 +58,7 @@ export function AdminShell({
           />
           <main
             id="main-content"
-            className="mx-auto w-full max-w-[1760px] flex-1 px-4 py-5 sm:px-6 sm:py-7 lg:px-9 lg:py-8"
+            className="mx-auto w-full max-w-[1760px] flex-1 px-4 py-4 sm:px-5 sm:py-5 lg:px-6 lg:py-6"
           >
             {children}
           </main>

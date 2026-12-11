@@ -10,7 +10,8 @@ import {
   formatPostedAt,
 } from "@/features/marketplace/lib/commodity-labels";
 import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
-import { maskPrice } from "@/features/marketplace/hooks/use-show-prices";
+import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
+import { useLanguage } from "@/shared/i18n/use-language";
 import { isSampleRecordId } from "@/shared/lib/demo-mode";
 import { cn } from "@/shared/lib/utils";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
@@ -32,10 +33,12 @@ export function MarketPostCard({
   detailed = false,
   compact = false,
 }: MarketPostCardProps) {
-  const price = maskPrice(
-    formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
-    showPrices,
-  );
+  // Visitors get no prices from the API: a sign-in prompt stands in.
+  const { locked } = useShowPrices();
+  const { t } = useLanguage();
+  const price = locked
+    ? t("card.priceLocked")
+    : maskPrice(formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency), showPrices);
   const quantity =
     post.quantityValue != null && post.quantityUnit
       ? `${post.quantityValue} ${post.quantityUnit}`
