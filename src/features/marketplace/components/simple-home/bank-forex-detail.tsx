@@ -24,6 +24,7 @@ import {
 } from "recharts";
 
 import { useSession } from "@/features/auth/hooks/use-session";
+import { openSignIn } from "@/features/auth/stores/sign-in-modal-store";
 import {
   fetchBankForex,
   fetchBankForexHistory,
@@ -140,9 +141,11 @@ function lastOnOrBefore<T extends { date: string }>(items: T[], key: string): T 
 
 /** One bank's USD/ETB rates on its own page: today, the trend, the ranking and the history. */
 export function BankForexDetail({ bank }: { bank: string }) {
+  const signedIn = useSession().status === "signed-in";
   const history = useQuery({
     queryKey: queryKeys.bankForexHistory,
     queryFn: () => fetchBankForexHistory("all"),
+    enabled: signedIn,
     staleTime: 10 * 60_000,
   });
   // Shared with the home page's rates card: the latest snapshot and the official NBE rate.
@@ -153,13 +156,16 @@ export function BankForexDetail({ bank }: { bank: string }) {
   /** The day being looked at ("2026-11-19"); undefined means the latest rates. */
   const [date, setDate] = useState<string | undefined>();
   // On a chosen day, the sidebar lists every bank's rates as they stood then.
-  const sidebarDay = date && history.data ? lastOnOrBefore(history.data, date) : undefined;
+  const sidebarDay =
+    signedIn && date && history.data ? lastOnOrBefore(history.data, date) : undefined;
 
   return (
     <div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-8">
         <div className="min-w-0">
-          {history.isPending ? (
+          {!signedIn ? (
+            <BankPreview bank={bank} data={latest.data} isPending={latest.isPending} />
+          ) : history.isPending ? (
             <div role="status" aria-label="Loading rate history" className={cn(CARD, "space-y-4")}>
               <div className="h-10 animate-pulse rounded-lg bg-t-soft" />
               <div className="h-16 animate-pulse rounded-lg bg-t-soft" />
@@ -197,6 +203,56 @@ export function BankForexDetail({ bank }: { bank: string }) {
           isPending={latest.isPending}
         />
       </div>
+    </div>
+  );
+}
+
+/** Public current quote; history opens only after the visitor chooses to sign in. */
+function BankPreview({
+  bank,
+  data,
+  isPending,
+}: {
+  bank: string;
+  data: BankForex | undefined;
+  isPending: boolean;
+}) {
+  const snapshot = data?.snapshot;
+  const rate = snapshot?.rates.find((item) => item.bank === bank);
+  return (
+    <div className="space-y-5">
+      <section aria-label="Latest rates" className={cn(CARD, "space-y-4")}>
+        <BankHeader bank={bank} publishedAt={snapshot?.effective_at} />
+        <div className="lg:hidden">
+          <BankSwitcher bank={bank} rates={snapshot?.rates} />
+        </div>
+        {isPending ? (
+          <p role="status" className="text-sm text-t-muted">
+            Loading bank forex rates…
+          </p>
+        ) : rate ? (
+          <dl className="grid grid-cols-2 gap-3">
+            <Stat label="Sell USD" note="bank buys">
+              {formatRate(rate.buying)}
+            </Stat>
+            <Stat label="Buy USD" note="bank sells">
+              {formatRate(rate.selling)}
+            </Stat>
+          </dl>
+        ) : (
+          <p className="text-sm text-t-muted">No current rates are available for this bank.</p>
+        )}
+      </section>
+      <section aria-label="Rate history" className={cn(CARD, "space-y-3")}>
+        <p className="text-sm text-t-muted">Sign in to view this bank’s full rate history.</p>
+        <button
+          type="button"
+          onClick={() => openSignIn()}
+          className="inline-flex min-h-11 items-center rounded-xl bg-t-primary px-5 text-sm font-semibold text-white hover:bg-t-primary/90"
+        >
+          Sign in to view history
+        </button>
+      </section>
     </div>
   );
 }

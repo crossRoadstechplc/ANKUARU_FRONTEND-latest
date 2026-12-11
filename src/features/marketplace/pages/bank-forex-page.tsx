@@ -1,26 +1,19 @@
 import { Link } from "@tanstack/react-router";
 import { ChevronRight } from "lucide-react";
+import { useEffect } from "react";
 
-import { SignInRequired } from "@/features/auth/components/sign-in-required";
-import { useSession } from "@/features/auth/hooks/use-session";
+import { useSignInModal } from "@/features/auth/stores/sign-in-modal-store";
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
 import { BankForexDetail } from "@/features/marketplace/components/simple-home/bank-forex-detail";
 
 /** One bank's USD/ETB rates and history, with every other bank beside it. */
 export function BankForexPage({ bank }: { bank: string }) {
-  // Full bank details and history are for signed-in traders.
-  const { status } = useSession();
-  if (status !== "signed-in") {
-    return (
-      <MarketplaceShell breadcrumbs={false}>
-        {status === "signed-out" ? (
-          <SignInRequired message="Sign in to see bank exchange rates." />
-        ) : (
-          <div className="min-h-[70dvh] bg-t-bg" aria-busy="true" />
-        )}
-      </MarketplaceShell>
-    );
-  }
+  const hideSignIn = useSignInModal((state) => state.hide);
+  // This page is a public preview: a login prompt from the previous page must not cover it.
+  useEffect(() => {
+    hideSignIn();
+  }, [bank, hideSignIn]);
+
   return (
     <MarketplaceShell breadcrumbs={false}>
       <main id="main-content" className="pb-24 sm:pb-32">
