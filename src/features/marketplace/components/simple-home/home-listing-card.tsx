@@ -65,7 +65,7 @@ export function HomeListingCard({
           fresh && "ank-new-card",
         )}
       >
-        <div className="relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-t-soft to-t-bg">
+        <div className="relative aspect-[4/3] overflow-hidden bg-t-soft">
           {photo && (
             <img
               key={photo}

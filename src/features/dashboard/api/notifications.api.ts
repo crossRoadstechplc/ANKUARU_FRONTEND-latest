@@ -6,6 +6,7 @@ export type AppNotification = {
   kind:
     | "listing_alert"
     | "listing_viewed"
+    | "announcement"
     | "resource_access"
     | "lot_dispatched"
     | "lot_discrepancy"
@@ -16,6 +17,8 @@ export type AppNotification = {
   alert_id: string | null;
   /** The resource a resource_access notification is about. */
   resource_id: string | null;
+  /** The announcement an announcement notification copies. */
+  announcement_id: string | null;
   read_at: string | null;
   created_at: string;
 };
@@ -40,4 +43,21 @@ export async function markAllNotificationsRead(): Promise<{ unread_count: number
   const response = await authorizedFetch("/api/notifications/read-all", { method: "POST" });
   if (!response.ok) throw await apiError(response, "Unable to update notifications");
   return (await response.json()) as { unread_count: number };
+}
+
+/** An announcement from the ANKUARU team, as one trader received it. */
+export type ReceivedAnnouncement = {
+  id: string;
+  title: string;
+  body: string;
+  link: string | null;
+  created_at: string;
+  notification_id: string;
+  read_at: string | null;
+};
+
+export async function fetchMyAnnouncements(): Promise<ReceivedAnnouncement[]> {
+  const response = await authorizedFetch("/api/announcements");
+  if (!response.ok) throw await apiError(response, "Unable to load announcements");
+  return (await response.json()) as ReceivedAnnouncement[];
 }

@@ -13,6 +13,7 @@ import {
 import { useSession } from "@/features/auth/hooks/use-session";
 import { FormAlert } from "@/features/auth/components/form-alert";
 import { ListingsTable } from "@/features/dashboard/components/listings-table";
+import { LatestAnnouncements } from "@/features/dashboard/components/overview/latest-announcements";
 import { RecentInquiries } from "@/features/dashboard/components/overview/recent-inquiries";
 import {
   KpiGridSkeleton,
@@ -113,6 +114,8 @@ export function DashboardOverviewPage() {
             />
           </section>
         ) : null}
+
+        <LatestAnnouncements />
 
         <WsCard
           title="Recent inquiries"

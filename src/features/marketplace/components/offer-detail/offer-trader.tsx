@@ -68,7 +68,7 @@ export function OfferTrader({ post }: { post: MarketPost }) {
               value={regionLabel(post.region)}
             />
           </dl>
-          <div className="grid min-h-24 place-items-center rounded-xl bg-[radial-gradient(circle_at_55%_46%,var(--t-primary)_0_5px,transparent_6px),linear-gradient(135deg,var(--t-soft),var(--t-bg))] text-center text-xs font-semibold text-t-muted">
+          <div className="grid min-h-24 place-items-center rounded-xl bg-t-soft text-center text-xs font-semibold text-t-muted">
             Ethiopia
           </div>
         </div>

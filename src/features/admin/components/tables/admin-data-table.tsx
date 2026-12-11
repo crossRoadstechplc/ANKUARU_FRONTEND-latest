@@ -55,6 +55,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/shared/components/ui/table";
+import { pageNumbers } from "@/features/admin/lib/page-numbers";
 import { cn } from "@/shared/lib/utils";
 
 declare module "@tanstack/react-table" {
@@ -103,7 +104,7 @@ export const toolbarSelectClass =
 const toolIcon =
   "grid h-8 w-8 place-items-center rounded-md text-t-ink/70 transition-colors hover:bg-t-bg hover:text-t-ink disabled:opacity-40";
 
-const pageButton =
+export const pageButton =
   "inline-flex h-8 min-w-8 items-center justify-center rounded-md px-1.5 text-sm text-t-ink transition-colors hover:bg-t-bg disabled:pointer-events-none disabled:text-t-muted/50";
 
 const checkboxClass = "h-4 w-4 cursor-pointer rounded accent-[var(--t-primary)]";
@@ -720,21 +721,6 @@ function Tool({
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
   );
-}
-
-/** Up to five page numbers around the current one, with gaps (null) to the ends. */
-function pageNumbers(current: number, count: number): (number | null)[] {
-  if (count <= 7) return Array.from({ length: count }, (_, index) => index);
-  const start = Math.max(1, Math.min(current - 1, count - 4));
-  const end = Math.min(count - 2, start + 2);
-  const middle = Array.from({ length: end - start + 1 }, (_, index) => start + index);
-  return [
-    0,
-    ...(start > 1 ? [null] : []),
-    ...middle,
-    ...(end < count - 2 ? [null] : []),
-    count - 1,
-  ];
 }
 
 function columnName<TData extends RowData>(column: AdminColumnDef<TData>, id: string) {

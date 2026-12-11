@@ -68,7 +68,7 @@ export function ListingRowCard({
         preload="intent"
         className="flex overflow-hidden rounded-2xl border border-t-border bg-t-surface transition-all duration-300 hover:-translate-y-0.5 hover:shadow-[var(--ank-elev-hover)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
       >
-        <div className="relative w-28 shrink-0 overflow-hidden bg-gradient-to-br from-t-soft to-t-bg sm:w-48 lg:w-56">
+        <div className="relative w-28 shrink-0 overflow-hidden bg-t-soft sm:w-48 lg:w-56">
           {photo ? (
             <img
               key={photo}

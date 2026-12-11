@@ -33,6 +33,9 @@ export function useNotifications() {
         void queryClient.invalidateQueries({ queryKey: queryKeys.me.inquiries });
         return;
       }
+      if (event.notification.kind === "announcement") {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.me.announcements });
+      }
       // A listing-view notification is updated in place, so a known id moves
       // to the top with its new text instead of being counted again.
       queryClient.setQueryData<NotificationFeed>(queryKeys.me.notifications, (feed = EMPTY) => {

@@ -127,6 +127,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         permission: "moderation.manage",
       },
       {
+        label: "Announcements",
+        to: "/admin/announcements",
+        permission: "content.manage",
+      },
+      {
         label: "Contact messages",
         to: "/admin/messages",
         badge: "messages",

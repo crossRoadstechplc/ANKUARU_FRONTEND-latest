@@ -612,7 +612,7 @@ function RelatedStory({ item }: { item: NewsItem }) {
       params={{ newsId: item.id }}
       className="group flex flex-col overflow-hidden rounded-3xl border border-t-border bg-t-surface transition-all duration-300 hover:-translate-y-1 hover:shadow-[var(--ank-elev-hover)]"
     >
-      <div className="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-t-soft to-t-bg">
+      <div className="relative aspect-[16/10] overflow-hidden bg-t-soft">
         <FallbackImage
           src={item.imageUrl}
           fallback={FALLBACK_IMAGE.news}

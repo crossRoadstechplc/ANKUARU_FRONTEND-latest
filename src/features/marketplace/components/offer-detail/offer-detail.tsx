@@ -191,7 +191,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
           <div className="mt-4 sm:mt-6">
             {post.intent === "buy" && <p className="mb-1 text-sm text-t-muted">Target price</p>}
             {locked ? (
-              <SignInLink className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-t-primary to-t-deep px-4 py-2 text-sm font-semibold text-white shadow-[var(--ank-elev)] sm:inline-flex sm:min-h-11 sm:w-auto sm:rounded-lg sm:bg-none sm:bg-t-soft sm:text-t-primary sm:shadow-none sm:hover:bg-t-primary sm:hover:text-white">
+              <SignInLink className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-t-primary px-4 py-2 text-sm font-semibold text-white shadow-[var(--ank-elev)] sm:inline-flex sm:min-h-11 sm:w-auto sm:rounded-lg sm:bg-t-soft sm:text-t-primary sm:shadow-none sm:hover:bg-t-primary sm:hover:text-white">
                 <Lock className="size-4" aria-hidden />
                 Become a member to see price
               </SignInLink>

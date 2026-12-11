@@ -6,6 +6,7 @@ import {
   ClipboardList,
   FileText,
   LayoutDashboard,
+  Megaphone,
   MessageSquare,
   Settings,
   UserRound,
@@ -30,6 +31,7 @@ export const TRADER_NAV: { label: string; items: TraderNavItem[] }[] = [
       { to: "/dashboard/my-events", label: "My events", icon: CalendarDays },
       { to: "/dashboard/saved", label: "Saved", icon: Bookmark },
       { to: "/dashboard/alerts", label: "Listing alerts", icon: BellRing },
+      { to: "/dashboard/announcements", label: "Announcements", icon: Megaphone },
     ],
   },
   {

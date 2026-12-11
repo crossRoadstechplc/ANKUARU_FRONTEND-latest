@@ -3,6 +3,7 @@ import {
   Bell,
   BellRing,
   Eye,
+  Megaphone,
   ChevronDown,
   ClipboardList,
   LogOut,
@@ -121,11 +122,13 @@ export function TraderTopbar({
                   to={
                     item.kind === "resource_access"
                       ? "/resources"
-                      : item.kind === "listing_viewed"
-                        ? "/dashboard/iois"
-                        : item.listing_id
-                          ? "/explore/offers/$postId"
-                          : "/dashboard/alerts"
+                      : item.kind === "announcement"
+                        ? "/dashboard/announcements"
+                        : item.kind === "listing_viewed"
+                          ? "/dashboard/iois"
+                          : item.listing_id
+                            ? "/explore/offers/$postId"
+                            : "/dashboard/alerts"
                   }
                   params={
                     item.kind !== "listing_viewed" && item.listing_id
@@ -141,7 +144,9 @@ export function TraderTopbar({
                   className="flex items-start gap-3"
                 >
                   <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-t-primary/10 text-t-primary">
-                    {item.kind === "listing_viewed" ? (
+                    {item.kind === "announcement" ? (
+                      <Megaphone className="h-4 w-4" aria-hidden />
+                    ) : item.kind === "listing_viewed" ? (
                       <Eye className="h-4 w-4" aria-hidden />
                     ) : (
                       <BellRing className="h-4 w-4" aria-hidden />

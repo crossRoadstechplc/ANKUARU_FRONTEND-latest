@@ -70,6 +70,7 @@ export const queryKeys = {
     resourceRequests: (status: string) => ["admin", "resource-requests", status] as const,
     contactMessages: (status: string) => ["admin", "contact-messages", status] as const,
     contactMessagesNew: ["admin", "contact-messages", "new-count"] as const,
+    announcements: ["admin", "announcements"] as const,
   },
   /** The signed-in trader's own data; removed whenever the trader changes. */
   me: {
@@ -83,6 +84,7 @@ export const queryKeys = {
     preferences: ["me", "preferences"] as const,
     alerts: ["me", "alerts"] as const,
     notifications: ["me", "notifications"] as const,
+    announcements: ["me", "announcements"] as const,
     resourceRequests: ["me", "resource-requests"] as const,
     interactions: ["me", "interactions"] as const,
   },

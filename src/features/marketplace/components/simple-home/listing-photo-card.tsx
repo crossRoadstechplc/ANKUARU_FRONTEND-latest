@@ -67,7 +67,7 @@ export function ListingPhotoCard({
       >
         <div
           className={cn(
-            "relative overflow-hidden bg-gradient-to-br from-t-soft to-t-bg",
+            "relative overflow-hidden bg-t-soft",
             compact ? "aspect-[16/10]" : "aspect-[4/3]",
           )}
         >

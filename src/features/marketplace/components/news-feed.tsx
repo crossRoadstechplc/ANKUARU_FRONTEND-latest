@@ -233,9 +233,7 @@ function StoryCard({ item }: { item: NewsItem }) {
 
 function StoryImage({ item, className }: { item: NewsItem; className?: string }) {
   return (
-    <div
-      className={cn("relative overflow-hidden bg-gradient-to-br from-t-soft to-t-bg", className)}
-    >
+    <div className={cn("relative overflow-hidden bg-t-soft", className)}>
       {/* Stories without a usable photo get the generic news illustration. */}
       <FallbackImage
         src={item.imageUrl}
