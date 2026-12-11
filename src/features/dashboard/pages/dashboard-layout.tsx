@@ -1,5 +1,4 @@
-import { Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { Navigate, Outlet, useNavigate } from "@tanstack/react-router";
 
 import { signOut } from "@/features/auth/api/auth.api";
 import { SignInRequired } from "@/features/auth/components/sign-in-required";
@@ -11,17 +10,13 @@ import { isStaffRole } from "@/features/admin/lib/roles";
 export function DashboardLayout() {
   const { status, user } = useSession();
   const navigate = useNavigate();
-  const href = useRouterState({ select: (state) => state.location.href });
 
   // Staff accounts belong in the admin console.
-  useEffect(() => {
-    if (status === "signed-in" && isStaffRole(user?.account_role) && href.startsWith("/dashboard"))
-      void navigate({ to: "/admin", replace: true });
-  }, [status, user?.account_role, navigate, href]);
-
+  if (status === "signed-in" && isStaffRole(user?.account_role)) {
+    return <Navigate to="/admin" replace />;
+  }
   // Signed-out visitors sign in right here, in the sign-in modal.
   if (status === "signed-out") return <SignInRequired message="Sign in to open your dashboard." />;
-  if (status === "signed-in" && isStaffRole(user?.account_role)) return null;
 
   return (
     <TraderShell

@@ -1,4 +1,4 @@
-import { Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
+import { Link, Navigate, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useEffect } from "react";
 
 import { currentNav, requiredPermission } from "@/features/admin/components/shell/admin-nav";
@@ -37,13 +37,11 @@ export function AdminLayout() {
   // While leaving the admin area (e.g. "Back to home") this layout is briefly
   // still mounted with the new location, so only guard /admin paths.
   const inAdmin = pathname === "/admin" || pathname.startsWith("/admin/");
-  useEffect(() => {
-    if (!inAdmin || onLoginPage || status === "unknown" || isAdmin) return;
-    void navigate({ to: "/admin/login", search: { next: href }, replace: true });
-  }, [inAdmin, onLoginPage, status, isAdmin, navigate, href]);
 
   if (onLoginPage) return <Outlet />;
-  if (status !== "unknown" && !isAdmin) return null;
+  if (status !== "unknown" && !isAdmin) {
+    return inAdmin ? <Navigate to="/admin/login" search={{ next: href }} replace /> : null;
+  }
 
   return (
     <AdminShell

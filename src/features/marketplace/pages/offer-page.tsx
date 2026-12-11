@@ -1,5 +1,4 @@
-import { useNavigate } from "@tanstack/react-router";
-import { useEffect } from "react";
+import { Navigate } from "@tanstack/react-router";
 
 import { useSession } from "@/features/auth/hooks/use-session";
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
@@ -8,15 +7,9 @@ import type { MarketPost } from "@/features/marketplace/types/commodity";
 
 export function OfferPage({ post }: { post: MarketPost }) {
   const { status } = useSession();
-  const navigate = useNavigate();
-  const signedOut = status === "signed-out";
 
   // Product details are for signed-in accounts: signing out here leaves the page.
-  useEffect(() => {
-    if (signedOut) void navigate({ to: "/explore/offers", replace: true });
-  }, [signedOut, navigate]);
-
-  if (signedOut) return null;
+  if (status === "signed-out") return <Navigate to="/explore/offers" replace />;
 
   return (
     <MarketplaceShell breadcrumbs={false}>
