@@ -1,4 +1,3 @@
-import { useSession } from "@/features/auth/hooks/use-session";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -142,12 +141,9 @@ type TickerItem = {
  * slowly, pauses on hover or touch, can be swiped, and opens bank-by-bank rates.
  */
 export function ForexTicker() {
-  // Rates are for signed-in traders; the API refuses visitors.
-  const signedIn = useSession().status === "signed-in";
   const query = useQuery({
     queryKey: queryKeys.bankForex,
     queryFn: fetchBankForex,
-    enabled: signedIn,
     staleTime: 60_000,
     refetchInterval: 5 * 60_000,
   });

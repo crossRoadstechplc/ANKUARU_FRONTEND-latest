@@ -1,13 +1,8 @@
-import { useQuery } from "@tanstack/react-query";
-import { Link, useNavigate } from "@tanstack/react-router";
-import { ArrowRight, ChevronDown, Search } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Link } from "@tanstack/react-router";
+import { ChevronDown } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
-import { fetchListingOptions } from "@/features/marketplace/api/marketplace.api";
-import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
 import { heroSlides } from "@/features/marketplace/data/hero-slides";
-import type { CategoryId, PostIntent } from "@/features/marketplace/types/commodity";
-import { queryKeys } from "@/shared/api/query-keys";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
@@ -16,20 +11,12 @@ const SLIDE_MS = 8000;
 const heroClassName =
   "relative isolate -mt-[69px] grid min-h-[clamp(400px,66svh,520px)] sm:min-h-[max(520px,min(78vh,650px))] lg:min-h-[max(560px,min(82vh,700px))] overflow-hidden bg-t-deep text-white";
 
-type Cta = {
-  label: string;
-  to: "/explore/offers" | "/post";
-  search?: { intent?: PostIntent | "all"; category?: CategoryId | "all" } | undefined;
-};
-
 type Slide = {
   id: string;
   headline: string;
   /** The words of the headline shown in the accent colour. */
   highlight?: string | undefined;
   text: string;
-  primary: Cta;
-  secondary?: Cta | undefined;
 };
 
 /**
@@ -57,23 +44,12 @@ const HERO_BG_IMAGES = [
   "/hero/photo_18_2026-11-25_11-40-52.jpg",
 ];
 
-/** Suggested when the live counts have not loaded yet. */
-const FALLBACK_CATEGORIES: CategoryId[] = ["coffee", "pulses-legumes", "oil-seeds", "spices-herbs"];
-
 /** The hero introduces ANKUARU; news has its own section and page. */
 const slides: Slide[] = heroSlides.map((s) => ({
   id: s.id,
   headline: s.headline,
   highlight: s.highlight,
   text: s.subheadline,
-  primary: { label: s.primaryCta.label, to: s.primaryCta.to, search: s.primaryCta.search },
-  ...(s.secondaryCta && {
-    secondary: {
-      label: s.secondaryCta.label,
-      to: s.secondaryCta.to,
-      search: s.secondaryCta.search,
-    },
-  }),
 }));
 
 function useReducedMotion() {
@@ -88,53 +64,14 @@ function useReducedMotion() {
   return reduced;
 }
 
-/** Live counts and the busiest categories, from the public listing tallies. */
-function useMarketPulse() {
-  const { data } = useQuery({
-    queryKey: queryKeys.listings.options,
-    queryFn: fetchListingOptions,
-    staleTime: 5 * 60_000,
-  });
-  return useMemo(() => {
-    if (!data) return { stats: null, categories: FALLBACK_CATEGORIES };
-    const counts = Object.entries(data.categories).filter(([, count]) => count > 0);
-    const listings = counts.reduce((sum, [, count]) => sum + count, 0);
-    const distinct = (rows: { category: string; name: string; count: number }[]) =>
-      new Set(rows.filter((row) => row.count > 0).map((row) => row.name.toLowerCase())).size;
-    const known = new Set(CATEGORIES.map((category) => category.id as string));
-    const busiest = counts
-      .filter(([id]) => known.has(id))
-      .sort((a, b) => b[1] - a[1])
-      .slice(0, 4)
-      .map(([id]) => id as CategoryId);
-    return {
-      stats:
-        listings > 0
-          ? [
-              { value: listings, label: listings === 1 ? "live listing" : "live listings" },
-              { value: distinct(data.products), label: "products" },
-              { value: distinct(data.regions), label: "regions" },
-            ]
-          : null,
-      categories: busiest.length > 0 ? busiest : FALLBACK_CATEGORIES,
-    };
-  }, [data]);
-}
-
-/**
- * Full-bleed hero under the transparent header. The slide text rotates; the
- * market search, category shortcuts and live counts below it stay put.
- */
+/** Full-bleed hero under the transparent header with rotating text and photos. */
 export function ShowcaseHero() {
   const { t } = useLanguage();
-  const navigate = useNavigate();
   const count = slides.length;
   const bgCount = HERO_BG_IMAGES.length;
   const reduced = useReducedMotion();
-  const pulse = useMarketPulse();
   const [current, setCurrent] = useState(0);
   const [bgCurrent, setBgCurrent] = useState(0);
-  const [query, setQuery] = useState("");
   const [interacting, setInteracting] = useState(false);
   /** Keyboard focus inside the hero: hold the slide so it can be read. */
   const [focused, setFocused] = useState(false);
@@ -150,7 +87,7 @@ export function ShowcaseHero() {
     const top = hero.getBoundingClientRect().bottom + window.scrollY - 61;
     window.scrollTo({ top, behavior: reduced ? "auto" : "smooth" });
   };
-  // Moves on by itself (swipe, arrow keys and the dots change slides); reduced motion keeps it still.
+  // Moves on by itself (swipe and arrow keys change slides); reduced motion keeps it still.
   // A resting mouse does not pause it: the hero fills most of the screen, so the
   // cursor is usually over it and the text would never change. Swiping and
   // keyboard focus inside it still hold the slide.
@@ -177,12 +114,6 @@ export function ShowcaseHero() {
   const bgNext = (bgCurrent + 1) % bgCount;
   const bgMounted = [...new Set([bgPrevious, bgCurrent, bgNext])];
 
-  const search = (event: FormEvent) => {
-    event.preventDefault();
-    const q = query.trim();
-    void navigate({ to: "/explore/offers", search: q ? { q } : {} });
-  };
-
   return (
     <section
       ref={heroRef}
@@ -191,8 +122,6 @@ export function ShowcaseHero() {
       className={cn(heroClassName, count > 1 && "touch-pan-y touch-pinch-zoom")}
       onPointerDown={(e) => {
         if (e.button !== 0 || !e.isPrimary || count < 2) return;
-        // Typing or selecting in the search must not start a swipe.
-        if ((e.target as HTMLElement).closest("form")) return;
         dragged.current = false;
         gesture.current = { x: e.clientX, y: e.clientY, pointerId: e.pointerId };
         setInteracting(true);
@@ -233,9 +162,7 @@ export function ShowcaseHero() {
         e.stopPropagation();
         dragged.current = false;
       }}
-      onDragStart={(e) => {
-        if (!(e.target as HTMLElement).closest("form")) e.preventDefault();
-      }}
+      onDragStart={(e) => e.preventDefault()}
       onFocus={() => setFocused(true)}
       onBlur={(e) => {
         if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
@@ -317,103 +244,24 @@ export function ShowcaseHero() {
                     )}
                   >
                     <Link
-                      to={slide.primary.to}
-                      search={slide.primary.search ?? {}}
+                      to="/about"
                       tabIndex={active ? undefined : -1}
                       className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base"
                     >
-                      {slide.primary.label}
-                      <ArrowRight className="h-4 w-4" aria-hidden />
+                      {t("hero.aboutUs")}
                     </Link>
-                    {slide.secondary && (
-                      <Link
-                        to={slide.secondary.to}
-                        search={slide.secondary.search ?? {}}
-                        tabIndex={active ? undefined : -1}
-                        className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base"
-                      >
-                        {slide.secondary.label}
-                      </Link>
-                    )}
+                    <Link
+                      to="/contact"
+                      tabIndex={active ? undefined : -1}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base"
+                    >
+                      {t("hero.contactUs")}
+                    </Link>
                   </div>
                 </div>
               );
             })}
           </div>
-
-          {/* Straight into the market: search, the busiest categories, live counts. */}
-          <form
-            role="search"
-            onSubmit={search}
-            className="mt-6 flex max-w-xl items-center gap-2 rounded-full bg-white p-1.5 pl-4 shadow-xl sm:mt-8"
-          >
-            <Search className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
-            <label htmlFor="hero-search" className="sr-only">
-              Search the market
-            </label>
-            <input
-              id="hero-search"
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search coffee, sesame, pulses…"
-              className="min-w-0 flex-1 bg-transparent py-2 text-sm text-t-ink outline-none placeholder:text-t-muted sm:text-base"
-            />
-            <button
-              type="submit"
-              className="inline-flex min-h-10 shrink-0 items-center rounded-full bg-t-primary px-4 text-sm font-semibold text-white transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary sm:px-5"
-            >
-              Search
-            </button>
-          </form>
-          <ul className="mt-3 flex flex-wrap gap-2" aria-label="Popular categories">
-            {pulse.categories.map((id) => (
-              <li key={id}>
-                <Link
-                  to="/explore/offers"
-                  search={{ category: id }}
-                  className="inline-flex min-h-8 items-center rounded-full border border-white/30 bg-white/10 px-3 text-xs font-medium text-white backdrop-blur-sm transition hover:bg-white/20 sm:text-sm"
-                >
-                  {CATEGORIES.find((category) => category.id === id)?.name ?? id}
-                </Link>
-              </li>
-            ))}
-          </ul>
-          {pulse.stats && (
-            <dl className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-1 text-sm text-white/85">
-              {pulse.stats.map((stat) => (
-                <div key={stat.label} className="flex items-baseline gap-1.5">
-                  <dt className="sr-only">{stat.label}</dt>
-                  <dd className="font-display text-lg font-bold tabular-nums text-white">
-                    <CountUp value={stat.value} still={reduced} />
-                  </dd>
-                  <span aria-hidden>{stat.label}</span>
-                </div>
-              ))}
-            </dl>
-          )}
-
-          {count > 1 && (
-            <div className="mt-6 flex items-center gap-2" role="group" aria-label="Choose a slide">
-              {slides.map((slide, index) => (
-                <button
-                  key={slide.id}
-                  type="button"
-                  onClick={() => go(index)}
-                  aria-label={`Slide ${index + 1}: ${slide.headline}`}
-                  aria-current={index === current ? "true" : undefined}
-                  className="grid h-6 place-items-center"
-                >
-                  <span
-                    className={cn(
-                      "block h-1.5 rounded-full transition-all duration-300",
-                      index === current ? "w-7 bg-t-money" : "w-1.5 bg-white/50 hover:bg-white/80",
-                    )}
-                  />
-                </button>
-              ))}
-            </div>
-          )}
         </div>
       </div>
 
@@ -437,29 +285,6 @@ export function ShowcaseHero() {
       </div>
     </section>
   );
-}
-
-/** Counts from 0 up to `value` with an ease-out, once the number arrives. */
-function CountUp({ value, still }: { value: number; still: boolean }) {
-  const [shown, setShown] = useState(still ? value : 0);
-  useEffect(() => {
-    if (still) {
-      setShown(value);
-      return;
-    }
-    let frame = 0;
-    const started = performance.now();
-    const duration = 1400;
-    const tick = (now: number) => {
-      const progress = Math.min((now - started) / duration, 1);
-      // Fast at first, settling gently on the final figure.
-      setShown(Math.round(value * (1 - Math.pow(1 - progress, 3))));
-      if (progress < 1) frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(frame);
-  }, [value, still]);
-  return <>{shown.toLocaleString()}</>;
 }
 
 const reveal = (active: boolean, reduced: boolean) =>

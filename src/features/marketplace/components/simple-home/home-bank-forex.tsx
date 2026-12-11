@@ -10,9 +10,11 @@ import {
   TrendingDown,
   TrendingUp,
 } from "lucide-react";
-import { useSession } from "@/features/auth/hooks/use-session";
-import { fetchBankForex, type BankForexRate } from "@/features/marketplace/api/forex.api";
-import { ForexLocked } from "@/features/marketplace/components/forex-locked";
+import {
+  fetchBankForex,
+  type BankForex,
+  type BankForexRate,
+} from "@/features/marketplace/api/forex.api";
 import { queryKeys } from "@/shared/api/query-keys";
 import {
   Carousel,
@@ -206,12 +208,9 @@ export function BankLogo({ bank, className }: { bank: string; className?: string
 
 export function HomeBankForex() {
   const { t } = useLanguage();
-  // Rates are for signed-in traders; the API refuses visitors.
-  const { status } = useSession();
-  const query = useQuery({
+  const query = useQuery<BankForex>({
     queryKey: queryKeys.bankForex,
     queryFn: fetchBankForex,
-    enabled: status === "signed-in",
     staleTime: 60_000,
     refetchInterval: 5 * 60_000,
   });
@@ -248,29 +247,6 @@ export function HomeBankForex() {
         !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     }),
   );
-
-  if (status !== "signed-in") {
-    return (
-      <section
-        id="daily-bank-forex"
-        aria-labelledby="bank-forex-heading"
-        className="page-container mt-12 scroll-mt-24 sm:mt-16"
-      >
-        <h2
-          id="bank-forex-heading"
-          className="mb-4 font-display text-2xl font-semibold text-t-ink sm:text-3xl"
-        >
-          {t("nav.forex")}
-        </h2>
-        {/* While the session loads, nothing flashes: the lock shows once it is known. */}
-        {status === "signed-out" ? (
-          <ForexLocked />
-        ) : (
-          <div className="h-24 animate-pulse rounded-2xl border border-t-border bg-t-surface" />
-        )}
-      </section>
-    );
-  }
 
   return (
     <section

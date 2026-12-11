@@ -8,7 +8,7 @@ import { BankForexDetail } from "@/features/marketplace/components/simple-home/b
 
 /** One bank's USD/ETB rates and history, with every other bank beside it. */
 export function BankForexPage({ bank }: { bank: string }) {
-  // Rates are for signed-in traders; the API refuses visitors.
+  // Full bank details and history are for signed-in traders.
   const { status } = useSession();
   if (status !== "signed-in") {
     return (
