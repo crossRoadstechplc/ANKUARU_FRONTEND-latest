@@ -1,9 +1,9 @@
 /** What a Contact us message is about; staff filter their inbox by it. */
 export const CONTACT_TOPICS = [
-  { id: "general", label: "General question" },
-  { id: "support", label: "Help with my account" },
+  { id: "general", label: "General enquiry" },
+  { id: "support", label: "Account support" },
   { id: "verification", label: "Verification (KYC)" },
-  { id: "partnership", label: "Partnership" },
+  { id: "partnership", label: "Partnerships" },
   { id: "advertising", label: "Advertising" },
   { id: "feedback", label: "Feedback" },
 ] as const;

@@ -19,12 +19,12 @@ export const marketplaceMeta = {
   about: {
     title: "About us",
     description:
-      "Who we are: ANKUARU connects buyers and sellers of Ethiopian agricultural commodities. Find out how it works and how to contact us.",
+      "ANKUARU is the B2B trade platform for Ethiopian agricultural commodities, connecting producers, exporters and buyers through verified listings, market intelligence and direct engagement.",
   },
   contact: {
     title: "Contact us",
     description:
-      "Send the ANKUARU team a message about buying, selling, verification or partnerships.",
+      "Contact the ANKUARU team about account support, business verification, partnerships or advertising. We typically respond within one working day.",
   },
   news: {
     title: "News",

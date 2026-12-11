@@ -41,7 +41,7 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!values.email.trim() && !values.phone.trim()) {
-      setProblem("Give an email or a phone number so we can reply.");
+      setProblem("Provide an email address or a phone number so we can respond.");
       return;
     }
     setProblem("");
@@ -52,10 +52,10 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
     return (
       <div className="grid place-items-center rounded-3xl border border-t-border bg-t-surface px-6 py-14 text-center">
         <CheckCircle2 className="h-12 w-12 text-t-success" aria-hidden />
-        <h2 className="mt-4 font-display text-2xl font-bold text-t-ink">Message sent</h2>
+        <h2 className="mt-4 font-display text-2xl font-bold text-t-ink">Enquiry received</h2>
         <p role="status" className="mt-2 max-w-sm text-sm leading-6 text-t-muted">
-          Thank you, {values.name.split(" ")[0]}. Our team will reply by{" "}
-          {values.email.trim() ? "email" : "phone"}, usually within one working day.
+          Thank you, {values.name.split(" ")[0]}. A member of our team will respond by{" "}
+          {values.email.trim() ? "email" : "phone"}, typically within one working day.
         </p>
         <button
           type="button"
@@ -65,7 +65,7 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
           }}
           className="mt-6 inline-flex min-h-11 items-center rounded-full border border-t-border px-5 text-sm font-semibold text-t-ink transition hover:border-t-primary"
         >
-          Send another message
+          Submit another enquiry
         </button>
       </div>
     );
@@ -78,12 +78,14 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
       aria-labelledby="contact-form-title"
     >
       <h2 id="contact-form-title" className="font-display text-2xl font-bold text-t-ink">
-        Send us a message
+        Send an enquiry
       </h2>
-      <p className="mt-1 text-sm text-t-muted">Fields marked * are required.</p>
+      <p className="mt-1 text-sm text-t-muted">
+        Tell us about your request. Fields marked * are required.
+      </p>
 
       <fieldset className="mt-6">
-        <legend className={labelClass}>What is it about? *</legend>
+        <legend className={labelClass}>Enquiry type *</legend>
         <div className="flex flex-wrap gap-2">
           {CONTACT_TOPICS.map((topic) => (
             <label
@@ -112,7 +114,7 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="contact-name" className={labelClass}>
-            Your name *
+            Full name *
           </label>
           <input
             id="contact-name"
@@ -127,7 +129,7 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
         </div>
         <div>
           <label htmlFor="contact-organisation" className={labelClass}>
-            Company or cooperative
+            Organisation
           </label>
           <input
             id="contact-organisation"
@@ -140,7 +142,7 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
         </div>
         <div>
           <label htmlFor="contact-email" className={labelClass}>
-            Email
+            Work email
           </label>
           <input
             id="contact-email"
@@ -149,7 +151,7 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
             onChange={(event) => set("email")(event.target.value)}
             maxLength={200}
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder="name@company.com"
             className={field}
           />
         </div>
@@ -169,7 +171,9 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
           />
         </div>
       </div>
-      <p className="mt-2 text-xs text-t-muted">Give at least an email or a phone number.</p>
+      <p className="mt-2 text-xs text-t-muted">
+        Provide at least an email address or a phone number.
+      </p>
 
       <div className="mt-5">
         <label htmlFor="contact-message" className={labelClass}>
@@ -183,7 +187,7 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
           minLength={10}
           maxLength={MAX_MESSAGE}
           rows={6}
-          placeholder="How can we help?"
+          placeholder="Describe your enquiry, including commodities, volumes or timelines where relevant."
           className={cn(field, "resize-y")}
         />
         <p className="mt-1 text-right text-xs text-t-muted">
@@ -215,7 +219,7 @@ export function ContactForm({ initialTopic = "general" }: { initialTopic?: Conta
           ) : (
             <Send className="h-4 w-4" aria-hidden />
           )}
-          {send.isPending ? "Sending…" : "Send message"}
+          {send.isPending ? "Sending…" : "Submit enquiry"}
         </button>
       </div>
     </form>

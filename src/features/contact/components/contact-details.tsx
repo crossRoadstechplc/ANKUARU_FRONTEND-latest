@@ -1,4 +1,4 @@
-import { Clock, Mail, MapPin, Phone, Send, type LucideIcon } from "lucide-react";
+import { CheckCircle2, Clock, Mail, MapPin, Phone, Send, type LucideIcon } from "lucide-react";
 
 import { CONTACT } from "@/shared/data/contact";
 import { mapsEmbedUrl, mapsSearchUrl } from "@/shared/lib/maps";
@@ -39,7 +39,13 @@ function contactChannels(): Channel[] {
   return channels.filter((channel): channel is Channel => Boolean(channel));
 }
 
-/** The other ways to reach the team, beside the form, with the office map. */
+const EXPECTATIONS = [
+  "A response within one working day",
+  "Your enquiry routed to the right specialist",
+  "Your details used only to respond to you",
+];
+
+/** The other ways to reach the team, beside the form, with what to expect and the office map. */
 export function ContactDetails() {
   const channels = contactChannels();
   const officeMap = CONTACT.address ? mapsEmbedUrl(CONTACT.mapUrl || CONTACT.address) : null;
@@ -48,7 +54,7 @@ export function ContactDetails() {
     <aside className="space-y-6" aria-labelledby="contact-details-title">
       <div className="rounded-3xl border border-t-border bg-t-surface p-6 sm:p-8">
         <h2 id="contact-details-title" className="font-display text-xl font-bold text-t-ink">
-          Other ways to reach us
+          Direct contact
         </h2>
         {channels.length > 0 ? (
           <ul className="mt-5 space-y-4">
@@ -77,9 +83,21 @@ export function ContactDetails() {
           </ul>
         ) : (
           <p className="mt-3 text-sm leading-6 text-t-muted">
-            The form is the quickest way to reach us. Our phone and email will be listed here soon.
+            The enquiry form is the fastest way to reach us: every message goes straight to our
+            team's inbox.
           </p>
         )}
+      </div>
+      <div className="rounded-3xl border border-t-border bg-t-surface p-6 sm:p-8">
+        <h2 className="font-display text-xl font-bold text-t-ink">What to expect</h2>
+        <ul className="mt-5 space-y-3">
+          {EXPECTATIONS.map((text) => (
+            <li key={text} className="flex items-start gap-3 text-sm leading-6 text-t-ink/85">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-t-primary" aria-hidden />
+              {text}
+            </li>
+          ))}
+        </ul>
       </div>
       {officeMap && (
         <iframe
