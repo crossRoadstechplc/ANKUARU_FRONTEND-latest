@@ -56,8 +56,8 @@ export function BrowseOffersPage() {
   const { savedIds, toggleSaved } = useSavedListings();
   const { language } = useLanguage();
   const [view, changeView] = useResultsView();
-  /** Wide screens: the filter column starts hidden; the visitor can open it on the left. */
-  const [filtersOpen, setFiltersOpen] = useState(false);
+  /** Wide screens: the filter column starts open on the left; the visitor can hide it. */
+  const [filtersOpen, setFiltersOpen] = useState(true);
 
   const featured = useFeaturedPosts(intent, FEATURED_COUNT);
 
