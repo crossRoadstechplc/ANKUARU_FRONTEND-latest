@@ -195,11 +195,13 @@ export function ShowcaseHero() {
         <div className="absolute inset-0 ank-photo-scrim" />
         <div className="absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-t-deep/70 to-transparent" />
         {/* Phones: the text spans the width, so darken the whole lower part beneath it. */}
-        <div className="absolute inset-x-0 bottom-0 h-[85%] bg-gradient-to-t from-t-deep via-t-deep/85 to-transparent sm:hidden" />
+        <div className="absolute inset-0 bg-gradient-to-b from-t-deep/45 via-t-deep/80 to-t-deep/90 sm:hidden" />
+        {/* Wider screens: keep the text side solid green and fade into the photo only past the text. */}
+        <div className="absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-t-deep/70 via-t-deep/45 to-transparent sm:block" />
       </div>
 
-      <div className="page-container relative z-10 flex flex-col justify-end pb-[max(5rem,12dvh)] pt-[88px] sm:justify-center sm:pb-20 sm:pt-24">
-        <div className="max-w-2xl md:max-w-[56%] lg:max-w-[58%] 2xl:max-w-[54rem]">
+      <div className="page-container relative z-10 flex flex-col justify-center pb-24 pt-[101px] sm:pb-28 sm:pt-[117px]">
+        <div className="max-w-2xl md:max-w-[52%] lg:max-w-[50%] 2xl:max-w-[46rem]">
           {/* The slides, stacked in one grid cell so the tallest sets the height. */}
           <div
             className="grid select-none"
@@ -229,7 +231,7 @@ export function ShowcaseHero() {
                   </Heading>
                   <p
                     className={cn(
-                      "mt-3 line-clamp-3 max-w-xl text-[15px] leading-relaxed text-white/90 sm:mt-5 sm:text-lg lg:mt-6 lg:max-w-2xl lg:text-[clamp(1.125rem,min(1.4vw,2.6dvh),1.4rem)]",
+                      "mt-3 line-clamp-3 max-w-xl text-[15px] leading-[1.6] text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)] sm:mt-4 sm:text-lg sm:leading-[1.6] lg:mt-5 lg:max-w-2xl lg:text-[clamp(1.125rem,min(1.4vw,2.6dvh),1.4rem)]",
                       reveal(active, reduced),
                       "delay-300",
                     )}
@@ -238,7 +240,7 @@ export function ShowcaseHero() {
                   </p>
                   <div
                     className={cn(
-                      "mt-6 flex flex-wrap items-center gap-3 sm:mt-8 lg:mt-10 lg:gap-4",
+                      "mt-6 flex flex-wrap items-center gap-3 sm:mt-7 lg:mt-8 lg:gap-4",
                       reveal(active, reduced),
                       "delay-500",
                     )}
@@ -296,7 +298,7 @@ const reveal = (active: boolean, reduced: boolean) =>
       );
 
 const headline =
-  "line-clamp-3 max-w-2xl text-balance font-display font-extrabold leading-[1.08] tracking-tight [text-shadow:0_2px_18px_rgba(0,0,0,0.35)] text-[clamp(30px,8.5vw,40px)] sm:text-[clamp(2.6rem,6vw,3.2rem)] lg:text-[clamp(3.2rem,min(4.6vw,8dvh),4.75rem)]";
+  "line-clamp-3 max-w-2xl text-balance font-display font-extrabold leading-[1.14] tracking-[-0.02em] sm:leading-[1.1] [text-shadow:0_2px_20px_rgba(0,0,0,0.5)] text-[clamp(30px,8.5vw,40px)] sm:text-[clamp(2.6rem,6vw,3.2rem)] lg:text-[clamp(3rem,min(4.2vw,7.5dvh),4.25rem)]";
 
 /** The headline with its key words in the accent colour. */
 function Highlighted({ text, highlight }: { text: string; highlight?: string | undefined }) {
