@@ -9,7 +9,7 @@ import { cn } from "@/shared/lib/utils";
 /** The hero moves on to the next slide every 8 seconds, long enough to read it. */
 const SLIDE_MS = 8000;
 const heroClassName =
-  "relative isolate -mt-[69px] grid min-h-[clamp(400px,66svh,520px)] sm:min-h-[max(520px,min(78vh,650px))] lg:min-h-[max(560px,min(82vh,700px))] overflow-hidden bg-t-deep text-white";
+  "relative isolate -mt-[69px] grid min-h-[max(100dvh,560px)] overflow-hidden bg-t-deep text-white";
 
 type Slide = {
   id: string;
@@ -193,13 +193,13 @@ export function ShowcaseHero() {
       </div>
       <div aria-hidden className="pointer-events-none absolute inset-0 z-0">
         <div className="absolute inset-0 ank-photo-scrim" />
-        <div className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-t-deep/70 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 h-[30%] bg-gradient-to-t from-t-deep/70 to-transparent" />
         {/* Phones: the text spans the width, so darken the whole lower part beneath it. */}
         <div className="absolute inset-x-0 bottom-0 h-[85%] bg-gradient-to-t from-t-deep via-t-deep/85 to-transparent sm:hidden" />
       </div>
 
-      <div className="page-container relative z-10 flex flex-col justify-center pb-16 pt-[88px] sm:pt-24">
-        <div className="max-w-2xl md:max-w-[56%] lg:max-w-[60%]">
+      <div className="page-container relative z-10 flex flex-col justify-end pb-[max(5rem,12dvh)] pt-[88px] sm:justify-center sm:pb-20 sm:pt-24">
+        <div className="max-w-2xl md:max-w-[56%] lg:max-w-[58%] 2xl:max-w-[54rem]">
           {/* The slides, stacked in one grid cell so the tallest sets the height. */}
           <div
             className="grid select-none"
@@ -229,7 +229,7 @@ export function ShowcaseHero() {
                   </Heading>
                   <p
                     className={cn(
-                      "mt-2.5 line-clamp-2 max-w-xl text-sm leading-relaxed text-white/90 min-[400px]:text-[15px] sm:mt-4 sm:text-lg",
+                      "mt-3 line-clamp-3 max-w-xl text-[15px] leading-relaxed text-white/90 sm:mt-5 sm:text-lg lg:mt-6 lg:max-w-2xl lg:text-[clamp(1.125rem,min(1.4vw,2.6dvh),1.4rem)]",
                       reveal(active, reduced),
                       "delay-300",
                     )}
@@ -238,7 +238,7 @@ export function ShowcaseHero() {
                   </p>
                   <div
                     className={cn(
-                      "mt-5 flex flex-wrap items-center gap-3 sm:mt-6",
+                      "mt-6 flex flex-wrap items-center gap-3 sm:mt-8 lg:mt-10 lg:gap-4",
                       reveal(active, reduced),
                       "delay-500",
                     )}
@@ -246,14 +246,14 @@ export function ShowcaseHero() {
                     <Link
                       to="/about"
                       tabIndex={active ? undefined : -1}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
                     >
                       {t("hero.aboutUs")}
                     </Link>
                     <Link
                       to="/contact"
                       tabIndex={active ? undefined : -1}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
                     >
                       {t("hero.contactUs")}
                     </Link>
@@ -270,7 +270,7 @@ export function ShowcaseHero() {
         Slide {current + 1} of {count}: {slides[current]?.headline}
       </p>
       {/* Scroll on: sits on the hero's bottom edge, just above the next section. */}
-      <div className="absolute inset-x-0 bottom-1 z-20 flex justify-center sm:bottom-3">
+      <div className="absolute inset-x-0 bottom-2 z-20 flex justify-center sm:bottom-5">
         <button
           type="button"
           onClick={scrollToNext}
@@ -296,7 +296,7 @@ const reveal = (active: boolean, reduced: boolean) =>
       );
 
 const headline =
-  "line-clamp-3 max-w-2xl text-balance font-display font-extrabold leading-[1.08] tracking-tight [text-shadow:0_2px_18px_rgba(0,0,0,0.35)] text-[clamp(26px,8vw,34px)] sm:text-[2.6rem] lg:text-[3.4rem]";
+  "line-clamp-3 max-w-2xl text-balance font-display font-extrabold leading-[1.08] tracking-tight [text-shadow:0_2px_18px_rgba(0,0,0,0.35)] text-[clamp(30px,8.5vw,40px)] sm:text-[clamp(2.6rem,6vw,3.2rem)] lg:text-[clamp(3.2rem,min(4.6vw,8dvh),4.75rem)]";
 
 /** The headline with its key words in the accent colour. */
 function Highlighted({ text, highlight }: { text: string; highlight?: string | undefined }) {
