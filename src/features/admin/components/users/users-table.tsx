@@ -11,6 +11,7 @@ import { formatDashDate } from "@/features/dashboard/data/dashboard";
 
 import { StaffRoleBadge, StatusPill } from "./status-badges";
 import { UserActions } from "./user-actions";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const column = createColumnHelper<AdminUser>();
 
@@ -44,9 +45,10 @@ export function UsersTable({
   onExport?: (users: AdminUser[]) => void;
   emptyMessage?: string;
 }) {
+  const { t } = useLanguage();
   const columns = [
     column.accessor("display_name", {
-      header: "Account",
+      header: t("dash.nav.account"),
       enableHiding: false,
       cell: ({ row }) => {
         const user = row.original;
@@ -61,15 +63,15 @@ export function UsersTable({
                 {user.display_name}
               </Link>
               {user.verified && (
-                <BadgeCheck className="h-4 w-4 text-t-success" aria-label="Verified" />
+                <BadgeCheck className="h-4 w-4 text-t-success" aria-label={t("common.verified")} />
               )}
-              {user.id === currentUserId && <span className="text-xs text-t-muted">(you)</span>}
+              {user.id === currentUserId && <span className="text-xs text-t-muted">{t("adm.you")}</span>}
             </div>
             <p className="truncate text-xs text-t-muted">
               {user.email ??
                 (user.claim_blocked || !user.claim_phone
-                  ? "Legacy profile · claim blocked, set a phone or link an account"
-                  : `Legacy profile · claims with ${user.claim_phone}`)}
+                  ? t("adm.legacyProfileClaimBlockedSet")
+                  : t("adm.legacyClaimsWith", { phone: user.claim_phone }))}
             </p>
           </div>
         );
@@ -79,43 +81,43 @@ export function UsersTable({
       (user) => (isStaffRole(user.account_role) ? STAFF_ROLE_LABELS[user.account_role] : ""),
       {
         id: "access",
-        header: "Access",
+        header: t("about.glance.access"),
         cell: ({ row }) =>
           !row.original.has_account ? (
-            <span className="text-t-muted">Unclaimed profile</span>
+            <span className="text-t-muted">{t("adm.unclaimedProfile")}</span>
           ) : isStaffRole(row.original.account_role) ? (
             <StaffRoleBadge role={row.original.account_role} />
           ) : (
-            <span className="text-t-muted">Trader</span>
+            <span className="text-t-muted">{t("dash.brandTitle")}</span>
           ),
       },
     ),
     column.accessor("role", {
-      header: "Trades as",
+      header: t("adm.tradesAs"),
       cell: ({ getValue }) => TRADER_ROLE_LABELS[getValue()],
     }),
     column.accessor("status", {
-      header: "Status",
+      header: t("common.status"),
       cell: ({ getValue }) => <StatusPill status={getValue()} />,
     }),
     column.accessor("active_listings", {
-      header: "Visible listings",
+      header: t("adm.visibleListings"),
       meta: { align: "right" },
     }),
     column.accessor("created_at", {
-      header: "Joined",
+      header: t("adm.joined"),
       cell: ({ getValue }) => (
         <span className="whitespace-nowrap">{formatDashDate(getValue())}</span>
       ),
     }),
     column.accessor("last_sign_in_at", {
-      header: "Last sign-in",
+      header: t("adm.lastSignIn"),
       enableSorting: false,
       cell: ({ getValue, row }) => {
         const date = getValue();
         return (
           <span className="whitespace-nowrap text-t-muted">
-            {date ? formatDashDate(date) : row.original.has_account ? "Never" : "Not claimed"}
+            {date ? formatDashDate(date) : row.original.has_account ? t("common.never") : t("adm.notClaimed")}
           </span>
         );
       },
@@ -125,7 +127,7 @@ export function UsersTable({
       header: "",
       enableSorting: false,
       enableHiding: false,
-      meta: { label: "Actions" },
+      meta: { label: t("common.actions") },
       cell: ({ row }) => {
         const user = row.original;
         return (
@@ -134,8 +136,8 @@ export function UsersTable({
             <Link
               to="/admin/users/$userId"
               params={{ userId: user.id }}
-              aria-label={`View ${user.display_name}`}
-              title="View"
+              aria-label={t("adm.viewNamed", { name: user.display_name })}
+              title={t("common.view")}
               className="grid h-8 w-8 place-items-center rounded-lg text-t-primary transition-colors hover:bg-t-primary/10"
             >
               <Eye className="h-4 w-4" aria-hidden />

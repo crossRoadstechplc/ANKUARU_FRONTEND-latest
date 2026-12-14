@@ -7,7 +7,9 @@ import {
   gradeDisplay,
   regionLabel,
   processLabel,
+  formatAvailableDate,
   formatPostedAt,
+  unitLabel,
 } from "@/features/marketplace/lib/commodity-labels";
 import { NewRibbon } from "@/features/marketplace/components/new-ribbon";
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
@@ -17,6 +19,7 @@ import { cn } from "@/shared/lib/utils";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { listingFallback } from "@/features/marketplace/lib/fallback-images";
 import { FallbackImage } from "@/shared/components/ui/fallback-image";
+import { dateFormat, formatNumber } from "@/shared/i18n/translate";
 
 type MarketPostCardProps = {
   post: MarketPost;
@@ -41,7 +44,7 @@ export function MarketPostCard({
     : maskPrice(formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency), showPrices);
   const quantity =
     post.quantityValue != null && post.quantityUnit
-      ? `${post.quantityValue} ${post.quantityUnit}`
+      ? `${formatNumber(post.quantityValue)} ${unitLabel(post.quantityUnit)}`
       : formatQuantity(post);
   // Posted in the last 48 hours: a ribbon across the photo's corner.
   const fresh = useIsNewListing(post.id);
@@ -67,23 +70,23 @@ export function MarketPostCard({
         </div>
         <div className="flex flex-1 flex-col p-4">
           <p className="text-xs text-t-muted">
-            {post.intent === "buy" ? "Buy request" : "Sell offer"}
-            {post.status !== "Active" && ` · ${post.status}`}
-            {isSampleRecordId(post.id) && " · Sample"}
+            {t(post.intent === "buy" ? "card.buyRequest" : "card.sellOffer")}
+            {post.status !== "Active" && ` · ${t(`status.${post.status}`)}`}
+            {isSampleRecordId(post.id) && ` · ${t("card.sample")}`}
           </p>
           <h3 className="mt-1 text-base font-semibold leading-snug text-t-ink group-hover:underline">
             {post.productName}
           </h3>
           <p className="mt-1 text-sm text-t-muted">
-            {post.region ? regionLabel(post.region) : "Ethiopia"}
+            {post.region ? regionLabel(post.region) : t("card.ethiopia")}
           </p>
           <div className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 pt-4 text-sm">
             <p className="font-semibold text-t-ink">
-              <span className="sr-only">Price: </span>
+              <span className="sr-only">{t("card.priceSr")}</span>
               {price}
             </p>
             <p className="text-t-muted">
-              <span className="sr-only">Quantity: </span>
+              <span className="sr-only">{t("card.quantitySr")}</span>
               {quantity}
             </p>
           </div>
@@ -131,7 +134,7 @@ export function MarketPostCard({
               compact && "px-2 py-1",
             )}
           >
-            {post.intent === "buy" ? "Buy request" : "Sell offer"}
+            {t(post.intent === "buy" ? "card.buyRequest" : "card.sellOffer")}
           </span>
           <span
             className={cn(
@@ -139,12 +142,12 @@ export function MarketPostCard({
               compact && "px-2 py-1",
             )}
           >
-            {post.status}
+            {t(`status.${post.status}`)}
           </span>
         </div>
         {isSampleRecordId(post.id) && (
           <span className="absolute bottom-3 right-3 rounded-md bg-amber-100 px-2 py-1 text-xs font-semibold text-amber-950 shadow-sm">
-            Sample
+            {t("card.sample")}
           </span>
         )}
         {compact && post.grade && (
@@ -179,7 +182,7 @@ export function MarketPostCard({
         >
           <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
           <span className="min-w-0 break-words">
-            {post.region ? regionLabel(post.region) : "Ethiopia"}
+            {post.region ? regionLabel(post.region) : t("card.ethiopia")}
             {post.process ? ` · ${processLabel(post.process)}` : ""}
           </span>
         </p>
@@ -201,7 +204,7 @@ export function MarketPostCard({
             )}
           >
             <dt className="text-xs text-t-muted">
-              {post.intent === "buy" ? "Target price" : "Price"}
+              {t(post.intent === "buy" ? "card.targetPrice" : "card.price")}
             </dt>
             <dd
               className={cn(
@@ -219,7 +222,7 @@ export function MarketPostCard({
             )}
           >
             <dt className="text-xs text-t-muted">
-              {post.intent === "buy" ? "Requested" : "Quantity"}
+              {t(post.intent === "buy" ? "card.requested" : "card.quantity")}
             </dt>
             <dd
               className={cn(
@@ -232,15 +235,15 @@ export function MarketPostCard({
           </div>
           {detailed && !compact && post.availableFrom && (
             <div className="px-1 pt-1">
-              <dt className="text-xs text-t-muted">Available from</dt>
+              <dt className="text-xs text-t-muted">{t("card.availableFrom")}</dt>
               <dd className="mt-1 text-xs font-medium">
-                {formatPostedAt(post.availableFrom).split(",")[0]}
+                {formatAvailableDate(post.availableFrom)}
               </dd>
             </div>
           )}
           {detailed && !compact && post.packaging && (
             <div className="px-1 pt-1">
-              <dt className="text-xs text-t-muted">Packaging</dt>
+              <dt className="text-xs text-t-muted">{t("card.packaging")}</dt>
               <dd className="mt-1 text-xs font-medium">{post.packaging}</dd>
             </div>
           )}
@@ -256,19 +259,21 @@ export function MarketPostCard({
             {post.verifiedSupplier && (
               <>
                 <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-t-success" aria-hidden />
-                <span className="sr-only">Verified profile</span>
+                <span className="sr-only">{t("card.verifiedProfile")}</span>
               </>
             )}
           </span>
           {!compact && <span aria-hidden>·</span>}
           <time dateTime={post.postedAt}>
-            {new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(
+            {dateFormat({ day: "numeric", month: "short" }).format(
               new Date(post.postedAt),
             )}
           </time>
         </div>
         {detailed && !compact && post.responseTime && (
-          <p className="mt-2 text-xs text-t-muted">Replies: {post.responseTime}</p>
+          <p className="mt-2 text-xs text-t-muted">
+            {t("card.replies", { time: post.responseTime })}
+          </p>
         )}
         <span
           className={cn(
@@ -276,7 +281,7 @@ export function MarketPostCard({
             compact ? "mt-3 pt-2" : "mt-4 pt-3",
           )}
         >
-          View {post.intent === "buy" ? "request" : "offer"}
+          {t(post.intent === "buy" ? "card.viewRequest" : "card.viewOffer")}
           <ArrowUpRight className="h-4 w-4" aria-hidden />
         </span>
       </div>

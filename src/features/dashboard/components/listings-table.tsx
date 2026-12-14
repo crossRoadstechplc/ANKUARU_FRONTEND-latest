@@ -2,6 +2,8 @@ import type { ReactNode } from "react";
 
 import { IntentTag, StatusTag } from "@/features/dashboard/components/ui/workspace";
 import { formatDashDate, type UserIoiRow } from "@/features/dashboard/data/dashboard";
+import { formatNumber } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * The trader's listings as an Ant Design-style table. Rows open the listing's
@@ -19,6 +21,7 @@ export function ListingsTable({
   /** Fewer columns, for the overview card. */
   compact?: boolean;
 }) {
+  const { t } = useLanguage();
   return (
     <div className="overflow-x-auto">
       <table
@@ -26,21 +29,21 @@ export function ListingsTable({
       >
         <thead>
           <tr className="text-xs text-t-muted">
-            <th className="px-5 py-3 font-medium">Reference</th>
-            <th className="px-3 py-3 font-medium">Product</th>
-            <th className="px-3 py-3 font-medium">Intent</th>
-            {!compact && <th className="px-3 py-3 font-medium">Quantity</th>}
-            <th className="px-3 py-3 font-medium">Status</th>
-            <th className="px-3 py-3 text-right font-medium">Views</th>
-            <th className="px-3 py-3 text-right font-medium">Inquiries</th>
-            {!compact && <th className="px-3 py-3 text-right font-medium">Posted</th>}
-            {action && <th className="px-5 py-3 text-right font-medium">Action</th>}
+            <th className="px-5 py-3 font-medium">{t("inq.reference")}</th>
+            <th className="px-3 py-3 font-medium">{t("common.product")}</th>
+            <th className="px-3 py-3 font-medium">{t("ml.csv.intent")}</th>
+            {!compact && <th className="px-3 py-3 font-medium">{t("common.quantity")}</th>}
+            <th className="px-3 py-3 font-medium">{t("common.status")}</th>
+            <th className="px-3 py-3 text-right font-medium">{t("common.views")}</th>
+            <th className="px-3 py-3 text-right font-medium">{t("ml.csv.inquiries")}</th>
+            {!compact && <th className="px-3 py-3 text-right font-medium">{t("ml.posted")}</th>}
+            {action && <th className="px-5 py-3 text-right font-medium">{t("lt.action")}</th>}
           </tr>
         </thead>
         <tbody>
           {rows.map((row) => (
             <tr key={row.id} className="cursor-pointer" onClick={() => onOpen(row)}>
-              <td data-label="Reference" className="px-5 py-3 sm:py-2.5">
+              <td data-label={t("inq.reference")} className="px-5 py-3 sm:py-2.5">
                 <button
                   type="button"
                   onClick={(event) => {
@@ -52,35 +55,35 @@ export function ListingsTable({
                   {row.reference}
                 </button>
               </td>
-              <td data-label="Product" className="px-3 py-3 text-t-ink sm:py-2.5">
+              <td data-label={t("common.product")} className="px-3 py-3 text-t-ink sm:py-2.5">
                 {row.product}
               </td>
-              <td data-label="Intent" className="px-3 py-3 sm:py-2.5">
+              <td data-label={t("ml.csv.intent")} className="px-3 py-3 sm:py-2.5">
                 <IntentTag intent={row.intent} />
               </td>
               {!compact && (
-                <td data-label="Quantity" className="px-3 py-3 tabular-nums text-t-ink sm:py-2.5">
+                <td data-label={t("common.quantity")} className="px-3 py-3 tabular-nums text-t-ink sm:py-2.5">
                   {row.quantity}
                 </td>
               )}
-              <td data-label="Status" className="px-3 py-3 sm:py-2.5">
+              <td data-label={t("common.status")} className="px-3 py-3 sm:py-2.5">
                 <StatusTag status={row.status} />
               </td>
               <td
-                data-label="Views"
+                data-label={t("common.views")}
                 className="px-3 py-3 text-right tabular-nums text-t-ink sm:py-2.5"
               >
-                {row.views.toLocaleString()}
+                {formatNumber(row.views)}
               </td>
               <td
-                data-label="Inquiries"
+                data-label={t("ml.csv.inquiries")}
                 className="px-3 py-3 text-right tabular-nums text-t-ink sm:py-2.5"
               >
-                {row.inquiries}
+                {formatNumber(row.inquiries)}
               </td>
               {!compact && (
                 <td
-                  data-label="Posted"
+                  data-label={t("ml.posted")}
                   className="whitespace-nowrap px-3 py-3 text-right text-xs text-t-muted sm:py-2.5"
                 >
                   {formatDashDate(row.postedAt)}
@@ -88,7 +91,7 @@ export function ListingsTable({
               )}
               {action && (
                 <td
-                  data-label="Action"
+                  data-label={t("lt.action")}
                   className="px-5 py-3 text-right sm:py-2.5"
                   onClick={(event) => event.stopPropagation()}
                 >

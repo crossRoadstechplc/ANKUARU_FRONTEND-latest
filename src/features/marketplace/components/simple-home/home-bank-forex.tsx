@@ -25,15 +25,10 @@ import {
 } from "@/shared/components/ui/carousel";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
+import { dateFormat, numberFormat } from "@/shared/i18n/translate";
 
-const dateFormat = new Intl.DateTimeFormat("en", {
-  dateStyle: "medium",
-  timeZone: "Africa/Addis_Ababa",
-});
-const rateFormat = new Intl.NumberFormat("en", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
+const snapshotDate = dateFormat({ dateStyle: "medium", timeZone: "Africa/Addis_Ababa" }, "en-US");
+const rateFormat = numberFormat({ minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export const formatRate = (value: number | null) =>
   value === null ? "—" : rateFormat.format(value);
@@ -268,7 +263,7 @@ export function HomeBankForex() {
               <>
                 {" · "}
                 <time dateTime={snapshot.effective_at}>
-                  {dateFormat.format(new Date(snapshot.effective_at))}
+                  {snapshotDate.format(new Date(snapshot.effective_at))}
                 </time>
               </>
             )}
@@ -315,7 +310,7 @@ export function HomeBankForex() {
       {query.isPending ? (
         <div
           role="status"
-          aria-label="Loading bank forex rates"
+          aria-label={t("forex.loadingRates")}
           className="flex gap-4 overflow-hidden py-2"
         >
           {[0, 1, 2, 3].map((key) => (
@@ -329,24 +324,24 @@ export function HomeBankForex() {
         <p role={query.isError ? "alert" : undefined} className="text-sm text-t-muted">
           {query.isError ? (
             <>
-              Rates could not be loaded.{" "}
+              {t("forex.ratesFailed")}{" "}
               <button
                 type="button"
                 onClick={() => void query.refetch()}
                 className="font-semibold text-t-primary hover:underline"
               >
-                Try again
+                {t("common.retry")}
               </button>
             </>
           ) : (
-            "No rates published yet."
+            t("forex.noRatesYet")
           )}
         </p>
       ) : (
         <Carousel
           opts={{ align: "start", loop: true }}
           plugins={[autoplay.current]}
-          aria-label="Bank exchange rates"
+          aria-label={t("forex.bankRates")}
           className="cursor-grab touch-pan-y active:cursor-grabbing"
         >
           <CarouselContent className="-ml-4 py-3">
@@ -377,7 +372,7 @@ function BankCard({ rate, change }: { rate: BankForexRate; change: Change | unde
       <Link
         to="/forex/$bank"
         params={{ bank: rate.bank }}
-        aria-label={`${rate.bank}: see rate history`}
+        aria-label={t("forex.seeHistoryFor", { bank: rate.bank })}
         className="absolute inset-0 z-10 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary"
       />
       <BankLogo bank={rate.bank} />
@@ -421,6 +416,7 @@ function RateStat({
 
 /** ▲ green when a rate rose since the last snapshot, ▼ red when it fell. */
 function Trend({ change }: { change: number | null }) {
+  const { t } = useLanguage();
   if (change === null) return <span className="text-xs text-t-muted">—</span>;
   const flat = Math.abs(change) < 0.005;
   const up = change > 0;
@@ -437,7 +433,9 @@ function Trend({ change }: { change: number | null }) {
       )}
     >
       {!flat && <Icon className="h-3 w-3" aria-hidden />}
-      <span className="sr-only">{flat ? "Unchanged" : up ? "Up" : "Down"} </span>
+      <span className="sr-only">
+        {flat ? t("forex.unchanged") : up ? t("forex.up") : t("forex.down")}{" "}
+      </span>
       {flat ? "0.00" : `${up ? "+" : "−"}${rateFormat.format(Math.abs(change))}`}
     </span>
   );

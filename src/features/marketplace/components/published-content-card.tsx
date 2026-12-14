@@ -9,7 +9,11 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-import { formatNewsDate, type NewsItem } from "@/features/marketplace/data/news";
+import {
+  formatNewsDate,
+  newsCategoryLabel,
+  type NewsItem,
+} from "@/features/marketplace/data/news";
 import {
   dateTile,
   eventStatus,
@@ -23,6 +27,8 @@ import { FallbackImage } from "@/shared/components/ui/fallback-image";
 import { googleCalendarUrl } from "@/shared/lib/calendar";
 import { locationLabel, mapsLink } from "@/shared/lib/maps";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
+import { dateFormat } from "@/shared/i18n/translate";
 
 const statusTone: Record<ContentStatus["tone"], string> = {
   open: "bg-emerald-500/10 text-emerald-700",
@@ -58,8 +64,8 @@ function eventTime(startsAt?: string | null, endsAt?: string | null): string {
   const start = new Date(startsAt);
   const end = endsAt ? new Date(endsAt) : null;
   if (Number.isNaN(start.getTime())) return "";
-  const day = new Intl.DateTimeFormat("en", { weekday: "short", day: "numeric", month: "short" });
-  const time = new Intl.DateTimeFormat("en", { timeStyle: "short" });
+  const day = dateFormat({ weekday: "short", day: "numeric", month: "short" }, "en");
+  const time = dateFormat({ timeStyle: "short" }, "en");
   if (!end || start.toDateString() === end.toDateString()) {
     return `${day.format(start)} · ${time.format(start)}${end ? ` – ${time.format(end)}` : ""}`;
   }
@@ -75,6 +81,7 @@ export function PublishedContentCard({
   kind: "tender" | "event";
   headingLevel?: "h2" | "h3";
 }) {
+  const { t } = useLanguage();
   const isTender = kind === "tender";
   const status = isTender ? tenderStatus(item.deadlineAt) : eventStatus(item.startsAt, item.endsAt);
   const closed = status?.tone === "closed";
@@ -91,7 +98,11 @@ export function PublishedContentCard({
     ? undefined
     : isTender
       ? valid(deadline)
-        ? googleCalendarUrl({ title: `Tender deadline: ${item.title}`, start: deadline, location })
+        ? googleCalendarUrl({
+            title: t("content.tenderDeadline", { title: item.title }),
+            start: deadline,
+            location,
+          })
         : undefined
       : valid(start)
         ? googleCalendarUrl({
@@ -104,7 +115,7 @@ export function PublishedContentCard({
 
   const facts: {
     icon: LucideIcon;
-    label: string;
+    label: MessageKey;
     value: string;
     href?: string | undefined;
     hint?: string;
@@ -113,34 +124,36 @@ export function PublishedContentCard({
       ? [
           {
             icon: CalendarClock,
-            label: "Closing date",
-            value: `Closing date: ${formatContentDate(item.deadlineAt) || "Not specified"}`,
+            label: "cd.closingDate" as const,
+            value: t("content.closingDate", {
+              date: formatContentDate(item.deadlineAt) || t("content.notSpecified"),
+            }),
             href: calendarHref,
-            hint: "Add the deadline to Google Calendar",
+            hint: t("cd.addDeadline"),
           },
           {
             icon: MapPin,
-            label: "Location",
+            label: "cd.location" as const,
             value: location ? locationLabel(location) : "",
             href: location ? mapsLink(location) : undefined,
-            hint: "Open in Google Maps",
+            hint: t("content.openInMaps"),
           },
-          { icon: Package, label: "Quantity", value: item.quantity ?? "" },
+          { icon: Package, label: "common.quantity" as const, value: item.quantity ?? "" },
         ]
       : [
           {
             icon: Clock,
-            label: "When",
+            label: "content.when" as const,
             value: eventTime(item.startsAt, item.endsAt),
             href: calendarHref,
-            hint: "Add to Google Calendar",
+            hint: t("content.addToCalendar"),
           },
           {
             icon: MapPin,
-            label: "Where",
+            label: "content.where" as const,
             value: location ? locationLabel(location) : "",
             href: location ? mapsLink(location) : undefined,
-            hint: "Open in Google Maps",
+            hint: t("content.openInMaps"),
           },
         ]
   ).filter((fact) => fact.value);
@@ -195,9 +208,11 @@ export function PublishedContentCard({
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
             {status && <StatusPill status={status} />}
-            <span className="text-t-muted">{item.category}</span>
+            <span className="text-t-muted">{newsCategoryLabel(item.category)}</span>
             {item.featured && (
-              <span className="rounded-full bg-t-soft/70 px-2 py-0.5 text-t-primary">Featured</span>
+              <span className="rounded-full bg-t-soft/70 px-2 py-0.5 text-t-primary">
+                {t("cf.featured")}
+              </span>
             )}
           </div>
 
@@ -240,13 +255,13 @@ export function PublishedContentCard({
                       className={cn(
                         "relative z-10 inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg bg-t-soft/50 px-2.5 py-1 text-xs font-medium text-t-primary underline-offset-2 transition-colors hover:bg-t-primary/10 hover:underline focus-visible:outline-2 focus-visible:outline-t-primary",
                         isTender &&
-                          label === "Closing date" &&
+                          label === "cd.closingDate" &&
                           "rounded-full bg-red-50 font-semibold text-red-600 ring-1 ring-inset ring-red-200 hover:bg-red-100",
                       )}
                     >
                       <Icon className="size-3.5 shrink-0" aria-hidden />
-                      <span className="sr-only">{label}: </span>
-                      <span className={label === "Closing date" ? "whitespace-normal" : "truncate"}>
+                      <span className="sr-only">{t(label)}: </span>
+                      <span className={label === "cd.closingDate" ? "whitespace-normal" : "truncate"}>
                         {value}
                       </span>
                       {hint && <span className="sr-only"> ({hint})</span>}
@@ -256,19 +271,19 @@ export function PublishedContentCard({
                       className={cn(
                         "inline-flex min-w-0 max-w-full items-center gap-1.5 rounded-lg bg-t-soft/50 px-2.5 py-1 text-xs font-medium text-t-ink",
                         isTender &&
-                          label === "Closing date" &&
+                          label === "cd.closingDate" &&
                           "rounded-full bg-red-50 font-semibold text-red-600 ring-1 ring-inset ring-red-200",
                       )}
                     >
                       <Icon
                         className={cn(
                           "size-3.5 shrink-0 text-t-primary",
-                          isTender && label === "Closing date" && "text-red-600",
+                          isTender && label === "cd.closingDate" && "text-red-600",
                         )}
                         aria-hidden
                       />
-                      <span className="sr-only">{label}: </span>
-                      <span className={label === "Closing date" ? "whitespace-normal" : "truncate"}>
+                      <span className="sr-only">{t(label)}: </span>
+                      <span className={label === "cd.closingDate" ? "whitespace-normal" : "truncate"}>
                         {value}
                       </span>
                     </span>

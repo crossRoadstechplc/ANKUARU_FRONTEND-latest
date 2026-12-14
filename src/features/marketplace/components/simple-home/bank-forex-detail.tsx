@@ -55,6 +55,8 @@ import { ChartContainer, ChartTooltip, type ChartConfig } from "@/shared/compone
 import { Calendar } from "@/shared/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/shared/components/ui/popover";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { dateFormat, numberFormat } from "@/shared/i18n/translate";
 
 /*
  * Series colours, checked with the dataviz palette validator (light surface): blue for
@@ -65,50 +67,53 @@ const BUYING = "#2a62c9";
 const SELLING = "#e85e00";
 
 const chartConfig = {
-  buying: { label: "Buying", color: BUYING },
-  selling: { label: "Selling", color: SELLING },
+  buying: { label: "forex.buying", color: BUYING },
+  selling: { label: "forex.selling", color: SELLING },
 } satisfies ChartConfig;
 
 const CHART_TYPES = [
-  { value: "line", label: "Line", icon: ChartLine },
-  { value: "area", label: "Area", icon: ChartArea },
-  { value: "bar", label: "Bar", icon: ChartColumn },
+  { value: "line", label: "forex.chartLine", icon: ChartLine },
+  { value: "area", label: "forex.chartArea", icon: ChartArea },
+  { value: "bar", label: "forex.chartBar", icon: ChartColumn },
 ] as const;
+
+/** "Buying" or "Selling". */
+const SIDE_LABEL = { buying: "forex.buying", selling: "forex.selling" } as const;
 
 type Side = "buying" | "selling";
 type Point = { date: string; buying: number | null; selling: number | null };
 
-const shortDate = new Intl.DateTimeFormat("en", {
+const shortDate = dateFormat({
   month: "short",
   day: "numeric",
   timeZone: "UTC",
-});
+}, "en-US");
 /** Axis labels when the chart spans more than a year: "Nov 2025". */
-const monthYear = new Intl.DateTimeFormat("en", {
+const monthYear = dateFormat({
   month: "short",
   year: "numeric",
   timeZone: "UTC",
-});
-const longDate = new Intl.DateTimeFormat("en", {
+}, "en-US");
+const longDate = dateFormat({
   weekday: "short",
   month: "short",
   day: "numeric",
   year: "numeric",
   timeZone: "UTC",
-});
+}, "en-US");
 
 const DAY_MS = 86_400_000;
 
 /** The history table's dates: "Nov 20, 2026". */
-const historyDate = new Intl.DateTimeFormat("en", {
+const historyDate = dateFormat({
   month: "short",
   day: "numeric",
   year: "numeric",
   timeZone: "UTC",
-});
+}, "en-US");
 
 /** When a snapshot was taken, in Addis Ababa time: "Thu, Nov 19, 2026, 12:16 PM". */
-const addisTime = new Intl.DateTimeFormat("en", {
+const addisTime = dateFormat({
   weekday: "short",
   month: "short",
   day: "numeric",
@@ -116,7 +121,7 @@ const addisTime = new Intl.DateTimeFormat("en", {
   hour: "numeric",
   minute: "2-digit",
   timeZone: "Africa/Addis_Ababa",
-});
+}, "en-US");
 /** "2026-11-19" as a UTC date, so formatting never shifts it by a time zone. */
 const fromKey = (key: string) => new Date(`${key}T00:00:00Z`);
 /** The calendar's (local) date as a "2026-11-19" key. */
@@ -142,6 +147,7 @@ function lastOnOrBefore<T extends { date: string }>(items: T[], key: string): T 
 /** One bank's USD/ETB rates on its own page: today, the trend, the ranking and the history. */
 export function BankForexDetail({ bank }: { bank: string }) {
   const signedIn = useSession().status === "signed-in";
+  const { t } = useLanguage();
   const history = useQuery({
     queryKey: queryKeys.bankForexHistory,
     queryFn: () => fetchBankForexHistory("all"),
@@ -166,7 +172,7 @@ export function BankForexDetail({ bank }: { bank: string }) {
           {!signedIn ? (
             <BankPreview bank={bank} data={latest.data} isPending={latest.isPending} />
           ) : history.isPending ? (
-            <div role="status" aria-label="Loading rate history" className={cn(CARD, "space-y-4")}>
+            <div role="status" aria-label={t("forex.loadingHistory")} className={cn(CARD, "space-y-4")}>
               <div className="h-10 animate-pulse rounded-lg bg-t-soft" />
               <div className="h-16 animate-pulse rounded-lg bg-t-soft" />
               <div className="h-64 animate-pulse rounded-lg bg-t-soft" />
@@ -174,13 +180,13 @@ export function BankForexDetail({ bank }: { bank: string }) {
           ) : history.isError ? (
             <div className={CARD}>
               <p role="alert" className="py-10 text-center text-sm text-t-muted">
-                Rate history could not be loaded.{" "}
+                {t("forex.historyFailed")}{" "}
                 <button
                   type="button"
                   onClick={() => void history.refetch()}
                   className="font-semibold text-t-primary hover:underline"
                 >
-                  Try again
+                  {t("common.retry")}
                 </button>
               </p>
             </div>
@@ -217,40 +223,41 @@ function BankPreview({
   data: BankForex | undefined;
   isPending: boolean;
 }) {
+  const { t } = useLanguage();
   const snapshot = data?.snapshot;
   const rate = snapshot?.rates.find((item) => item.bank === bank);
   return (
     <div className="space-y-5">
-      <section aria-label="Latest rates" className={cn(CARD, "space-y-4")}>
+      <section aria-label={t("forex.latestRates")} className={cn(CARD, "space-y-4")}>
         <BankHeader bank={bank} publishedAt={snapshot?.effective_at} />
         <div className="lg:hidden">
           <BankSwitcher bank={bank} rates={snapshot?.rates} />
         </div>
         {isPending ? (
           <p role="status" className="text-sm text-t-muted">
-            Loading bank forex rates…
+            {t("forex.loadingRates")}
           </p>
         ) : rate ? (
           <dl className="grid grid-cols-2 gap-3">
-            <Stat label="Sell USD" note="bank buys">
+            <Stat label={t("forex.sellUsd")} note={t("forex.bankBuys")}>
               {formatRate(rate.buying)}
             </Stat>
-            <Stat label="Buy USD" note="bank sells">
+            <Stat label={t("forex.buyUsd")} note={t("forex.bankSells")}>
               {formatRate(rate.selling)}
             </Stat>
           </dl>
         ) : (
-          <p className="text-sm text-t-muted">No current rates are available for this bank.</p>
+          <p className="text-sm text-t-muted">{t("forex.noCurrentRates")}</p>
         )}
       </section>
-      <section aria-label="Rate history" className={cn(CARD, "space-y-3")}>
-        <p className="text-sm text-t-muted">Sign in to view this bank’s full rate history.</p>
+      <section aria-label={t("forex.history")} className={cn(CARD, "space-y-3")}>
+        <p className="text-sm text-t-muted">{t("forex.signInForHistory")}</p>
         <button
           type="button"
           onClick={() => openSignIn()}
           className="inline-flex min-h-11 items-center rounded-xl bg-t-primary px-5 text-sm font-semibold text-white hover:bg-t-primary/90"
         >
-          Sign in to view history
+          {t("forex.signInToViewHistory")}
         </button>
       </section>
     </div>
@@ -292,10 +299,10 @@ function BankHeader({
 
 /** Quick jumps back in time, from the latest day. */
 const QUICK_DATES = [
-  { label: "1 week ago", days: 7 },
-  { label: "1 month ago", days: 30 },
-  { label: "3 months ago", days: 91 },
-  { label: "1 year ago", days: 365 },
+  { label: "forex.weekAgo", days: 7 },
+  { label: "forex.monthAgo", days: 30 },
+  { label: "forex.threeMonthsAgo", days: 91 },
+  { label: "forex.yearAgo", days: 365 },
 ] as const;
 
 /** Pick the day to look at: a calendar (days with rates in bold), quick jumps, and "Latest". */
@@ -315,6 +322,7 @@ function DateFilter({
   onChange: (date: string | undefined) => void;
 }) {
   const [open, setOpen] = useState(false);
+  const { t } = useLanguage();
   const days = useMemo(() => new Set(published.map((p) => p.date)), [published]);
   const pick = (key: string | undefined) => {
     onChange(key);
@@ -327,14 +335,14 @@ function DateFilter({
         <PopoverTrigger asChild>
           <button
             type="button"
-            aria-label="Choose a date"
+            aria-label={t("forex.chooseDate")}
             className={cn(
               "inline-flex h-9 items-center gap-2 rounded-xl border bg-t-surface px-3 text-sm font-semibold text-t-ink shadow-[var(--ank-elev)] transition-colors hover:border-t-primary",
               isLatest ? "border-t-border" : "border-t-cta",
             )}
           >
             <CalendarDays className="h-4 w-4 text-t-primary" aria-hidden />
-            {isLatest ? "Latest" : historyDate.format(fromKey(value))}
+            {isLatest ? t("forex.latest") : historyDate.format(fromKey(value))}
             <ChevronDown className="h-3.5 w-3.5 text-t-muted" aria-hidden />
           </button>
         </PopoverTrigger>
@@ -371,7 +379,7 @@ function DateFilter({
                   isLatest ? "bg-t-primary text-white" : "text-t-ink hover:bg-t-soft",
                 )}
               >
-                Latest
+                {t("forex.latest")}
               </button>
               {QUICK_DATES.map((quick) => {
                 const key = shiftKey(latest, -quick.days);
@@ -383,13 +391,13 @@ function DateFilter({
                     onClick={() => pick(key)}
                     className="h-8 rounded-lg px-2.5 text-left text-xs font-semibold text-t-ink transition-colors hover:bg-t-soft"
                   >
-                    {quick.label}
+                    {t(quick.label)}
                   </button>
                 );
               })}
             </div>
           </div>
-          <p className="mt-2 text-[11px] text-t-muted">Bold days have published rates.</p>
+          <p className="mt-2 text-[11px] text-t-muted">{t("forex.boldDays")}</p>
         </PopoverContent>
       </Popover>
     </div>
@@ -413,6 +421,7 @@ function BankSidebar({
   isPending: boolean;
 }) {
   const { status } = useSession();
+  const { t } = useLanguage();
   const isLoggedIn = status === "signed-in";
   const sorted = useMemo(
     () =>
@@ -453,7 +462,7 @@ function BankSidebar({
         <div className="grid grid-cols-2 gap-2">
           {bestBuying && (
             <div className="rounded-2xl bg-emerald-50 px-3 py-2.5 ring-1 ring-emerald-200">
-              <p className="text-[11px] font-semibold text-emerald-700">Best Buying</p>
+              <p className="text-[11px] font-semibold text-emerald-700">{t("forex.bestBuying")}</p>
               <p className="mt-0.5 truncate text-xs font-bold text-t-ink">
                 {shortBankName(bestBuying.bank)}
               </p>
@@ -464,7 +473,7 @@ function BankSidebar({
           )}
           {bestSelling && (
             <div className="rounded-2xl bg-blue-50 px-3 py-2.5 ring-1 ring-blue-200">
-              <p className="text-[11px] font-semibold text-blue-700">Best Selling</p>
+              <p className="text-[11px] font-semibold text-blue-700">{t("forex.bestSelling")}</p>
               <p className="mt-0.5 truncate text-xs font-bold text-t-ink">
                 {shortBankName(bestSelling.bank)}
               </p>
@@ -480,11 +489,11 @@ function BankSidebar({
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 id="forex-banks-heading" className="font-display text-base font-bold text-t-ink">
-            Compare banks
+            {t("forex.compareBanks")}
           </h2>
           {sorted.length > 0 ? (
             <p className="text-xs text-t-muted">
-              Average · {sorted.length} banks
+              {t("forex.averageBanks", { count: sorted.length })}
               {asOf ? <> · {shortDate.format(fromKey(asOf))}</> : null}
             </p>
           ) : null}
@@ -493,9 +502,7 @@ function BankSidebar({
           <dl className="flex gap-3 text-right">
             {(["buying", "selling"] as const).map((side) => (
               <div key={side}>
-                <dt className="text-[11px] text-t-muted">
-                  {side === "buying" ? "Buying" : "Selling"}
-                </dt>
+                <dt className="text-[11px] text-t-muted">{t(SIDE_LABEL[side])}</dt>
                 <dd className="text-sm font-bold tabular-nums text-t-ink">
                   {formatRate(average(sorted, side))}
                 </dd>
@@ -505,7 +512,7 @@ function BankSidebar({
         ) : null}
       </div>
       <label className="relative block">
-        <span className="sr-only">Search banks</span>
+        <span className="sr-only">{t("forex.searchBanks")}</span>
         <Search
           className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-t-muted"
           aria-hidden
@@ -514,21 +521,21 @@ function BankSidebar({
           type="search"
           value={search}
           onChange={(event) => setSearch(event.target.value)}
-          placeholder="Search banks"
+          placeholder={t("forex.searchBanks")}
           className="h-10 w-full rounded-2xl border border-t-border bg-t-surface pl-9 pr-3 text-sm text-t-ink shadow-[var(--ank-elev)] transition-shadow placeholder:text-t-muted focus:border-t-primary focus:outline-none focus:ring-4 focus:ring-t-primary/10"
         />
       </label>
 
       {isPending ? (
-        <div role="status" aria-label="Loading banks" className="space-y-2">
+        <div role="status" aria-label={t("forex.loadingBanks")} className="space-y-2">
           {[0, 1, 2, 3, 4, 5].map((key) => (
             <div key={key} className="h-9 animate-pulse rounded-lg bg-t-soft" />
           ))}
         </div>
       ) : !sorted.length ? (
-        <p className="text-sm text-t-muted">No rates published yet.</p>
+        <p className="text-sm text-t-muted">{t("forex.noRatesYet")}</p>
       ) : !shown.length ? (
-        <p className="text-sm text-t-muted">No banks match “{search.trim()}”.</p>
+        <p className="text-sm text-t-muted">{t("forex.noBanksMatch", { query: search.trim() })}</p>
       ) : (
         <div className="relative">
           <div
@@ -539,7 +546,7 @@ function BankSidebar({
           >
             {/* Fixed columns: long names shorten with "…" so both rates always fit. */}
             <table className="w-full table-fixed text-sm">
-              <caption className="sr-only">USD / ETB rates by bank, largest banks first</caption>
+              <caption className="sr-only">{t("forex.tableCaption")}</caption>
               <colgroup>
                 <col />
                 <col className="w-[4.75rem]" />
@@ -548,13 +555,13 @@ function BankSidebar({
               <thead className="sticky top-0 z-10 bg-t-bg text-xs text-t-muted">
                 <tr>
                   <th scope="col" className="rounded-l-lg px-2 py-2 text-left font-medium">
-                    Bank
+                    {t("forex.bank")}
                   </th>
                   <th scope="col" className="px-1 py-2 text-right font-medium">
-                    Buying
+                    {t("forex.buying")}
                   </th>
                   <th scope="col" className="rounded-r-lg py-2 pl-1 pr-2 text-right font-medium">
-                    Selling
+                    {t("forex.selling")}
                   </th>
                 </tr>
               </thead>
@@ -601,13 +608,13 @@ function BankSidebar({
           {!isLoggedIn && shown.length > 1 && (
             <div className="absolute inset-x-0 bottom-0 flex flex-col items-center gap-2 rounded-b-2xl bg-gradient-to-t from-t-surface via-t-surface/90 to-transparent pb-4 pt-16">
               <p className="text-xs font-semibold text-t-ink">
-                Sign in to see all {shown.length} banks
+                {t("forex.signInAllBanks", { count: shown.length })}
               </p>
               <Link
                 to="/login"
                 className="inline-flex h-9 items-center rounded-xl bg-t-primary px-4 text-sm font-bold text-white shadow-sm hover:bg-t-primary/90"
               >
-                Sign in
+                {t("common.signIn")}
               </Link>
             </div>
           )}
@@ -648,6 +655,7 @@ function BankHistory({
     [allDays, bank],
   );
   const today = days.at(-1);
+  const { t } = useLanguage();
   const [range, setRange] = useState<number>(30);
   const [chartType, setChartType] = useState<(typeof CHART_TYPES)[number]["value"]>("line");
   const [showAll, setShowAll] = useState(false);
@@ -658,7 +666,7 @@ function BankHistory({
       <div className={CARD}>
         <BankHeader bank={bank} publishedAt={undefined} />
         <p className="py-10 text-center text-sm text-t-muted">
-          No rate history has been published for this bank yet.
+          {t("forex.noHistoryYet")}
         </p>
       </div>
     );
@@ -699,7 +707,7 @@ function BankHistory({
   return (
     <div className="space-y-5">
       {/* Who and when, and the quote at a glance. */}
-      <section aria-label="Latest rates" className={cn(CARD, "space-y-4")}>
+      <section aria-label={t("forex.latestRates")} className={cn(CARD, "space-y-4")}>
         <BankHeader bank={bank} publishedAt={viewSnapshot?.effective_at}>
           <DateFilter
             value={view.date}
@@ -715,22 +723,25 @@ function BankHistory({
           <Freshness bankDay={viewSnapshot} newest={allDays.at(-1)} />
         ) : (
           <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-900">
-            Showing rates for{" "}
+            {t("forex.showingRatesFor")}{" "}
             <span className="font-semibold">{historyDate.format(fromKey(view.date))}</span>
-            {carried ? <> (no new rates on {historyDate.format(fromKey(date!))})</> : null}.{" "}
+            {carried ? (
+              <> {t("forex.noNewRatesOn", { date: historyDate.format(fromKey(date!)) })}</>
+            ) : null}
+            .{" "}
             <button
               type="button"
               onClick={() => onDateChange(undefined)}
               className="font-semibold text-t-primary hover:underline"
             >
-              Back to latest
+              {t("forex.backToLatest")}
             </button>
           </p>
         )}
 
         {/* The quote at a glance. */}
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <Stat label="Sell USD" note="bank buys">
+          <Stat label={t("forex.sellUsd")} note={t("forex.bankBuys")}>
             <span className="text-t-ink">{formatRate(view.buying)}</span>
             <Change
               value={
@@ -738,7 +749,7 @@ function BankHistory({
               }
             />
           </Stat>
-          <Stat label="Buy USD" note="bank sells">
+          <Stat label={t("forex.buyUsd")} note={t("forex.bankSells")}>
             <span className="text-t-ink">{formatRate(view.selling)}</span>
             <Change
               value={
@@ -748,17 +759,17 @@ function BankHistory({
               }
             />
           </Stat>
-          <Stat label="Rank">
+          <Stat label={t("forex.rank")}>
             <span className="text-t-ink">
               {sellRank ? `#${sellRank.place}` : "—"}
               <span className="text-t-muted"> / </span>
               {buyRank ? `#${buyRank.place}` : "—"}
             </span>
             <span className="text-[11px] font-normal text-t-muted">
-              of {sellRank?.of ?? buyRank?.of ?? 0}
+              {t("forex.ofBanks", { count: sellRank?.of ?? buyRank?.of ?? 0 })}
             </span>
           </Stat>
-          <Stat label="NBE official">
+          <Stat label={t("forex.nbeOfficial")}>
             <span className="text-t-ink">{official ? formatRate(official.rate) : "—"}</span>
           </Stat>
         </dl>
@@ -769,7 +780,7 @@ function BankHistory({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <h2 id="forex-trend-heading" className="font-display text-base font-bold text-t-ink">
-              Trend
+              {t("forex.trend")}
             </h2>
             <span className="flex gap-3 text-xs text-t-muted">
               {(["buying", "selling"] as const).map((side) => (
@@ -779,14 +790,14 @@ function BankHistory({
                     style={{ background: side === "buying" ? BUYING : SELLING }}
                     aria-hidden
                   />
-                  {side === "buying" ? "Buying" : "Selling"}
+                  {t(SIDE_LABEL[side])}
                 </span>
               ))}
             </span>
           </div>
           <div
             role="group"
-            aria-label="Date range"
+            aria-label={t("forex.dateRange")}
             className="flex gap-0.5 rounded-full bg-t-bg p-1 ring-1 ring-inset ring-t-border/70"
           >
             {FOREX_RANGES.map((r) => (
@@ -802,7 +813,7 @@ function BankHistory({
                     : "text-t-muted hover:bg-t-surface hover:text-t-ink",
                 )}
               >
-                {r.label}
+                {t(r.label)}
               </button>
             ))}
           </div>
@@ -817,12 +828,12 @@ function BankHistory({
               <p className="truncate text-sm font-semibold text-t-ink">
                 {historyDate.format(start)} – {historyDate.format(end)}
               </p>
-              <p className="text-[11px] leading-4 text-t-muted">Ends on the latest published day</p>
+              <p className="text-[11px] leading-4 text-t-muted">{t("forex.endsLatest")}</p>
             </div>
           </div>
           <div
             role="group"
-            aria-label="Chart type"
+            aria-label={t("forex.chartType")}
             className="flex gap-0.5 rounded-full bg-t-bg p-1 ring-1 ring-inset ring-t-border/70"
           >
             {CHART_TYPES.map(({ value, label, icon: Icon }) => (
@@ -839,14 +850,17 @@ function BankHistory({
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden />
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>
         </div>
 
         <ChartContainer
-          config={chartConfig}
+          config={{
+            buying: { ...chartConfig.buying, label: t("forex.buying") },
+            selling: { ...chartConfig.selling, label: t("forex.selling") },
+          }}
           className="mt-2 aspect-auto h-52 w-full sm:h-60 [&_.recharts-cartesian-axis-tick_text]:fill-[var(--t-muted)]"
         >
           <ComposedChart
@@ -953,7 +967,7 @@ function BankHistory({
       <div className="grid gap-5 md:grid-cols-2">
         <section aria-labelledby="forex-moves-heading" className={cn(CARD, "min-w-0")}>
           <h2 id="forex-moves-heading" className="font-display text-base font-bold text-t-ink">
-            Performance
+            {t("forex.performance")}
           </h2>
           <QuoteStats series={days} />
         </section>
@@ -964,7 +978,7 @@ function BankHistory({
       <section aria-labelledby="forex-table-heading" className={CARD}>
         <div className="flex items-center justify-between gap-2">
           <h2 id="forex-table-heading" className="font-display text-base font-bold text-t-ink">
-            History
+            {t("forex.historyTitle")}
           </h2>
           {recent.length > HISTORY_ROWS ? (
             <button
@@ -973,7 +987,7 @@ function BankHistory({
               onClick={() => setShowAll((open) => !open)}
               className="text-xs font-semibold text-t-primary hover:underline"
             >
-              {showAll ? "Show less" : `Show all ${recent.length} days`}
+              {showAll ? t("common.showLess") : t("forex.showAllDays", { count: recent.length })}
             </button>
           ) : null}
         </div>
@@ -987,13 +1001,13 @@ function BankHistory({
             <thead className="sticky top-0 bg-t-bg text-xs text-t-muted">
               <tr>
                 <th scope="col" className="px-3 py-1.5 text-left font-medium">
-                  Date
+                  {t("common.date")}
                 </th>
                 <th scope="col" className="px-3 py-1.5 text-right font-medium">
-                  Buying
+                  {t("forex.buying")}
                 </th>
                 <th scope="col" className="px-3 py-1.5 text-right font-medium">
-                  Selling
+                  {t("forex.selling")}
                 </th>
               </tr>
             </thead>
@@ -1067,6 +1081,7 @@ function Stat({
 
 /** Each side's moves over a day, a month and a year, and its highest and lowest on record. */
 function QuoteStats({ series }: { series: Point[] }) {
+  const { t } = useLanguage();
   const rows = (["buying", "selling"] as const).map((side) => ({
     side,
     color: side === "buying" ? BUYING : SELLING,
@@ -1077,26 +1092,26 @@ function QuoteStats({ series }: { series: Point[] }) {
   return (
     <div className="mt-2 overflow-x-auto">
       <table className="w-full min-w-[340px] text-sm">
-        <caption className="sr-only">Moves and records</caption>
+        <caption className="sr-only">{t("forex.movesCaption")}</caption>
         <thead>
           <tr>
             <th scope="col" className={cn(head, "pl-0 text-left")}>
-              <span className="sr-only">Side</span>
+              <span className="sr-only">{t("forex.side")}</span>
             </th>
             <th scope="col" className={head}>
-              1 day
+              {t("forex.oneDay")}
             </th>
             <th scope="col" className={head}>
-              1 month
+              {t("forex.oneMonth")}
             </th>
             <th scope="col" className={head}>
-              1 year
+              {t("forex.oneYear")}
             </th>
             <th scope="col" className={head}>
-              High
+              {t("forex.high")}
             </th>
             <th scope="col" className={cn(head, "pr-0")}>
-              Low
+              {t("forex.low")}
             </th>
           </tr>
         </thead>
@@ -1110,7 +1125,7 @@ function QuoteStats({ series }: { series: Point[] }) {
                     className="h-2 w-2 rounded-full"
                     style={{ backgroundColor: color }}
                   />
-                  {side === "buying" ? "Buying" : "Selling"}
+                  {t(SIDE_LABEL[side])}
                 </span>
               </th>
               <td className={cn(cell, moveTone(stats?.day))}>{formatPct(stats?.day)}</td>
@@ -1136,6 +1151,7 @@ function Freshness({
   bankDay?: BankForexDay | undefined;
   newest?: BankForexDay | undefined;
 }) {
+  const { t } = useLanguage();
   if (!bankDay) return null;
   // The header already shows when; this only warns when the bank has fallen behind.
   const behind = newest && newest.date !== bankDay.date;
@@ -1144,8 +1160,7 @@ function Freshness({
     <div className="text-xs text-t-muted">
       {behind ? (
         <p className="font-medium text-amber-700">
-          This bank has not published since then; other banks have rates for{" "}
-          {shortDate.format(fromKey(newest.date))}.
+          {t("forex.bankBehind", { date: shortDate.format(fromKey(newest.date)) })}
         </p>
       ) : null}
     </div>
@@ -1167,7 +1182,7 @@ function rankBanks(day: BankForexDay, side: Side): Ranked[] {
   );
 }
 
-const birr = new Intl.NumberFormat("en", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const birr = numberFormat({ minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
  * Turns an amount into the other currency at this bank's rate, and says when
@@ -1184,6 +1199,7 @@ function Converter({
 }) {
   /** "sell": you have dollars and get birr (the bank's buying rate). "buy": you need dollars. */
   const [mode, setMode] = useState<"sell" | "buy">("sell");
+  const { t } = useLanguage();
   const [amount, setAmount] = useState("100");
   const side: Side = mode === "sell" ? "buying" : "selling";
   const rate = today[side];
@@ -1199,17 +1215,17 @@ function Converter({
     <section aria-labelledby="forex-convert-heading" className={cn(CARD, "min-w-0")}>
       <div className="flex items-center justify-between gap-2">
         <h2 id="forex-convert-heading" className="font-display text-base font-bold text-t-ink">
-          Convert
+          {t("forex.convert")}
         </h2>
         <div
           role="group"
-          aria-label="What do you want to do?"
+          aria-label={t("forex.whatToDo")}
           className="flex rounded-xl bg-t-bg/70 p-0.5 ring-1 ring-inset ring-t-border/70"
         >
           {(
             [
-              ["sell", "I have USD"],
-              ["buy", "I need USD"],
+              ["sell", "forex.haveUsd"],
+              ["buy", "forex.needUsd"],
             ] as const
           ).map(([option, label]) => (
             <button
@@ -1224,7 +1240,7 @@ function Converter({
                   : "text-t-muted hover:text-t-ink",
               )}
             >
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
@@ -1232,7 +1248,7 @@ function Converter({
 
       <div className="mt-2 flex items-center gap-2">
         <label className="flex h-10 w-32 shrink-0 items-center rounded-xl border border-t-border bg-t-surface px-3 text-sm font-semibold focus-within:border-t-primary focus-within:ring-4 focus-within:ring-t-primary/10">
-          <span className="sr-only">Amount in US dollars</span>
+          <span className="sr-only">{t("forex.amountUsd")}</span>
           <input
             inputMode="decimal"
             value={amount}
@@ -1260,18 +1276,20 @@ function Converter({
           >
             {shortBankName(better.bank)}
           </Link>{" "}
-          {mode === "sell" ? "pays" : "charges"}{" "}
           {gain !== null ? (
-            <>
-              <span className="font-semibold text-emerald-700">{birr.format(gain)} Br</span>{" "}
-              {mode === "sell" ? "more" : "less"}
-            </>
+            <span className="font-semibold text-emerald-700">
+              {t(mode === "sell" ? "forex.paysMore" : "forex.chargesLess", {
+                amount: birr.format(gain),
+              })}
+            </span>
           ) : (
-            <>{formatRate(better.value)}</>
+            <>
+              {mode === "sell" ? t("forex.pays") : t("forex.charges")} {formatRate(better.value)}
+            </>
           )}
         </p>
       ) : rate !== null && best?.bank === bank ? (
-        <p className="mt-2 text-xs font-semibold text-emerald-700">Best rate today</p>
+        <p className="mt-2 text-xs font-semibold text-emerald-700">{t("forex.bestToday")}</p>
       ) : null}
     </section>
   );
@@ -1280,11 +1298,12 @@ function Converter({
 /** A quick way to jump to another bank, for phones where the bank list is far below. */
 function BankSwitcher({ bank, rates }: { bank: string; rates: BankForexRate[] | undefined }) {
   const navigate = useNavigate();
+  const { t } = useLanguage();
   const banks = useMemo(() => [...(rates ?? [])].sort(bySize).map((rate) => rate.bank), [rates]);
   if (banks.length < 2) return null;
   return (
     <label className="block w-full">
-      <span className="sr-only">Switch bank</span>
+      <span className="sr-only">{t("forex.switchBank")}</span>
       <select
         value={banks.includes(bank) ? bank : ""}
         onChange={(event) =>
@@ -1292,7 +1311,7 @@ function BankSwitcher({ bank, rates }: { bank: string; rates: BankForexRate[] | 
         }
         className="h-10 w-full rounded-xl border border-t-border bg-t-surface px-3 text-sm font-medium text-t-ink focus:border-t-primary focus:outline-none"
       >
-        {!banks.includes(bank) && <option value="">Switch bank…</option>}
+        {!banks.includes(bank) && <option value="">{t("forex.switchBankPlaceholder")}</option>}
         {banks.map((name) => (
           <option key={name} value={name}>
             {name}
@@ -1304,6 +1323,7 @@ function BankSwitcher({ bank, rates }: { bank: string; rates: BankForexRate[] | 
 }
 
 function Change({ value }: { value: number | null }) {
+  const { t } = useLanguage();
   if (value === null) return null;
   const flat = Math.abs(value) < 0.005;
   const up = value > 0;
@@ -1316,7 +1336,9 @@ function Change({ value }: { value: number | null }) {
       )}
     >
       {!flat && <Icon className="h-3.5 w-3.5" aria-hidden />}
-      <span className="sr-only">{flat ? "Unchanged" : up ? "Up" : "Down"}</span>
+      <span className="sr-only">
+        {flat ? t("forex.unchanged") : up ? t("forex.up") : t("forex.down")}
+      </span>
       {flat ? "" : `${up ? "+" : "−"}${formatRate(Math.abs(value))}`}
     </span>
   );
@@ -1324,6 +1346,7 @@ function Change({ value }: { value: number | null }) {
 
 function ChartTip({ active, payload }: { active?: boolean; payload?: { payload?: Point }[] }) {
   const point = payload?.[0]?.payload;
+  const { t } = useLanguage();
   if (!active || !point) return null;
   return (
     <div className="min-w-40 rounded-lg border border-t-border bg-t-surface px-3 py-2 text-xs shadow-lg">
@@ -1336,7 +1359,7 @@ function ChartTip({ active, payload }: { active?: boolean; payload?: { payload?:
               style={{ background: side === "buying" ? BUYING : SELLING }}
               aria-hidden
             />
-            {side === "buying" ? "Buying" : "Selling"}
+            {t(SIDE_LABEL[side])}
           </span>
           <span className="font-semibold tabular-nums text-t-ink">{formatRate(point[side])}</span>
         </div>

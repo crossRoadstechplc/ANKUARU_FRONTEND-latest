@@ -4,6 +4,7 @@ import { Heart, MessageCircle } from "lucide-react";
 import { cn } from "@/shared/lib/utils";
 
 import { useSavedListings } from "@/features/marketplace/hooks/use-saved-listings";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Save and contact, pinned to the bottom on small screens. */
 export function MobileActionBar({
@@ -21,6 +22,7 @@ export function MobileActionBar({
   /** Called when a contact action is likely, to start loading the form early. */
   onContactIntent: () => void;
 }) {
+  const { t } = useLanguage();
   const { savedIds, toggleSaved } = useSavedListings();
   // Saving listings is for signed-in traders.
   const canSave = useSignedIn();
@@ -43,7 +45,7 @@ export function MobileActionBar({
             )}
           >
             <Heart className={cn("h-4 w-4", saved && "fill-current")} aria-hidden />
-            {saved ? "Saved" : "Save"}
+            {t(saved ? "card.saved" : "card.save")}
           </button>
         )}
         <button

@@ -18,6 +18,8 @@ import {
 import { FormAlert } from "@/features/auth/components/form-alert";
 import { queryKeys } from "@/shared/api/query-keys";
 import { cn } from "@/shared/lib/utils";
+import { dateFormat, translate } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const KINDS: { value: InteractionKind | "all"; label: string }[] = [
   { value: "all", label: "All interactions" },
@@ -25,7 +27,7 @@ const KINDS: { value: InteractionKind | "all"; label: string }[] = [
   { value: "status_changed", label: "Status changes" },
 ];
 
-const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const when = dateFormat({ dateStyle: "medium", timeStyle: "short" });
 
 function TraderCell({
   id,
@@ -36,6 +38,7 @@ function TraderCell({
   name: string | null;
   phone: string | null;
 }) {
+  const { t } = useLanguage();
   if (!id) return <span className="text-t-muted">—</span>;
   return (
     <div className="min-w-0">
@@ -44,7 +47,7 @@ function TraderCell({
         params={{ userId: id }}
         className="block truncate font-medium text-t-ink hover:text-t-primary hover:underline"
       >
-        {name ?? "Unknown trader"}
+        {name ?? t("adm.unknownTrader")}
       </Link>
       {phone && <p className="truncate font-mono text-xs text-t-muted">{phone}</p>}
     </div>
@@ -53,9 +56,9 @@ function TraderCell({
 
 function describe(event: InteractionEvent) {
   if (event.kind === "contacted") {
-    return event.listing_intent === "buy" ? "Offered to supply" : "Inquired to buy";
+    return event.listing_intent === "buy" ? translate("adm.offeredToSupply") : translate("adm.inquiredToBuy");
   }
-  return `${event.by_staff ? "Staff changed status" : "Changed status"}: ${event.from_status ?? "—"} → ${event.to_status}`;
+  return `${event.by_staff ? translate("adm.staffChangedStatus") : translate("adm.changedStatus")}: ${event.from_status ?? "—"} → ${event.to_status}`;
 }
 
 const column = createColumnHelper<InteractionEvent>();
@@ -73,7 +76,7 @@ const columns = [
     header: "From",
     cell: ({ row: { original: event } }) =>
       event.by_staff ? (
-        <span className="text-t-muted">Staff</span>
+        <span className="text-t-muted">{translate("adm.staff")}</span>
       ) : (
         <TraderCell id={event.actor_id} name={event.actor_name} phone={event.actor_phone} />
       ),
@@ -89,7 +92,7 @@ const columns = [
     cell: ({ row: { original: event } }) =>
       event.by_staff ? (
         <span className="text-xs text-t-muted">
-          {event.buyer_name ?? "Buyer"} · {event.seller_name ?? "Seller"}
+          {event.buyer_name ?? translate("common.buyer")} · {event.seller_name ?? translate("common.seller")}
         </span>
       ) : (
         <TraderCell
@@ -111,7 +114,7 @@ const columns = [
         <p className="truncate text-t-ink">{event.listing_product}</p>
         <p className="truncate font-mono text-xs text-t-muted">
           {event.listing_reference} ·{" "}
-          {event.listing_intent === "buy" ? "Buy request" : "Sell offer"}
+          {event.listing_intent === "buy" ? translate("dash.buyRequest") : translate("dash.sellOffer")}
         </p>
       </div>
     ),
@@ -140,6 +143,7 @@ const columns = [
  * which listing, and each status change afterwards. Message text stays private.
  */
 export function AdminInteractionsPage() {
+  const { t } = useLanguage();
   const [kind, setKind] = useState<InteractionKind | "all">("all");
   const log = useInfiniteQuery({
     queryKey: queryKeys.admin.interactions({ kind }),
@@ -151,7 +155,7 @@ export function AdminInteractionsPage() {
 
   return (
     <>
-      <AdminPageHeader title="Trader interactions" />
+      <AdminPageHeader title={t("ptitle.interactions")} />
 
       {log.error && (
         <div className="mb-4">
@@ -160,14 +164,14 @@ export function AdminInteractionsPage() {
       )}
       <AdminDataTable
         ariaLabel="Trader interactions"
-        title="Interactions"
+        title={t("adm.interactions")}
         itemNoun="interactions"
         columns={columns}
         data={events}
         getRowId={(event) => event.id}
         loading={log.isPending}
         onRefresh={() => void log.refetch()}
-        emptyMessage="No trader has contacted another yet."
+        emptyMessage={t("adm.noTraderHasContactedAnother")}
         search={{
           placeholder: "Search traders, phones or listings",
           text: (event) =>
@@ -187,7 +191,7 @@ export function AdminInteractionsPage() {
         }}
         filters={
           <select
-            aria-label="Interaction type"
+            aria-label={t("adm.interactionType")}
             value={kind}
             onChange={(event) => setKind(event.target.value as InteractionKind | "all")}
             className={toolbarSelectClass}
@@ -211,7 +215,7 @@ export function AdminInteractionsPage() {
             {log.isFetchingNextPage && (
               <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
             )}
-            Load older interactions
+            {t("adm.loadOlderInteractions")}
           </button>
         </div>
       )}

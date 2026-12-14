@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useRef, type ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Horizontally swipeable card rail — scroll/drag/swipe works without arrow buttons. */
 export function MarketCarousel({
@@ -21,6 +22,7 @@ export function MarketCarousel({
 }) {
   const railRef = useRef<HTMLDivElement>(null);
 
+  const { t } = useLanguage();
   const scrollByDir = (dir: -1 | 1) => {
     const el = railRef.current;
     if (!el) return;
@@ -42,7 +44,7 @@ export function MarketCarousel({
           {action}
           <button
             type="button"
-            aria-label="Scroll left"
+            aria-label={t("common.scrollLeft")}
             onClick={() => scrollByDir(-1)}
             className="ank-btn hidden h-8 w-8 place-items-center rounded-full border border-t-border bg-t-surface text-t-primary hover:bg-t-bg sm:grid"
           >
@@ -50,7 +52,7 @@ export function MarketCarousel({
           </button>
           <button
             type="button"
-            aria-label="Scroll right"
+            aria-label={t("common.scrollRight")}
             onClick={() => scrollByDir(1)}
             className="ank-btn hidden h-8 w-8 place-items-center rounded-full border border-t-border bg-t-surface text-t-primary hover:bg-t-bg sm:grid"
           >

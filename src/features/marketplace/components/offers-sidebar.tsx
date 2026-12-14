@@ -6,13 +6,15 @@ import { regionLabel } from "@/features/marketplace/lib/commodity-labels";
 import type { CoffeeRegion, OfferSearch } from "@/features/marketplace/types/commodity";
 import { cn } from "@/shared/lib/utils";
 import { DebouncedNumberInput } from "@/features/marketplace/components/browse/debounced-number-input";
+import { formatNumber } from "@/shared/i18n/translate";
+import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
 
 /** Listing types, chosen with the tabs above the results. */
 export const OFFER_INTENTS = [
-  { id: "all", label: "All opportunities" },
-  { id: "sell", label: "Sell offers" },
-  { id: "buy", label: "Buy requests" },
-] as const;
+  { id: "all", label: "intent.allOpportunities" },
+  { id: "sell", label: "intent.sellOffers" },
+  { id: "buy", label: "intent.buyRequests" },
+] as const satisfies readonly { id: string; label: MessageKey }[];
 
 const control =
   "h-11 w-full rounded-xl border border-t-border bg-t-surface px-3 text-sm text-t-ink outline-none transition focus:border-t-primary focus:ring-4 focus:ring-t-primary/10";
@@ -35,6 +37,7 @@ export function OffersSidebar({
   onReset: () => void;
   resultCount: number;
 }) {
+  const { language, t, tp } = useLanguage();
   const id = useId();
   const [advanced, setAdvanced] = useState(false);
   // Locations that have listings under the other filters, plus the chosen one.
@@ -44,8 +47,8 @@ export function OffersSidebar({
       counts.set(filters.region, 0);
     return [...counts]
       .map(([region, count]) => ({ region, count, label: regionLabel(region) }))
-      .sort((a, b) => a.label.localeCompare(b.label));
-  }, [regionCounts, filters.region]);
+      .sort((a, b) => a.label.localeCompare(b.label, language));
+  }, [regionCounts, filters.region, language]);
 
   return (
     <div className="space-y-5">
@@ -53,17 +56,28 @@ export function OffersSidebar({
         <div>
           <h2 className="flex items-center gap-2 font-display text-lg font-bold">
             <SlidersHorizontal className="h-5 w-5 text-t-primary" aria-hidden />
-            Filters
+            {t("common.filters")}
           </h2>
           <p className="mt-0.5 text-xs text-t-muted" aria-live="polite">
-            {/* Keyed on the count so it pops each time the number changes. */}
+            {/* Keyed on the count so it pops each time the number changes; the number's
+                place in the sentence depends on the language. */}
             <span
               key={resultCount}
-              className="inline-block font-semibold tabular-nums text-t-primary animate-in fade-in zoom-in-75 duration-300 motion-reduce:animate-none"
+              className="inline-block tabular-nums animate-in fade-in zoom-in-75 duration-300 motion-reduce:animate-none"
             >
-              {resultCount.toLocaleString()}
-            </span>{" "}
-            {resultCount === 1 ? "listing matches" : "listings match"}
+              {tp("filter.matches", resultCount)
+                .split(formatNumber(resultCount))
+                .flatMap((part, index) =>
+                  index === 0
+                    ? [part]
+                    : [
+                        <span key={index} className="font-semibold text-t-primary">
+                          {formatNumber(resultCount)}
+                        </span>,
+                        part,
+                      ],
+                )}
+            </span>
           </p>
         </div>
         <button
@@ -71,17 +85,17 @@ export function OffersSidebar({
           onClick={onReset}
           className="text-xs text-t-muted underline underline-offset-2 hover:text-t-primary"
         >
-          Clear all
+          {t("common.clearAll")}
         </button>
       </div>
 
-      <Field label="Location" htmlFor={`${id}-location`}>
+      <Field label={t("filter.location")} htmlFor={`${id}-location`}>
         <Select
           id={`${id}-location`}
           value={filters.region ?? "all"}
           onChange={(value) => onChange({ ...filters, region: value as CoffeeRegion | "all" })}
         >
-          <option value="all">All locations</option>
+          <option value="all">{t("filter.allLocations")}</option>
           {locations.map(({ region, label, count }) => (
             <option key={region} value={region}>
               {label} ({count})
@@ -91,13 +105,13 @@ export function OffersSidebar({
       </Field>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-semibold text-t-ink">Quantity (kg)</legend>
+        <legend className="mb-2 text-sm font-semibold text-t-ink">{t("filter.quantityKg")}</legend>
         <div className="flex items-center gap-2">
           <DebouncedNumberInput
             inputMode="numeric"
             min={0}
-            aria-label="Minimum quantity in kilograms"
-            placeholder="Min"
+            aria-label={t("filter.minQty")}
+            placeholder={t("filter.min")}
             value={filters.qtyMin ?? ""}
             onCommit={(value) => onChange({ ...filters, qtyMin: value })}
             className={cn(control, "min-w-0")}
@@ -108,8 +122,8 @@ export function OffersSidebar({
           <DebouncedNumberInput
             inputMode="numeric"
             min={0}
-            aria-label="Maximum quantity in kilograms"
-            placeholder="Max"
+            aria-label={t("filter.maxQty")}
+            placeholder={t("filter.max")}
             value={filters.qtyMax ?? ""}
             onCommit={(value) => onChange({ ...filters, qtyMax: value })}
             className={cn(control, "min-w-0")}
@@ -126,7 +140,7 @@ export function OffersSidebar({
           }
           className="h-5 w-5 rounded accent-[var(--t-primary)]"
         />
-        Verified traders only
+        {t("filter.verifiedOnly")}
       </label>
 
       <div className="border-t border-t-border pt-4">
@@ -136,7 +150,7 @@ export function OffersSidebar({
           aria-expanded={advanced}
           className="flex min-h-10 w-full items-center justify-between text-sm font-semibold text-t-ink"
         >
-          More filters
+          {t("filter.more")}
           <ChevronDown
             className={cn("h-4 w-4 text-t-muted transition-transform", advanced && "rotate-180")}
             aria-hidden

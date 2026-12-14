@@ -2,13 +2,14 @@ import { DashPanel } from "@/features/dashboard/components/dash-shell";
 import { PageHeader } from "@/features/dashboard/components/ui/workspace";
 import type { UserPreferences } from "@/features/dashboard/api/preferences.api";
 import { usePreferences, useUpdatePreferences } from "@/features/dashboard/hooks/use-preferences";
+import { LANGUAGES, useLanguage, type MessageKey } from "@/shared/i18n/use-language";
 
 type NotificationKey = "notify_inquiries" | "notify_listing_updates" | "notify_market_news";
 
-const notifications: [NotificationKey, string, string][] = [
-  ["notify_inquiries", "Inquiry alerts", "New messages about your listings"],
-  ["notify_listing_updates", "Listing updates", "Expiry and status reminders"],
-  ["notify_market_news", "Market news", "Weekly commodity highlights"],
+const notifications: [NotificationKey, MessageKey, MessageKey][] = [
+  ["notify_inquiries", "set.notify.inquiries", "set.notify.inquiriesText"],
+  ["notify_listing_updates", "set.notify.updates", "set.notify.updatesText"],
+  ["notify_market_news", "set.notify.news", "set.notify.newsText"],
 ];
 
 const selectClass =
@@ -19,17 +20,18 @@ export function SettingsPage() {
   const update = useUpdatePreferences();
   const disabled = !preferences;
   const save = (changes: Partial<UserPreferences>) => update.mutate(changes);
+  const { language, setLanguage, t, tx } = useLanguage();
 
   return (
     <>
-      <PageHeader title="Settings" subtitle={undefined} />
+      <PageHeader title={t("dash.nav.settings")} subtitle={undefined} />
       {error || update.error ? (
         <p role="alert" className="mb-4 text-sm text-red-600">
-          {(update.error ?? error)?.message}
+          {tx((update.error ?? error)?.message ?? "")}
         </p>
       ) : null}
       <div className="grid gap-5 lg:grid-cols-2" aria-busy={isPending}>
-        <DashPanel title="Notifications">
+        <DashPanel title={t("dash.notifications")}>
           <div className="divide-y divide-t-border">
             {notifications.map(([key, title, detail]) => (
               <label
@@ -37,8 +39,8 @@ export function SettingsPage() {
                 className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
               >
                 <span>
-                  <span className="block text-sm font-semibold">{title}</span>
-                  <span className="mt-1 block text-xs text-t-muted">{detail}</span>
+                  <span className="block text-sm font-semibold">{t(title)}</span>
+                  <span className="mt-1 block text-xs text-t-muted">{t(detail)}</span>
                 </span>
                 <input
                   type="checkbox"
@@ -51,24 +53,32 @@ export function SettingsPage() {
             ))}
           </div>
         </DashPanel>
-        <DashPanel title="Language and currency">
+        <DashPanel title={t("set.languageCurrency")}>
           <div className="grid gap-4">
             <label className="text-sm font-medium">
-              Language
+              {t("set.language")}
+              {/* The interface language: applies at once, and is kept with the account. */}
               <select
                 className={selectClass}
-                value={preferences?.language ?? "en"}
-                disabled={disabled}
-                onChange={(event) =>
-                  save({ language: event.target.value as UserPreferences["language"] })
-                }
+                value={language}
+                onChange={(event) => {
+                  const next = event.target.value as UserPreferences["language"];
+                  setLanguage(next);
+                  if (preferences) save({ language: next });
+                }}
               >
-                <option value="en">English</option>
-                <option value="am">Amharic</option>
+                {LANGUAGES.map((option) => (
+                  <option key={option.id} value={option.id} lang={option.id}>
+                    {option.label}
+                  </option>
+                ))}
               </select>
+              <span className="mt-1 block text-xs font-normal text-t-muted">
+                {t("set.languageHint")}
+              </span>
             </label>
             <label className="text-sm font-medium">
-              Currency
+              {t("edl.currency")}
               <select
                 className={selectClass}
                 value={preferences?.currency ?? "USD"}

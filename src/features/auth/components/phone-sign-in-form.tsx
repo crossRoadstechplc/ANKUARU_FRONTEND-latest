@@ -22,6 +22,8 @@ import { ApiRequestError } from "@/shared/api/client";
 import { AuthField } from "./auth-field";
 import { FormAlert } from "./form-alert";
 import { SubmitButton } from "./submit-button";
+import { useLanguage } from "@/shared/i18n/use-language";
+import type { MessageKey } from "@/shared/i18n/use-language";
 
 /**
  * - phone: the trader enters their number.
@@ -31,7 +33,7 @@ import { SubmitButton } from "./submit-button";
  */
 type Step = "phone" | "pin" | "code" | "set-pin";
 
-const errorMessage = (error: unknown, fallback: string) =>
+const errorMessage = (error: unknown, fallback: MessageKey) =>
   error instanceof Error ? error.message : fallback;
 
 /**
@@ -61,6 +63,7 @@ export function PhoneSignInForm({
   const [fieldError, setFieldError] = useState("");
   const [failure, setFailure] = useState("");
   const [busy, setBusy] = useState(false);
+  const { t } = useLanguage();
   /** Set when this device signed in with this number before: only the PIN is asked for. */
   const [knownPhone, setKnownPhone] = useState<string | null>(null);
 
@@ -73,7 +76,7 @@ export function PhoneSignInForm({
     setStep("pin");
   }, []);
 
-  const run = async (work: () => Promise<void>, fallback: string) => {
+  const run = async (work: () => Promise<void>, fallback: MessageKey) => {
     setFailure("");
     setFieldError("");
     setBusy(true);
@@ -86,12 +89,12 @@ export function PhoneSignInForm({
     }
   };
 
-  const sendCode = async (to: string, message: string) => {
+  const sendCode = async (to: string, message: MessageKey) => {
     const result = await requestPhoneOtp(to);
     setVerifiedPhone(result.phone);
     setDevelopmentCode(result.development_code ?? "");
     setCode("");
-    setNotice(message.replace("{phone}", result.phone));
+    setNotice(t(message, { phone: result.phone }));
     setStep("code");
   };
 
@@ -103,7 +106,7 @@ export function PhoneSignInForm({
 
   const submitPhone = () => {
     if (!phonePattern.test(phone.trim())) {
-      setFieldError("Enter a valid mobile number.");
+      setFieldError("validation.mobileInvalid");
       return;
     }
     void run(async () => {
@@ -114,14 +117,14 @@ export function PhoneSignInForm({
         setNotice("");
         setStep("pin");
       } else {
-        await sendCode(normalised, "Enter the 6-digit code sent to {phone}.");
+        await sendCode(normalised, "auth.codeSent");
       }
-    }, "Unable to continue. Try again.");
+    }, "auth.unableToContinue");
   };
 
   const submitPin = () => {
     if (!sixDigitPattern.test(pin)) {
-      setFieldError("Enter your 6-digit PIN.");
+      setFieldError("validation.pinInvalid");
       return;
     }
     void run(async () => {
@@ -131,21 +134,18 @@ export function PhoneSignInForm({
         // Too many wrong PINs: only an SMS code works now, and it leads to a new PIN.
         if (error instanceof ApiRequestError && error.status === 423) {
           setResetting(true);
-          await sendCode(
-            verifiedPhone,
-            "Too many wrong PINs. Enter the 6-digit code sent to {phone}, then choose a new PIN.",
-          );
+          await sendCode(verifiedPhone, "auth.pinLockedCodeSent");
           return;
         }
         setPinValue("");
         throw error;
       }
-    }, "Unable to sign in.");
+    }, "auth.unableToSignIn");
   };
 
   const submitCode = () => {
     if (!sixDigitPattern.test(code.trim())) {
-      setFieldError("Enter the 6-digit code sent to your phone.");
+      setFieldError("validation.codeInvalid");
       return;
     }
     void run(async () => {
@@ -160,32 +160,29 @@ export function PhoneSignInForm({
       setConfirmPin("");
       setNotice("");
       setStep("set-pin");
-    }, "Unable to sign in.");
+    }, "auth.unableToSignIn");
   };
 
   const submitNewPin = () => {
     if (!sixDigitPattern.test(newPin)) {
-      setFieldError("Choose a 6-digit PIN.");
+      setFieldError("validation.pinInvalid");
       return;
     }
     if (newPin !== confirmPin) {
-      setFieldError("The two PINs do not match.");
+      setFieldError("validation.pinMismatch");
       return;
     }
     void run(async () => {
       const user = await setPin(newPin);
       await finish({ ...signedInUser, ...user });
-    }, "Unable to save your PIN.");
+    }, "auth.unableToSavePin");
   };
 
   const forgotPin = () =>
     void run(async () => {
       setResetting(true);
-      await sendCode(
-        verifiedPhone,
-        "Enter the 6-digit code sent to {phone}, then choose a new PIN.",
-      );
-    }, "Unable to send your code.");
+      await sendCode(verifiedPhone, "auth.resetCodeSent");
+    }, "auth.unableToSendCode");
 
   const changeNumber = () => {
     setKnownPhone(null);
@@ -213,7 +210,7 @@ export function PhoneSignInForm({
   const numberLine =
     knownPhone && step === "pin" ? (
       <p className="text-sm text-t-muted">
-        Welcome back · <span className="font-medium text-t-ink">{maskPhone(knownPhone)}</span>{" "}
+        {t("auth.welcomeBack")} · <span className="font-medium text-t-ink">{maskPhone(knownPhone)}</span>{" "}
         <button
           type="button"
           onClick={() => {
@@ -224,7 +221,7 @@ export function PhoneSignInForm({
           }}
           className="font-medium text-t-primary hover:underline"
         >
-          Not you?
+          {t("auth.notYou")}
         </button>
       </p>
     ) : (
@@ -235,7 +232,7 @@ export function PhoneSignInForm({
           onClick={changeNumber}
           className="font-medium text-t-primary hover:underline"
         >
-          Change
+          {t("auth.change")}
         </button>
       </p>
     );
@@ -244,11 +241,11 @@ export function PhoneSignInForm({
     <form className="mt-6 space-y-4" onSubmit={onSubmit} noValidate>
       {step === "phone" && (
         <AuthField
-          label="Phone number"
+          label={t("auth.phoneNumber")}
           icon={Phone}
           type="tel"
           autoComplete="tel"
-          placeholder="+251 9… or 09…"
+          placeholder={t("auth.phonePlaceholder")}
           autoFocus
           value={phone}
           onChange={(event) => setPhone(event.target.value)}
@@ -261,13 +258,13 @@ export function PhoneSignInForm({
           {numberLine}
           <AuthField
             key="pin"
-            label="PIN"
+            label={t("auth.pin")}
             icon={LockKeyhole}
             type="password"
             inputMode="numeric"
             autoComplete="current-password"
             maxLength={6}
-            placeholder="6-digit PIN"
+            placeholder={t("auth.pinPlaceholder")}
             autoFocus
             value={pin}
             onChange={(event) => setPinValue(digits(event.target.value))}
@@ -286,17 +283,17 @@ export function PhoneSignInForm({
           )}
           {developmentCode && (
             <p className="rounded-md bg-amber-50 px-3 py-2 text-xs text-amber-900">
-              Local development code: <strong className="font-mono">{developmentCode}</strong>
+              {t("auth.devCode")} <strong className="font-mono">{developmentCode}</strong>
             </p>
           )}
           <AuthField
             key="code"
-            label="Verification code"
+            label={t("auth.verificationCode")}
             icon={KeyRound}
             inputMode="numeric"
             autoComplete="one-time-code"
             maxLength={6}
-            placeholder="6-digit code"
+            placeholder={t("auth.codePlaceholder")}
             autoFocus
             value={code}
             onChange={(event) => setCode(digits(event.target.value))}
@@ -308,30 +305,29 @@ export function PhoneSignInForm({
       {step === "set-pin" && (
         <>
           <p className="text-sm text-t-muted">
-            Phone verified. Choose a 6-digit PIN: next time you sign in with your number and this
-            PIN, no code needed.
+            {t("auth.choosePinIntro")}
           </p>
           <AuthField
             key="new-pin"
-            label="New PIN"
+            label={t("auth.newPin")}
             icon={LockKeyhole}
             type="password"
             inputMode="numeric"
             autoComplete="new-password"
             maxLength={6}
-            placeholder="6-digit PIN"
+            placeholder={t("auth.pinPlaceholder")}
             autoFocus
             value={newPin}
             onChange={(event) => setNewPin(digits(event.target.value))}
           />
           <AuthField
-            label="Confirm PIN"
+            label={t("auth.confirmPin")}
             icon={LockKeyhole}
             type="password"
             inputMode="numeric"
             autoComplete="new-password"
             maxLength={6}
-            placeholder="Enter it again"
+            placeholder={t("auth.enterAgain")}
             value={confirmPin}
             onChange={(event) => setConfirmPin(digits(event.target.value))}
             error={fieldError || undefined}
@@ -344,10 +340,10 @@ export function PhoneSignInForm({
         pending={busy}
         label={
           step === "phone"
-            ? "Continue"
+            ? t("common.continue")
             : step === "pin" || step === "code"
-              ? "Sign in"
-              : "Save PIN and continue"
+              ? t("common.signIn")
+              : t("auth.savePinContinue")
         }
       />
 
@@ -358,7 +354,7 @@ export function PhoneSignInForm({
           disabled={busy}
           className="block w-full text-center text-sm text-t-muted hover:text-t-ink disabled:opacity-50"
         >
-          Forgot PIN? Get a code by SMS
+          {t("auth.forgotPin")}
         </button>
       )}
       {step === "code" && (
@@ -366,14 +362,14 @@ export function PhoneSignInForm({
           type="button"
           onClick={() =>
             void run(
-              () => sendCode(verifiedPhone, "A new code was sent to {phone}."),
-              "Unable to send your code.",
+              () => sendCode(verifiedPhone, "auth.newCodeSent"),
+              "auth.unableToSendCode",
             )
           }
           disabled={busy}
           className="block w-full text-center text-sm text-t-muted hover:text-t-ink disabled:opacity-50"
         >
-          Send a new code
+          {t("auth.sendNewCode")}
         </button>
       )}
     </form>

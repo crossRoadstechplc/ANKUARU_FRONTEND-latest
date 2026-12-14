@@ -26,6 +26,8 @@ import { DetailsStep } from "./steps/details-step";
 import { IntentStep } from "./steps/intent-step";
 import { ProductStep } from "./steps/product-step";
 import { ReviewStep } from "./steps/review-step";
+import { messageRef } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 type PostingFormProps = {
   /** Prefill from the posting page's buy/sell intent. */
@@ -42,10 +44,16 @@ class PartialPostError extends Error {
     readonly total: number,
     cause: unknown,
   ) {
-    const reason = cause instanceof Error ? cause.message : "Unable to publish your listing.";
+    const reason =
+      cause instanceof Error ? cause.message : messageRef("post.unableToPublish");
     super(
       posted.length > 0
-        ? `${posted.length} of ${total} products were posted. Product ${posted.length + 1} was not: ${reason} The rest are kept here; fix them and post again.`
+        ? messageRef("post.partial", {
+            posted: posted.length,
+            total,
+            next: posted.length + 1,
+            reason,
+          })
         : reason,
     );
   }
@@ -74,6 +82,7 @@ const SELL_INTENT: readonly PostIntent[] = ["sell"];
  * is then saved to their new session's account as a draft.
  */
 export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: PostingFormProps) {
+  const { t, tx } = useLanguage();
   const modal = layout === "modal";
   const bodyRef = useRef<HTMLDivElement>(null);
   useHydrated(useListingDraftStore);
@@ -101,9 +110,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
     setAwaitingSignIn(false);
     const current = useListingDraftStore.getState().draft;
     if (current.intent && !allowedIntents.includes(current.intent)) {
-      setError(
-        `Your account can only post ${allowedIntents[0] === "buy" ? "buy" : "sell"} listings. Change the listing type to save it.`,
-      );
+      setError(allowedIntents[0] === "buy" ? "post.onlyBuy" : "post.onlySell");
       setStep(0);
       return;
     }
@@ -148,7 +155,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
         dropPosted(failure.posted.length);
         refreshListings();
       }
-      setError(failure.message || "Unable to publish your listing.");
+      setError(failure.message || "post.unableToPublish");
     },
   });
 
@@ -222,33 +229,34 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
     draft.categoryId || draft.productId || draft.description || draft.extraProducts.length,
   );
   const startOver = () => {
-    if (!window.confirm("Clear this draft and start over?")) return;
+    if (!window.confirm(t("post.confirmClear"))) return;
     reset();
     setStep(0);
     setIntentChosen(false);
     setError("");
   };
+  const many = { count: productCount };
   const submitLabel = publish.isPending
     ? productCount > 1
-      ? `Saving ${productCount} listings…`
-      : "Saving…"
+      ? t("post.savingMany", many)
+      : t("post.saving")
     : !user
       ? productCount > 1
-        ? `Post ${productCount} listings`
-        : "Post listing"
+        ? t("post.postMany", many)
+        : t("post.postListing")
       : canPublish
         ? productCount > 1
-          ? `Submit ${productCount} for approval`
-          : "Submit for approval"
+          ? t("post.submitMany", many)
+          : t("post.submitApproval")
         : productCount > 1
-          ? `Save ${productCount} drafts`
-          : "Save as draft";
+          ? t("post.saveDrafts", many)
+          : t("post.saveDraft");
 
   return (
     <div className={cn(modal ? "flex min-h-0 flex-1 flex-col" : "space-y-5")}>
       {/* Named steps: done ones show a tick and can be revisited. */}
       <div className={cn(modal && "shrink-0 border-b border-t-border px-5 pb-4 sm:px-7")}>
-        <ol className="flex items-center" aria-label="Progress">
+        <ol className="flex items-center" aria-label={t("post.progress")}>
           {LISTING_STEPS.map((label, i) => {
             const done = i < step;
             const current = i === step;
@@ -292,9 +300,9 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
                       !current && "hidden sm:inline",
                     )}
                   >
-                    {label}
+                    {t(`post.step.${label}`)}
                     <span className="sr-only">
-                      {done ? " (done, go back)" : current ? " (current step)" : ""}
+                      {done ? t("post.stepDone") : current ? t("post.stepCurrent") : ""}
                     </span>
                   </span>
                 </button>
@@ -304,14 +312,14 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
         </ol>
         <div className="mt-4 flex min-h-5 items-center justify-between gap-2 text-xs">
           <span className="text-t-muted">
-            Step {step + 1} of {LISTING_STEPS.length}
-            {productCount > 1 && ` · ${productCount} products`}
+            {t("post.stepOf", { n: step + 1, count: LISTING_STEPS.length })}
+            {productCount > 1 && t("post.productsCount", many)}
           </span>
           <span className="flex items-center gap-3">
             {savedHint && (
               <span className="inline-flex items-center gap-1 font-medium text-t-success">
                 <Check className="h-3.5 w-3.5" aria-hidden />
-                Draft saved
+                {t("post.draftSaved")}
               </span>
             )}
             {hasDraft && (
@@ -321,7 +329,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
                 className="inline-flex items-center gap-1 font-medium text-t-muted hover:text-red-700"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden />
-                Clear draft
+                {t("post.clearDraft")}
               </button>
             )}
           </span>
@@ -366,7 +374,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
             role="alert"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-            {error}
+            {tx(error)}
           </p>
         )}
         <div className="flex items-center justify-between gap-3">
@@ -380,7 +388,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
               className="inline-flex h-11 items-center justify-center gap-1 rounded-lg border border-t-border bg-t-surface px-4 text-sm font-medium text-t-ink transition hover:bg-t-bg"
             >
               <ChevronLeft className="h-4 w-4" aria-hidden />
-              Back
+              {t("common.back")}
             </button>
           ) : (
             <span />
@@ -392,7 +400,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
               disabled={continueDisabled}
               className="inline-flex h-11 min-w-[10rem] items-center justify-center gap-1 rounded-lg bg-t-primary px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {step === 0 && continueDisabled ? "Choose buy or sell" : "Continue"}
+              {step === 0 && continueDisabled ? t("post.chooseBuySell") : t("common.continue")}
               {!continueDisabled && <ChevronRight className="h-4 w-4" aria-hidden />}
             </button>
           ) : (
@@ -409,8 +417,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
         </div>
         {!user && last && (
           <p className="text-center text-xs leading-5 text-t-muted">
-            You&apos;ll sign in next. Your {productCount > 1 ? "listings are" : "listing is"} kept
-            and saved to your account as {productCount > 1 ? "drafts" : "a draft"}.
+            {t(productCount > 1 ? "post.signInNextMany" : "post.signInNextOne")}
           </p>
         )}
       </div>

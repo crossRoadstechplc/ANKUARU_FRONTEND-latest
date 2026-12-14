@@ -20,9 +20,11 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Gives an existing account a staff role by its email address. */
 export function AddStaffDialog({ onAdded }: { onAdded: (name: string, role: StaffRole) => void }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const add = useAddStaffByEmail();
   const form = useForm<AddStaffValues>({
@@ -61,11 +63,11 @@ export function AddStaffDialog({ onAdded }: { onAdded: (name: string, role: Staf
         className="theme-digital admin-console max-w-sm rounded-2xl border-t-border bg-t-surface text-t-ink"
       >
         <DialogHeader>
-          <DialogTitle>Add a staff member</DialogTitle>
+          <DialogTitle>{t("adm.addAStaffMember")}</DialogTitle>
         </DialogHeader>
         <form className="space-y-4" noValidate onSubmit={(event) => void submit(event)}>
           <AuthField
-            label="Account email"
+            label={t("adm.accountEmail")}
             icon={Mail}
             type="email"
             autoComplete="off"
@@ -75,7 +77,7 @@ export function AddStaffDialog({ onAdded }: { onAdded: (name: string, role: Staf
           />
           <div>
             <label htmlFor={roleId} className="mb-1.5 block text-sm font-semibold">
-              Staff role
+              {t("adm.staffRole")}
             </label>
             <select
               id={roleId}
@@ -99,7 +101,7 @@ export function AddStaffDialog({ onAdded }: { onAdded: (name: string, role: Staf
             disabled={add.isPending}
             className="ank-btn h-11 w-full rounded-xl bg-t-cta text-sm font-bold text-white disabled:opacity-60"
           >
-            {add.isPending ? "Adding…" : `Add as ${STAFF_ROLE_LABELS[role]}`}
+            {add.isPending ? t("adm.adding") : t("adm.addAsRole", { role: STAFF_ROLE_LABELS[role] })}
           </button>
         </form>
       </DialogContent>

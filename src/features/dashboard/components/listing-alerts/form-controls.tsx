@@ -2,6 +2,8 @@ import { Check, Plus } from "lucide-react";
 import { type ReactNode, useState } from "react";
 import { fieldClass } from "@/features/marketplace/components/posting-form/form-field";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const fieldLabel = "block text-xs font-semibold uppercase tracking-wide text-t-muted";
 
@@ -24,6 +26,7 @@ export function AddValue({
   placeholder: string;
   onAdd: (value: string) => void;
 }) {
+  const { t } = useLanguage();
   const [value, setValue] = useState("");
   const commit = () => {
     const trimmed = value.trim();
@@ -52,7 +55,7 @@ export function AddValue({
         disabled={!value.trim()}
         className="ank-btn inline-flex min-h-12 shrink-0 items-center gap-1.5 rounded-xl border border-t-border px-4 text-sm font-semibold disabled:opacity-50"
       >
-        <Plus className="h-4 w-4" aria-hidden /> Add
+        <Plus className="h-4 w-4" aria-hidden /> {t("al.add")}
       </button>
     </div>
   );
@@ -70,6 +73,7 @@ export function Field({
   onClear?: (() => void) | undefined;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <fieldset>
       <div className="flex items-center justify-between gap-2">
@@ -80,7 +84,7 @@ export function Field({
             onClick={onClear}
             className="text-xs font-medium text-t-primary hover:underline"
           >
-            Clear
+            {t("common.clear")}
           </button>
         ) : null}
       </div>
@@ -102,6 +106,7 @@ export function Options({
   onToggle: (id: string) => void;
   limit?: number;
 }) {
+  const { t } = useLanguage();
   const [expanded, setExpanded] = useState(false);
   const folded = !expanded && options.length > limit;
   const shown = folded
@@ -131,7 +136,7 @@ export function Options({
                   on ? "bg-white/20 text-white" : "bg-t-surface text-t-muted",
                 )}
               >
-                {option.count}
+                {formatNumber(option.count)}
               </span>
             ) : null}
           </button>
@@ -143,7 +148,7 @@ export function Options({
           onClick={() => setExpanded((open) => !open)}
           className="min-h-10 px-2 text-sm font-medium text-t-primary hover:underline"
         >
-          {expanded ? "Show fewer" : `Show all ${options.length}`}
+          {expanded ? t("al.showFewer") : t("al.showAll", { count: formatNumber(options.length) })}
         </button>
       ) : null}
     </div>

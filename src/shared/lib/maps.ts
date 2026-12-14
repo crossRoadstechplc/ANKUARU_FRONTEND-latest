@@ -1,3 +1,5 @@
+import { translate } from "@/shared/i18n/translate";
+
 /**
  * Map links for a place, given as either its name/address ("Skylight Hotel, Addis
  * Ababa") or a map link someone pasted (Google Maps, OpenStreetMap, a short link).
@@ -67,5 +69,5 @@ export function mapsEmbedUrl(location: string): string | null {
 export function locationLabel(location: string): string {
   if (!isUrl(location)) return location;
   const query = mapQuery(location);
-  return query && !/^-?\d/.test(query) ? query : "View on map";
+  return query && !/^-?\d/.test(query) ? query : translate("maps.viewOnMap");
 }

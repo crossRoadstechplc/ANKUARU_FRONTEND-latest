@@ -11,9 +11,12 @@ import { TableRowsSkeleton } from "@/features/dashboard/components/skeletons/das
 import { formatDashDate } from "@/features/dashboard/data/dashboard";
 import { EmptyHint } from "@/features/marketplace/components/empty-state";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Buy and sell posts waiting for a staff decision before they reach the market. */
 export function AdminModerationPage() {
+  const { t } = useLanguage();
   const queue = useReviewQueue();
   const review = useReviewListing();
   const { user } = useSession();
@@ -23,7 +26,7 @@ export function AdminModerationPage() {
 
   return (
     <>
-      <AdminPageHeader title="Listing approvals" />
+      <AdminPageHeader title={t("adm.listingApprovals")} />
       <p
         role="status"
         aria-live="polite"
@@ -40,7 +43,7 @@ export function AdminModerationPage() {
         <FormAlert message={`The review queue could not be loaded: ${queue.error.message}`} />
       )}
       <AdminCard
-        title="Waiting for review"
+        title={t("adm.waitingForReview")}
         {...(queue.isPending
           ? {}
           : {
@@ -52,10 +55,10 @@ export function AdminModerationPage() {
         flush
       >
         {queue.isPending ? (
-          <TableRowsSkeleton rows={4} label="Loading listings to review" />
+          <TableRowsSkeleton rows={4} label={t("adm.loadingListingsToReview")} />
         ) : listings.length === 0 ? (
           <div className="p-5">
-            <EmptyHint icon={ClipboardCheck} title="Nothing to review" />
+            <EmptyHint icon={ClipboardCheck} title={t("adm.nothingToReview")} />
           </div>
         ) : (
           <ul className="divide-y divide-t-border">
@@ -96,6 +99,7 @@ function ReviewItem({
   pending: boolean;
   onDecide: Parameters<typeof ReviewActions>[0]["onDecide"];
 }) {
+  const { t } = useLanguage();
   const [imageFailed, setImageFailed] = useState(false);
   const ownerReady = listing.owner_verified && listing.owner_status === "Active";
   const name = `${listing.product} (${listing.reference})`;
@@ -104,8 +108,8 @@ function ReviewItem({
     [
       "Price",
       listing.price_amount != null
-        ? `${listing.price_amount.toLocaleString()} ${listing.price_currency}`
-        : "On request",
+        ? `${formatNumber(listing.price_amount)} ${listing.price_currency}`
+        : t("adm.onRequest"),
     ],
     ["Origin", listing.region],
     ["Grade", listing.grade],
@@ -127,7 +131,7 @@ function ReviewItem({
         ) : (
           <div className="grid h-full place-items-center text-t-muted">
             <ImageOff className="h-6 w-6" aria-hidden />
-            <span className="sr-only">No photo</span>
+            <span className="sr-only">{t("adm.noPhoto")}</span>
           </div>
         )}
       </div>
@@ -141,7 +145,7 @@ function ReviewItem({
                 : "bg-emerald-100 text-emerald-900",
             )}
           >
-            {listing.intent === "buy" ? "Buy request" : "Sell offer"}
+            {listing.intent === "buy" ? t("dash.buyRequest") : t("dash.sellOffer")}
           </span>
           <h3 className="font-display text-base font-semibold text-t-ink">{listing.product}</h3>
           <span className="text-xs text-t-muted">{listing.reference}</span>
@@ -180,7 +184,7 @@ function ReviewItem({
       <div className="md:self-center">
         {own ? (
           <p className="max-w-40 text-xs text-t-muted">
-            Your own listing: another staff member reviews it.
+            {t("adm.yourOwnListingAnotherStaff")}
           </p>
         ) : (
           <ReviewActions

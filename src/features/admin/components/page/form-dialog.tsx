@@ -10,6 +10,7 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * The admin console's add/edit form, in a dialog over the page's table. Pages
@@ -65,6 +66,7 @@ export function FormDialogActions({
   onCancel: () => void;
   className?: string;
 }) {
+  const { t } = useLanguage();
   return (
     <div className={cn("flex justify-end gap-2 pt-1", className)}>
       <button
@@ -72,7 +74,7 @@ export function FormDialogActions({
         onClick={onCancel}
         className="h-10 rounded-lg px-4 text-sm font-medium text-t-muted hover:bg-t-bg hover:text-t-ink"
       >
-        Cancel
+        {t("common.cancel")}
       </button>
       <button type="submit" className={cn(btnPrimary, "h-10 px-5 text-sm")}>
         {submitLabel}

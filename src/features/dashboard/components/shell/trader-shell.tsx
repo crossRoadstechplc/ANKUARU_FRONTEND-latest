@@ -9,6 +9,7 @@ import { cn } from "@/shared/lib/utils";
 
 import { TraderSidebar } from "./trader-sidebar";
 import { TraderTopbar } from "./trader-topbar";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * The trader workspace in an Ant Design layout: a docked, collapsible sider on
@@ -23,6 +24,7 @@ export function TraderShell({
   onSignOut: () => void;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   useHydrated(useTraderUiStore);
   const collapsed = useTraderUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useTraderUiStore((state) => state.toggleSidebar);
@@ -41,7 +43,7 @@ export function TraderShell({
 
       <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
         <SheetContent side="left" className="theme-digital trader-console w-64 border-0 p-0">
-          <SheetTitle className="sr-only">Dashboard navigation</SheetTitle>
+          <SheetTitle className="sr-only">{t("dash.shellNav")}</SheetTitle>
           <TraderSidebar onNavigate={() => setMenuOpen(false)} />
         </SheetContent>
       </Sheet>

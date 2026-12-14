@@ -10,6 +10,8 @@ import { useAlertDraft } from "@/features/dashboard/hooks/use-alert-draft";
 import { useSaveListingAlert } from "@/features/dashboard/hooks/use-listing-alerts";
 import { ALERT_STEPS } from "@/features/dashboard/lib/listing-alert-options";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const LAST_STEP = ALERT_STEPS.length - 1;
 /** Steps whose values the API validates; checked again before saving. */
@@ -18,6 +20,7 @@ const stepButton = "ank-btn h-12 rounded-xl text-sm font-semibold";
 
 /** The step-by-step alert form: progress, the current step, and Back / Continue / Save. */
 export function AlertForm({ alert, onDone }: { alert: ListingAlert | null; onDone: () => void }) {
+  const { t, tx, tp } = useLanguage();
   const save = useSaveListingAlert();
   const form = useAlertDraft(alert);
   const { preview, error, setError, problemOn, payload } = form;
@@ -46,15 +49,15 @@ export function AlertForm({ alert, onDone }: { alert: ListingAlert | null; onDon
       { ...(alert ? { id: alert.id } : {}), input: payload },
       {
         onSuccess: onDone,
-        onError: (failure) => setError(failure.message || "Unable to save the alert."),
+        onError: (failure) => setError(failure.message || "al.saveFailed"),
       },
     );
   };
 
   return (
-    <DashPanel title="Alert details" className="mx-auto w-full max-w-4xl">
+    <DashPanel title={t("al.details")} className="mx-auto w-full max-w-4xl">
       <div className="mx-auto w-full max-w-3xl space-y-5">
-        <ol className="flex gap-2" aria-label="Progress">
+        <ol className="flex gap-2" aria-label={t("al.progress")}>
           {ALERT_STEPS.map((label, index) => (
             <li key={label} className="flex-1">
               <button
@@ -64,7 +67,7 @@ export function AlertForm({ alert, onDone }: { alert: ListingAlert | null; onDon
                   "h-1.5 w-full rounded-full transition-colors",
                   index <= step ? "bg-t-primary" : "bg-t-border",
                 )}
-                aria-label={`Step ${index + 1}: ${label}`}
+                aria-label={t("al.stepN", { n: formatNumber(index + 1), label: t(`al.step.${label}`) })}
                 aria-current={index === step ? "step" : undefined}
               />
             </li>
@@ -72,7 +75,7 @@ export function AlertForm({ alert, onDone }: { alert: ListingAlert | null; onDon
         </ol>
         <div className="flex items-center justify-between gap-2">
           <p className="text-sm font-semibold text-t-ink">
-            Step {step + 1}: {ALERT_STEPS[step]}
+            {t("al.stepN", { n: formatNumber(step + 1), label: t(`al.step.${ALERT_STEPS[step]!}`) })}
           </p>
           {preview.total !== null ? (
             <p
@@ -82,8 +85,7 @@ export function AlertForm({ alert, onDone }: { alert: ListingAlert | null; onDon
               )}
               aria-live="polite"
             >
-              {preview.total.toLocaleString()} live{" "}
-              {preview.total === 1 ? "listing matches" : "listings match"} now
+              {tp("al.liveMatch", preview.total)}
             </p>
           ) : null}
         </div>
@@ -99,7 +101,7 @@ export function AlertForm({ alert, onDone }: { alert: ListingAlert | null; onDon
               className="mt-4 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700"
               role="alert"
             >
-              {error}
+              {tx(error)}
             </p>
           )}
         </div>
@@ -110,7 +112,7 @@ export function AlertForm({ alert, onDone }: { alert: ListingAlert | null; onDon
             onClick={() => (step > 0 ? goTo(step - 1) : onDone())}
             className={cn(stepButton, "flex-1 border border-t-border")}
           >
-            {step > 0 ? "Back" : "Cancel"}
+            {step > 0 ? t("common.back") : t("common.cancel")}
           </button>
           {step < LAST_STEP ? (
             <button
@@ -118,7 +120,7 @@ export function AlertForm({ alert, onDone }: { alert: ListingAlert | null; onDon
               onClick={next}
               className={cn(stepButton, "flex-[1.4] bg-t-cta text-white")}
             >
-              Continue
+              {t("common.continue")}
             </button>
           ) : (
             <button
@@ -127,7 +129,7 @@ export function AlertForm({ alert, onDone }: { alert: ListingAlert | null; onDon
               disabled={save.isPending}
               className={cn(stepButton, "flex-[1.4] bg-t-cta text-white disabled:opacity-60")}
             >
-              {save.isPending ? "Saving…" : alert ? "Save alert" : "Create alert"}
+              {save.isPending ? t("common.saving") : alert ? t("al.saveAlert") : t("al.createAlert")}
             </button>
           )}
         </div>

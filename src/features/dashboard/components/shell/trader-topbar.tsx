@@ -40,6 +40,8 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { LanguageMenu } from "@/shared/components/layout/language-menu";
 
 const iconButton =
   "relative grid h-9 w-9 shrink-0 place-items-center rounded-md text-t-muted hover:bg-t-bg hover:text-t-ink";
@@ -54,6 +56,7 @@ export function TraderTopbar({
   onOpenMenu: () => void;
   onSignOut: () => void;
 }) {
+  const { t } = useLanguage();
   const { dark, toggleTheme } = useMarketplaceTheme();
   const { inquiries } = useMyInquiries();
   const fresh = inquiries.filter(
@@ -69,7 +72,7 @@ export function TraderTopbar({
       <button
         type="button"
         className={`${iconButton} md:hidden`}
-        aria-label="Open menu"
+        aria-label={t("dash.openMenu")}
         onClick={onOpenMenu}
       >
         <Menu className="h-5 w-5" />
@@ -78,11 +81,16 @@ export function TraderTopbar({
       <WorkspaceSearch userId={user?.id} />
 
       <div className="ml-auto flex items-center gap-1">
+        <LanguageMenu
+          compact
+          className="h-9 rounded-md px-2.5 text-t-muted hover:bg-t-bg hover:text-t-ink"
+          contentClassName="theme-digital trader-console"
+        />
         <button
           type="button"
           role="switch"
           aria-checked={dark}
-          aria-label="Dark mode"
+          aria-label={t("dash.darkMode")}
           onClick={toggleTheme}
           className="mr-1 hidden h-6 w-11 items-center rounded-full bg-t-border p-0.5 transition-colors aria-checked:bg-t-primary sm:inline-flex"
         >
@@ -103,7 +111,7 @@ export function TraderTopbar({
         <DropdownMenu>
           <DropdownMenuTrigger
             className={iconButton}
-            aria-label={badge ? `Notifications, ${badge} new` : "Notifications"}
+            aria-label={badge ? t("dash.notificationsNew", { count: badge }) : t("dash.notifications")}
           >
             <Bell className="h-4 w-4" />
             {badge > 0 && (
@@ -114,7 +122,7 @@ export function TraderTopbar({
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="theme-digital trader-console w-80 p-0">
             <DropdownMenuLabel className="border-b border-t-border px-4 py-3 text-sm font-semibold text-t-ink">
-              Notifications
+              {t("dash.notifications")}
             </DropdownMenuLabel>
             {alertMatches.map((item) => (
               <DropdownMenuItem key={item.id} asChild className="rounded-none px-4 py-3">
@@ -163,7 +171,7 @@ export function TraderTopbar({
               </DropdownMenuItem>
             ))}
             {fresh.length === 0 && alertMatches.length === 0 ? (
-              <p className="px-4 py-6 text-center text-sm text-t-muted">You're all caught up.</p>
+              <p className="px-4 py-6 text-center text-sm text-t-muted">{t("dash.caughtUp")}</p>
             ) : (
               fresh.slice(0, 5).map((inquiry) => (
                 <DropdownMenuItem key={inquiry.id} asChild className="rounded-none px-4 py-3">
@@ -175,7 +183,7 @@ export function TraderTopbar({
                     <Avatar name={counterpartName(inquiry, user?.id)} />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-sm text-t-ink">
-                        {counterpartName(inquiry, user?.id)} sent an inquiry
+                        {t("dash.sentInquiry", { name: counterpartName(inquiry, user?.id) })}
                       </span>
                       <span className="block truncate text-xs text-t-muted">
                         {inquiryProduct(inquiry) ?? inquiry.listing_reference} ·{" "}
@@ -189,12 +197,12 @@ export function TraderTopbar({
             <DropdownMenuSeparator className="m-0" />
             <DropdownMenuItem asChild className="justify-center rounded-none py-2.5">
               <Link to="/dashboard/inquiries" className="text-sm text-t-primary">
-                View all inquiries
+                {t("dash.viewAllInquiries")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild className="justify-center rounded-none py-2.5">
               <Link to="/dashboard/alerts" className="text-sm text-t-primary">
-                Manage listing alerts
+                {t("dash.manageAlerts")}
               </Link>
             </DropdownMenuItem>
           </DropdownMenuContent>
@@ -202,7 +210,7 @@ export function TraderTopbar({
 
         <DropdownMenu>
           <DropdownMenuTrigger
-            aria-label="Account"
+            aria-label={t("dash.account")}
             className="ml-1 flex h-10 items-center gap-2 rounded-md pl-1 pr-2 hover:bg-t-bg"
           >
             <Avatar name={user?.display_name ?? "Trader"} className="bg-t-primary text-white" />
@@ -219,12 +227,12 @@ export function TraderTopbar({
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
               <Link to="/dashboard/profile">
-                <UserRound className="h-4 w-4" aria-hidden /> Profile
+                <UserRound className="h-4 w-4" aria-hidden /> {t("header.profile")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link to="/explore/offers">
-                <Store className="h-4 w-4" aria-hidden /> Browse the market
+                <Store className="h-4 w-4" aria-hidden /> {t("dash.browseMarket")}
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem onSelect={toggleTheme} className="sm:hidden">
@@ -233,11 +241,11 @@ export function TraderTopbar({
               ) : (
                 <Moon className="h-4 w-4" aria-hidden />
               )}
-              {dark ? "Light mode" : "Dark mode"}
+              {dark ? t("dash.lightMode") : t("dash.darkMode")}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onSelect={onSignOut}>
-              <LogOut className="h-4 w-4" aria-hidden /> Sign out
+              <LogOut className="h-4 w-4" aria-hidden /> {t("common.signOut")}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -251,6 +259,7 @@ export function TraderTopbar({
  * under the field as you type; Enter searches the whole market.
  */
 function WorkspaceSearch({ userId }: { userId: string | undefined }) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   const listId = useId();
   const [query, setQuery] = useState("");
@@ -315,10 +324,10 @@ function WorkspaceSearch({ userId }: { userId: string | undefined }) {
         onKeyDown={(event) => {
           if (event.key === "Escape") setOpen(false);
         }}
-        aria-label="Search"
+        aria-label={t("dash.search")}
         aria-expanded={showPanel}
         aria-controls={listId}
-        placeholder="Search listings, inquiries or the market"
+        placeholder={t("dash.searchPlaceholder")}
         className="h-9 w-72 rounded-md border border-t-border bg-t-bg pl-9 pr-3 text-sm text-t-ink outline-none transition placeholder:text-t-muted focus:border-t-primary focus:bg-t-surface focus:ring-2 focus:ring-t-primary/15 lg:w-96"
       />
       {showPanel && (
@@ -326,7 +335,7 @@ function WorkspaceSearch({ userId }: { userId: string | undefined }) {
           id={listId}
           className="absolute left-0 top-full z-40 mt-1 w-full overflow-hidden rounded-lg border border-t-border bg-t-surface py-1 shadow-lg"
         >
-          <ResultGroup title="My listings" empty={results.listings.length === 0}>
+          <ResultGroup title={t("dash.nav.myListings")} empty={results.listings.length === 0}>
             {results.listings.map((row) => (
               <ResultLink
                 key={row.id}
@@ -339,7 +348,7 @@ function WorkspaceSearch({ userId }: { userId: string | undefined }) {
               />
             ))}
           </ResultGroup>
-          <ResultGroup title="Inquiries" empty={results.inquiries.length === 0}>
+          <ResultGroup title={t("dash.nav.inquiries")} empty={results.inquiries.length === 0}>
             {results.inquiries.map((inquiry) => (
               <ResultLink
                 key={inquiry.id}
@@ -355,14 +364,14 @@ function WorkspaceSearch({ userId }: { userId: string | undefined }) {
             ))}
           </ResultGroup>
           <p className="px-3 pb-1.5 pt-1 text-[11px] uppercase tracking-wide text-t-muted">
-            Market
+            {t("dash.market")}
           </p>
           <button
             type="submit"
             className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-t-ink hover:bg-t-bg focus:bg-t-bg focus:outline-none"
           >
             <Store className="h-4 w-4 text-t-muted" aria-hidden />
-            Search the market for “{query.trim()}”
+            {t("dash.searchMarketFor", { query: query.trim() })}
           </button>
         </div>
       )}

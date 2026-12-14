@@ -1,7 +1,7 @@
 import { Link, useRouterState } from "@tanstack/react-router";
 import { ChevronRight, Home } from "lucide-react";
 
-import type { MessageKey } from "@/shared/i18n/messages";
+import type { MessageKey } from "@/shared/i18n/use-language";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
@@ -77,10 +77,10 @@ export function Breadcrumbs({
 }
 
 /** What each path segment is called, and where its crumb links to. */
-const SEGMENTS: Record<string, { key?: MessageKey; label?: string; to?: string }> = {
+const SEGMENTS: Record<string, { key: MessageKey; to?: string }> = {
   explore: { key: "nav.market", to: "/explore/offers" },
   offers: { key: "crumb.offers", to: "/explore/offers" },
-  auctions: { label: "Auctions" },
+  auctions: { key: "crumb.auctions" },
   news: { key: "nav.insights", to: "/news" },
   tenders: { key: "nav.tenders", to: "/tenders" },
   events: { key: "nav.events", to: "/events" },
@@ -90,15 +90,15 @@ const SEGMENTS: Record<string, { key?: MessageKey; label?: string; to?: string }
   post: { key: "nav.post", to: "/post" },
   dashboard: { key: "crumb.dashboard", to: "/dashboard" },
   profile: { key: "header.profile" },
-  iois: { label: "My listings" },
-  inquiries: { label: "Inquiries" },
-  "my-tenders": { label: "My tenders" },
-  "my-events": { label: "My events" },
-  saved: { label: "Saved" },
-  alerts: { label: "Listing alerts" },
-  new: { label: "New" },
-  settings: { label: "Settings" },
-  activity: { label: "Activity" },
+  iois: { key: "crumb.myListings" },
+  inquiries: { key: "crumb.inquiries" },
+  "my-tenders": { key: "crumb.myTenders" },
+  "my-events": { key: "crumb.myEvents" },
+  saved: { key: "crumb.saved" },
+  alerts: { key: "crumb.alerts" },
+  new: { key: "crumb.new" },
+  settings: { key: "crumb.settings" },
+  activity: { key: "crumb.activity" },
   "post-listing": { key: "nav.post" },
 };
 
@@ -114,7 +114,7 @@ export function usePathCrumbs(): Crumb[] {
   parts.forEach((part, index) => {
     const known = SEGMENTS[part];
     const path = `/${parts.slice(0, index + 1).join("/")}`;
-    const label = known ? (known.key ? t(known.key) : (known.label ?? part)) : t("crumb.details");
+    const label = known ? t(known.key) : t("crumb.details");
     const to = known?.to ?? path;
     // "/explore/offers" would read "Marketplace › Offers", both to the same page: keep one.
     if (crumbs.at(-1)?.to === to) return;

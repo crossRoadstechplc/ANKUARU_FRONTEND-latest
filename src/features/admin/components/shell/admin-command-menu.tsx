@@ -16,6 +16,7 @@ import {
 import { useHydrated } from "@/shared/lib/persisted-store";
 
 import { findNavItem, QUICK_ACTIONS, visibleNav } from "./admin-nav";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** ⌘K / Ctrl+K: quick actions, recent pages, every page, and user search. */
 export function AdminCommandMenu({
@@ -25,6 +26,7 @@ export function AdminCommandMenu({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t, tx } = useLanguage();
   useHydrated(useAdminUiStore);
   const navigate = useNavigate();
   const { permissions, can } = useAdminAccess();
@@ -61,35 +63,35 @@ export function AdminCommandMenu({
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange}>
       <CommandInput
-        placeholder="Search pages, actions or users…"
+        placeholder={t("adm.searchPagesActionsOrUsers")}
         value={query}
         onValueChange={setQuery}
       />
       <CommandList>
-        <CommandEmpty>Nothing matches “{typed}”.</CommandEmpty>
+        <CommandEmpty>{t("adm.nothingMatches", { query: typed })}</CommandEmpty>
         {typed && can("users.manage") && (
-          <CommandGroup heading="Users">
+          <CommandGroup heading={t("ptitle.users")}>
             <CommandItem
               value={`find users ${typed}`}
               onSelect={() => go("/admin/users", { q: typed })}
             >
               <Search className="mr-2 h-4 w-4" aria-hidden />
-              Find users matching “{typed}”
+              {t("adm.findUsers", { query: typed })}
             </CommandItem>
           </CommandGroup>
         )}
         {actions.length > 0 && (
-          <CommandGroup heading="Quick actions">
+          <CommandGroup heading={t("adm.quickActions")}>
             {actions.map((action) => {
               const Icon = action.icon;
               return (
                 <CommandItem
                   key={action.label}
-                  value={`action ${action.label}`}
+                  value={`action ${action.label} ${tx(action.label)}`}
                   onSelect={() => go(action.to)}
                 >
                   <Icon className="mr-2 h-4 w-4" aria-hidden />
-                  {action.label}
+                  {tx(action.label)}
                   <Zap className="ml-auto h-3.5 w-3.5 text-muted-foreground" aria-hidden />
                 </CommandItem>
               );
@@ -99,16 +101,16 @@ export function AdminCommandMenu({
         {!typed && recentPages.length > 0 && (
           <>
             <CommandSeparator />
-            <CommandGroup heading="Recent">
+            <CommandGroup heading={t("adm.recent")}>
               {recentPages.map(({ group, item }) => (
                 <CommandItem
                   key={item.to}
-                  value={`recent ${group.label} ${item.label}`}
+                  value={`recent ${group.label} ${item.label} ${tx(group.label)} ${tx(item.label)}`}
                   onSelect={() => go(item.to)}
                 >
                   <Clock className="mr-2 h-4 w-4" aria-hidden />
-                  {item.label}
-                  <span className="ml-auto pl-3 text-xs text-muted-foreground">{group.label}</span>
+                  {tx(item.label)}
+                  <span className="ml-auto pl-3 text-xs text-muted-foreground">{tx(group.label)}</span>
                 </CommandItem>
               ))}
             </CommandGroup>
@@ -118,15 +120,15 @@ export function AdminCommandMenu({
         {nav.map((group) => {
           const Icon = group.icon;
           return (
-            <CommandGroup key={group.label} heading={group.label}>
+            <CommandGroup key={group.label} heading={tx(group.label)}>
               {group.items.map((item) => (
                 <CommandItem
                   key={item.to}
-                  value={`${group.label} ${item.label}`}
+                  value={`${group.label} ${item.label} ${tx(group.label)} ${tx(item.label)}`}
                   onSelect={() => go(item.to)}
                 >
                   <Icon className="mr-2 h-4 w-4" aria-hidden />
-                  <span>{item.label}</span>
+                  <span>{tx(item.label)}</span>
                 </CommandItem>
               ))}
             </CommandGroup>

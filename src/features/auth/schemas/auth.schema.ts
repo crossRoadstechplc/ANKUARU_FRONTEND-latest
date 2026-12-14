@@ -7,9 +7,9 @@ const email = z
   .string()
   .trim()
   .toLowerCase()
-  .min(1, "Enter your email address.")
-  .max(254, "Use a shorter email address.")
-  .email("Enter a valid email address.");
+  .min(1, "validation.emailRequired")
+  .max(254, "validation.emailTooLong")
+  .email("validation.emailInvalid");
 
 const tooManyBytes = (value: string) => new TextEncoder().encode(value).length > 1024;
 
@@ -17,8 +17,8 @@ export const signInSchema = z.object({
   email,
   password: z
     .string()
-    .min(1, "Enter your password.")
-    .refine((value) => !tooManyBytes(value), "Your password is too long."),
+    .min(1, "validation.passwordRequired")
+    .refine((value) => !tooManyBytes(value), "validation.passwordTooLong"),
 });
 
 /** A trader's mobile number: Ethiopian (09…/07…) or international (+country code). */

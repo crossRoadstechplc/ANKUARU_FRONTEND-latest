@@ -4,6 +4,8 @@ import type { ReactNode } from "react";
 
 import { BrandLogo } from "@/shared/components/layout/brand-logo";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { LanguageMenu } from "@/shared/components/layout/language-menu";
 
 /**
  * A sign-in page: logo, title, form and one footer link on a plain background.
@@ -24,13 +26,20 @@ export function AuthLayout({
   children: ReactNode;
 }) {
   const admin = variant === "admin";
+  const { t } = useLanguage();
   return (
     <main
       className={cn(
-        "theme-digital flex min-h-dvh flex-col items-center justify-center bg-t-bg px-4 py-12 font-sans text-t-ink",
+        "theme-digital relative flex min-h-dvh flex-col items-center justify-center bg-t-bg px-4 py-12 font-sans text-t-ink",
         admin ? "admin-console" : "trader-console",
       )}
     >
+      <div className="absolute right-4 top-4">
+        <LanguageMenu
+          className="h-9 bg-t-surface text-t-ink ring-1 ring-t-border hover:bg-t-bg"
+          contentClassName="theme-digital bg-t-surface"
+        />
+      </div>
       <div
         className={cn("w-full transition-[max-width] duration-300", wide ? "max-w-lg" : "max-w-sm")}
       >
@@ -53,7 +62,7 @@ export function AuthLayout({
             className="inline-flex items-center gap-1.5 rounded-full px-4 py-2 font-medium text-t-muted transition-colors hover:bg-t-soft hover:text-t-primary"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
-            Back to home
+            {t("auth.backHome")}
           </Link>
         </div>
       </div>

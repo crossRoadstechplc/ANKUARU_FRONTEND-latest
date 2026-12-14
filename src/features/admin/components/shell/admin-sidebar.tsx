@@ -8,6 +8,8 @@ import { BrandMark } from "@/shared/components/layout/brand-logo";
 import { cn } from "@/shared/lib/utils";
 
 import { isActive, visibleNav, type AdminNavGroup, type AdminNavItem } from "./admin-nav";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { formatNumber } from "@/shared/i18n/translate";
 
 /**
  * The admin navigation, in two parts: a slim rail with one icon per area the
@@ -24,6 +26,7 @@ export function AdminSidebar({
   docked?: boolean;
   onNavigate?: () => void;
 }) {
+  const { t, tx } = useLanguage();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const nav = visibleNav(useAdminAccess().permissions).filter((group) => !group.hidden);
   const badges = useNavBadges();
@@ -42,13 +45,13 @@ export function AdminSidebar({
         <Link
           to="/admin"
           onClick={onNavigate}
-          aria-label="Ankuaru admin console, dashboard"
+          aria-label={t("adm.ankuaruAdminConsoleDashboard")}
           className="mb-3 grid h-10 w-10 place-items-center"
         >
           <BrandMark onDark withName={false} className="text-[19px]" />
         </Link>
         <nav
-          aria-label="Admin areas"
+          aria-label={t("adm.adminAreas")}
           className="admin-sidebar-scroll w-full flex-1 overflow-y-auto"
         >
           <ul className="flex flex-col items-center gap-1.5">
@@ -69,27 +72,27 @@ export function AdminSidebar({
           <TooltipTrigger asChild>
             <Link
               to="/"
-              aria-label="Back to the marketplace"
+              aria-label={t("adm.backToTheMarketplace")}
               className="mt-2 grid h-11 w-11 place-items-center rounded-xl text-[var(--as-label)] transition-colors hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]"
             >
               <ArrowLeft className="h-[18px] w-[18px]" aria-hidden />
             </Link>
           </TooltipTrigger>
-          <TooltipContent side="right">Marketplace</TooltipContent>
+          <TooltipContent side="right">{t("offer.marketplace")}</TooltipContent>
         </Tooltip>
       </div>
 
       {/* The current area's pages. */}
       {!collapsed && current && (
         <nav
-          aria-label={current.label}
+          aria-label={tx(current.label)}
           className={cn(
             "admin-sidebar-scroll min-w-0 flex-1 flex-col overflow-y-auto px-2 py-4",
             docked ? "hidden lg:flex" : "flex",
           )}
         >
           <p className="mb-3 px-2 text-[11px] font-bold uppercase tracking-[0.12em] text-[var(--as-label)]">
-            {current.label}
+            {tx(current.label)}
           </p>
           <ul className="space-y-0.5">
             {current.items.map((item) => (
@@ -123,6 +126,7 @@ function RailIcon({
   count: number;
   onNavigate: (() => void) | undefined;
 }) {
+  const { t, tx } = useLanguage();
   const target = group.items.find((item) => isActive(item, pathname)) ?? group.items[0]!;
   const Icon = group.icon;
   return (
@@ -131,7 +135,11 @@ function RailIcon({
         <Link
           to={target.to}
           onClick={onNavigate}
-          aria-label={count > 0 ? `${group.label}, ${count} waiting` : group.label}
+          aria-label={
+            count > 0
+              ? t("adm.groupWaiting", { group: tx(group.label), count: formatNumber(count) })
+              : tx(group.label)
+          }
           aria-current={active ? "true" : undefined}
           className={cn(
             "relative grid h-11 w-11 place-items-center rounded-xl transition-colors",
@@ -150,8 +158,8 @@ function RailIcon({
         </Link>
       </TooltipTrigger>
       <TooltipContent side="right">
-        {group.label}
-        {count > 0 && ` · ${count} waiting`}
+        {tx(group.label)}
+        {count > 0 && ` · ${t("adm.waitingCount", { count: formatNumber(count) })}`}
       </TooltipContent>
     </Tooltip>
   );
@@ -168,12 +176,13 @@ function Entry({
   count: number;
   onNavigate: () => void;
 }) {
+  const { t, tx } = useLanguage();
   return (
     <Link
       to={item.to}
       onClick={onNavigate}
       aria-current={active ? "page" : undefined}
-      title={item.label}
+      title={tx(item.label)}
       className={cn(
         "flex h-9 items-center gap-2 rounded-lg px-2.5 text-[13px] transition-colors",
         active
@@ -181,13 +190,13 @@ function Entry({
           : "text-[var(--as-text)] hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]",
       )}
     >
-      <span className="flex-1 truncate">{item.label}</span>
+      <span className="flex-1 truncate">{tx(item.label)}</span>
       {count > 0 && <CountBadge count={count} />}
       {item.demo && count === 0 && (
         <span
           className="h-1.5 w-1.5 shrink-0 rounded-full bg-indigo-400/60"
-          title="Demo data, not yet connected"
-          aria-label="demo data"
+          title={t("adm.demoDataNotYetConnected")}
+          aria-label={t("adm.demoData")}
         />
       )}
     </Link>
@@ -196,10 +205,11 @@ function Entry({
 
 /** A small pill with the number of things waiting. */
 function CountBadge({ count }: { count: number }) {
+  const { t } = useLanguage();
   return (
     <span
       className="min-w-5 rounded-full bg-[var(--as-indicator)] px-1.5 text-center text-[11px] font-bold leading-5 text-[var(--as-bg)]"
-      aria-label={`${count} waiting`}
+      aria-label={t("adm.waitingCount", { count: formatNumber(count) })}
     >
       {count > 99 ? "99+" : count}
     </span>

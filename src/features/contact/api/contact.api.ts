@@ -1,5 +1,5 @@
 import { authHeaders } from "@/features/auth/lib/session";
-import { API_BASE_URL, apiError } from "@/shared/api/client";
+import { API_BASE_URL, apiError, apiFetch } from "@/shared/api/client";
 
 import type { ContactTopic } from "../data/topics";
 
@@ -16,7 +16,7 @@ export type ContactMessageInput = {
 
 /** Sends a Contact us message; signed-in traders are linked to it. */
 export async function sendContactMessage(input: ContactMessageInput) {
-  const response = await fetch(`${API_BASE_URL}/api/contact`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/contact`, {
     method: "POST",
     headers: { "content-type": "application/json", ...authHeaders() },
     body: JSON.stringify(input),

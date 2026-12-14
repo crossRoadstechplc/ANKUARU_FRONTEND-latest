@@ -8,6 +8,7 @@ import {
   demoUserActivity,
   demoUserIois,
 } from "@/shared/data/demo";
+import { dateFormat } from "@/shared/i18n/translate";
 
 export type DashActivity = {
   id: string;
@@ -100,7 +101,7 @@ export const adminKpis = {
 
 export function formatDashDate(iso: string): string {
   try {
-    return new Intl.DateTimeFormat("en-GB", {
+    return dateFormat({
       day: "2-digit",
       month: "short",
       hour: "2-digit",

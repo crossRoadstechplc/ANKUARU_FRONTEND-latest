@@ -1,4 +1,12 @@
-import { gradeDisplay, regionLabel } from "@/features/marketplace/lib/commodity-labels";
+import { ALL_PRODUCTS, localName } from "@/features/marketplace/data/commodity-taxonomy";
+import {
+  categoryLabel,
+  gradeDisplay,
+  processLabel,
+  regionLabel,
+  transactionLabel,
+} from "@/features/marketplace/lib/commodity-labels";
+import { translate } from "@/shared/i18n/translate";
 import type {
   MarketPost,
   OfferSearch,
@@ -261,50 +269,51 @@ export function offerFilterChips(filters: OfferSearch): FilterChip[] {
   if (filters.intent && filters.intent !== "all") {
     chips.push({
       key: "intent",
-      label: filters.intent === "buy" ? "BUY" : "SELL",
+      label: translate(filters.intent === "buy" ? "common.buy" : "common.sell"),
     });
   }
   if (filters.category && filters.category !== "all") {
-    chips.push({ key: "category", label: filters.category });
+    chips.push({ key: "category", label: categoryLabel(filters.category) });
   }
   if (filters.product && filters.product !== "all") {
-    chips.push({ key: "product", label: filters.product });
+    const product = ALL_PRODUCTS.find((p) => p.id === filters.product);
+    chips.push({ key: "product", label: product ? localName(product) : filters.product });
   }
   if (filters.region && filters.region !== "all") {
-    chips.push({ key: "region", label: filters.region });
+    chips.push({ key: "region", label: regionLabel(filters.region) });
   }
   if (filters.grade && filters.grade !== "all") {
-    chips.push({ key: "grade", label: `Grade ${filters.grade}` });
+    chips.push({ key: "grade", label: gradeDisplay(filters.grade) });
   }
   if (filters.process && filters.process !== "all") {
-    chips.push({ key: "process", label: filters.process });
+    chips.push({ key: "process", label: processLabel(filters.process) });
   }
   if (filters.transaction && filters.transaction !== "all") {
-    chips.push({ key: "transaction", label: filters.transaction });
+    chips.push({ key: "transaction", label: transactionLabel(filters.transaction) });
   }
   if (filters.priceMax?.trim()) {
-    chips.push({ key: "priceMax", label: `Under $${filters.priceMax}` });
+    chips.push({ key: "priceMax", label: translate("chip.under", { amount: filters.priceMax }) });
   }
   if (filters.quantity?.trim()) {
-    chips.push({ key: "quantity", label: `Quantity: ${filters.quantity.trim()}` });
+    chips.push({ key: "quantity", label: translate("chip.quantity", { value: filters.quantity.trim() }) });
   }
   if (filters.qtyMin?.trim()) {
-    chips.push({ key: "qtyMin", label: `Min ${filters.qtyMin.trim()} kg` });
+    chips.push({ key: "qtyMin", label: translate("chip.min", { value: filters.qtyMin.trim() }) });
   }
   if (filters.qtyMax?.trim()) {
-    chips.push({ key: "qtyMax", label: `Max ${filters.qtyMax.trim()} kg` });
+    chips.push({ key: "qtyMax", label: translate("chip.max", { value: filters.qtyMax.trim() }) });
   }
   if (filters.status && filters.status !== "active-only") {
     chips.push({
       key: "status",
-      label: filters.status === "all" ? "All statuses" : filters.status,
+      label: translate(filters.status === "all" ? "chip.allStatuses" : `status.${filters.status}`),
     });
   }
   if (filters.verified === "yes") {
-    chips.push({ key: "verified", label: "Verified" });
+    chips.push({ key: "verified", label: translate("card.verified") });
   }
   if (filters.ready === "yes") {
-    chips.push({ key: "ready", label: "Ready to ship" });
+    chips.push({ key: "ready", label: translate("chip.readyToShip") });
   }
   if (filters.q?.trim()) {
     chips.push({ key: "q", label: `“${filters.q.trim()}”` });

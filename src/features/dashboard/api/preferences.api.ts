@@ -3,7 +3,7 @@ import { apiError } from "@/shared/api/client";
 
 /** The signed-in account's saved settings (defaults until first changed). */
 export type UserPreferences = {
-  language: "en" | "am";
+  language: "en" | "am" | "om" | "ti";
   currency: "USD" | "ETB";
   notify_inquiries: boolean;
   notify_listing_updates: boolean;

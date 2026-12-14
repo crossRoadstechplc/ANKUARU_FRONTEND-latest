@@ -28,6 +28,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { LanguageMenu } from "@/shared/components/layout/language-menu";
+import { formatNumber } from "@/shared/i18n/translate";
 const iconButton =
   "grid h-9 w-9 shrink-0 place-items-center rounded-lg text-t-muted transition-colors hover:bg-t-bg hover:text-t-ink";
 
@@ -45,10 +48,11 @@ export function AdminTopbar({
   onOpenSearch: () => void;
   onSignOut: () => void;
 }) {
+  const { t } = useLanguage();
   const { dark, toggleTheme } = useMarketplaceTheme();
   const role = user?.account_role;
   const roleLabel =
-    role && role in STAFF_ROLE_LABELS ? STAFF_ROLE_LABELS[role as StaffRole] : "Staff";
+    role && role in STAFF_ROLE_LABELS ? STAFF_ROLE_LABELS[role as StaffRole] : t("adm.staff");
   const initials = (user?.display_name ?? "A")
     .split(/\s+/)
     .slice(0, 2)
@@ -60,7 +64,7 @@ export function AdminTopbar({
       <button
         type="button"
         className={`${iconButton} md:hidden`}
-        aria-label="Open menu"
+        aria-label={t("dash.openMenu")}
         onClick={onOpenMenu}
       >
         <Menu className="h-[18px] w-[18px]" />
@@ -68,7 +72,7 @@ export function AdminTopbar({
       <button
         type="button"
         className={`${iconButton} hidden md:grid`}
-        aria-label="Toggle sidebar"
+        aria-label={t("adm.toggleSidebar")}
         onClick={onToggleSidebar}
       >
         <PanelLeft className="h-[18px] w-[18px]" />
@@ -82,7 +86,7 @@ export function AdminTopbar({
           className="mr-1 hidden h-10 w-full max-w-sm items-center gap-2 rounded-lg border border-t-border bg-t-bg pl-3 pr-1.5 text-sm text-t-muted transition-colors hover:border-t-primary/40 hover:text-t-ink sm:flex"
         >
           <Search className="h-4 w-4 shrink-0" aria-hidden />
-          <span className="flex-1 truncate text-left">Search pages, actions or users…</span>
+          <span className="flex-1 truncate text-left">{t("adm.searchPagesActionsOrUsers")}</span>
           <kbd className="rounded-md bg-t-bg px-1.5 py-0.5 font-sans text-[11px] font-medium text-t-muted">
             Ctrl K
           </kbd>
@@ -90,16 +94,21 @@ export function AdminTopbar({
         <button
           type="button"
           onClick={onOpenSearch}
-          aria-label="Search"
+          aria-label={t("common.search")}
           className={`${iconButton} sm:hidden`}
         >
           <Search className="h-[18px] w-[18px]" aria-hidden />
         </button>
+        <LanguageMenu
+          compact
+          className="h-9 rounded-lg px-2.5 text-t-muted hover:bg-t-bg hover:text-t-ink"
+          contentClassName="theme-digital"
+        />
         <button
           type="button"
           role="switch"
           aria-checked={dark}
-          aria-label="Dark mode"
+          aria-label={t("dash.darkMode")}
           onClick={toggleTheme}
           className={iconButton}
         >
@@ -113,7 +122,7 @@ export function AdminTopbar({
 
         <DropdownMenu>
           <DropdownMenuTrigger
-            aria-label="Account"
+            aria-label={t("dash.nav.account")}
             className="ml-1 grid h-9 w-9 place-items-center rounded-full bg-t-primary text-xs font-bold text-[var(--t-on-primary)] ring-offset-2 ring-offset-t-surface transition-shadow hover:ring-2 hover:ring-t-primary/30"
           >
             {initials}
@@ -148,6 +157,7 @@ export function AdminTopbar({
 
 /** Where the page sits in the menu, e.g. "Catalog / Products". */
 function Breadcrumb() {
+  const { t, tx } = useLanguage();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const page = currentNav(pathname);
   const isHome = !page || page.item.to === "/admin";
@@ -156,11 +166,11 @@ function Breadcrumb() {
       ? page.group.items[0]!.to
       : null;
   return (
-    <nav aria-label="Breadcrumb" className="hidden min-w-0 sm:block">
+    <nav aria-label={t("crumb.label")} className="hidden min-w-0 sm:block">
       <ol className="flex items-center gap-2 text-sm text-t-muted">
         {isHome ? (
           <li aria-current="page" className="text-t-ink">
-            Dashboard
+            {t("dash.navLabel")}
           </li>
         ) : (
           <>
@@ -168,16 +178,16 @@ function Breadcrumb() {
               <li className="flex items-center gap-2">
                 {groupLink ? (
                   <Link to={groupLink} className="truncate hover:text-t-primary">
-                    {page.group.label}
+                    {tx(page.group.label)}
                   </Link>
                 ) : (
-                  <span className="truncate">{page.group.label}</span>
+                  <span className="truncate">{tx(page.group.label)}</span>
                 )}
                 <span aria-hidden>/</span>
               </li>
             )}
             <li aria-current="page" className="truncate text-t-ink">
-              {page.item.label}
+              {tx(page.item.label)}
             </li>
           </>
         )}
@@ -188,6 +198,7 @@ function Breadcrumb() {
 
 /** Work waiting for this admin, as a bell with a count and a short list. */
 function Notifications() {
+  const { t } = useLanguage();
   const badges = useNavBadges();
   const { can } = useAdminAccess();
   const items = [
@@ -195,31 +206,31 @@ function Notifications() {
       to: "/admin/verification",
       icon: ShieldCheck,
       count: badges.kyc,
-      label: "KYC requests waiting for review",
+      label: t("adm.kycRequestsWaitingForReview"),
     },
     can("moderation.manage") && {
       to: "/admin/moderation",
       icon: ClipboardCheck,
       count: badges.approvals,
-      label: "Listings waiting for approval",
+      label: t("adm.listingsWaitingForApproval"),
     },
     can("moderation.manage") && {
       to: "/admin/offers",
       icon: Handshake,
       count: badges.offers,
-      label: "Offers waiting for review",
+      label: t("adm.offersWaitingForReview"),
     },
     can("moderation.manage") && {
       to: "/admin/offers/inquiries",
       icon: Handshake,
       count: badges.inquiries,
-      label: "Inquiries waiting for review",
+      label: t("adm.inquiriesWaitingForReview"),
     },
     can("users.manage") && {
       to: "/admin/messages",
       icon: Mail,
       count: badges.messages,
-      label: "New contact messages",
+      label: t("adm.newContactMessages"),
     },
   ].filter((item): item is Exclude<typeof item, false> => Boolean(item));
   const total = items.reduce((sum, item) => sum + item.count, 0);
@@ -228,7 +239,11 @@ function Notifications() {
     <DropdownMenu>
       <DropdownMenuTrigger
         className={`${iconButton} relative`}
-        aria-label={total ? `${total} notifications` : "No notifications"}
+        aria-label={
+          total
+            ? t("adm.notificationsCount", { count: formatNumber(total) })
+            : t("adm.noNotifications")
+        }
       >
         <Bell className="h-4 w-4" aria-hidden />
         {total > 0 && (
@@ -240,7 +255,7 @@ function Notifications() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="theme-digital admin-console w-64">
         <DropdownMenuLabel className="text-xs font-semibold text-t-muted">
-          {total ? `${total} waiting` : "All caught up"}
+          {total ? t("adm.waitingCount", { count: formatNumber(total) }) : t("adm.allCaughtUp")}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {items.map(({ to, icon: Icon, count, label }) => (

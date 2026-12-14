@@ -12,6 +12,7 @@ import {
 import type { MarketPost, OfferSearch } from "@/features/marketplace/types/commodity";
 import { cn } from "@/shared/lib/utils";
 import { listingFallback } from "@/features/marketplace/lib/fallback-images";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const MAX_FEATURED = 6;
 const SLIDE_MS = 6000;
@@ -62,6 +63,7 @@ export function FeaturedCarousel({
   showPrices: boolean;
   pending: boolean;
 }) {
+  const { t } = useLanguage();
   const featured = useMemo(() => pickFeatured(posts, intent), [posts, intent]);
   const count = featured.length;
   const reduced = useReducedMotion();
@@ -86,10 +88,10 @@ export function FeaturedCarousel({
   if (count === 0) {
     return (
       <div className="rounded-3xl bg-t-deep px-6 py-8 text-white md:px-10">
-        <p className="text-sm font-semibold text-white/75">ANKUARU marketplace</p>
-        <p className="mt-1 font-display text-2xl font-bold md:text-3xl">Explore the market</p>
+        <p className="text-sm font-semibold text-white/75">{t("featured.kicker")}</p>
+        <p className="mt-1 font-display text-2xl font-bold md:text-3xl">{t("featured.title")}</p>
         <p className="mt-3 max-w-lg text-white/80">
-          Coffee, sesame, pulses, spices and grains from traders across Ethiopia.
+          {t("featured.text")}
         </p>
       </div>
     );
@@ -98,7 +100,7 @@ export function FeaturedCarousel({
   return (
     <section
       aria-roledescription="carousel"
-      aria-label="Featured products"
+      aria-label={t("featured.label")}
       className="relative h-[260px] overflow-hidden rounded-3xl bg-t-deep text-white shadow-[var(--ank-elev)] md:h-[280px]"
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
@@ -128,7 +130,7 @@ export function FeaturedCarousel({
         <>
           <button
             type="button"
-            aria-label="Previous featured product"
+            aria-label={t("featured.previous")}
             onClick={() => go(current - 1)}
             className={cn(arrow, "left-4")}
           >
@@ -136,7 +138,7 @@ export function FeaturedCarousel({
           </button>
           <button
             type="button"
-            aria-label="Next featured product"
+            aria-label={t("featured.next")}
             onClick={() => go(current + 1)}
             className={cn(arrow, "right-4")}
           >
@@ -147,7 +149,7 @@ export function FeaturedCarousel({
               <button
                 key={post.id}
                 type="button"
-                aria-label={`Show featured product ${i + 1}`}
+                aria-label={t("featured.show", { index: i + 1 })}
                 aria-current={i === current ? "true" : undefined}
                 onClick={() => go(i)}
                 className="relative h-1.5 overflow-hidden rounded-full bg-white/35 transition-all duration-300"
@@ -190,6 +192,7 @@ function FeaturedSlide({
   showPrices: boolean;
   label: string;
 }) {
+  const { t } = useLanguage();
   const { locked } = useShowPrices();
   const [failed, setFailed] = useState(false);
   // The listing's own photo, else its commodity's example photo.
@@ -255,13 +258,13 @@ function FeaturedSlide({
         >
           <span className="inline-flex items-center gap-1">
             <MapPin className="h-4 w-4" aria-hidden />
-            {post.region ? regionLabel(post.region) : "Ethiopia"}
+            {post.region ? regionLabel(post.region) : t("card.ethiopia")}
           </span>
           <span className="opacity-50">·</span>
           <span className="inline-flex items-center gap-1">
             {post.displayName}
             {post.verifiedSupplier && (
-              <BadgeCheck className="h-4 w-4 text-lime-300" aria-label="Verified" />
+              <BadgeCheck className="h-4 w-4 text-lime-300" aria-label={t("card.verified")} />
             )}
           </span>
           <span className="opacity-50">·</span>
@@ -272,7 +275,7 @@ function FeaturedSlide({
             <PriceLock className="rounded-full bg-white/15 px-3 py-1.5 text-white backdrop-blur" />
           ) : (
             <p className="text-2xl font-bold">
-              <span className="sr-only">Price: </span>
+              <span className="sr-only">{t("card.priceLabel")} </span>
               {price}
             </p>
           )}
@@ -282,7 +285,7 @@ function FeaturedSlide({
             tabIndex={active ? 0 : -1}
             className="ank-btn inline-flex items-center gap-2 rounded-full bg-t-cta px-5 py-2 text-sm font-semibold text-white shadow-lg hover:scale-105"
           >
-            View details
+            {t("card.viewDetails")}
           </Link>
         </div>
       </div>

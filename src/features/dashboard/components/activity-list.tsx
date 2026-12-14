@@ -14,6 +14,7 @@ import {
 import { formatDashDate, type DashActivity } from "@/features/dashboard/data/dashboard";
 import { EmptyHint } from "@/features/marketplace/components/empty-state";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const KINDS = {
   inquiry: { icon: MessageSquare, dot: "border-sky-500 text-sky-600" },
@@ -29,12 +30,13 @@ const KINDS = {
 
 /** Events as a vertical timeline, newest first, as Ant Design's Timeline. */
 export function ActivityList({ items }: { items: DashActivity[] }) {
+  const { t } = useLanguage();
   if (items.length === 0)
     return (
       <EmptyHint
         icon={Bell}
-        title="Nothing here yet"
-        description="Listings you post and inquiries you send or receive will show up here."
+        title={t("act.empty")}
+        description={t("act.emptyText")}
       />
     );
   return (

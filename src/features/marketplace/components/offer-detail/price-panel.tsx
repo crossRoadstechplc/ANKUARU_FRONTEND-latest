@@ -12,6 +12,7 @@ import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-
 import { useLanguage } from "@/shared/i18n/use-language";
 import {
   displayOrNA,
+  formatAvailableDate,
   formatPostedAt,
   formatPrice,
   formatQuantity,
@@ -89,7 +90,7 @@ export function PricePanel({
         <Fact
           icon={<CalendarDays className="h-4 w-4" />}
           label={post.intent === "buy" ? "Needed from" : "Available from"}
-          value={post.availableFrom ? formatPostedAt(post.availableFrom).split(",")[0] : "Now"}
+          value={post.availableFrom ? formatAvailableDate(post.availableFrom) : "Now"}
         />
       </dl>
       {contactHint && (

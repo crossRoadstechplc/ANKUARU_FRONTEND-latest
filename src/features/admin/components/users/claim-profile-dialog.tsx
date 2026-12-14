@@ -6,21 +6,22 @@ import { useClaimProfile, type ProfileClaim } from "@/features/admin/hooks/use-a
 import { AuthField } from "@/features/auth/components/auth-field";
 import { FormAlert } from "@/features/auth/components/form-alert";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 export type ClaimMode = ProfileClaim["kind"];
 
 const COPY = {
   phone: {
-    title: "Set claim phone",
-    label: "Phone number",
-    placeholder: "+251 9… or 09…",
-    action: "Save claim phone",
+    title: "adm.setClaimPhone",
+    label: "auth.phoneNumber",
+    placeholder: "auth.phonePlaceholder",
+    action: "adm.saveClaimPhone",
   },
   link: {
-    title: "Link to an existing account",
-    label: "Account email",
+    title: "adm.linkToAnExistingAccount",
+    label: "adm.accountEmail",
     placeholder: "trader@company.com",
-    action: "Link and move listings",
+    action: "adm.linkAndMoveListings",
   },
 } as const;
 
@@ -36,9 +37,18 @@ export function ClaimProfileDialog({
   onClose: () => void;
   onDone: (message: string) => void;
 }) {
+  const { t, tx } = useLanguage();
   const [value, setValue] = useState("");
   const claim = useClaimProfile();
-  const copy = mode ? COPY[mode] : null;
+  const raw = mode ? COPY[mode] : null;
+  const copy = raw
+    ? {
+        title: tx(raw.title),
+        label: tx(raw.label),
+        placeholder: tx(raw.placeholder),
+        action: tx(raw.action),
+      }
+    : null;
 
   const close = () => {
     setValue("");
@@ -56,11 +66,11 @@ export function ClaimProfileDialog({
     if (!result) return;
     onDone(
       result.kind === "phone"
-        ? `${user.display_name} can now be claimed by registering with ${result.claim_phone}.` +
+        ? t("adm.canNowBeClaimed", { name: user.display_name, phone: result.claim_phone }) +
             (result.status === "Active"
               ? ""
-              : " Restore the profile first, or the claim will be refused.")
-        : `${user.display_name} is now linked to ${result.user.email ?? "the account"}; ${result.moved_listings} listing${result.moved_listings === 1 ? "" : "s"} moved.`,
+              : t("adm.restoreTheProfileFirstOr"))
+        : t("adm.nowLinked", { name: user.display_name, account: result.user.email ?? t("adm.theAccount"), count: result.moved_listings, s: result.moved_listings === 1 ? "" : "s" }),
     );
     close();
   };
@@ -104,7 +114,7 @@ export function ClaimProfileDialog({
             disabled={claim.isPending || !value.trim()}
             className="ank-btn h-11 w-full rounded-xl bg-t-cta text-sm font-bold text-white disabled:opacity-60"
           >
-            {claim.isPending ? "Saving…" : copy?.action}
+            {claim.isPending ? t("common.saving") : copy?.action}
           </button>
         </form>
       </DialogContent>

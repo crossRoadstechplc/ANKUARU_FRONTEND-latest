@@ -18,17 +18,20 @@ import type { NewsCategory } from "@/features/marketplace/data/news";
 import { queryKeys } from "@/shared/api/query-keys";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
+import { dateFormat, formatNumber } from "@/shared/i18n/translate";
+import type { MessageKey } from "@/shared/i18n/use-language";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 type Kind = ContentSubmission["kind"];
 
-const dateTime = new Intl.DateTimeFormat("en-GB", {
+const dateTime = dateFormat({
   day: "numeric",
   month: "short",
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit",
 });
-const dateOnly = new Intl.DateTimeFormat("en-GB", {
+const dateOnly = dateFormat({
   day: "numeric",
   month: "short",
   year: "numeric",
@@ -38,20 +41,8 @@ const formatDate = (iso: string | null, withTime = true) =>
 
 /** Page wording per kind, so tenders and events each read as their own page. */
 const PAGE = {
-  Tender: {
-    title: "My tenders",
-    button: "New tender",
-    empty: "No tenders yet",
-    emptyAction: "Submit a tender",
-    icon: FileText,
-  },
-  Event: {
-    title: "My events",
-    button: "New event",
-    empty: "No events yet",
-    emptyAction: "Submit an event",
-    icon: CalendarDays,
-  },
+  Tender: { title: "dash.nav.myTenders", icon: FileText },
+  Event: { title: "dash.nav.myEvents", icon: CalendarDays },
 } as const;
 
 /** The trader's own tenders. */
@@ -69,6 +60,7 @@ export function MyEventsPage() {
  * with its review status, and a form to submit a new one for the team to review.
  */
 function MyContentPage({ kind }: { kind: Kind }) {
+  const { t } = useLanguage();
   const page = PAGE[kind];
   const [creating, setCreating] = useState(false);
   // One request feeds both pages; each shows only its own kind.
@@ -84,44 +76,44 @@ function MyContentPage({ kind }: { kind: Kind }) {
   return (
     <>
       <PageHeader
-        title={page.title}
+        title={t(page.title)}
         extra={
           <button type="button" className={wsButton.primary} onClick={() => setCreating(true)}>
             <Plus className="h-4 w-4" aria-hidden />
-            {page.button}
+            {t(`mc.${kind}.button`)}
           </button>
         }
       />
 
-      <DashPanel title={`Submitted (${items.length})`}>
+      <DashPanel title={t("mc.submitted", { count: formatNumber(items.length) })}>
         {submissions.isPending ? (
-          <div role="status" aria-label="Loading your submissions" className="space-y-3">
+          <div role="status" aria-label={t("mc.loading")} className="space-y-3">
             {[0, 1, 2].map((key) => (
               <div key={key} className="h-16 animate-pulse rounded-md bg-t-bg" />
             ))}
           </div>
         ) : submissions.isError ? (
           <p role="alert" className="text-sm text-t-muted">
-            Your submissions could not be loaded.{" "}
+            {t("mc.loadFailed")}{" "}
             <button
               type="button"
               onClick={() => void submissions.refetch()}
               className={wsButton.link}
             >
-              Try again
+              {t("common.retry")}
             </button>
           </p>
         ) : items.length === 0 ? (
           <EmptyHint
             icon={page.icon}
-            title={page.empty}
+            title={t(`mc.${kind}.empty`)}
             action={
               <button
                 type="button"
                 className={emptyHintActionClass}
                 onClick={() => setCreating(true)}
               >
-                {page.emptyAction}
+                {t(`mc.${kind}.emptyAction`)}
               </button>
             }
           />
@@ -140,12 +132,13 @@ function MyContentPage({ kind }: { kind: Kind }) {
 }
 
 function SubmissionRow({ item }: { item: ContentSubmission }) {
+  const { t } = useLanguage();
   const isTender = item.kind === "Tender";
   return (
     <li className="flex flex-col gap-2 py-3.5 sm:flex-row sm:items-center sm:gap-4">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
-          <Tag tone={isTender ? "gold" : "purple"}>{item.kind}</Tag>
+          <Tag tone={isTender ? "gold" : "purple"}>{t(`mc.kind.${item.kind}`)}</Tag>
           <StatusTag status={item.status} />
         </div>
         <p className="mt-1.5 truncate text-sm font-semibold text-t-ink">{item.title}</p>
@@ -153,8 +146,8 @@ function SubmissionRow({ item }: { item: ContentSubmission }) {
           <span className="inline-flex items-center gap-1">
             <CalendarDays className="h-3.5 w-3.5" aria-hidden />
             {isTender
-              ? `Deadline ${formatDate(item.deadline_at)}`
-              : `Starts ${formatDate(item.starts_at)}`}
+              ? t("mc.deadline", { date: formatDate(item.deadline_at) })
+              : t("mc.starts", { date: formatDate(item.starts_at) })}
           </span>
           {item.location && (
             <span className="inline-flex items-center gap-1">
@@ -162,7 +155,7 @@ function SubmissionRow({ item }: { item: ContentSubmission }) {
               {item.location}
             </span>
           )}
-          <span>Submitted {formatDate(item.created_at, false)}</span>
+          <span>{t("mc.submittedOn", { date: formatDate(item.created_at, false) })}</span>
         </p>
       </div>
       {item.status === "Published" &&
@@ -172,7 +165,7 @@ function SubmissionRow({ item }: { item: ContentSubmission }) {
             params={{ tenderId: item.id }}
             className={cn(wsButton.default, "shrink-0 self-start sm:self-center")}
           >
-            View live
+            {t("mc.viewLive")}
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
           </Link>
         ) : (
@@ -181,7 +174,7 @@ function SubmissionRow({ item }: { item: ContentSubmission }) {
             params={{ eventId: item.id }}
             className={cn(wsButton.default, "shrink-0 self-start sm:self-center")}
           >
-            View live
+            {t("mc.viewLive")}
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
           </Link>
         ))}
@@ -242,6 +235,7 @@ function SubmitDialog({ kind, onClose }: { kind: Kind | null; onClose: () => voi
 }
 
 function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
+  const { t, tx } = useLanguage();
   const { user } = useSession();
   const queryClient = useQueryClient();
   const [values, setValues] = useState<Values>(() => blank(user?.display_name ?? ""));
@@ -274,29 +268,29 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
       void queryClient.invalidateQueries({ queryKey: queryKeys.me.contentSubmissions });
       onClose();
     },
-    onError: (error) => setProblem(error instanceof Error ? error.message : "Could not submit."),
+    onError: (error) => setProblem(error instanceof Error ? error.message : "mc.couldNotSubmit"),
   });
 
   /** The checks the server makes, caught here first so the message is immediate. */
-  const validate = () => {
-    if (values.title.trim().length < 3) return "Enter a title (at least 3 characters).";
-    if (values.summary.trim().length < 10) return "Write a short summary (at least 10 characters).";
-    if (values.source.trim().length < 2) return "Enter your organisation's name.";
+  const validate = (): MessageKey | null => {
+    if (values.title.trim().length < 3) return "mc.err.title";
+    if (values.summary.trim().length < 10) return "mc.err.summary";
+    if (values.source.trim().length < 2) return "mc.err.source";
     if (isTender) {
-      if (!values.location.trim()) return "Enter the tender region or delivery location.";
-      if (!values.deadline) return "Enter the submission deadline.";
+      if (!values.location.trim()) return "mc.err.location";
+      if (!values.deadline) return "mc.err.deadline";
       if (new Date(values.deadline).getTime() <= Date.now())
-        return "The deadline must be in the future.";
+        return "mc.err.deadlinePast";
     } else {
-      if (!values.starts) return "Enter when the event starts.";
+      if (!values.starts) return "mc.err.starts";
       if (new Date(values.starts).getTime() <= Date.now())
-        return "The start must be in the future.";
+        return "mc.err.startsPast";
       if (values.ends && new Date(values.ends) < new Date(values.starts))
-        return "The event must end after it starts.";
+        return "mc.err.endsBefore";
     }
     for (const url of [values.link, values.image]) {
       if (url.trim() && !/^https?:\/\//i.test(url.trim()))
-        return "Links must start with http:// or https://.";
+        return "mc.err.link";
     }
     return null;
   };
@@ -304,7 +298,7 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
   return (
     <>
       <DialogHeader className="shrink-0 border-b border-t-border p-5 pr-12 text-left">
-        <DialogTitle>{isTender ? "Submit a tender" : "Submit an event"}</DialogTitle>
+        <DialogTitle>{t(`mc.${kind}.emptyAction`)}</DialogTitle>
       </DialogHeader>
       <form
         noValidate
@@ -317,18 +311,18 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
         }}
       >
         <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5">
-          <Field label="Title" required>
+          <Field label={t("mc.f.title")} required>
             <input
               value={values.title}
               onChange={(e) => set("title")(e.target.value)}
               maxLength={200}
               placeholder={
-                isTender ? "Supply of 500 t washed coffee" : "Coffee buyers' meetup, Addis"
+                isTender ? t("mc.f.titleTender") : t("mc.f.titleEvent")
               }
               className={cn(wsInput, "h-9 w-full")}
             />
           </Field>
-          <Field label="Summary" required>
+          <Field label={t("mc.f.summary")} required>
             <textarea
               value={values.summary}
               onChange={(e) => set("summary")(e.target.value)}
@@ -337,7 +331,7 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
               className={cn(wsInput, "h-auto w-full py-2")}
             />
           </Field>
-          <Field label="Details">
+          <Field label={t("mc.f.details")}>
             <textarea
               value={values.body}
               onChange={(e) => set("body")(e.target.value)}
@@ -347,7 +341,7 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
           </Field>
 
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Organisation" required>
+            <Field label={t("mc.f.organisation")} required>
               <input
                 value={values.source}
                 onChange={(e) => set("source")(e.target.value)}
@@ -355,7 +349,7 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
                 className={cn(wsInput, "h-9 w-full")}
               />
             </Field>
-            <Field label="Category">
+            <Field label={t("common.category")}>
               <select
                 value={values.category}
                 onChange={(e) => set("category")(e.target.value)}
@@ -363,12 +357,12 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
               >
                 {CATEGORIES.map((category) => (
                   <option key={category} value={category}>
-                    {category}
+                    {t(`news.cat.${category}`)}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label={isTender ? "Region or delivery location" : "Venue"} required={isTender}>
+            <Field label={isTender ? t("mc.f.tenderLocation") : t("mc.f.venue")} required={isTender}>
               <input
                 value={values.location}
                 onChange={(e) => set("location")(e.target.value)}
@@ -378,16 +372,16 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
             </Field>
             {isTender ? (
               <>
-                <Field label="Quantity">
+                <Field label={t("common.quantity")}>
                   <input
                     value={values.quantity}
                     onChange={(e) => set("quantity")(e.target.value)}
                     maxLength={120}
-                    placeholder="500 tonnes"
+                    placeholder={t("mc.f.quantityPlaceholder")}
                     className={cn(wsInput, "h-9 w-full")}
                   />
                 </Field>
-                <Field label="Submission deadline" required>
+                <Field label={t("mc.f.deadline")} required>
                   <input
                     type="datetime-local"
                     value={values.deadline}
@@ -398,7 +392,7 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
               </>
             ) : (
               <>
-                <Field label="Starts" required>
+                <Field label={t("mc.f.starts")} required>
                   <input
                     type="datetime-local"
                     value={values.starts}
@@ -406,7 +400,7 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
                     className={cn(wsInput, "h-9 w-full")}
                   />
                 </Field>
-                <Field label="Ends">
+                <Field label={t("mc.f.ends")}>
                   <input
                     type="datetime-local"
                     value={values.ends}
@@ -416,7 +410,7 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
                 </Field>
               </>
             )}
-            <Field label="Contact">
+            <Field label={t("mc.f.contact")}>
               <input
                 value={values.contact}
                 onChange={(e) => set("contact")(e.target.value)}
@@ -424,7 +418,7 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
                 className={cn(wsInput, "h-9 w-full")}
               />
             </Field>
-            <Field label="Link">
+            <Field label={t("mc.f.link")}>
               <input
                 type="url"
                 value={values.link}
@@ -434,7 +428,7 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
               />
             </Field>
           </div>
-          <Field label="Photo link">
+          <Field label={t("mc.f.photo")}>
             <input
               type="url"
               value={values.image}
@@ -447,14 +441,14 @@ function SubmitForm({ kind, onClose }: { kind: Kind; onClose: () => void }) {
 
         <div className="flex shrink-0 flex-col gap-3 border-t border-t-border p-4 sm:flex-row sm:items-center sm:justify-between">
           <p role={problem ? "alert" : undefined} className="text-sm text-red-700">
-            {problem}
+            {problem && tx(problem)}
           </p>
           <div className="flex justify-end gap-2">
             <button type="button" className={wsButton.default} onClick={onClose}>
-              Cancel
+              {t("common.cancel")}
             </button>
             <button type="submit" className={wsButton.primary} disabled={save.isPending}>
-              {save.isPending ? "Submitting…" : "Submit for review"}
+              {save.isPending ? t("mc.submitting") : t("ml.submitForReview")}
             </button>
           </div>
         </div>

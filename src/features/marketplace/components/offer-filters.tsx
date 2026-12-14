@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 
 import {
-  bilingual,
   CATEGORIES,
   COFFEE_GRADES,
   COFFEE_PROCESSES,
@@ -9,6 +8,7 @@ import {
   COFFEE_REGIONS,
   COFFEE_TRANSACTIONS,
   getProductsForCategory,
+  localName,
   POST_INTENTS,
 } from "@/features/marketplace/data/commodity-taxonomy";
 import type {
@@ -20,6 +20,7 @@ import type {
   OfferSearch,
 } from "@/features/marketplace/types/commodity";
 import { DebouncedNumberInput } from "@/features/marketplace/components/browse/debounced-number-input";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const field =
   "w-full min-h-12 rounded-xl border border-t-border bg-t-surface px-3 py-2.5 text-base font-medium outline-none focus:ring-2 focus:ring-t-primary sm:text-sm";
@@ -46,6 +47,7 @@ export function OfferFilters({
   hideRegion = false,
   showResultCount = true,
 }: OfferFiltersProps) {
+  const { t } = useLanguage();
   const patch = (partial: OfferSearch) => onChange({ ...filters, ...partial });
 
   const category = filters.category && filters.category !== "all" ? filters.category : undefined;
@@ -59,10 +61,10 @@ export function OfferFilters({
 
   return (
     <div className="space-y-5">
-      {showResultCount && <p className="text-sm text-t-muted">{resultCount} results</p>}
+      {showResultCount && <p className="text-sm text-t-muted">{t("filter.results", { count: resultCount })}</p>}
 
       {!hideIntent && (
-        <Field label="Intent">
+        <Field label={t("filter.intent")}>
           <select
             value={filters.intent ?? "all"}
             onChange={(e) =>
@@ -73,10 +75,10 @@ export function OfferFilters({
             }
             className={field}
           >
-            <option value="all">All</option>
+            <option value="all">{t("common.all")}</option>
             {POST_INTENTS.map((i) => (
               <option key={i.id} value={i.id}>
-                {i.name}
+                {localName(i)}
               </option>
             ))}
           </select>
@@ -84,7 +86,7 @@ export function OfferFilters({
       )}
 
       {!hideCategory && (
-        <Field label="Category">
+        <Field label={t("filter.category")}>
           <select
             value={filters.category ?? "all"}
             onChange={(e) =>
@@ -96,33 +98,33 @@ export function OfferFilters({
             }
             className={field}
           >
-            <option value="all">All</option>
+            <option value="all">{t("common.all")}</option>
             {CATEGORIES.map((c) => (
               <option key={c.id} value={c.id}>
-                {bilingual(c.name, c.nameAm)}
+                {localName(c)}
               </option>
             ))}
           </select>
         </Field>
       )}
 
-      <Field label="Product">
+      <Field label={t("filter.product")}>
         <select
           value={filters.product ?? "all"}
           onChange={(e) => patch({ ...filters, product: e.target.value })}
           className={field}
         >
-          <option value="all">All products</option>
+          <option value="all">{t("filter.allProducts")}</option>
           {products.map((p) => (
             <option key={`${p.categoryId}-${p.id}`} value={p.id}>
-              {p.nameAm ? bilingual(p.name, p.nameAm) : p.name}
+              {localName(p)}
             </option>
           ))}
         </select>
       </Field>
 
       {!hideRegion && (
-        <Field label="Region">
+        <Field label={t("filter.region")}>
           <select
             value={filters.region ?? "all"}
             onChange={(e) =>
@@ -133,10 +135,10 @@ export function OfferFilters({
             }
             className={field}
           >
-            <option value="all">All regions</option>
+            <option value="all">{t("filter.allRegions")}</option>
             {COFFEE_REGIONS.map((r) => (
               <option key={r.id} value={r.id}>
-                {r.name}
+                {t(r.key)}
               </option>
             ))}
           </select>
@@ -145,18 +147,18 @@ export function OfferFilters({
 
       {showAdvanced && (
         <div className="space-y-5 border-t border-t-border pt-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">More filters</p>
-          <Field label="Max price (USD)">
+          <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">{t("filter.more")}</p>
+          <Field label={t("filter.maxPrice")}>
             <DebouncedNumberInput
               inputMode="decimal"
               min={0}
               value={filters.priceMax ?? ""}
               onCommit={(value) => patch({ ...filters, priceMax: value })}
-              placeholder="e.g. 2500"
+              placeholder={t("filter.maxPricePlaceholder")}
               className={field}
             />
           </Field>
-          <Field label="Status">
+          <Field label={t("filter.status")}>
             <select
               value={filters.status ?? "active-only"}
               onChange={(e) =>
@@ -164,15 +166,15 @@ export function OfferFilters({
               }
               className={field}
             >
-              <option value="active-only">Active only</option>
-              <option value="all">All statuses</option>
-              <option value="Active">Active</option>
-              <option value="Closing Soon">Closing soon</option>
-              <option value="Expired">Expired</option>
-              <option value="Closed">Closed</option>
+              <option value="active-only">{t("filter.activeOnly")}</option>
+              <option value="all">{t("chip.allStatuses")}</option>
+              <option value="Active">{t("status.Active")}</option>
+              <option value="Closing Soon">{t("status.Closing Soon")}</option>
+              <option value="Expired">{t("status.Expired")}</option>
+              <option value="Closed">{t("status.Closed")}</option>
             </select>
           </Field>
-          <Field label="Grade">
+          <Field label={t("filter.grade")}>
             <select
               value={filters.grade ?? "all"}
               onChange={(e) =>
@@ -183,7 +185,7 @@ export function OfferFilters({
               }
               className={field}
             >
-              <option value="all">All</option>
+              <option value="all">{t("common.all")}</option>
               {COFFEE_GRADES.map((g) => (
                 <option key={g} value={g}>
                   {g}
@@ -191,7 +193,7 @@ export function OfferFilters({
               ))}
             </select>
           </Field>
-          <Field label="Process">
+          <Field label={t("filter.process")}>
             <select
               value={filters.process ?? "all"}
               onChange={(e) =>
@@ -202,15 +204,15 @@ export function OfferFilters({
               }
               className={field}
             >
-              <option value="all">All</option>
+              <option value="all">{t("common.all")}</option>
               {COFFEE_PROCESSES.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {bilingual(p.name, p.nameAm)}
+                  {localName(p)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Transaction">
+          <Field label={t("filter.transaction")}>
             <select
               value={filters.transaction ?? "all"}
               onChange={(e) =>
@@ -221,10 +223,10 @@ export function OfferFilters({
               }
               className={field}
             >
-              <option value="all">All</option>
-              {COFFEE_TRANSACTIONS.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {bilingual(t.name, t.nameAm)}
+              <option value="all">{t("common.all")}</option>
+              {COFFEE_TRANSACTIONS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {localName(item)}
                 </option>
               ))}
             </select>
@@ -241,7 +243,7 @@ export function OfferFilters({
               }
               className="h-4 w-4 accent-[var(--t-primary)]"
             />
-            Verified supplier
+            {t("filter.verifiedSupplier")}
           </label>
         </div>
       )}

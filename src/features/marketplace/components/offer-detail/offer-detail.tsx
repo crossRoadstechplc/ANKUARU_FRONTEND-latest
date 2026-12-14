@@ -26,12 +26,14 @@ import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-
 import { listingFallback } from "@/features/marketplace/lib/fallback-images";
 import {
   categoryLabel,
+  formatAvailableDate,
   formatPostedAt,
   formatPrice,
   gradeDisplay,
   processLabel,
   regionLabel,
   transactionLabel,
+  unitLabel,
 } from "@/features/marketplace/lib/commodity-labels";
 import { cn } from "@/shared/lib/utils";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
@@ -45,6 +47,9 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { CategoryGlyph } from "@/features/marketplace/components/category-icon";
+import { translate, formatNumber } from "@/shared/i18n/translate";
+import type { MessageKey } from "@/shared/i18n/use-language";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 // The inquiry form (with its form libraries) loads only when someone is about
 // to contact the trader: on hover or focus of a contact button, or on click.
@@ -55,6 +60,7 @@ const InquiryDialog = lazy(() =>
 
 /** A listing's page, kept simple: photo, price, one clear action, the details, similar listings. */
 export function OfferDetail({ post }: { post: MarketPost }) {
+  const { t } = useLanguage();
   const [profileOpen, setProfileOpen] = useState(false);
   const [contactOpen, setContactOpen] = useState(false);
   // Stays mounted after the first open so the dialog can animate closed.
@@ -71,20 +77,20 @@ export function OfferDetail({ post }: { post: MarketPost }) {
   const fromBrowse = useLocation({ select: (location) => location.state.fromBrowse === true });
   const title =
     post.grade != null ? `${post.productName} ${gradeDisplay(post.grade)}` : post.productName;
-  const primaryLabel = post.intent === "buy" ? "Submit a quotation" : "Contact seller";
+  const primaryLabel = t(post.intent === "buy" ? "offer.submitQuotation" : "offer.contactSeller");
   const canContact = status === "signed-in" && !!user?.verified && !!user.phone_verified;
   const contactLabel = canContact
     ? primaryLabel
     : status === "signed-in"
-      ? `Verify to contact ${post.intent === "buy" ? "buyer" : "seller"}`
-      : `Sign in to contact ${post.intent === "buy" ? "buyer" : "seller"}`;
-  const location = post.region ? `${regionLabel(post.region)}, Ethiopia` : "Ethiopia";
+      ? t(post.intent === "buy" ? "offer.verifyToContactBuyer" : "offer.verifyToContactSeller")
+      : t(post.intent === "buy" ? "offer.signInToContactBuyer" : "offer.signInToContactSeller");
+  const location = locationText(post);
   /** Says what contacting needs before the click, not after it. */
   const contactHint = canContact
     ? undefined
     : status === "signed-in"
-      ? "Verify your phone and ID to contact traders."
-      : "Sign in to contact traders. It's free and takes a minute.";
+      ? t("offer.hintVerify")
+      : t("offer.hintSignIn");
 
   /** Contacting a trader needs an account; guests sign in and come back here. */
   const contact = () => {
@@ -118,16 +124,16 @@ export function OfferDetail({ post }: { post: MarketPost }) {
         className="inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-t-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
-        Back to marketplace
+        {t("offer.backToMarket")}
       </Link>
       <div className="h-2 sm:hidden" aria-hidden />
 
       <nav
-        aria-label="Breadcrumb"
+        aria-label={t("crumb.label")}
         className="mb-5 mt-2 hidden flex-wrap items-center gap-2 text-sm text-t-muted sm:flex"
       >
         <Link to="/explore/offers" search={true} className="hover:text-t-primary">
-          Marketplace
+          {t("offer.marketplace")}
         </Link>
         <span aria-hidden>/</span>
         <Link
@@ -149,7 +155,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
         >
           <div className="hidden flex-wrap items-center gap-2 sm:flex">
             <span className="rounded-full bg-t-soft px-3 py-1 text-sm font-semibold text-t-primary">
-              {post.intent === "sell" ? "For sale" : "Wanted"}
+              {t(post.intent === "sell" ? "offer.forSale" : "offer.wanted")}
             </span>
             <span className="mx-1 h-4 w-px bg-t-border" aria-hidden />
             <span className="text-sm font-medium text-t-muted">
@@ -157,7 +163,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
             </span>
             {post.status === "Closing Soon" && (
               <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900">
-                Closing soon
+                {t("offer.closingSoon")}
               </span>
             )}
           </div>
@@ -184,16 +190,18 @@ export function OfferDetail({ post }: { post: MarketPost }) {
               <span className="mr-1" aria-hidden>
                 ·
               </span>
-              Posted <time dateTime={post.postedAt}>{formatPostedAt(post.postedAt)}</time>
+              <time dateTime={post.postedAt}>
+                {t("offer.posted", { date: formatPostedAt(post.postedAt) })}
+              </time>
             </span>
           </p>
 
           <div className="mt-4 sm:mt-6">
-            {post.intent === "buy" && <p className="mb-1 text-sm text-t-muted">Target price</p>}
+            {post.intent === "buy" && <p className="mb-1 text-sm text-t-muted">{t("offer.targetPrice")}</p>}
             {locked ? (
               <SignInLink className="flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-t-primary px-4 py-2 text-sm font-semibold text-white shadow-[var(--ank-elev)] sm:inline-flex sm:min-h-11 sm:w-auto sm:rounded-lg sm:bg-t-soft sm:text-t-primary sm:shadow-none sm:hover:bg-t-primary sm:hover:text-white">
                 <Lock className="size-4" aria-hidden />
-                Become a member to see price
+                {t("card.priceLocked")}
               </SignInLink>
             ) : (
               <p className="text-2xl font-bold tracking-tight text-t-ink sm:text-3xl">
@@ -204,15 +212,14 @@ export function OfferDetail({ post }: { post: MarketPost }) {
               </p>
             )}
             <p className="mt-2 hidden text-sm leading-relaxed text-t-muted sm:block sm:text-base">
-              Contact the {post.intent === "buy" ? "buyer" : "seller"} for pricing and order
-              details.
+              {t(post.intent === "buy" ? "offer.contactBuyerPricing" : "offer.contactSellerPricing")}
             </p>
           </div>
 
           <dl className="mt-4 grid grid-cols-2 gap-3 sm:gap-0 sm:divide-x sm:divide-t-border sm:border-y sm:border-t-border sm:py-4">
             <div className="rounded-2xl bg-t-bg/70 p-3 ring-1 ring-inset ring-t-border/70 sm:rounded-none sm:bg-transparent sm:p-0 sm:pr-5 sm:ring-0">
               <dt className="text-xs text-t-muted sm:text-sm">
-                {post.packaging ? "Packaging" : "Quantity"}
+                {t(post.packaging ? "offer.packaging" : "offer.quantity")}
               </dt>
               <dd className="mt-1 break-words text-base font-semibold text-t-ink">
                 {post.packaging || quantityText(post)}
@@ -220,14 +227,14 @@ export function OfferDetail({ post }: { post: MarketPost }) {
             </div>
             <div className="rounded-2xl bg-t-bg/70 p-3 ring-1 ring-inset ring-t-border/70 sm:rounded-none sm:bg-transparent sm:p-0 sm:pl-5 sm:ring-0">
               <dt className="text-xs text-t-muted sm:text-sm">
-                {post.intent === "buy" ? "Needed from" : "Availability"}
+                {t(post.intent === "buy" ? "offer.neededFrom" : "offer.availability")}
               </dt>
               <dd className="mt-1 text-base font-semibold text-t-ink">
                 {post.status === "Closed" || post.status === "Expired"
-                  ? post.status
+                  ? t(`status.${post.status}`)
                   : post.availableFrom
-                    ? formatPostedAt(post.availableFrom).split(",")[0]
-                    : `Ask ${post.intent === "buy" ? "buyer" : "seller"}`}
+                    ? formatAvailableDate(post.availableFrom)
+                    : t(post.intent === "buy" ? "offer.askBuyer" : "offer.askSeller")}
               </dd>
             </div>
           </dl>
@@ -240,11 +247,11 @@ export function OfferDetail({ post }: { post: MarketPost }) {
               <p className="flex items-center gap-1.5 font-semibold text-t-ink">
                 <span className="truncate">{post.displayName}</span>
                 {(post.verifiedSupplier || post.phoneVerified) && (
-                  <BadgeCheck className="size-4 shrink-0 text-t-success" aria-label="Verified" />
+                  <BadgeCheck className="size-4 shrink-0 text-t-success" aria-label={t("card.verified")} />
                 )}
               </p>
               <p className="mt-0.5 text-sm text-t-muted">
-                {post.intent === "buy" ? "Buyer" : "Seller"}
+                {t(post.intent === "buy" ? "common.buyer" : "common.seller")}
               </p>
             </div>
             <button
@@ -252,7 +259,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
               onClick={() => setProfileOpen(true)}
               className="inline-flex min-h-11 shrink-0 items-center gap-1.5 text-xs font-semibold text-t-primary hover:underline sm:text-sm"
             >
-              View profile <ArrowRight className="size-4" aria-hidden />
+              {t("offer.viewProfile")} <ArrowRight className="size-4" aria-hidden />
             </button>
           </div>
 
@@ -277,7 +284,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
               <button
                 type="button"
                 aria-pressed={saved}
-                aria-label={saved ? "Remove from saved" : "Save listing"}
+                aria-label={t(saved ? "offer.removeSaved" : "offer.saveListing")}
                 onClick={() => toggleSaved(post.id)}
                 className={cn(
                   "hidden min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors md:inline-flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary",
@@ -287,7 +294,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
                 )}
               >
                 <Heart className={cn("size-5", saved && "fill-current")} aria-hidden />
-                {saved ? "Saved" : "Save"}
+                {t(saved ? "card.saved" : "card.save")}
               </button>
             )}
             <ShareButton />
@@ -297,12 +304,12 @@ export function OfferDetail({ post }: { post: MarketPost }) {
 
       <section className="mt-5 rounded-3xl bg-t-bg/70 p-4 ring-1 ring-inset ring-t-border/70 sm:mt-10 sm:rounded-none sm:border-t sm:border-t-border sm:bg-transparent sm:p-0 sm:pt-5 sm:ring-0">
         <h2 className="font-display text-xl font-bold text-t-ink sm:text-2xl">
-          About
-          <span className="hidden sm:inline"> this product</span>
+          <span className="sm:hidden">{t("offer.about")}</span>
+          <span className="hidden sm:inline">{t("offer.aboutProduct")}</span>
         </h2>
         <p className="mt-2 line-clamp-3 max-w-3xl text-sm leading-relaxed text-t-muted sm:mt-3 sm:line-clamp-none sm:text-base">
           {post.description ??
-            `Contact the ${post.intent === "buy" ? "buyer" : "seller"} for full specifications, available quantities and delivery options.`}
+            t(post.intent === "buy" ? "offer.contactBuyerSpecs" : "offer.contactSellerSpecs")}
         </p>
         {details(post).length > 0 && (
           <dl className="mt-4 grid grid-cols-2 gap-2 sm:mt-5 sm:gap-x-8 sm:gap-y-4 lg:grid-cols-3">
@@ -316,7 +323,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
                 )}
               >
                 <dt className="text-xs font-semibold text-t-muted sm:text-sm">
-                  {d.label}
+                  {t(d.label)}
                   <span className="hidden sm:inline">:</span>
                 </dt>
                 <dd className="break-words text-sm font-medium text-t-ink sm:font-normal">
@@ -329,13 +336,13 @@ export function OfferDetail({ post }: { post: MarketPost }) {
       </section>
 
       <p className="mt-5 hidden border-t border-t-border pt-3 text-xs italic text-t-muted sm:block">
-        Product details are provided by the {post.intent === "buy" ? "buyer" : "seller"}.
+        {t(post.intent === "buy" ? "offer.providedByBuyer" : "offer.providedBySeller")}
       </p>
 
       {similar.length > 0 && (
         <section className="mt-10 sm:mt-16">
           <h2 className="font-display text-xl font-bold text-t-ink sm:text-2xl">
-            You may also like
+            {t("offer.youMayAlsoLike")}
           </h2>
           <div className="mt-4 grid gap-4 sm:mt-6 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {similar.map((p, index) => (
@@ -376,35 +383,37 @@ export function OfferDetail({ post }: { post: MarketPost }) {
           <DialogHeader>
             <DialogTitle>{post.displayName}</DialogTitle>
             <DialogDescription>
-              {post.intent === "buy" ? "Buyer" : "Seller"} · {location}
+              {t(post.intent === "buy" ? "common.buyer" : "common.seller")} · {location}
             </DialogDescription>
           </DialogHeader>
           <dl className="space-y-3 text-sm text-t-ink">
             <div>
-              <dt className="text-t-muted">Verification</dt>
+              <dt className="text-t-muted">{t("offer.verification")}</dt>
               <dd>
-                {post.verifiedSupplier
-                  ? "Verified supplier"
-                  : post.phoneVerified
-                    ? "Phone verified"
-                    : "Not verified"}
+                {t(
+                  post.verifiedSupplier
+                    ? "offer.verifiedSupplier"
+                    : post.phoneVerified
+                      ? "offer.phoneVerified"
+                      : "offer.notVerified",
+                )}
               </dd>
             </div>
             {post.memberSince && (
               <div>
-                <dt className="text-t-muted">Member since</dt>
+                <dt className="text-t-muted">{t("offer.memberSince")}</dt>
                 <dd>{post.memberSince}</dd>
               </div>
             )}
             {post.responseTime && (
               <div>
-                <dt className="text-t-muted">Response time</dt>
+                <dt className="text-t-muted">{t("offer.responseTime")}</dt>
                 <dd>{post.responseTime}</dd>
               </div>
             )}
             {post.activeListings != null && (
               <div>
-                <dt className="text-t-muted">Active listings</dt>
+                <dt className="text-t-muted">{t("offer.activeListings")}</dt>
                 <dd>{post.activeListings}</dd>
               </div>
             )}
@@ -414,17 +423,16 @@ export function OfferDetail({ post }: { post: MarketPost }) {
       <Dialog open={verificationRequired} onOpenChange={setVerificationRequired}>
         <DialogContent className="theme-digital max-w-md border-t-border bg-t-surface">
           <DialogHeader>
-            <DialogTitle>Verify before contacting traders</DialogTitle>
+            <DialogTitle>{t("offer.verifyTitle")}</DialogTitle>
             <DialogDescription>
-              Registered users can prepare listings. Verify your phone and individual identity to
-              submit RFQs and negotiate.
+              {t("offer.verifyText")}
             </DialogDescription>
           </DialogHeader>
           <Link
             to="/dashboard/profile"
             className="ank-btn inline-flex min-h-11 items-center justify-center rounded-xl bg-t-primary px-4 text-sm font-semibold text-white"
           >
-            Open verification
+            {t("offer.openVerification")}
           </Link>
         </DialogContent>
       </Dialog>
@@ -433,38 +441,47 @@ export function OfferDetail({ post }: { post: MarketPost }) {
 }
 
 /** The specs worth a phone's space: what the product is and how it trades. */
-const MOBILE_SPECS = new Set(["Grade", "Processing", "Trade type", "Packaging"]);
+const MOBILE_SPECS = new Set<MessageKey>([
+  "offer.grade",
+  "offer.processing",
+  "offer.tradeType",
+  "offer.packaging",
+]);
+
+function locationText(post: MarketPost) {
+  return post.region
+    ? translate("market.inEthiopia", { place: regionLabel(post.region) })
+    : translate("card.ethiopia");
+}
 
 function quantityText(post: MarketPost) {
   return post.quantityValue != null && post.quantityUnit
-    ? `${post.quantityValue} ${post.quantityUnit}`
-    : post.quantity || `Ask ${post.intent === "buy" ? "buyer" : "seller"}`;
+    ? `${formatNumber(post.quantityValue)} ${unitLabel(post.quantityUnit)}`
+    : post.quantity || translate(post.intent === "buy" ? "offer.askBuyer" : "offer.askSeller");
 }
 
 /** Only the facts the trader actually gave; nothing is filled in for them. */
-function details(post: MarketPost): { label: string; value: string }[] {
-  const out: { label: string; value: string }[] = [
-    { label: "Category", value: categoryLabel(post.categoryId) },
-    {
-      label: "Location",
-      value: post.region ? `${regionLabel(post.region)}, Ethiopia` : "Ethiopia",
-    },
+function details(post: MarketPost): { label: MessageKey; value: string }[] {
+  const out: { label: MessageKey; value: string }[] = [
+    { label: "offer.category", value: categoryLabel(post.categoryId) },
+    { label: "offer.location", value: locationText(post) },
   ];
-  if (post.grade) out.push({ label: "Grade", value: gradeDisplay(post.grade) });
-  if (post.process) out.push({ label: "Processing", value: processLabel(post.process) });
+  if (post.grade) out.push({ label: "offer.grade", value: gradeDisplay(post.grade) });
+  if (post.process) out.push({ label: "offer.processing", value: processLabel(post.process) });
   if (post.transaction)
-    out.push({ label: "Trade type", value: transactionLabel(post.transaction) });
-  if (post.packaging) out.push({ label: "Packaging", value: post.packaging });
+    out.push({ label: "offer.tradeType", value: transactionLabel(post.transaction) });
+  if (post.packaging) out.push({ label: "offer.packaging", value: post.packaging });
   if (post.availableFrom)
     out.push({
-      label: post.intent === "buy" ? "Needed from" : "Available from",
-      value: formatPostedAt(post.availableFrom).split(",")[0] ?? post.availableFrom,
+      label: post.intent === "buy" ? "offer.neededFrom" : "offer.availableFrom",
+      value: formatAvailableDate(post.availableFrom),
     });
-  out.push({ label: "Reference", value: post.reference });
+  out.push({ label: "offer.reference", value: post.reference });
   return out;
 }
 
 function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
+  const { t } = useLanguage();
   const isNew = useIsNewListing(post.id);
   const [failed, setFailed] = useState<string[]>([]);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -478,7 +495,7 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
           <button
             type="button"
             onClick={() => setZoomOpen(true)}
-            aria-label="Enlarge product image"
+            aria-label={t("offer.enlargeImage")}
             className="block h-full w-full cursor-zoom-in"
           >
             <img
@@ -510,23 +527,23 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
               post.intent === "sell" ? "bg-t-primary text-white" : "bg-t-cta text-white",
             )}
           >
-            {post.intent === "sell" ? "For sale" : "Wanted"}
+            {t(post.intent === "sell" ? "offer.forSale" : "offer.wanted")}
           </span>
           <span className="rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-t-ink shadow-sm backdrop-blur">
             {categoryLabel(post.categoryId)}
           </span>
           {post.status === "Closing Soon" && (
             <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-semibold text-amber-900 shadow-sm">
-              Closing soon
+              {t("offer.closingSoon")}
             </span>
           )}
         </div>
       </div>
       {own && (
-        <div className="mt-3 hidden gap-3 sm:flex" aria-label="Product images">
+        <div className="mt-3 hidden gap-3 sm:flex" aria-label={t("offer.productImages")}>
           <button
             type="button"
-            aria-label="View product image 1"
+            aria-label={t("offer.viewImage", { n: 1 })}
             onClick={() => setZoomOpen(true)}
             className="size-18 overflow-hidden rounded-lg border-2 border-t-primary bg-t-bg p-0.5 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
           >
@@ -546,7 +563,7 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
             {photo && (
               <img
                 src={photo}
-                alt={own ? title : "Example category photo"}
+                alt={own ? title : t("offer.exampleCategoryPhoto")}
                 loading="lazy"
                 decoding="async"
                 className="max-h-[85dvh] w-full object-contain"
@@ -555,7 +572,7 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
             <button
               type="button"
               onClick={() => setZoomOpen(false)}
-              aria-label="Close image"
+              aria-label={t("offer.closeImage")}
               className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-black/60 text-white backdrop-blur hover:bg-black/80"
             >
               <span className="text-lg leading-none" aria-hidden>
@@ -566,7 +583,7 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
           <div className="shrink-0 bg-black/80 px-5 py-3">
             <p className="text-sm font-semibold text-white">{title}</p>
             <p className="text-xs text-white/60">
-              {own ? "Product photo" : "Example category photo"}
+              {t(own ? "offer.productPhoto" : "offer.exampleCategoryPhoto")}
             </p>
           </div>
         </DialogContent>
@@ -576,26 +593,27 @@ function ListingPhoto({ post, title }: { post: MarketPost; title: string }) {
 }
 
 function ShareButton() {
-  const [feedback, setFeedback] = useState("Share");
+  const { t } = useLanguage();
+  const [feedback, setFeedback] = useState<MessageKey>("common.share");
   const share = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
-      setFeedback("Link copied");
+      setFeedback("offer.linkCopied");
     } catch {
-      setFeedback("Copy failed");
+      setFeedback("offer.copyFailed");
     }
-    window.setTimeout(() => setFeedback("Share"), 1800);
+    window.setTimeout(() => setFeedback("common.share"), 1800);
   };
   return (
     <button
       type="button"
-      aria-label={feedback === "Share" ? "Copy link" : feedback}
+      aria-label={t(feedback === "common.share" ? "offer.copyLink" : feedback)}
       onClick={() => void share()}
       className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border border-t-border px-4 text-sm font-semibold text-t-ink transition-colors hover:border-t-primary hover:text-t-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
     >
       <Share2 className="size-5" aria-hidden />
       <span role="status" aria-live="polite">
-        {feedback}
+        {t(feedback)}
       </span>
     </button>
   );

@@ -4,6 +4,7 @@ import { useId, useState } from "react";
 import { btnGhostDanger, btnPrimary } from "@/features/admin/components/page/buttons";
 import type { ReviewDecision } from "@/features/admin/hooks/use-listing-review";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const REASONS = [
   "Missing details: add grade, quantity and price.",
@@ -31,6 +32,7 @@ export function ReviewActions({
   canApprove?: boolean;
   onDecide: (decision: ReviewDecision) => void;
 }) {
+  const { t } = useLanguage();
   const [rejecting, setRejecting] = useState(false);
   const [reason, setReason] = useState("");
   const reasonId = useId();
@@ -41,7 +43,7 @@ export function ReviewActions({
       <button
         type="button"
         disabled={disabled || !canApprove}
-        title={canApprove ? undefined : "The trader must be verified first"}
+        title={canApprove ? undefined : t("adm.theTraderMustBeVerified")}
         onClick={() => onDecide({ id, decision: "approve" })}
         aria-label={`Approve ${name}`}
         className={btnPrimary}
@@ -69,7 +71,7 @@ export function ReviewActions({
           className="theme-digital admin-console max-w-md rounded-2xl border-t-border bg-t-surface text-t-ink"
         >
           <DialogHeader>
-            <DialogTitle>Reject {name}?</DialogTitle>
+            <DialogTitle>{t("adm.reject2")} {name}?</DialogTitle>
           </DialogHeader>
           <form
             className="space-y-3"
@@ -81,7 +83,7 @@ export function ReviewActions({
               setReason("");
             }}
           >
-            <div role="group" aria-label="Common reasons" className="flex flex-wrap gap-1.5">
+            <div role="group" aria-label={t("adm.commonReasons")} className="flex flex-wrap gap-1.5">
               {REASONS.map((option) => (
                 <button
                   key={option}
@@ -94,7 +96,7 @@ export function ReviewActions({
               ))}
             </div>
             <label htmlFor={reasonId} className="block text-sm font-semibold">
-              Reason for the trader
+              {t("adm.reasonForTheTrader")}
             </label>
             <textarea
               id={reasonId}
@@ -109,7 +111,7 @@ export function ReviewActions({
               disabled={tooShort}
               className="ank-btn h-11 w-full rounded-xl bg-red-700 text-sm font-bold text-white disabled:opacity-50"
             >
-              Reject listing
+              {t("adm.rejectListing")}
             </button>
           </form>
         </DialogContent>

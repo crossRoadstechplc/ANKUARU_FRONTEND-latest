@@ -12,6 +12,7 @@ import {
 
 import { cn } from "@/shared/lib/utils";
 import { Label } from "@/shared/components/ui/label";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const Form = FormProvider;
 
@@ -140,7 +141,9 @@ const FormMessage = React.forwardRef<
   React.HTMLAttributes<HTMLParagraphElement>
 >(({ className, children, ...props }, ref) => {
   const { error, formMessageId } = useFormField();
-  const body = error ? String(error?.message ?? "") : children;
+  // Schemas carry message keys (see messageRef); they are translated here.
+  const { tx } = useLanguage();
+  const body = error ? tx(String(error?.message ?? "")) : children;
 
   if (!body) {
     return null;

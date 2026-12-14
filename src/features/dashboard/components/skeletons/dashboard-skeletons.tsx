@@ -1,4 +1,5 @@
 import { LoadingRegion, Skeleton } from "@/shared/components/ui/skeleton";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Matches the overview's metric cards: title, figure and chart, or `count` of them. */
 export function KpiGridSkeleton({ count = 3 }: { count?: number }) {
@@ -45,8 +46,9 @@ export function TableRowsSkeleton({ rows = 4, label }: { rows?: number; label: s
 
 /** Matches an inquiry card: icon, heading, message and status. */
 export function InquiryListSkeleton({ count = 3 }: { count?: number }) {
+  const { t } = useLanguage();
   return (
-    <LoadingRegion label="Loading inquiries" className="grid gap-3">
+    <LoadingRegion label={t("inq.loading")} className="grid gap-3">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="flex gap-3 rounded-lg border border-t-border bg-t-surface p-4">
           <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
@@ -64,8 +66,9 @@ export function InquiryListSkeleton({ count = 3 }: { count?: number }) {
 
 /** A dashboard page's content area while its code or data loads. */
 export function DashboardContentSkeleton() {
+  const { t } = useLanguage();
   return (
-    <LoadingRegion label="Loading" className="space-y-5">
+    <LoadingRegion label={t("dash.loading")} className="space-y-5">
       <KpiGridSkeleton />
       <Skeleton className="h-7 w-56" />
       <div className="rounded-lg border border-t-border bg-t-surface p-4 sm:p-5">

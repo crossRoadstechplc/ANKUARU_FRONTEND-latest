@@ -28,8 +28,8 @@ export const addStaffSchema = z.object({
     .string()
     .trim()
     .toLowerCase()
-    .min(1, "Enter the account's email address.")
-    .email("Enter a valid email address."),
+    .min(1, "validation.staffEmailRequired")
+    .email("validation.emailInvalid"),
   role: z.enum(STAFF_ROLES),
 });
 
@@ -41,8 +41,8 @@ export const createTraderSchema = z.object({
     .string()
     .trim()
     .transform((value) => value.replace(/[\s().-]/g, ""))
-    .pipe(z.string().regex(phonePattern, "Enter a valid mobile number.")),
-  display_name: z.string().trim().min(1, "Enter the trader's name.").max(100),
+    .pipe(z.string().regex(phonePattern, "validation.mobileInvalid")),
+  display_name: z.string().trim().min(1, "validation.traderNameRequired").max(100),
   city: z
     .string()
     .trim()

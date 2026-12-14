@@ -23,29 +23,18 @@ import {
 } from "@/features/marketplace/lib/content-filters";
 import { queryKeys } from "@/shared/api/query-keys";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const COPY = {
   tenders: {
-    breadcrumb: "Tenders",
-    title: "Tenders",
+    title: "nav.tenders",
     icon: FileText,
-    singular: "tender",
-    plural: "tenders",
-    tabs: { all: "All", active: "Open", soon: "Closing this week", closed: "Closed" },
-    relevant: "Deadline soonest",
-    empty: "New tenders will appear here as soon as they are published.",
     fetchPage: fetchPublicTendersPage,
     queryKey: queryKeys.content.tenderPages,
   },
   events: {
-    breadcrumb: "Events",
-    title: "Events",
+    title: "nav.events",
     icon: CalendarDays,
-    singular: "event",
-    plural: "events",
-    tabs: { all: "All", active: "Upcoming", soon: "This week", closed: "Past" },
-    relevant: "Starting soonest",
-    empty: "New events will appear here as soon as they are published.",
     fetchPage: fetchPublicEventsPage,
     queryKey: queryKeys.content.eventPages,
   },
@@ -54,6 +43,7 @@ const COPY = {
 const STATUS_ORDER: ContentStatusFilter[] = ["all", "active", "soon", "closed"];
 
 export function ContentListingPage({ kind }: { kind: ContentKind }) {
+  const { t, tp } = useLanguage();
   const copy = COPY[kind];
   const Icon = copy.icon;
   const [filters, setFilters] = useState<ContentFilters>({ ...defaultContentFilters });
@@ -72,23 +62,22 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
   const anyFilter = panelCount > 0 || filters.search.trim() !== "" || filters.status !== "all";
   const update = (patch: Partial<ContentFilters>) =>
     setFilters((current) => ({ ...current, ...patch }));
-  const noun = filtered.length === 1 ? copy.singular : copy.plural;
 
   return (
     <MarketplaceShell breadcrumbs={false}>
       <main id="main-content" className="pb-20">
         {/* Header band */}
         <div className="page-container flex flex-wrap items-center justify-between gap-3 pt-6">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-t-muted">
+          <nav aria-label={t("crumb.label")} className="flex items-center gap-1 text-sm text-t-muted">
             <Link to="/" className="hover:text-t-primary">
-              Home
+              {t("nav.home")}
             </Link>
             <ChevronRight className="h-4 w-4" aria-hidden />
             <span aria-current="page" className="text-t-ink">
-              {copy.breadcrumb}
+              {t(copy.title)}
             </span>
           </nav>
-          <h1 className="sr-only">{copy.title}</h1>
+          <h1 className="sr-only">{t(copy.title)}</h1>
         </div>
 
         <div className="page-container grid gap-6 pt-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
@@ -99,8 +88,8 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                 <Search className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
                 <input
                   type="search"
-                  aria-label={`Search ${copy.plural}`}
-                  placeholder={`Search…`}
+                  aria-label={t(`cl.${kind}.search`)}
+                  placeholder={t("common.searchPlaceholder")}
                   value={filters.search}
                   onChange={(event) => update({ search: event.target.value })}
                   className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-t-ink outline-none placeholder:text-t-muted"
@@ -109,7 +98,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                   <button
                     type="button"
                     onClick={() => update({ search: "" })}
-                    aria-label="Clear search"
+                    aria-label={t("res.clearSearch")}
                     className="rounded-full p-1 text-t-muted hover:bg-t-soft hover:text-t-ink"
                   >
                     <X className="h-4 w-4" aria-hidden />
@@ -117,7 +106,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                 )}
               </div>
               <label className="flex items-center gap-1.5 rounded-xl border border-t-border bg-t-surface px-3.5 text-sm text-t-muted">
-                <span className="shrink-0">Sort</span>
+                <span className="shrink-0">{t("res.sort")}</span>
                 <select
                   value={filters.sort}
                   onChange={(event) =>
@@ -125,9 +114,9 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                   }
                   className="min-h-11 bg-transparent font-medium text-t-ink outline-none"
                 >
-                  <option value="relevant">{copy.relevant}</option>
-                  <option value="newest">Newest</option>
-                  <option value="oldest">Oldest</option>
+                  <option value="relevant">{t(`cl.${kind}.relevant`)}</option>
+                  <option value="newest">{t("res.newest")}</option>
+                  <option value="oldest">{t("res.oldest")}</option>
                 </select>
               </label>
               <button
@@ -143,7 +132,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                 )}
               >
                 <SlidersHorizontal className="size-4" aria-hidden />
-                Filters
+                {t("common.filters")}
                 {panelCount > 0 && (
                   <span className="rounded-full bg-t-primary px-1.5 text-xs text-white">
                     {panelCount}
@@ -154,7 +143,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
 
             <div
               role="group"
-              aria-label={`Filter ${copy.plural} by status`}
+              aria-label={t(`cl.${kind}.filterStatus`)}
               className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5"
             >
               {STATUS_ORDER.map((status) => {
@@ -172,7 +161,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                         : "border border-t-border bg-t-surface text-t-muted hover:bg-t-soft hover:text-t-ink",
                     )}
                   >
-                    {copy.tabs[status]}
+                    {t(`cl.${kind}.tab.${status}`)}
                     {!query.isPending && (
                       <span
                         className={cn(
@@ -206,9 +195,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
             <div className="mb-3 mt-4 flex flex-wrap items-center justify-between gap-2 px-1">
               <p className="text-sm text-t-muted" role="status" aria-live="polite">
                 {query.isPending ? null : (
-                  <>
-                    <span className="font-semibold text-t-ink">{filtered.length}</span> {noun}
-                  </>
+                  tp(`cl.${kind}.count`, filtered.length)
                 )}
               </p>
               {anyFilter && (
@@ -217,7 +204,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                   onClick={() => setFilters({ ...defaultContentFilters, sort: filters.sort })}
                   className="text-sm font-semibold text-t-primary hover:underline"
                 >
-                  Reset filters
+                  {t("res.resetFilters")}
                 </button>
               )}
             </div>
@@ -227,20 +214,23 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                 role="alert"
                 className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
               >
-                {copy.title} could not be loaded: {query.error.message}
+                {t(`cl.${kind}.failed`, { error: query.error.message })}
               </p>
             ) : query.isPending ? (
-              <ContentFeedSkeleton label={`Loading ${copy.plural}…`} listView />
+              <ContentFeedSkeleton
+                label={t(kind === "tenders" ? "content.loadingTenders" : "content.loadingEvents")}
+                listView
+              />
             ) : filtered.length === 0 ? (
               <div className="rounded-3xl border border-dashed border-t-border bg-t-surface px-6 py-16 text-center">
                 <span className="mx-auto flex size-12 items-center justify-center rounded-2xl bg-t-soft/70 text-t-primary">
                   <Icon className="size-6" aria-hidden />
                 </span>
                 <p className="mt-4 text-lg font-semibold text-t-ink">
-                  {items.length ? `No ${copy.plural} match` : `No published ${copy.plural} yet`}
+                  {t(items.length ? `cl.${kind}.noneMatch` : `cl.${kind}.noneYet`)}
                 </p>
                 <p className="mt-1 text-sm text-t-muted">
-                  {items.length ? "Try another status tab or reset your filters." : copy.empty}
+                  {t(items.length ? "cl.noneMatchHint" : `cl.${kind}.empty`)}
                 </p>
                 {items.length > 0 ? (
                   <button
@@ -248,7 +238,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                     onClick={() => setFilters({ ...defaultContentFilters })}
                     className="mt-5 rounded-full border border-t-border px-5 py-2 text-sm font-semibold text-t-ink hover:border-t-primary hover:text-t-primary"
                   >
-                    Reset filters
+                    {t("res.resetFilters")}
                   </button>
                 ) : null}
               </div>
@@ -266,7 +256,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
 
             {query.isFetchingNextPage && (
               <ContentFeedSkeleton
-                label={`Loading more ${copy.plural}…`}
+                label={t(`cl.${kind}.loadingMore`)}
                 className="mt-4"
                 listView
               />
@@ -279,7 +269,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
                   disabled={query.isFetchingNextPage}
                   className="rounded-full border border-t-border bg-t-surface px-6 py-3 text-sm font-semibold text-t-ink transition-colors hover:border-t-primary hover:text-t-primary disabled:cursor-wait disabled:opacity-60"
                 >
-                  {query.isFetchingNextPage ? `Loading…` : `Load more`}
+                  {query.isFetchingNextPage ? t("common.loading") : t("common.loadMore")}
                 </button>
               </div>
             )}
@@ -287,7 +277,7 @@ export function ContentListingPage({ kind }: { kind: ContentKind }) {
 
           {/* Desktop filter panel */}
           <aside
-            aria-label="More filters"
+            aria-label={t("res.moreFilters")}
             className="hidden rounded-2xl border border-t-border bg-t-surface p-5 shadow-sm lg:sticky lg:top-24 lg:block"
           >
             <ContentFiltersPanel kind={kind} items={items} value={filters} onChange={setFilters} />

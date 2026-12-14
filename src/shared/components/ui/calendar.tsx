@@ -4,8 +4,15 @@ import * as React from "react";
 import { ChevronDownIcon, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { DayButton, DayPicker, getDefaultClassNames } from "react-day-picker";
 
+import { dateFormat } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 import { Button, buttonVariants } from "@/shared/components/ui/button";
+
+const monthShort = dateFormat({ month: "short" });
+const monthYear = dateFormat({ month: "long", year: "numeric" });
+const weekdayShort = dateFormat({ weekday: "short" });
+const fullDate = dateFormat({ dateStyle: "full" });
 
 function Calendar({
   className,
@@ -20,6 +27,8 @@ function Calendar({
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
 }) {
   const defaultClassNames = getDefaultClassNames();
+  // Month and weekday names, and the screen-reader labels, in the interface language.
+  const { t, language } = useLanguage();
 
   return (
     <DayPicker
@@ -31,9 +40,18 @@ function Calendar({
         className,
       )}
       captionLayout={captionLayout}
+      key={language}
       formatters={{
-        formatMonthDropdown: (date) => date.toLocaleString("default", { month: "short" }),
+        formatMonthDropdown: (date) => monthShort.format(date),
+        formatCaption: (date) => monthYear.format(date),
+        formatWeekdayName: (date) => weekdayShort.format(date),
         ...formatters,
+      }}
+      labels={{
+        labelPrevious: () => t("calendar.previousMonth"),
+        labelNext: () => t("calendar.nextMonth"),
+        labelDayButton: (date) => fullDate.format(date),
+        ...props.labels,
       }}
       classNames={{
         root: cn("w-fit", defaultClassNames.root),

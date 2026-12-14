@@ -1,3 +1,5 @@
+import type { MessageKey } from "@/shared/i18n/use-language";
+
 /** ANKUARU commodity classification — Phase 1 focuses on Coffee. */
 
 export type PostIntent = "buy" | "sell";
@@ -95,6 +97,8 @@ export type BilingualLabel = {
   id: string;
   name: string;
   nameAm?: string;
+  /** The name in every interface language (shared/i18n/messages/market.ts). */
+  key?: MessageKey;
 };
 
 export type CategoryDef = BilingualLabel & {

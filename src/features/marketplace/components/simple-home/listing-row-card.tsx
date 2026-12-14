@@ -106,7 +106,7 @@ export function ListingRowCard({
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-t-muted">
               <span className="inline-flex items-center gap-1">
                 <MapPin className="h-3.5 w-3.5" aria-hidden />
-                {post.region ? regionLabel(post.region) : "Ethiopia"}
+                {post.region ? regionLabel(post.region) : t("card.ethiopia")}
               </span>
               <span className="inline-flex items-center gap-1">
                 <Package className="h-3.5 w-3.5" aria-hidden />
@@ -117,7 +117,7 @@ export function ListingRowCard({
             <p className="mt-1 flex items-center gap-1 truncate text-xs text-t-muted">
               {post.displayName}
               {(post.verifiedSupplier || post.phoneVerified) && (
-                <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-t-success" aria-label="Verified" />
+                <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-t-success" aria-label={t("card.verified")} />
               )}
               <span className="opacity-50">·</span>
               <Clock3 className="h-3 w-3 shrink-0" aria-hidden />
@@ -130,7 +130,7 @@ export function ListingRowCard({
               <PriceLock className="text-xs text-t-muted" />
             ) : (
               <p className="text-xl font-bold text-t-ink sm:text-2xl">
-                <span className="sr-only">Price: </span>
+                <span className="sr-only">{t("card.priceLabel")} </span>
                 {price}
               </p>
             )}

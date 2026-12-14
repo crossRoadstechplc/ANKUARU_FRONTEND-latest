@@ -11,8 +11,10 @@ import { fetchAdminInquiries, updateAdminInquiryStatus } from "@/features/admin/
 import { cn } from "@/shared/lib/utils";
 import { EmptyHint } from "@/features/marketplace/components/empty-state";
 import { AdminPageHeader } from "@/features/admin/components/page/admin-page";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 export function AdminInquiriesPage() {
+  const { t, tx } = useLanguage();
   const [remoteItems, setRemoteItems] = useState<AdminInquiryRow[] | null>(null);
   const items = remoteItems ?? adminInquiries;
 
@@ -64,11 +66,11 @@ export function AdminInquiriesPage() {
 
   return (
     <>
-      <AdminPageHeader title="Inquiries" />
-      <DashPanel title="Inquiry oversight">
-        <p className="mb-5 text-sm text-t-muted">Message contents remain private.</p>
+      <AdminPageHeader title={t("dash.nav.inquiries")} />
+      <DashPanel title={t("adm.inquiryOversight")}>
+        <p className="mb-5 text-sm text-t-muted">{t("adm.messageContentsRemainPrivate")}</p>
         {items.length === 0 && (
-          <EmptyHint icon={MessageSquare} title="No conversations need attention" />
+          <EmptyHint icon={MessageSquare} title={t("adm.noConversationsNeedAttention")} />
         )}
         <div className="grid gap-3">
           {items.map((inquiry) => (
@@ -95,7 +97,7 @@ export function AdminInquiriesPage() {
                         : "bg-t-cta/15 text-t-cta",
                   )}
                 >
-                  {inquiry.status}
+                  {tx(inquiry.status)}
                 </span>
               </div>
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-t-border pt-3">
@@ -108,7 +110,7 @@ export function AdminInquiriesPage() {
                     onClick={() => setStatus(inquiry.id, "New")}
                     className="ank-btn rounded-lg border border-t-border px-3 py-2 text-xs font-semibold"
                   >
-                    Reopen
+                    {t("inq.reopen")}
                   </button>
                 ) : (
                   <button

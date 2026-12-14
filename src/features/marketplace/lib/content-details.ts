@@ -1,3 +1,5 @@
+import { dateFormat, translate } from "@/shared/i18n/translate";
+
 /** Formatting for the structured details on tenders and events. */
 
 type Details = {
@@ -10,8 +12,8 @@ type Details = {
   linkUrl?: string | null;
 };
 
-const dateTime = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" });
-const dateOnly = new Intl.DateTimeFormat("en", { dateStyle: "medium" });
+const dateTime = dateFormat({ dateStyle: "medium", timeStyle: "short" }, "en-US");
+const dateOnly = dateFormat({ dateStyle: "medium" }, "en-US");
 
 export function formatContentDate(value: string | null | undefined, withTime = true): string {
   if (!value) return "";
@@ -38,15 +40,15 @@ export function contentDetailRows(
   const rows =
     kind === "tender"
       ? [
-          { label: "Deadline", value: formatContentDate(item.deadlineAt) },
-          { label: "Region / delivery", value: item.location ?? "" },
-          { label: "Quantity", value: item.quantity ?? "" },
-          { label: "How to apply", value: item.contact ?? "" },
+          { label: translate("content.deadline"), value: formatContentDate(item.deadlineAt) },
+          { label: translate("content.regionDelivery"), value: item.location ?? "" },
+          { label: translate("common.quantity"), value: item.quantity ?? "" },
+          { label: translate("content.howToApply"), value: item.contact ?? "" },
         ]
       : [
-          { label: "When", value: formatEventWhen(item.startsAt, item.endsAt) },
-          { label: "Where", value: item.location ?? "" },
-          { label: "Registration", value: item.contact ?? "" },
+          { label: translate("content.when"), value: formatEventWhen(item.startsAt, item.endsAt) },
+          { label: translate("content.where"), value: item.location ?? "" },
+          { label: translate("content.registration"), value: item.contact ?? "" },
         ];
   return rows.filter((row) => row.value.trim());
 }
@@ -84,11 +86,13 @@ export function tenderStatus(
   if (!deadlineAt) return null;
   const deadline = new Date(deadlineAt).getTime();
   if (Number.isNaN(deadline)) return null;
-  if (deadline <= now) return { label: "Closed", tone: "closed" };
+  if (deadline <= now) return { label: translate("content.status.closed"), tone: "closed" };
   const days = daysUntil(deadline, now);
-  if (deadline - now < DAY) return { label: "Closes today", tone: "soon" };
-  if (days <= 7) return { label: `Closing soon · ${days} days left`, tone: "soon" };
-  return { label: `Open · ${days} days left`, tone: "open" };
+  if (deadline - now < DAY) return { label: translate("content.status.closesToday"), tone: "soon" };
+  if (days <= 7) {
+    return { label: translate("content.status.closingSoon", { days }), tone: "soon" };
+  }
+  return { label: translate("content.status.open", { days }), tone: "open" };
 }
 
 /** "In 5 days", "Tomorrow", "Today", "Happening now", "Ended". */
@@ -103,15 +107,20 @@ export function eventStatus(
   // Without an end time, treat the event as running for the rest of its start day.
   const endOfStartDay = new Date(start).setHours(23, 59, 59, 999);
   const end = endsAt ? new Date(endsAt).getTime() : endOfStartDay;
-  if (end < now) return { label: "Ended", tone: "closed" };
-  if (start <= now) return { label: "Happening now", tone: "soon" };
+  if (end < now) return { label: translate("content.status.ended"), tone: "closed" };
+  if (start <= now) return { label: translate("content.status.happeningNow"), tone: "soon" };
   const today = new Date(now).setHours(0, 0, 0, 0);
   const startDay = new Date(start).setHours(0, 0, 0, 0);
   const days = Math.round((startDay - today) / DAY);
-  if (days === 0) return { label: "Today", tone: "soon" };
-  if (days === 1) return { label: "Tomorrow", tone: "soon" };
-  return { label: `In ${days} days`, tone: "open" };
+  if (days === 0) return { label: translate("common.today"), tone: "soon" };
+  if (days === 1) return { label: translate("content.status.tomorrow"), tone: "soon" };
+  return { label: translate("content.status.inDays", { days }), tone: "open" };
 }
+
+const tileMonth = dateFormat({ month: "short" }, "en-US");
+const tileDay = dateFormat({ day: "numeric" }, "en-US");
+const tileWeekday = dateFormat({ weekday: "short" }, "en-US");
+const tileTime = dateFormat({ timeStyle: "short" }, "en-US");
 
 /** Parts for a calendar-style date tile. */
 export function dateTile(value: string | null | undefined) {
@@ -119,9 +128,9 @@ export function dateTile(value: string | null | undefined) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
   return {
-    month: new Intl.DateTimeFormat("en", { month: "short" }).format(date),
-    day: new Intl.DateTimeFormat("en", { day: "numeric" }).format(date),
-    weekday: new Intl.DateTimeFormat("en", { weekday: "short" }).format(date),
-    time: new Intl.DateTimeFormat("en", { timeStyle: "short" }).format(date),
+    month: tileMonth.format(date),
+    day: tileDay.format(date),
+    weekday: tileWeekday.format(date),
+    time: tileTime.format(date),
   };
 }

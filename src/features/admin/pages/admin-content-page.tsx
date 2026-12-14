@@ -42,6 +42,7 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
+import { dateFormat } from "@/shared/i18n/translate";
 
 export type ContentTab = "posts" | "rates";
 export type PostKind = "News" | "Tender" | "Event";
@@ -170,7 +171,7 @@ function errorText(error: unknown) {
 
 function displayDate(value: string | null) {
   if (!value) return "Not published";
-  return new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "short" }).format(
+  return dateFormat({ dateStyle: "medium", timeStyle: "short" }, "en").format(
     new Date(value),
   );
 }

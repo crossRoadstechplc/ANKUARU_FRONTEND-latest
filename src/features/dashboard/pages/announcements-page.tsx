@@ -11,9 +11,11 @@ import { formatDashDate } from "@/features/dashboard/data/dashboard";
 import { useMarkNotificationRead } from "@/features/dashboard/hooks/use-notifications";
 import { EmptyHint } from "@/features/marketplace/components/empty-state";
 import { queryKeys } from "@/shared/api/query-keys";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Announcements from the ANKUARU team. Opening the page marks them read. */
 export function AnnouncementsPage() {
+  const { t, tx } = useLanguage();
   const announcements = useQuery({
     queryKey: queryKeys.me.announcements,
     queryFn: fetchMyAnnouncements,
@@ -34,21 +36,21 @@ export function AnnouncementsPage() {
 
   return (
     <>
-      <PageHeader title="Announcements" subtitle={undefined} />
+      <PageHeader title={t("dash.nav.announcements")} subtitle={undefined} />
       <WsCard flush>
         {announcements.isError ? (
           <div className="p-5">
             <FormAlert
-              message={`Announcements could not be loaded: ${announcements.error.message}`}
+              message={t("ann.loadFailed", { error: tx(announcements.error.message) })}
             />
           </div>
         ) : announcements.isPending ? (
           <div className="p-5">
-            <TableRowsSkeleton rows={3} label="Loading announcements" />
+            <TableRowsSkeleton rows={3} label={t("ann.loading")} />
           </div>
         ) : items.length === 0 ? (
           <div className="p-5">
-            <EmptyHint icon={Megaphone} title="No announcements yet" />
+            <EmptyHint icon={Megaphone} title={t("ann.none")} />
           </div>
         ) : (
           <ul className="divide-y divide-t-border">
@@ -62,7 +64,7 @@ export function AnnouncementsPage() {
                     <p className="font-semibold text-t-ink">{item.title}</p>
                     {!item.read_at && (
                       <span className="rounded-full bg-t-money/20 px-2 py-0.5 text-[11px] font-semibold text-t-ink">
-                        New
+                        {t("common.new")}
                       </span>
                     )}
                   </div>
@@ -74,7 +76,7 @@ export function AnnouncementsPage() {
                         href={item.link}
                         className="inline-flex items-center gap-1 font-medium text-t-primary hover:underline"
                       >
-                        Open
+                        {t("common.open")}
                         <ArrowRight className="h-3 w-3" aria-hidden />
                       </a>
                     )}
@@ -87,7 +89,7 @@ export function AnnouncementsPage() {
       </WsCard>
       <p className="mt-3 text-xs text-t-muted">
         <Link to="/dashboard" className="hover:text-t-primary">
-          Back to the overview
+          {t("ann.backToOverview")}
         </Link>
       </p>
     </>

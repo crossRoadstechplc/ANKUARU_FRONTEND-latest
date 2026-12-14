@@ -2,16 +2,19 @@ import { Download, ExternalLink, FileText } from "lucide-react";
 
 import { contentParts, type ContentLink } from "@/features/marketplace/lib/content-links";
 import { Linkify } from "@/shared/components/ui/linkify";
+import { useLanguage } from "@/shared/i18n/use-language";
 
-type WebActionLabel = "Apply now" | "Register now" | "View details";
+/** The button text for a web link ("Apply now", "Register now"…), already translated. */
+type WebActionLabel = string;
 
 export function ContentLinkCard({
   link,
-  webActionLabel = "Apply now",
+  webActionLabel,
 }: {
   link: ContentLink;
   webActionLabel?: WebActionLabel;
 }) {
+  const { t } = useLanguage();
   const Icon = link.fileName ? FileText : ExternalLink;
   return (
     <a
@@ -29,7 +32,11 @@ export function ContentLinkCard({
           {link.label}
         </span>
         <span className="mt-0.5 block break-all text-xs leading-5 text-t-muted">
-          {link.fileType ? `${link.fileType} document` : link.fileName ? "Document" : link.host}
+          {link.fileType
+            ? t("cd.docType", { type: link.fileType })
+            : link.fileName
+              ? t("cd.document")
+              : link.host}
         </span>
       </span>
       <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-t-primary/10 px-3 py-2 text-xs font-semibold text-t-primary group-hover:bg-t-primary group-hover:text-white">
@@ -38,7 +45,7 @@ export function ContentLinkCard({
         ) : (
           <ExternalLink className="size-3.5" aria-hidden />
         )}
-        {link.fileName ? "Download" : webActionLabel}
+        {link.fileName ? t("common.download") : (webActionLabel ?? t("cd.applyNow"))}
       </span>
     </a>
   );
@@ -57,6 +64,7 @@ function Emphasis({ text }: { text: string }) {
 }
 
 function InlineContent({ text, webActionLabel }: { text: string; webActionLabel: WebActionLabel }) {
+  const { t } = useLanguage();
   return contentParts(text).map((part, index) =>
     "text" in part ? (
       <Emphasis key={index} text={part.text} />
@@ -69,9 +77,10 @@ function InlineContent({ text, webActionLabel }: { text: string; webActionLabel:
         rel="noopener noreferrer"
         className="inline-flex max-w-full items-baseline gap-1 break-words font-semibold text-t-primary underline decoration-t-primary/30 underline-offset-4 hover:decoration-current"
       >
-        {part.link.fileName ? `Download ${part.link.label}` : webActionLabel}
+        {part.link.fileName ? t("cd.downloadNamed", { name: part.link.label }) : webActionLabel}
         <span className="sr-only">
-          {part.link.fileName ? "" : ` at ${part.link.host}`} (opens in a new tab)
+          {part.link.fileName ? "" : t("cd.atHost", { host: part.link.host })}{" "}
+          {t("cd.opensNewTab")}
         </span>
       </a>
     ),
@@ -81,11 +90,13 @@ function InlineContent({ text, webActionLabel }: { text: string; webActionLabel:
 /** Readable content: paragraphs, simple headings/lists, and document cards. */
 export function ContentDescription({
   text,
-  webActionLabel = "Apply now",
+  webActionLabel: webActionLabelProp,
 }: {
   text: string;
   webActionLabel?: WebActionLabel;
 }) {
+  const { t } = useLanguage();
+  const webActionLabel = webActionLabelProp ?? t("cd.applyNow");
   const lines = text.replace(/\r\n?/g, "\n").split("\n");
   const blocks = [];
   for (let index = 0; index < lines.length; index++) {

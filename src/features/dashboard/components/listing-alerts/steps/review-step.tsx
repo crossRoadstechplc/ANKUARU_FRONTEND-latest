@@ -7,13 +7,15 @@ import { Field, Options } from "@/features/dashboard/components/listing-alerts/f
 import type { AlertDraft } from "@/features/dashboard/hooks/use-alert-draft";
 import { suggestedName } from "@/features/dashboard/lib/listing-alert-options";
 import { fieldClass, FormField } from "@/features/marketplace/components/posting-form/form-field";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Step 4: name, when to notify, a review of every choice and what matches now. */
 export function ReviewStep({ form, onEdit }: { form: AlertDraft; onEdit: (step: number) => void }) {
+  const { t } = useLanguage();
   const { draft, set, toggleStatus, payload, preview } = form;
   return (
     <div className="space-y-4">
-      <FormField label="Alert name">
+      <FormField label={t("al.name")}>
         <input
           maxLength={80}
           value={draft.name}
@@ -23,11 +25,11 @@ export function ReviewStep({ form, onEdit }: { form: AlertDraft; onEdit: (step: 
         />
       </FormField>
 
-      <Field label="Notify me when a listing">
+      <Field label={t("al.notifyWhen")}>
         <Options
           options={[
-            { id: "Active", label: "Is posted" },
-            { id: "Closing Soon", label: "Is closing soon" },
+            { id: "Active", label: t("al.isPosted") },
+            { id: "Closing Soon", label: t("al.isClosing") },
           ]}
           selected={draft.statuses}
           onToggle={(id) => toggleStatus(id as AlertStatus)}
@@ -35,7 +37,7 @@ export function ReviewStep({ form, onEdit }: { form: AlertDraft; onEdit: (step: 
       </Field>
 
       <div className="rounded-xl border border-t-border bg-t-bg p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">Review</p>
+        <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">{t("al.review")}</p>
         <AlertSummary alert={payload} onEdit={onEdit} />
       </div>
 

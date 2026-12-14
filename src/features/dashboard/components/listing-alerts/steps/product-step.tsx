@@ -7,22 +7,26 @@ import {
 import type { AlertDraft } from "@/features/dashboard/hooks/use-alert-draft";
 import {
   productLabel,
+  valueLabel,
   type UnitId,
   UNITS,
   withSelected,
 } from "@/features/dashboard/lib/listing-alert-options";
 import { fieldClass } from "@/features/marketplace/components/posting-form/form-field";
 import {
-  bilingual,
+  localName,
   CATEGORIES,
   COFFEE_GRADES,
   COFFEE_PROCESSES,
   COFFEE_TRANSACTIONS,
 } from "@/features/marketplace/data/commodity-taxonomy";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Step 2: what, where and how much. */
 export function ProductStep({ form }: { form: AlertDraft }) {
+  const { t } = useLanguage();
   const {
     draft,
     market,
@@ -43,13 +47,13 @@ export function ProductStep({ form }: { form: AlertDraft }) {
   return (
     <div className="space-y-5">
       <Field
-        label="Category"
+        label={t("common.category")}
         onClear={draft.categories.length ? () => setCategories([]) : undefined}
       >
         <Options
           options={CATEGORIES.map((category) => ({
             id: category.id,
-            label: bilingual(category.name, category.nameAm),
+            label: localName(category),
             count: market.categories.get(category.id) ?? 0,
           }))}
           selected={draft.categories}
@@ -58,7 +62,7 @@ export function ProductStep({ form }: { form: AlertDraft }) {
         />
       </Field>
 
-      <Field label="Product" onClear={draft.products.length ? clear("products") : undefined}>
+      <Field label={t("common.product")} onClear={draft.products.length ? clear("products") : undefined}>
         <Options
           options={withSelected(productOptions, draft.products).map((option) => ({
             ...option,
@@ -68,55 +72,58 @@ export function ProductStep({ form }: { form: AlertDraft }) {
           onToggle={toggle("products")}
         />
         <AddValue
-          label="Add a product"
-          placeholder="Not listed? Type a product"
+          label={t("al.addProduct")}
+          placeholder={t("al.addProductPlaceholder")}
           onAdd={append("products")}
         />
       </Field>
 
       <Field
-        label={coffeeOnly ? "Region" : "Location"}
+        label={coffeeOnly ? t("common.region") : t("filter.location")}
         onClear={draft.regions.length ? clear("regions") : undefined}
       >
         <Options
-          options={withSelected(regionOptions, draft.regions)}
+          options={withSelected(regionOptions, draft.regions).map((option) => ({
+            ...option,
+            label: valueLabel(option.label),
+          }))}
           selected={draft.regions}
           onToggle={toggle("regions")}
         />
         <AddValue
-          label="Add a location"
-          placeholder="Not listed? Type a place"
+          label={t("al.addLocation")}
+          placeholder={t("al.addLocationPlaceholder")}
           onAdd={append("regions")}
         />
       </Field>
 
       {coffeeOnly ? (
         <>
-          <Field label="Grade" onClear={draft.grades.length ? clear("grades") : undefined}>
+          <Field label={t("ml.grade")} onClear={draft.grades.length ? clear("grades") : undefined}>
             <Options
               options={COFFEE_GRADES.map((grade) => ({ id: grade, label: grade }))}
               selected={draft.grades}
               onToggle={toggle("grades")}
             />
           </Field>
-          <Field label="Process" onClear={draft.processes.length ? clear("processes") : undefined}>
+          <Field label={t("ml.process")} onClear={draft.processes.length ? clear("processes") : undefined}>
             <Options
               options={COFFEE_PROCESSES.map((process) => ({
                 id: process.name,
-                label: bilingual(process.name, process.nameAm),
+                label: localName(process),
               }))}
               selected={draft.processes}
               onToggle={toggle("processes")}
             />
           </Field>
           <Field
-            label="Transaction"
+            label={t("ml.transaction")}
             onClear={draft.transaction_types.length ? clear("transaction_types") : undefined}
           >
             <Options
               options={COFFEE_TRANSACTIONS.map((type) => ({
                 id: type.name,
-                label: bilingual(type.name, type.nameAm),
+                label: localName(type),
               }))}
               selected={draft.transaction_types}
               onToggle={toggle("transaction_types")}
@@ -126,38 +133,40 @@ export function ProductStep({ form }: { form: AlertDraft }) {
       ) : null}
 
       <Field
-        label="Quantity"
+        label={t("common.quantity")}
         hint={
           unit !== "quintal" && (payload.min_quantity !== null || payload.max_quantity !== null)
-            ? `Saved as ${[payload.min_quantity, payload.max_quantity]
-                .map((value) => value ?? "any")
-                .join("–")} quintals.`
+            ? t("al.savedAs", {
+                range: [payload.min_quantity, payload.max_quantity]
+                  .map((value) => (value === null ? t("al.any") : formatNumber(value)))
+                  .join("–"),
+              })
             : undefined
         }
       >
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 sm:grid-cols-[1fr_auto_1fr_10rem]">
           <NumberInput
-            label="Minimum quantity"
+            label={t("al.minQuantity")}
             value={numbers.min_quantity}
             onChange={(value) => setNumbers((current) => ({ ...current, min_quantity: value }))}
-            placeholder="Min"
+            placeholder={t("filter.min")}
           />
           <span className="text-t-muted">–</span>
           <NumberInput
-            label="Maximum quantity"
+            label={t("al.maxQuantity")}
             value={numbers.max_quantity}
             onChange={(value) => setNumbers((current) => ({ ...current, max_quantity: value }))}
-            placeholder="Max"
+            placeholder={t("filter.max")}
           />
           <select
-            aria-label="Quantity unit"
+            aria-label={t("post.quantityUnit")}
             value={unit}
             onChange={(event) => changeUnit(event.target.value as UnitId)}
             className={cn(fieldClass, "col-span-3 sm:col-span-1")}
           >
             {UNITS.map((option) => (
               <option key={option.id} value={option.id}>
-                {option.label}
+                {t(option.label)}
               </option>
             ))}
           </select>

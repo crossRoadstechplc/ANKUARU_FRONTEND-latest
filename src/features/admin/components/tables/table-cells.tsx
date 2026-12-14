@@ -9,6 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * A name with a second line, for a table's first column. A second line that is
@@ -79,6 +80,7 @@ const STATUS_TONES: Record<string, Tone> = {
 
 /** A status as a small tag; the tone follows the status unless one is given. */
 export function StatusDot({ status, tone }: { status: string; tone?: Tone }) {
+  const { tx } = useLanguage();
   return (
     <span
       className={cn(
@@ -86,7 +88,7 @@ export function StatusDot({ status, tone }: { status: string; tone?: Tone }) {
         TONES[tone ?? STATUS_TONES[status] ?? "neutral"],
       )}
     >
-      {status}
+      {tx(status)}
     </span>
   );
 }
@@ -165,7 +167,8 @@ export function HoverButton({
 
 /** The "Edit" action at the end of a row. */
 export function EditButton({ label, onClick }: { label: string; onClick: () => void }) {
-  return <IconAction label={label} title="Edit" icon={Pencil} onClick={onClick} />;
+  const { t } = useLanguage();
+  return <IconAction label={label} title={t("common.edit")} icon={Pencil} onClick={onClick} />;
 }
 
 export type RowMenuItem =
@@ -183,6 +186,7 @@ export type RowMenuItem =
 
 /** The "⋯" menu at the end of a row. Falsy items are skipped. */
 export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] }) {
+  const { t } = useLanguage();
   const shown = items.filter(Boolean) as Exclude<RowMenuItem, false | null | undefined>[];
   return (
     <DropdownMenu>
@@ -191,7 +195,7 @@ export function RowMenu({ label, items }: { label: string; items: RowMenuItem[] 
           type="button"
           data-compact
           aria-label={label}
-          title="More actions"
+          title={t("adm.moreActions")}
           className="grid h-8 w-8 place-items-center rounded-lg text-t-muted hover:bg-t-bg hover:text-t-ink"
         >
           <MoreHorizontal className="h-4 w-4" aria-hidden />

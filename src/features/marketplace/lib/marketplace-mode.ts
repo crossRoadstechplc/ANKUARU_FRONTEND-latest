@@ -1,4 +1,5 @@
 import type { PostIntent } from "@/features/marketplace/types/commodity";
+import { translate } from "@/shared/i18n/translate";
 
 /** A visitor's journey, distinct from the intent of the listings they browse. */
 export type MarketplaceMode = "buy" | "sell";
@@ -18,18 +19,14 @@ export function parseMarketplaceMode(value: unknown): MarketplaceMode | undefine
 }
 
 export function searchPlaceholder(mode?: MarketplaceMode) {
-  if (!mode) return "Search coffee, sesame, teff…";
-  return mode === "buy"
-    ? "Search offers: coffee, sesame, Guji…"
-    : "Search requests: coffee, sesame, Guji…";
+  if (!mode) return translate("search.placeholder");
+  return mode === "buy" ? translate("search.placeholderOffers") : translate("search.placeholderRequests");
 }
 
 export function searchHeading(mode: MarketplaceMode) {
-  return mode === "buy" ? "Search available sell offers" : "Search open buy requests";
+  return mode === "buy" ? translate("search.headingOffers") : translate("search.headingRequests");
 }
 
 export function searchHint(mode: MarketplaceMode) {
-  return mode === "buy"
-    ? "Find lots posted by exporters, cooperatives, and aggregators."
-    : "Find RFQs from importers and processors looking for supply.";
+  return mode === "buy" ? translate("search.hintOffers") : translate("search.hintRequests");
 }

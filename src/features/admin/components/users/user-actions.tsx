@@ -33,6 +33,7 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 
 import { ClaimProfileDialog, type ClaimMode } from "./claim-profile-dialog";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 type Confirmation = { change: UserChange; title: string; description: string; action: string };
 
@@ -55,6 +56,7 @@ export function UserActions({
   /** Reports the outcome of a claim action, which may remove this row. */
   onNotice?: ((message: string) => void) | undefined;
 }) {
+  const { t } = useLanguage();
   const [confirming, setConfirming] = useState<Confirmation | null>(null);
   const [claimMode, setClaimMode] = useState<ClaimMode | null>(null);
   const name = user.display_name;
@@ -68,7 +70,7 @@ export function UserActions({
       <DropdownMenu>
         <DropdownMenuTrigger
           disabled={pending}
-          aria-label={`Actions for ${name}`}
+          aria-label={t("adm.actionsFor", { name })}
           className="grid h-8 w-8 place-items-center rounded-lg text-t-muted hover:bg-t-bg disabled:opacity-50"
         >
           <MoreHorizontal className="h-4 w-4" aria-hidden />
@@ -79,7 +81,7 @@ export function UserActions({
               <DropdownMenuItem
                 onSelect={() => onChange({ kind: "verified", verified: !user.verified })}
               >
-                {user.verified ? "Remove verification" : "Mark as verified"}
+                {user.verified ? t("adm.removeVerification") : t("adm.markAsVerified")}
               </DropdownMenuItem>
               {user.status === "Pending" && (
                 <DropdownMenuItem onSelect={() => onChange({ kind: "status", status: "Active" })}>
@@ -89,17 +91,17 @@ export function UserActions({
             </>
           ) : (
             <DropdownMenuItem disabled>
-              Only a super admin can change staff accounts
+              {t("adm.onlyASuperAdminCan")}
             </DropdownMenuItem>
           )}
           {!user.has_account && (
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem onSelect={() => setClaimMode("phone")}>
-                {user.claim_phone ? "Change claim phone…" : "Set claim phone…"}
+                {user.claim_phone ? t("adm.changeClaimPhone") : t("adm.setClaimPhone2")}
               </DropdownMenuItem>
               <DropdownMenuItem onSelect={() => setClaimMode("link")}>
-                Link to existing account…
+                {t("adm.linkToExistingAccount")}
               </DropdownMenuItem>
             </>
           )}
@@ -108,7 +110,7 @@ export function UserActions({
               <DropdownMenuSeparator />
               {canManageStaff && user.has_account && !suspended && (
                 <DropdownMenuSub>
-                  <DropdownMenuSubTrigger>Staff role</DropdownMenuSubTrigger>
+                  <DropdownMenuSubTrigger>{t("adm.staffRole")}</DropdownMenuSubTrigger>
                   <DropdownMenuSubContent className="theme-digital admin-console w-52">
                     <DropdownMenuRadioGroup
                       value={user.account_role ?? "user"}
@@ -117,23 +119,23 @@ export function UserActions({
                         if (value === "user") {
                           setConfirming({
                             change: { kind: "revoke-staff" },
-                            title: `Remove staff access for ${name}?`,
+                            title: t("adm.removeStaffFor", { name }),
                             description:
-                              "They keep their trading account but lose the admin console.",
-                            action: "Remove staff access",
+                              t("adm.keepTradingLoseConsole"),
+                            action: t("adm.removeStaffAccess"),
                           });
                           return;
                         }
                         if (!isStaffRole(value)) return;
                         setConfirming({
                           change: { kind: "staff-role", role: value },
-                          title: `Make ${name} a ${STAFF_ROLE_LABELS[value]}?`,
+                          title: t("adm.makeRoleQ", { name, role: STAFF_ROLE_LABELS[value] }),
                           description: STAFF_ROLE_DESCRIPTIONS[value],
-                          action: `Make ${STAFF_ROLE_LABELS[value]}`,
+                          action: t("adm.makeRole", { role: STAFF_ROLE_LABELS[value] }),
                         });
                       }}
                     >
-                      <DropdownMenuRadioItem value="user">No staff role</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="user">{t("adm.noStaffRole")}</DropdownMenuRadioItem>
                       {STAFF_ROLES.map((role) => (
                         <DropdownMenuRadioItem key={role} value={role}>
                           {STAFF_ROLE_LABELS[role]}
@@ -154,11 +156,11 @@ export function UserActions({
                     onSelect={() =>
                       setConfirming({
                         change: { kind: "status", status: "Suspended" },
-                        title: `Suspend ${name}?`,
+                        title: t("adm.suspendQ", { name }),
                         description: user.has_account
-                          ? "They are signed out everywhere and cannot sign in until the account is restored."
-                          : "This imported profile will be suspended and its listings will remain unavailable.",
-                        action: "Suspend",
+                          ? t("adm.theyAreSignedOutEverywhere")
+                          : t("adm.thisImportedProfileWillBe"),
+                        action: t("adm.suspend"),
                       })
                     }
                   >
@@ -186,7 +188,7 @@ export function UserActions({
             <AlertDialogDescription>{confirming?.description}</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
             <AlertDialogAction onClick={() => confirming && onChange(confirming.change)}>
               {confirming?.action}
             </AlertDialogAction>

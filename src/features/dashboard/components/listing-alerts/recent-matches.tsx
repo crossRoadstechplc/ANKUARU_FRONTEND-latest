@@ -8,9 +8,11 @@ import {
   useMarkNotificationRead,
   useNotifications,
 } from "@/features/dashboard/hooks/use-notifications";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Notifications written by the alert engine, newest first. */
 export function RecentMatches() {
+  const { t } = useLanguage();
   const { data, unread_count, isPending } = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
@@ -18,19 +20,19 @@ export function RecentMatches() {
 
   return (
     <DashPanel
-      title="Recent matches"
+      title={t("al.recentMatches")}
       action={
         unread_count > 0 ? (
           <button type="button" className={wsButton.link} onClick={() => markAll.mutate()}>
-            Mark all read
+            {t("al.markAllRead")}
           </button>
         ) : undefined
       }
     >
       {isPending ? (
-        <p className="text-sm text-t-muted">Loading…</p>
+        <p className="text-sm text-t-muted">{t("common.loading")}</p>
       ) : matches.length === 0 ? (
-        <p className="py-6 text-center text-sm text-t-muted">No matches yet.</p>
+        <p className="py-6 text-center text-sm text-t-muted">{t("al.noMatches")}</p>
       ) : (
         <ul className="divide-y divide-t-border">
           {matches.map((item) => (
@@ -43,7 +45,7 @@ export function RecentMatches() {
                   {!item.read_at && (
                     <span
                       className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-t-primary"
-                      aria-label="Unread"
+                      aria-label={t("al.unread")}
                     />
                   )}
                   <span className="min-w-0">

@@ -18,6 +18,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/shared/components/ui/dialog";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * Registers an active trader account from the admin console. Like a self
@@ -25,6 +26,7 @@ import {
  * and then chooses a PIN.
  */
 export function CreateTraderDialog({ onCreated }: { onCreated: (name: string) => void }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const create = useCreateAdminTrader();
   const form = useForm<CreateTraderFormValues, unknown, CreateTraderValues>({
@@ -64,52 +66,51 @@ export function CreateTraderDialog({ onCreated }: { onCreated: (name: string) =>
         className="theme-digital admin-console max-w-lg rounded-2xl border-t-border bg-t-surface text-t-ink"
       >
         <DialogHeader>
-          <DialogTitle>Register a user</DialogTitle>
+          <DialogTitle>{t("adm.registerAUser")}</DialogTitle>
         </DialogHeader>
         <form className="space-y-4" noValidate onSubmit={(event) => void submit(event)}>
           <AuthField
-            label="Name or business name"
+            label={t("adm.nameOrBusinessName")}
             icon={UserRound}
             type="text"
             autoComplete="name"
             maxLength={100}
-            placeholder="Trader or business name"
+            placeholder={t("adm.traderOrBusinessName")}
             error={form.formState.errors.display_name?.message}
             {...form.register("display_name")}
           />
           <AuthField
-            label="Phone number"
+            label={t("auth.phoneNumber")}
             icon={Phone}
             type="tel"
             autoComplete="tel"
-            placeholder="+251 9… or 09…"
+            placeholder={t("auth.phonePlaceholder")}
             error={form.formState.errors.phone?.message}
             {...form.register("phone")}
           />
           <AuthField
-            label="City (optional)"
+            label={t("adm.cityOptional")}
             icon={MapPin}
             type="text"
             autoComplete="address-level2"
             maxLength={100}
-            placeholder="e.g. Addis Ababa"
+            placeholder={t("adm.eGAddisAbaba")}
             error={form.formState.errors.city?.message}
             {...form.register("city")}
           />
           <label className="block text-sm font-medium text-t-ink">
-            Trading role
+            {t("prof.tradingRole")}
             <select
               className="mt-1.5 h-11 w-full rounded-lg border border-t-border bg-t-surface px-3 text-sm outline-none focus:border-t-primary focus:ring-4 focus:ring-t-primary/10"
               {...form.register("role")}
             >
-              <option value="both">Buyer and seller</option>
-              <option value="buyer">Buyer</option>
-              <option value="seller">Seller</option>
+              <option value="both">{t("common.both")}</option>
+              <option value="buyer">{t("common.buyer")}</option>
+              <option value="seller">{t("common.seller")}</option>
             </select>
           </label>
           <p className="text-xs text-t-muted">
-            The trader signs in with this number: an SMS code the first time, then a PIN they
-            choose.
+            {t("adm.traderSignsInWith")}
           </p>
           <FormAlert message={create.error?.message ?? ""} />
           <button
@@ -117,7 +118,7 @@ export function CreateTraderDialog({ onCreated }: { onCreated: (name: string) =>
             disabled={create.isPending}
             className="ank-btn h-11 w-full rounded-xl bg-t-cta text-sm font-bold text-white disabled:opacity-60"
           >
-            {create.isPending ? "Registering…" : "Create user account"}
+            {create.isPending ? t("adm.registering") : t("adm.createUserAccount")}
           </button>
         </form>
       </DialogContent>

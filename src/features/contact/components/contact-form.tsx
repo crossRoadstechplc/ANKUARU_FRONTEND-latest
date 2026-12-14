@@ -8,6 +8,7 @@ import { cn } from "@/shared/lib/utils";
 
 import { sendContactMessage, type ContactMessageInput } from "../api/contact.api";
 import { CONTACT_TOPICS, type ContactTopic } from "../data/topics";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const MAX_MESSAGE = 4000;
 const field =
@@ -39,6 +40,7 @@ export function ContactForm({
   );
   const [problem, setProblem] = useState("");
   const send = useMutation({ mutationFn: sendContactMessage });
+  const { t } = useLanguage();
 
   const set =
     <K extends keyof ContactMessageInput>(key: K) =>
@@ -48,7 +50,7 @@ export function ContactForm({
   const onSubmit = (event: FormEvent) => {
     event.preventDefault();
     if (!values.email.trim() && !values.phone.trim()) {
-      setProblem("Add an email or phone number so we can reply.");
+      setProblem("contact.needReplyChannel");
       return;
     }
     setProblem("");
@@ -64,10 +66,11 @@ export function ContactForm({
         )}
       >
         <CheckCircle2 className="h-12 w-12 text-t-success" aria-hidden />
-        <h2 className="mt-4 font-display text-2xl font-bold text-t-ink">Message sent</h2>
+        <h2 className="mt-4 font-display text-2xl font-bold text-t-ink">{t("contact.messageSent")}</h2>
         <p role="status" className="mt-2 max-w-sm text-sm leading-6 text-t-muted">
-          Thank you, {values.name.split(" ")[0]}. We'll reply by{" "}
-          {values.email.trim() ? "email" : "phone"} soon.
+          {values.email.trim()
+            ? t("contact.thanksEmail", { name: values.name.split(" ")[0] ?? "" })
+            : t("contact.thanksPhone", { name: values.name.split(" ")[0] ?? "" })}
         </p>
         <button
           type="button"
@@ -77,7 +80,7 @@ export function ContactForm({
           }}
           className="mt-6 inline-flex min-h-11 items-center rounded-full border border-t-border px-5 text-sm font-semibold text-t-ink transition hover:border-t-primary"
         >
-          Send another message
+          {t("contact.sendAnother")}
         </button>
       </div>
     );
@@ -90,12 +93,12 @@ export function ContactForm({
       aria-labelledby="contact-form-title"
     >
       <h2 id="contact-form-title" className="font-display text-xl font-bold text-t-ink">
-        Send us a message
+        {t("contact.formTitle")}
       </h2>
 
       <div className="mt-5">
         <label htmlFor="contact-topic" className={labelClass}>
-          Topic
+          {t("contact.topic")}
         </label>
         <select
           id="contact-topic"
@@ -105,7 +108,7 @@ export function ContactForm({
         >
           {CONTACT_TOPICS.map((topic) => (
             <option key={topic.id} value={topic.id}>
-              {topic.label}
+              {t(topic.label)}
             </option>
           ))}
         </select>
@@ -114,7 +117,7 @@ export function ContactForm({
       <div className="mt-5 grid gap-4 sm:grid-cols-2">
         <div>
           <label htmlFor="contact-name" className={labelClass}>
-            Name
+            {t("common.name")}
           </label>
           <input
             id="contact-name"
@@ -129,7 +132,7 @@ export function ContactForm({
         </div>
         <div>
           <label htmlFor="contact-organisation" className={labelClass}>
-            Organisation
+            {t("contact.organisation")}
           </label>
           <input
             id="contact-organisation"
@@ -142,7 +145,7 @@ export function ContactForm({
         </div>
         <div>
           <label htmlFor="contact-email" className={labelClass}>
-            Email
+            {t("common.email")}
           </label>
           <input
             id="contact-email"
@@ -157,7 +160,7 @@ export function ContactForm({
         </div>
         <div>
           <label htmlFor="contact-phone" className={labelClass}>
-            Phone
+            {t("common.phone")}
           </label>
           <input
             id="contact-phone"
@@ -174,7 +177,7 @@ export function ContactForm({
 
       <div className="mt-5">
         <label htmlFor="contact-message" className={labelClass}>
-          Message
+          {t("common.message")}
         </label>
         <textarea
           id="contact-message"
@@ -184,7 +187,7 @@ export function ContactForm({
           minLength={10}
           maxLength={MAX_MESSAGE}
           rows={5}
-          placeholder="How can we help?"
+          placeholder={t("contact.messagePlaceholder")}
           className={cn(field, "h-auto resize-y py-2.5")}
         />
       </div>
@@ -213,7 +216,7 @@ export function ContactForm({
           ) : (
             <Send className="h-4 w-4" aria-hidden />
           )}
-          {send.isPending ? "Sending…" : "Send message"}
+          {send.isPending ? t("common.sending") : t("contact.sendMessage")}
         </button>
       </div>
     </form>

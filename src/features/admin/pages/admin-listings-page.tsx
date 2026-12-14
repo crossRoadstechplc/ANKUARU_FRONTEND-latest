@@ -27,6 +27,7 @@ import {
 } from "@/features/admin/hooks/use-admin-listings";
 import type { ReviewDecision } from "@/features/admin/hooks/use-listing-review";
 import { formatDashDate, type AdminListingRow } from "@/features/dashboard/data/dashboard";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const STATUSES = [
   "Pending Review",
@@ -54,6 +55,7 @@ const errorText = (error: unknown, fallback: string) =>
 
 /** Every listing in a table paged by the API, with review and flag actions. */
 export function AdminListingsPage() {
+  const { t } = useLanguage();
   const [status, setStatus] = useState<"All" | (typeof STATUSES)[number]>("All");
   const listings = useAdminListingTable(
     { status: status === "All" ? undefined : status },
@@ -103,7 +105,7 @@ export function AdminListingsPage() {
         .map((row) => [
           row.reference,
           row.product,
-          row.intent === "buy" ? "Buy request" : "Sell offer",
+          row.intent === "buy" ? t("dash.buyRequest") : t("dash.sellOffer"),
           row.trader,
           row.status,
           row.postedAt.slice(0, 10),
@@ -120,7 +122,7 @@ export function AdminListingsPage() {
     column.accessor("intent", {
       header: "Type",
       cell: (info) => (
-        <Chip>{info.getValue<"buy" | "sell">() === "buy" ? "Buy request" : "Sell offer"}</Chip>
+        <Chip>{info.getValue<"buy" | "sell">() === "buy" ? t("dash.buyRequest") : t("dash.sellOffer")}</Chip>
       ),
     }),
     column.accessor("trader", {
@@ -148,15 +150,15 @@ export function AdminListingsPage() {
         return (
           <RowActions>
             <HoverButton
-              label={`${reviewable ? "Review" : "View"} ${row.reference}`}
-              text={reviewable ? "Review" : "View"}
+              label={`${reviewable ? t("al.step.Review") : t("common.view")} ${row.reference}`}
+              text={reviewable ? t("al.step.Review") : t("common.view")}
               icon={reviewable ? ClipboardCheck : Eye}
               onClick={() => setViewingId(row.id)}
             />
             {reviewable && (
               <IconAction
                 label={`Approve ${row.reference}`}
-                title="Approve"
+                title={t("adm.approve")}
                 icon={Check}
                 tone="success"
                 onClick={() => decide({ id: row.id, decision: "approve" })}
@@ -195,7 +197,7 @@ export function AdminListingsPage() {
   return (
     <>
       <AdminPageHeader
-        title="Listings"
+        title={t("tab.listings")}
         count={listings.data && !filtered ? listings.data.total : undefined}
         actions={
           <>
@@ -203,7 +205,7 @@ export function AdminListingsPage() {
               to="/explore/offers"
               className="px-2 text-sm font-semibold text-t-primary hover:underline"
             >
-              Open market
+              {t("adm.openMarket")}
             </Link>
           </>
         }
@@ -230,12 +232,12 @@ export function AdminListingsPage() {
         }}
         filters={
           <select
-            aria-label="Listing status"
+            aria-label={t("adm.listingStatus")}
             value={status}
             onChange={(event) => setStatus(event.target.value as typeof status)}
             className={toolbarSelectClass}
           >
-            <option value="All">All statuses</option>
+            <option value="All">{t("inq.allStatuses")}</option>
             {STATUSES.map((option) => (
               <option key={option}>{option}</option>
             ))}
@@ -248,35 +250,35 @@ export function AdminListingsPage() {
         itemNoun="listings"
         emptyMessage={
           filtered
-            ? "No listings match."
-            : "No listings yet. They appear here as soon as traders post them."
+            ? t("adm.noListingsMatch")
+            : t("adm.noListingsYetTheyAppear")
         }
       />
       <FormDialog
         open={viewing !== null}
         onOpenChange={(open) => !open && setViewingId(null)}
         title={viewing ? `${viewing.product} · ${viewing.reference}` : ""}
-        description={viewing ? (viewing.intent === "buy" ? "Buy request" : "Sell offer") : ""}
+        description={viewing ? (viewing.intent === "buy" ? t("dash.buyRequest") : t("dash.sellOffer")) : ""}
       >
         {viewing && (
           <div className="space-y-5">
             <dl className="grid grid-cols-2 gap-x-6 gap-y-4 text-sm">
               <div>
-                <dt className="text-xs text-t-muted">Status</dt>
+                <dt className="text-xs text-t-muted">{t("common.status")}</dt>
                 <dd className="mt-0.5">
                   <StatusDot status={viewing.status} />
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-t-muted">Trader</dt>
+                <dt className="text-xs text-t-muted">{t("dash.brandTitle")}</dt>
                 <dd className="mt-0.5 font-medium text-t-ink">{viewing.trader}</dd>
               </div>
               <div>
-                <dt className="text-xs text-t-muted">Product</dt>
+                <dt className="text-xs text-t-muted">{t("common.product")}</dt>
                 <dd className="mt-0.5 font-medium text-t-ink">{viewing.product}</dd>
               </div>
               <div>
-                <dt className="text-xs text-t-muted">Posted</dt>
+                <dt className="text-xs text-t-muted">{t("ml.posted")}</dt>
                 <dd className="mt-0.5 font-medium text-t-ink">
                   {formatDashDate(viewing.postedAt)}
                 </dd>

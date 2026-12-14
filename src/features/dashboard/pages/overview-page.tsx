@@ -28,10 +28,12 @@ import {
 } from "@/features/dashboard/hooks/use-trader-desk";
 import { EmptyHint, emptyHintActionClass } from "@/features/marketplace/components/empty-state";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber } from "@/shared/i18n/translate";
+import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
 
-function greeting() {
+function greeting(): MessageKey {
   const hour = new Date().getHours();
-  return hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
+  return hour < 12 ? "ov.morning" : hour < 17 ? "ov.afternoon" : "ov.evening";
 }
 
 /**
@@ -39,6 +41,7 @@ function greeting() {
  * their listings, and posting a new one. Detailed history lives on Activity.
  */
 export function DashboardOverviewPage() {
+  const { t, tx } = useLanguage();
   const { user } = useSession();
   const navigate = useNavigate();
   const { rows, isPending } = useMyListingRows();
@@ -55,12 +58,16 @@ export function DashboardOverviewPage() {
   return (
     <>
       <PageHeader
-        title={`${greeting()}${firstName ? `, ${firstName}` : ""}`}
+        title={
+          firstName
+            ? t("ov.greetingName", { greeting: t(greeting()), name: firstName })
+            : t(greeting())
+        }
         subtitle={undefined}
         extra={
           <Link to="/dashboard/post-listing" search={{}} className={wsButton.primary}>
             <Plus className="h-4 w-4" aria-hidden />
-            Post a listing
+            {t("nav.post")}
           </Link>
         }
       />
@@ -68,13 +75,13 @@ export function DashboardOverviewPage() {
       <div className="space-y-6">
         {dashboard.isError && (
           <div className="space-y-2">
-            <FormAlert message={`Your numbers could not be loaded: ${dashboard.error.message}`} />
+            <FormAlert message={t("ov.numbersFailed", { error: tx(dashboard.error.message) })} />
             <button
               type="button"
               onClick={() => void dashboard.refetch()}
               className={wsButton.link}
             >
-              Try again
+              {t("common.retry")}
             </button>
           </div>
         )}
@@ -82,35 +89,35 @@ export function DashboardOverviewPage() {
         {dashboard.isPending ? (
           <KpiGridSkeleton />
         ) : dashboard.summary ? (
-          <section aria-label="At a glance" className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <section aria-label={t("ov.atGlance")} className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <StatTile
               icon={MessageSquare}
-              label="Waiting for your reply"
+              label={t("ov.waiting")}
               value={waiting}
               highlight={waiting > 0}
               to="/dashboard/inquiries"
-              action="Reply now"
+              action={t("ov.replyNow")}
             />
             <StatTile
               icon={ClipboardList}
-              label="Active listings"
+              label={t("ov.activeListings")}
               value={dashboard.summary.totals.active_listings}
               to="/dashboard/iois"
-              action="Manage listings"
+              action={t("ov.manageListings")}
             />
             <StatTile
               icon={Eye}
-              label="Views on your listings"
+              label={t("ov.views")}
               value={totalViews}
               to="/dashboard/iois"
-              action="See per listing"
+              action={t("ov.perListing")}
             />
             <StatTile
               icon={Inbox}
-              label="Inquiries in the last 30 days"
+              label={t("ov.inquiries30")}
               value={dashboard.summary.totals.received}
               to="/dashboard/inquiries"
-              action="See all inquiries"
+              action={t("ov.seeAllInquiries")}
             />
           </section>
         ) : null}
@@ -118,18 +125,18 @@ export function DashboardOverviewPage() {
         <LatestAnnouncements />
 
         <WsCard
-          title="Recent inquiries"
+          title={t("ov.recentInquiries")}
           icon={MessageSquare}
           flush
           extra={
             <Link to="/dashboard/inquiries" className={wsButton.link}>
-              View all
+              {t("common.viewAll")}
             </Link>
           }
         >
           {inquiriesPending ? (
             <div className="p-5">
-              <TableRowsSkeleton rows={4} label="Loading inquiries" />
+              <TableRowsSkeleton rows={4} label={t("inq.loading")} />
             </div>
           ) : (
             <RecentInquiries inquiries={inquiries} userId={user?.id} />
@@ -137,28 +144,28 @@ export function DashboardOverviewPage() {
         </WsCard>
 
         <WsCard
-          title="Your listings"
+          title={t("ov.yourListings")}
           icon={ClipboardList}
           flush
           extra={
             <Link to="/dashboard/iois" search={{}} className={wsButton.link}>
-              View all
+              {t("common.viewAll")}
             </Link>
           }
         >
           {isPending ? (
             <div className="p-5">
-              <TableRowsSkeleton rows={3} label="Loading your listings" />
+              <TableRowsSkeleton rows={3} label={t("ml.loading")} />
             </div>
           ) : rows.length === 0 ? (
             <div className="p-5">
               <EmptyHint
                 icon={PackagePlus}
-                title="You haven't posted a listing yet"
-                description="No listings yet."
+                title={t("ml.emptyTitle")}
+                description={t("ml.emptyText")}
                 action={
                   <Link to="/dashboard/post-listing" search={{}} className={emptyHintActionClass}>
-                    Post a listing
+                    {t("nav.post")}
                   </Link>
                 }
               />
@@ -208,7 +215,7 @@ function StatTile({
         {label}
       </span>
       <span className="mt-2 font-display text-3xl font-bold tabular-nums text-t-ink">
-        {value.toLocaleString()}
+        {formatNumber(value)}
       </span>
       <span className="mt-3 inline-flex items-center gap-1 text-sm font-medium text-t-primary">
         {action}

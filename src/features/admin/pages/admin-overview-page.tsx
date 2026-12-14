@@ -313,7 +313,7 @@ function RecentListings() {
             subtitle={`${listing.reference} · ${listing.owner_name ?? "Unknown trader"}`}
             side={
               listing.price_amount != null
-                ? `${listing.price_currency} ${listing.price_amount.toLocaleString()}`
+                ? `${listing.price_currency} ${formatNumber(listing.price_amount)}`
                 : null
             }
             badge={<StatusBadge status={listing.status} />}

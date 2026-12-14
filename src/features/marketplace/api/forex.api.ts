@@ -1,5 +1,5 @@
 import { authorizedFetch } from "@/features/auth/api/auth.api";
-import { API_BASE_URL, apiError } from "@/shared/api/client";
+import { API_BASE_URL, apiError, apiFetch } from "@/shared/api/client";
 
 export type BankForexRate = { bank: string; buying: number | null; selling: number | null };
 
@@ -26,7 +26,7 @@ export type BankForexDay = { date: string; effective_at: string; rates: BankFore
  * nightly sync. Current rates and changes are public for all visitors.
  */
 export async function fetchBankForex(): Promise<BankForex> {
-  const response = await fetch(`${API_BASE_URL}/api/catalog/forex/latest`);
+  const response = await apiFetch(`${API_BASE_URL}/api/catalog/forex/latest`);
   if (!response.ok) throw await apiError(response, "Unable to load bank forex rates");
   return (await response.json()) as BankForex;
 }

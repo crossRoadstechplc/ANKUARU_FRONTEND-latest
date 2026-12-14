@@ -2,9 +2,7 @@ import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link, useRouterState } from "@tanstack/react-router";
 import {
   ArrowRight,
-  Check,
   ChevronDown,
-  Languages,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -14,6 +12,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
+import { LanguageMenu } from "@/shared/components/layout/language-menu";
 import { MobileNav } from "@/shared/components/layout/mobile-nav";
 import { BrandLogo, type BrandSection } from "@/shared/components/layout/brand-logo";
 import {
@@ -28,12 +27,7 @@ import { signOut } from "@/features/auth/api/auth.api";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { useMarketplaceTheme } from "@/features/marketplace/hooks/use-marketplace-theme";
 import { SearchDialog } from "@/features/marketplace/components/search/search-dialog";
-import {
-  LANGUAGE_SWITCH_ENABLED,
-  LANGUAGES,
-  useDocumentLanguage,
-  useLanguage,
-} from "@/shared/i18n/use-language";
+import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
 /** The "Discover" dropdown: site sections beyond listings. */
@@ -41,16 +35,16 @@ const DISCOVER_LINKS = [
   {
     to: "/events",
     label: "nav.events",
-    text: "Trade fairs, cuppings and meetups",
+    text: "nav.eventsText",
   },
-  { to: "/tenders", label: "nav.tenders", text: "Open tenders and procurement calls" },
-  { to: "/forex", label: "nav.forex", text: "Today's bank exchange rates" },
+  { to: "/tenders", label: "nav.tenders", text: "nav.tendersText" },
+  { to: "/forex", label: "nav.forex", text: "nav.forexText" },
   {
     to: "/resources",
     label: "nav.resources",
-    text: "Guides, standards and documents",
+    text: "nav.resourcesText",
   },
-  { to: "/about", label: "nav.about", text: "Who we are and how to reach us" },
+  { to: "/about", label: "nav.about", text: "nav.aboutText" },
 ] as const;
 
 export function SiteHeader({
@@ -96,9 +90,7 @@ export function SiteHeader({
   const large = onDark || marketplace;
   const { user } = useSession();
   const signedIn = user !== null;
-  const { language, setLanguage, t } = useLanguage();
-  const currentLanguage = LANGUAGES.find((option) => option.id === language) ?? LANGUAGES[0]!;
-  useDocumentLanguage();
+  const { t } = useLanguage();
   // Ctrl+K / ⌘K opens search from anywhere.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -190,7 +182,7 @@ export function SiteHeader({
               "hidden flex-1 items-center justify-center gap-1 lg:flex xl:gap-2",
               marketplace && "self-stretch",
             )}
-            aria-label="Primary"
+            aria-label={t("nav.primaryLabel")}
           >
             <Link
               to="/"
@@ -245,7 +237,7 @@ export function SiteHeader({
                           <span className="text-sm font-semibold text-t-ink group-data-[highlighted]/item:text-t-primary">
                             {t(label)}
                           </span>
-                          <span className="text-xs leading-4 text-t-muted">{text}</span>
+                          <span className="text-xs leading-4 text-t-muted">{t(text)}</span>
                         </span>
                         <ArrowRight
                           aria-hidden
@@ -260,44 +252,10 @@ export function SiteHeader({
           </nav>
 
           <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-3">
-            {LANGUAGE_SWITCH_ENABLED && (
-              <DropdownMenu modal={false}>
-                <DropdownMenuTrigger
-                  aria-label={`${t("header.language")}: ${currentLanguage.name}`}
-                  title={t("header.language")}
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-3 text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-t-primary",
-                    large ? "h-10" : "h-9",
-                    roundButtonClass,
-                  )}
-                >
-                  <Languages className="h-4 w-4" aria-hidden />
-                  <span lang={currentLanguage.id}>{currentLanguage.label}</span>
-                  <ChevronDown className="h-3.5 w-3.5 opacity-70" aria-hidden />
-                </DropdownMenuTrigger>
-                <DropdownMenuContent
-                  align="end"
-                  sideOffset={8}
-                  className="theme-digital min-w-[200px] rounded-xl border-t-border/70 bg-t-surface p-1"
-                >
-                  {LANGUAGES.map((option) => (
-                    <DropdownMenuItem
-                      key={option.id}
-                      lang={option.id}
-                      onSelect={() => setLanguage(option.id)}
-                      aria-current={language === option.id ? "true" : undefined}
-                      className={cn(
-                        "flex cursor-pointer items-center justify-between gap-3 rounded-lg px-3 py-2 text-sm",
-                        language === option.id ? "font-semibold text-t-primary" : "text-t-ink",
-                      )}
-                    >
-                      {option.name}
-                      {language === option.id && <Check className="h-4 w-4" aria-hidden />}
-                    </DropdownMenuItem>
-                  ))}
-                </DropdownMenuContent>
-              </DropdownMenu>
-            )}
+            <LanguageMenu
+              className={cn(large ? "h-10" : "h-9", roundButtonClass)}
+              contentClassName="theme-digital border-t-border/70 bg-t-surface [&_[aria-current]]:text-t-primary"
+            />
             {/* Opens the posting modal for everyone; guests sign in only when they post. */}
             <button
               type="button"
@@ -318,7 +276,7 @@ export function SiteHeader({
               <DropdownMenu>
                 <DropdownMenuTrigger
                   className={cn(accountButtonClass, roundButtonClass)}
-                  aria-label="My account"
+                  aria-label={t("header.myAccount")}
                 >
                   {accountIcon}
                   <span className="hidden whitespace-nowrap sm:inline">{t("header.account")}</span>
@@ -326,7 +284,7 @@ export function SiteHeader({
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="theme-digital w-52">
                   <DropdownMenuLabel className="truncate text-xs font-medium text-t-muted">
-                    Signed in · {user?.display_name}
+                    {t("header.signedInAs", { name: user?.display_name ?? "" })}
                   </DropdownMenuLabel>
                   <DropdownMenuItem asChild>
                     <Link to="/dashboard/iois">
@@ -360,7 +318,7 @@ export function SiteHeader({
                 large ? "h-10 w-10" : "h-9 w-9",
                 roundButtonClass,
               )}
-              aria-label="Open menu"
+              aria-label={t("header.openMenu")}
               aria-expanded={mobileOpen}
               aria-haspopup="dialog"
               onClick={() => setMobileOpen(true)}

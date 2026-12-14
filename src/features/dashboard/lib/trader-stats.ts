@@ -1,3 +1,5 @@
+import { dateFormat } from "@/shared/i18n/translate";
+
 /**
  * Figures for the trader overview, worked out from the listings and inquiries
  * the workspace has already loaded. All periods end today, in local time.
@@ -15,7 +17,7 @@ function startOfDay(time: number) {
   return date.getTime();
 }
 
-const dayLabel = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" });
+const dayLabel = dateFormat({ day: "numeric", month: "short" });
 
 /**
  * One point per day for the last `days` days (today included), counting the

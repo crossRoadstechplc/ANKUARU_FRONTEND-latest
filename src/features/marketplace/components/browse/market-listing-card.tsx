@@ -23,18 +23,20 @@ import {
   formatPrice,
   productLabel,
   regionLabel,
+  unitLabel,
 } from "@/features/marketplace/lib/commodity-labels";
 import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
 import { listingSummary } from "@/features/marketplace/lib/listing-summary";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber, translate } from "@/shared/i18n/translate";
 
 /** "5,000 kg", or the free-text quantity the trader typed. */
 export function quantityText(post: MarketPost) {
   if (post.quantityValue != null && post.quantityUnit)
-    return `${post.quantityValue.toLocaleString("en-US")} ${post.quantityUnit}`;
-  return post.quantity?.trim() || "Not stated";
+    return `${formatNumber(post.quantityValue)} ${unitLabel(post.quantityUnit)}`;
+  return post.quantity?.trim() || translate("card.notStated");
 }
 
 /**
@@ -62,7 +64,9 @@ export function MarketListingCard({
   const name = productLabel(post);
   // Grade and process: what tells one seller's lots apart.
   const { specs } = listingSummary(post);
-  const location = post.region ? `${regionLabel(post.region)}, Ethiopia` : "Ethiopia";
+  const location = post.region
+    ? t("market.inEthiopia", { place: regionLabel(post.region) })
+    : t("card.ethiopia");
   const price = maskPrice(
     formatPrice(post.priceAmount, post.priceUnit, post.priceCurrency),
     showPrices,
@@ -115,7 +119,7 @@ export function MarketListingCard({
             ) : (
               <Target className="h-3.5 w-3.5" aria-hidden />
             )}
-            {selling ? "Sell offer" : "Buy request"}
+            {t(selling ? "card.sellOffer" : "card.buyRequest")}
           </span>
           {post.status !== "Active" && (
             <span
@@ -155,10 +159,10 @@ export function MarketListingCard({
             {locked ? (
               <PriceLock className="text-t-muted" />
             ) : onRequest ? (
-              <p className="text-sm font-semibold text-t-muted">Price on request</p>
+              <p className="text-sm font-semibold text-t-muted">{t("card.priceOnRequest")}</p>
             ) : (
               <p className="text-xl font-bold text-t-primary">
-                <span className="sr-only">Price: </span>
+                <span className="sr-only">{t("card.priceSr")}</span>
                 {price}
               </p>
             )}
@@ -166,7 +170,8 @@ export function MarketListingCard({
             <p className="flex items-center gap-1.5 text-sm text-t-muted">
               <Package className="h-4 w-4 shrink-0" aria-hidden />
               <span className="min-w-0 truncate">
-                Available: <span className="text-t-ink">{quantityText(post)}</span>
+                {t("card.availableValue", { value: "" })}
+                <span className="text-t-ink">{quantityText(post)}</span>
               </span>
             </p>
           </div>
@@ -175,18 +180,22 @@ export function MarketListingCard({
             <li className="flex items-center gap-2">
               <Package className="h-4 w-4 shrink-0" aria-hidden />
               <span className="truncate">
-                Required: <span className="text-t-ink">{quantityText(post)}</span>
+                {t("card.requiredValue", { value: "" })}
+                <span className="text-t-ink">{quantityText(post)}</span>
               </span>
             </li>
             <li className="flex items-center gap-2">
               <Truck className="h-4 w-4 shrink-0" aria-hidden />
               <span className="truncate">
-                Delivery: <span className="text-t-ink">{location}</span>
+                {t("card.deliveryValue", { value: "" })}
+                <span className="text-t-ink">{location}</span>
               </span>
             </li>
             <li className="flex items-center gap-2">
               <CalendarDays className="h-4 w-4 shrink-0" aria-hidden />
-              <span className="truncate">Posted {formatPostedDate(post.postedAt)}</span>
+              <span className="truncate">
+                {t("card.postedValue", { value: formatPostedDate(post.postedAt) })}
+              </span>
             </li>
           </ul>
         )}
@@ -202,12 +211,19 @@ export function MarketListingCard({
             <p className="flex items-center gap-1.5 truncate text-sm font-semibold text-t-ink">
               <span className="truncate">{post.displayName}</span>
               {verified && (
-                <BadgeCheck className="h-4 w-4 shrink-0 text-t-success" aria-label="Verified" />
+                <BadgeCheck className="h-4 w-4 shrink-0 text-t-success" aria-label={t("card.verified")} />
               )}
             </p>
             <p className="text-xs text-t-muted">
-              {verified ? "Verified " : ""}
-              {post.publisherType === "buyer" ? "Buyer" : "Supplier"}
+              {t(
+                post.publisherType === "buyer"
+                  ? verified
+                    ? "card.verifiedBuyer"
+                    : "card.buyer"
+                  : verified
+                    ? "card.verifiedSupplier"
+                    : "card.supplier",
+              )}
             </p>
           </div>
         </div>
@@ -225,7 +241,7 @@ export function MarketListingCard({
                 : "border-2 border-t-primary text-t-primary hover:bg-t-primary/5",
             )}
           >
-            View details
+            {t("card.viewDetails")}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>
@@ -235,7 +251,7 @@ export function MarketListingCard({
         <button
           type="button"
           aria-pressed={saved}
-          aria-label={saved ? `Remove ${name} from saved` : `Save ${name}`}
+          aria-label={t(saved ? "card.removeNamed" : "card.saveNamed", { name })}
           onClick={() => onToggleSave(post.id)}
           className={cn(
             "absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full shadow-sm backdrop-blur transition-transform hover:scale-105 active:scale-95",

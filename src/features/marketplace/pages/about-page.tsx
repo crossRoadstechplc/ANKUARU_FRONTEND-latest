@@ -21,68 +21,71 @@ import {
 } from "lucide-react";
 
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
+import type { MessageKey } from "@/shared/i18n/use-language";
+import { useLanguage } from "@/shared/i18n/use-language";
 
-type Item = { icon: LucideIcon; title: string; text: string };
+/** A card's icon, and its title and text as message keys. */
+type Item = { icon: LucideIcon; title: MessageKey; text: MessageKey };
 
-const AT_A_GLANCE: { label: string; value: string }[] = [
-  { label: "Commodities", value: "Coffee, sesame, pulses, spices and grains" },
-  { label: "Markets", value: "Domestic trade and export" },
-  { label: "Counterparties", value: "Identity-reviewed, verified traders" },
-  { label: "Access", value: "Free to list and to inquire" },
+const AT_A_GLANCE: { label: MessageKey; value: MessageKey }[] = [
+  { label: "about.glance.commodities", value: "about.glance.commoditiesValue" },
+  { label: "about.glance.markets", value: "about.glance.marketsValue" },
+  { label: "about.glance.counterparties", value: "about.glance.counterpartiesValue" },
+  { label: "about.glance.access", value: "about.glance.accessValue" },
 ];
 
 const SEGMENTS: Item[] = [
   {
     icon: Sprout,
-    title: "Exporters and suppliers",
-    text: "List lots by grade, origin, process and volume, and reach serious buyers without intermediaries.",
+    title: "about.seg.exporters",
+    text: "about.seg.exportersText",
   },
   {
     icon: Globe2,
-    title: "Importers and roasters",
-    text: "Source Ethiopian commodities against clear specifications, and engage suppliers directly.",
+    title: "about.seg.importers",
+    text: "about.seg.importersText",
   },
   {
     icon: Building2,
-    title: "Cooperatives and unions",
-    text: "Represent member production in an open market and build lasting relationships with buyers.",
+    title: "about.seg.coops",
+    text: "about.seg.coopsText",
   },
   {
     icon: Landmark,
-    title: "Institutions and procurement",
-    text: "Publish tenders, follow market conditions and reach a qualified community of traders.",
+    title: "about.seg.institutions",
+    text: "about.seg.institutionsText",
   },
 ];
 
 const PLATFORM: (Item & { to: string })[] = [
   {
     icon: Store,
-    title: "Marketplace",
-    text: "Structured sell offers and buy requests, searchable by commodity, grade, origin and volume.",
+    title: "nav.market",
+    text: "about.platform.marketText",
     to: "/explore/offers",
   },
   {
     icon: Newspaper,
-    title: "Market insights",
-    text: "News, export notes and analysis to support pricing and planning decisions.",
+    title: "footer.insights",
+    text: "about.platform.insightsText",
     to: "/news",
   },
   {
     icon: FileText,
-    title: "Tenders",
-    text: "Procurement calls from buyers and institutions, with deadlines and submission details.",
+    title: "nav.tenders",
+    text: "about.platform.tendersText",
     to: "/tenders",
   },
   {
     icon: CalendarDays,
-    title: "Events",
-    text: "Trade fairs, cuppings and industry forums, with dates, venues and directions.",
+    title: "nav.events",
+    text: "about.platform.eventsText",
     to: "/events",
   },
   {
     icon: LineChart,
-    title: "Forex rates",
-    text: "Daily USD/ETB buying and selling rates from each bank, with their history.",
+    title: "nav.forex",
+    text: "about.platform.forexText",
     to: "/forex",
   },
 ];
@@ -90,46 +93,47 @@ const PLATFORM: (Item & { to: string })[] = [
 const TRUST: Item[] = [
   {
     icon: BadgeCheck,
-    title: "Verified counterparties",
-    text: "Our team reviews trader identities before granting verified status, so verified traders are clearly marked across the platform.",
+    title: "about.trust.verified",
+    text: "about.trust.verifiedText",
   },
   {
     icon: MessagesSquare,
-    title: "Direct, documented engagement",
-    text: "Inquiries go straight to the listing owner and stay on record, so every conversation has a clear history.",
+    title: "about.trust.direct",
+    text: "about.trust.directText",
   },
   {
     icon: Scale,
-    title: "Moderated listings",
-    text: "Listings are reviewed against marketplace standards, keeping offers specific, accurate and relevant.",
+    title: "about.trust.moderated",
+    text: "about.trust.moderatedText",
   },
   {
     icon: Lock,
-    title: "Account security",
-    text: "Secure sign-in and role-based access protect trader accounts and administrative functions.",
+    title: "about.trust.security",
+    text: "about.trust.securityText",
   },
 ];
 
 const STEPS: Item[] = [
   {
     icon: Search,
-    title: "Discover",
-    text: "Search live offers and requests, or publish your own listing at no cost.",
+    title: "about.step.discover",
+    text: "about.step.discoverText",
   },
   {
     icon: Handshake,
-    title: "Engage",
-    text: "Send an inquiry and agree terms directly with the counterparty.",
+    title: "about.step.engage",
+    text: "about.step.engageText",
   },
   {
     icon: BadgeCheck,
-    title: "Transact with confidence",
-    text: "Work with verified traders and keep a clear record of every exchange.",
+    title: "about.step.transact",
+    text: "about.step.transactText",
   },
 ];
 
 /** Who ANKUARU is, who it serves, what it offers and how to reach the team. */
 export function AboutPage() {
+  const { t } = useLanguage();
   return (
     <MarketplaceShell>
       <main id="main-content" className="pb-20">
@@ -138,25 +142,22 @@ export function AboutPage() {
         <section className="page-container mt-16 sm:mt-20" aria-labelledby="about-mission">
           <div className="grid gap-10 lg:grid-cols-12">
             <div className="lg:col-span-5">
-              <Eyebrow>Our purpose</Eyebrow>
+              <Eyebrow>{t("about.purpose")}</Eyebrow>
               <h2 id="about-mission" className={HEADING}>
-                Making Ethiopian commodity trade open, transparent and efficient
+                {t("about.purposeTitle")}
               </h2>
             </div>
             <div className="space-y-6 lg:col-span-7">
               <div className="border-l-2 border-t-primary pl-5">
-                <h3 className="font-semibold text-t-ink">Mission</h3>
+                <h3 className="font-semibold text-t-ink">{t("about.mission")}</h3>
                 <p className="mt-2 text-base leading-8 text-t-ink/85">
-                  To give farmers, cooperatives, exporters and buyers a single, trusted place to
-                  find the right partner, understand the market and act on it, whether they trade a
-                  single lot or supply buyers year round.
+                  {t("about.missionText")}
                 </p>
               </div>
               <div className="border-l-2 border-t-money pl-5">
-                <h3 className="font-semibold text-t-ink">Vision</h3>
+                <h3 className="font-semibold text-t-ink">{t("about.vision")}</h3>
                 <p className="mt-2 text-base leading-8 text-t-ink/85">
-                  A market where Ethiopian producers reach buyers worldwide on fair terms, with the
-                  information and confidence that well-functioning markets depend on.
+                  {t("about.visionText")}
                 </p>
               </div>
             </div>
@@ -166,15 +167,15 @@ export function AboutPage() {
         <section className="page-container mt-16 sm:mt-20" aria-labelledby="about-segments">
           <SectionIntro
             id="about-segments"
-            eyebrow="Who we serve"
-            title="Built for every participant in the value chain"
+            eyebrow={t("about.whoWeServe")}
+            title={t("about.whoWeServeTitle")}
           />
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {SEGMENTS.map((item) => (
               <li key={item.title} className={CARD}>
                 <IconBadge icon={item.icon} />
-                <h3 className="mt-4 font-display text-lg font-semibold text-t-ink">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-t-muted">{item.text}</p>
+                <h3 className="mt-4 font-display text-lg font-semibold text-t-ink">{t(item.title)}</h3>
+                <p className="mt-2 text-sm leading-6 text-t-muted">{t(item.text)}</p>
               </li>
             ))}
           </ul>
@@ -183,9 +184,9 @@ export function AboutPage() {
         <section className="page-container mt-16 sm:mt-20" aria-labelledby="about-platform">
           <SectionIntro
             id="about-platform"
-            eyebrow="The platform"
-            title="One platform for discovery, intelligence and opportunity"
-            text="Everything a trading team needs to source, sell and stay informed, in one place."
+            eyebrow={t("about.platform")}
+            title={t("about.platformTitle")}
+            text={t("about.platformText")}
           />
           <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {PLATFORM.map(({ icon, title, text, to }) => (
@@ -196,11 +197,11 @@ export function AboutPage() {
                 >
                   <IconBadge icon={icon} />
                   <h3 className="mt-4 font-display text-lg font-semibold text-t-ink group-hover:text-t-primary">
-                    {title}
+                    {t(title)}
                   </h3>
-                  <p className="mt-2 text-sm leading-6 text-t-muted">{text}</p>
+                  <p className="mt-2 text-sm leading-6 text-t-muted">{t(text)}</p>
                   <span className="mt-auto inline-flex items-center gap-1 pt-4 text-sm font-semibold text-t-primary">
-                    Learn more
+                    {t("common.learnMore")}
                     <ArrowRight
                       className="h-4 w-4 transition-transform group-hover:translate-x-0.5"
                       aria-hidden
@@ -216,17 +217,17 @@ export function AboutPage() {
           <div className="page-container">
             <SectionIntro
               id="about-trust"
-              eyebrow="Trust and governance"
-              title="A marketplace you can rely on"
-              text="Confidence in a counterparty is the foundation of every trade. These are the standards we hold the platform to."
+              eyebrow={t("about.trust")}
+              title={t("about.trustTitle")}
+              text={t("about.trustText")}
             />
             <ul className="mt-8 grid gap-x-8 gap-y-8 sm:grid-cols-2">
               {TRUST.map((item) => (
                 <li key={item.title} className="flex gap-4">
                   <IconBadge icon={item.icon} />
                   <div>
-                    <h3 className="font-display text-lg font-semibold text-t-ink">{item.title}</h3>
-                    <p className="mt-1 text-sm leading-6 text-t-muted">{item.text}</p>
+                    <h3 className="font-display text-lg font-semibold text-t-ink">{t(item.title)}</h3>
+                    <p className="mt-1 text-sm leading-6 text-t-muted">{t(item.text)}</p>
                   </div>
                 </li>
               ))}
@@ -235,7 +236,7 @@ export function AboutPage() {
         </section>
 
         <section className="page-container mt-16 sm:mt-20" aria-labelledby="about-how">
-          <SectionIntro id="about-how" eyebrow="How it works" title="From discovery to deal" />
+          <SectionIntro id="about-how" eyebrow={t("about.how")} title={t("about.howTitle")} />
           <ol className="mt-8 grid gap-4 md:grid-cols-3">
             {STEPS.map((item, index) => (
               <li key={item.title} className={CARD}>
@@ -245,8 +246,8 @@ export function AboutPage() {
                     {String(index + 1).padStart(2, "0")}
                   </span>
                 </div>
-                <h3 className="mt-4 font-display text-lg font-semibold text-t-ink">{item.title}</h3>
-                <p className="mt-2 text-sm leading-6 text-t-muted">{item.text}</p>
+                <h3 className="mt-4 font-display text-lg font-semibold text-t-ink">{t(item.title)}</h3>
+                <p className="mt-2 text-sm leading-6 text-t-muted">{t(item.text)}</p>
               </li>
             ))}
           </ol>
@@ -298,28 +299,27 @@ function IconBadge({ icon: Icon }: { icon: LucideIcon }) {
 }
 
 function Hero() {
+  const { t } = useLanguage();
   return (
     <section className="page-container pt-6 sm:pt-8">
       <div className="overflow-hidden rounded-3xl bg-t-deep px-6 py-10 text-white sm:px-10 sm:py-14 lg:px-14">
         <div className="grid items-center gap-10 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <p className="text-xs font-semibold uppercase tracking-[0.14em] text-t-money">
-              About ANKUARU
+              {t("about.kicker")}
             </p>
             <h1 className="mt-4 font-display text-3xl font-extrabold leading-tight sm:text-5xl">
-              The B2B trade platform for Ethiopian agricultural commodities
+              {t("about.title")}
             </h1>
             <p className="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
-              ANKUARU connects producers, exporters and buyers through verified listings, market
-              intelligence and direct engagement, giving trading teams the tools to source and sell
-              with confidence.
+              {t("about.intro")}
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
                 to="/explore/offers"
                 className="inline-flex min-h-12 items-center gap-2 rounded-full bg-t-money px-6 font-semibold text-t-deep transition hover:brightness-110"
               >
-                Explore the marketplace
+                {t("about.exploreMarket")}
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
               <Link
@@ -327,7 +327,7 @@ function Hero() {
                 className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/50 px-6 font-semibold text-white transition hover:bg-white/10"
               >
                 <Mail className="h-4 w-4" aria-hidden />
-                Talk to our team
+                {t("about.talkToTeam")}
               </Link>
             </div>
           </div>
@@ -335,9 +335,9 @@ function Hero() {
             {AT_A_GLANCE.map(({ label, value }) => (
               <div key={label} className="px-5 py-4">
                 <dt className="text-xs font-semibold uppercase tracking-wider text-white/60">
-                  {label}
+                  {t(label)}
                 </dt>
-                <dd className="mt-1 font-medium text-white">{value}</dd>
+                <dd className="mt-1 font-medium text-white">{t(value)}</dd>
               </div>
             ))}
           </dl>
@@ -349,6 +349,7 @@ function Hero() {
 
 /** Invites partnership and enterprise conversations; the form lives on the Contact page. */
 function ContactSection() {
+  const { t } = useLanguage();
   return (
     <section
       id="contact"
@@ -358,14 +359,13 @@ function ContactSection() {
       <div className="flex flex-col items-start gap-6 rounded-3xl bg-t-deep p-6 text-white sm:p-10 lg:flex-row lg:items-center lg:justify-between">
         <div className="max-w-2xl">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-t-money">
-            Partnerships
+            {t("contact.topic.partnership")}
           </p>
           <h2 id="about-contact" className="mt-3 font-display text-2xl font-bold sm:text-3xl">
-            Work with ANKUARU
+            {t("about.workWith")}
           </h2>
           <p className="mt-3 text-base leading-7 text-white/80">
-            Whether you represent an exporter, a buyer, a cooperative or an institution, our team
-            can help with onboarding, verification, tenders and partnership opportunities.
+            {t("about.workWithText")}
           </p>
         </div>
         <div className="flex flex-wrap gap-3">
@@ -374,13 +374,13 @@ function ContactSection() {
             className="inline-flex min-h-12 items-center gap-2 rounded-full bg-t-money px-6 font-semibold text-t-deep transition hover:brightness-110"
           >
             <Mail className="h-4 w-4" aria-hidden />
-            Contact our team
+            {t("about.contactTeam")}
           </Link>
           <Link
             to="/explore/offers"
             className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/50 px-6 font-semibold text-white transition hover:bg-white/10"
           >
-            Browse listings
+            {t("about.browseListings")}
             <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </div>

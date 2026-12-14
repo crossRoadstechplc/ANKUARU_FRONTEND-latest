@@ -2,34 +2,36 @@ import { BellRing, type LucideIcon, ShoppingBag, Store } from "lucide-react";
 import type { AlertDraft } from "@/features/dashboard/hooks/use-alert-draft";
 import { POST_INTENTS } from "@/features/marketplace/data/commodity-taxonomy";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
 
 const INTENT_CARDS: {
   id: "any" | "buy" | "sell";
-  title: string;
-  detail: string;
+  title: MessageKey;
+  detail: MessageKey;
   nameAm?: string | undefined;
   icon: LucideIcon;
 }[] = [
   {
     id: "sell",
-    title: "Buy",
-    detail: "Alert me to sellers' offers",
+    title: "al.card.buy",
+    detail: "al.card.buyDetail",
     nameAm: POST_INTENTS.find((intent) => intent.id === "buy")?.nameAm,
     icon: ShoppingBag,
   },
   {
     id: "buy",
-    title: "Sell",
-    detail: "Alert me to buyers' requests",
+    title: "al.card.sell",
+    detail: "al.card.sellDetail",
     nameAm: POST_INTENTS.find((intent) => intent.id === "sell")?.nameAm,
     icon: Store,
   },
-  { id: "any", title: "Both", detail: "Offers and requests", icon: BellRing },
+  { id: "any", title: "al.card.both", detail: "al.card.bothDetail", icon: BellRing },
 ];
 
 /** Step 1: offers, requests or both. Picking one moves on. */
 export function IntentStep({ form, onPicked }: { form: AlertDraft; onPicked: () => void }) {
   const { draft, set } = form;
+  const { language, t } = useLanguage();
   return (
     <div className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">
@@ -60,15 +62,16 @@ export function IntentStep({ form, onPicked }: { form: AlertDraft; onPicked: () 
               >
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
-              <span className="text-base font-bold tracking-tight">{card.title}</span>
+              <span className="text-base font-bold tracking-tight">{t(card.title)}</span>
               <span
                 className={cn(
                   "text-xs font-medium leading-snug",
                   active ? "text-white/80" : "text-t-muted",
                 )}
               >
-                {card.detail}
-                {card.nameAm ? (
+                {t(card.detail)}
+                {/* The Amharic name accompanies the English interface only. */}
+                {language === "en" && card.nameAm ? (
                   <span className="mt-0.5 block opacity-90">{card.nameAm}</span>
                 ) : null}
               </span>

@@ -24,6 +24,9 @@ import { useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import type { CategoryId, OfferSearch, OfferSort } from "@/features/marketplace/types/commodity";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber } from "@/shared/i18n/translate";
+import type { MessageKey } from "@/shared/i18n/use-language";
+import { localName } from "@/features/marketplace/data/commodity-taxonomy";
 
 type Intent = NonNullable<OfferSearch["intent"]>;
 
@@ -34,14 +37,14 @@ const FEATURED_COUNT = 6;
 
 /** The two sides of the market: buyers browse sell offers, sellers browse buy requests. */
 const SIDES = [
-  { id: "sell", label: "Buy" },
-  { id: "buy", label: "Sell" },
-] as const satisfies readonly { id: Intent; label: string }[];
+  { id: "sell", label: "browse.buy" },
+  { id: "buy", label: "browse.sell" },
+] as const satisfies readonly { id: Intent; label: MessageKey }[];
 
-const RESULT_LABEL: Record<Intent, string> = {
-  sell: "Products offered by sellers",
-  buy: "Products buyers are looking for",
-  all: "All listings",
+const RESULT_LABEL: Record<Intent, MessageKey> = {
+  sell: "browse.result.sell",
+  buy: "browse.result.buy",
+  all: "browse.allListings",
 };
 
 /**
@@ -54,7 +57,7 @@ export function BrowseOffersPage() {
   const intent: Intent = filters.intent ?? "all";
   const { showPrices } = useShowPrices();
   const { savedIds, toggleSaved } = useSavedListings();
-  const { language } = useLanguage();
+  const { language, t, tp } = useLanguage();
   const [view, changeView] = useResultsView();
   /** Wide screens: the filter column starts open on the left; the visitor can hide it. */
   const [filtersOpen, setFiltersOpen] = useState(true);
@@ -67,7 +70,7 @@ export function BrowseOffersPage() {
     () =>
       CATEGORIES.filter((c) => counts.has(c.id) || filters.category === c.id).map((c) => ({
         id: c.id,
-        name: language === "am" && c.nameAm ? c.nameAm : c.name,
+        name: localName(c),
         count: counts.get(c.id) ?? 0,
       })),
     [counts, language, filters.category],
@@ -118,7 +121,7 @@ export function BrowseOffersPage() {
   return (
     <MarketplaceShell>
       <main id="main-content" className="pb-24 sm:pb-32">
-        <h1 className="sr-only">Explore the market</h1>
+        <h1 className="sr-only">{t("browse.title")}</h1>
         {/* Featured listings banner; follows the All / Buy / Sell switch below. */}
         <div className="page-container pt-6 sm:pt-8">
           <FeaturedCarousel
@@ -139,10 +142,10 @@ export function BrowseOffersPage() {
             <div className="flex justify-center pt-2 sm:pt-4">
               <div
                 role="group"
-                aria-label="Show listings"
+                aria-label={t("browse.showListings")}
                 className="inline-flex rounded-2xl border border-t-border bg-t-surface p-1.5 shadow-[var(--ank-elev)]"
               >
-                {[{ id: "all" as const, label: "All listings" }, ...SIDES].map(({ id, label }) => (
+                {[{ id: "all" as const, label: "browse.allListings" as MessageKey }, ...SIDES].map(({ id, label }) => (
                   <button
                     key={id}
                     type="button"
@@ -155,7 +158,7 @@ export function BrowseOffersPage() {
                         : "text-t-muted hover:text-t-ink",
                     )}
                   >
-                    {label}
+                    {t(label)}
                     {!pending && (
                       <span
                         className={cn(
@@ -194,10 +197,10 @@ export function BrowseOffersPage() {
                   className="mr-2 font-display text-lg font-bold text-t-ink sm:text-xl"
                   aria-live="polite"
                 >
-                  <span className="sr-only">{RESULT_LABEL[intent]} · </span>
+                  <span className="sr-only">{t(RESULT_LABEL[intent])} · </span>
                   {pending || failed
-                    ? "Trading opportunities"
-                    : `${browse.total.toLocaleString()} trading ${browse.total === 1 ? "opportunity" : "opportunities"}`}
+                    ? t("browse.opportunities")
+                    : tp("browse.opportunityCount", browse.total)}
                 </h2>
                 {chips.map((chip) => (
                   <button
@@ -207,7 +210,7 @@ export function BrowseOffersPage() {
                     className="inline-flex items-center gap-1 rounded-full bg-t-soft px-3 py-1 text-xs font-semibold capitalize text-t-primary hover:bg-t-primary/15"
                   >
                     {chip.label}
-                    <X className="h-3 w-3" aria-label="Remove filter" />
+                    <X className="h-3 w-3" aria-label={t("browse.removeFilter")} />
                   </button>
                 ))}
                 {browse.advancedCount > 0 && (
@@ -216,7 +219,7 @@ export function BrowseOffersPage() {
                     onClick={browse.reset}
                     className="text-xs font-semibold text-t-muted underline-offset-2 hover:text-t-ink hover:underline"
                   >
-                    Clear all
+                    {t("common.clearAll")}
                   </button>
                 )}
                 <div className="ml-auto flex items-center gap-2">
@@ -234,7 +237,7 @@ export function BrowseOffersPage() {
                     )}
                   >
                     <SlidersHorizontal className="h-4 w-4" aria-hidden />
-                    {filtersOpen ? "Hide filters" : "Filters"}
+                    {t(filtersOpen ? "browse.hideFilters" : "common.filters")}
                     {browse.advancedCount > 0 && (
                       <span
                         className={cn(
@@ -262,14 +265,14 @@ export function BrowseOffersPage() {
                   </div>
                   <ViewToggle view={view} onChange={changeView} />
                   <select
-                    aria-label="Sort listings"
+                    aria-label={t("browse.sortListings")}
                     value={browse.sort}
                     onChange={(e) => browse.setSort(e.target.value as OfferSort)}
                     className="h-10 rounded-xl border border-t-border bg-t-surface px-3 text-sm text-t-ink outline-none focus:border-t-primary"
                   >
                     {SORT_OPTIONS.map((option) => (
                       <option key={option.value} value={option.value}>
-                        {option.label}
+                        {t(option.label)}
                       </option>
                     ))}
                   </select>
@@ -284,7 +287,7 @@ export function BrowseOffersPage() {
                     className="inline-flex items-center gap-1.5 rounded-full bg-t-primary px-4 py-2 text-xs font-semibold text-white shadow-md"
                   >
                     <ArrowUp className="h-3.5 w-3.5" aria-hidden />
-                    {browse.newCount} new {browse.newCount === 1 ? "listing" : "listings"} · Show
+                    {tp("browse.newListings", browse.newCount)}
                   </button>
                 </div>
               )}
@@ -302,7 +305,7 @@ export function BrowseOffersPage() {
                     className="absolute inset-x-0 -top-3 h-0.5 overflow-hidden rounded-full bg-t-primary/15"
                     role="status"
                   >
-                    <span className="sr-only">Updating results</span>
+                    <span className="sr-only">{t("browse.updating")}</span>
                     <div className="h-full w-1/3 animate-[ank-progress_1s_ease-in-out_infinite] rounded-full bg-t-primary motion-reduce:animate-none" />
                   </div>
                 )}
@@ -314,28 +317,24 @@ export function BrowseOffersPage() {
                     )}
                     role="status"
                   >
-                    <span className="sr-only">Loading listings</span>
+                    <span className="sr-only">{t("market.loadingListings")}</span>
                     {Array.from({ length: PRODUCTS_PER_PAGE }, (_, i) => (
                       <div key={i} className="h-72 animate-pulse rounded-2xl bg-t-soft" />
                     ))}
                   </div>
                 ) : failed ? (
                   <EmptyCard
-                    title="We couldn't load the market"
-                    text="Check your connection and try again in a moment."
+                    title={t("browse.loadFailed")}
+                    text={t("browse.loadFailedHint")}
                   />
                 ) : browse.total === 0 ? (
                   <EmptyCard
-                    title={browse.marketEmpty ? "No listings yet" : "Nothing matches these filters"}
-                    text={
-                      browse.marketEmpty
-                        ? "New listings will show up here as soon as they're posted."
-                        : "Try another word, pick a different category, or clear the filters."
-                    }
+                    title={t(browse.marketEmpty ? "browse.noListings" : "browse.noMatch")}
+                    text={t(browse.marketEmpty ? "market.noneYetHint" : "browse.noMatchHint")}
                     action={
                       browse.marketEmpty
                         ? undefined
-                        : { label: "Clear filters", onClick: browse.reset }
+                        : { label: t("browse.clearFilters"), onClick: browse.reset }
                     }
                   />
                 ) : (
@@ -387,7 +386,7 @@ export function BrowseOffersPage() {
           {showFilters && (
             <aside
               id="market-filters"
-              aria-label="Filters"
+              aria-label={t("common.filters")}
               className="sticky top-24 hidden max-h-[calc(100dvh-7rem)] overflow-y-auto rounded-3xl border border-t-border bg-t-surface p-5 shadow-[var(--ank-elev)] animate-in fade-in slide-in-from-left-4 duration-300 motion-reduce:animate-none lg:order-first lg:block"
             >
               <OffersSidebar
@@ -479,10 +478,11 @@ function Pagination({
   pageCount: number;
   onChange: (page: number) => void;
 }) {
+  const { t } = useLanguage();
   const step =
     "grid h-10 min-w-10 place-items-center rounded-full px-3 text-sm font-semibold transition-colors";
   return (
-    <nav aria-label="Pages" className="mt-10 flex flex-wrap items-center justify-center gap-1.5">
+    <nav aria-label={t("browse.pages")} className="mt-10 flex flex-wrap items-center justify-center gap-1.5">
       <button
         type="button"
         onClick={() => onChange(page - 1)}
@@ -494,7 +494,7 @@ function Pagination({
       >
         <span className="inline-flex items-center gap-1">
           <ChevronLeft className="h-4 w-4" aria-hidden />
-          <span className="hidden sm:inline">Previous</span>
+          <span className="hidden sm:inline">{t("common.previous")}</span>
         </span>
       </button>
       {pageList(page, pageCount).map((item, i) =>
@@ -506,7 +506,7 @@ function Pagination({
           <button
             key={item}
             type="button"
-            aria-label={`Page ${item}`}
+            aria-label={t("browse.pageN", { n: item })}
             aria-current={item === page ? "page" : undefined}
             onClick={() => onChange(item)}
             className={cn(
@@ -528,7 +528,7 @@ function Pagination({
         )}
       >
         <span className="inline-flex items-center gap-1">
-          <span className="hidden sm:inline">Next</span>
+          <span className="hidden sm:inline">{t("common.next")}</span>
           <ChevronRight className="h-4 w-4" aria-hidden />
         </span>
       </button>
@@ -567,14 +567,15 @@ function ViewToggle({
   view: ResultsView;
   onChange: (view: ResultsView) => void;
 }) {
+  const { t } = useLanguage();
   const options = [
-    { id: "grid", label: "Grid view", icon: LayoutGrid },
-    { id: "list", label: "List view", icon: List },
+    { id: "grid", label: t("browse.gridView"), icon: LayoutGrid },
+    { id: "list", label: t("browse.listView"), icon: List },
   ] as const;
   return (
     <div
       role="group"
-      aria-label="Layout"
+      aria-label={t("browse.layout")}
       className="flex items-center rounded-full border border-t-border bg-t-surface p-1"
     >
       {options.map(({ id, label, icon: Icon }) => (

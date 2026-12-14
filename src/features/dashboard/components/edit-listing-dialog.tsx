@@ -9,6 +9,7 @@ import {
   COFFEE_PROCESSES,
   COFFEE_REGIONS,
   COFFEE_TRANSACTIONS,
+  localName,
 } from "@/features/marketplace/data/commodity-taxonomy";
 import {
   Dialog,
@@ -18,6 +19,7 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { queryKeys } from "@/shared/api/query-keys";
+import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
 
 type Values = {
   quantity: string;
@@ -46,11 +48,10 @@ const valuesOf = (listing: ListingRecord): Values => ({
 });
 
 /** What happens to the listing when saved, said before the owner saves. */
-function saveEffect(status: string) {
-  if (status === "Draft") return "It stays a draft until you submit it for review.";
-  if (status === "Active" || status === "Closing Soon")
-    return "It leaves the market while our team reviews the changes, then goes live again.";
-  return "It goes back to our team for review.";
+function saveEffect(status: string): MessageKey {
+  if (status === "Draft") return "edl.effectDraft";
+  if (status === "Active" || status === "Closing Soon") return "edl.effectLive";
+  return "edl.effectReview";
 }
 
 /** Edits a listing's terms and details; the commodity and buy/sell side stay fixed. */
@@ -65,8 +66,9 @@ export function EditListingDialog({
   onOpenChange: (open: boolean) => void;
   onSaved: (listing: ListingRecord) => void;
 }) {
+  const { t, tx } = useLanguage();
   const [values, setValues] = useState<Values>(() => valuesOf(listing));
-  const [problem, setProblem] = useState("");
+  const [problem, setProblem] = useState<MessageKey | "">("");
   const queryClient = useQueryClient();
   const coffee = listing.category === "coffee";
 
@@ -114,11 +116,11 @@ export function EditListingDialog({
   const submit = () => {
     const price = values.price_amount.trim();
     if (price !== "" && (!Number.isFinite(Number(price)) || Number(price) < 0)) {
-      setProblem("Price must be a number of 0 or more, or empty for price on request.");
+      setProblem("edl.priceInvalid");
       return;
     }
     if (values.image_url.trim() && !/^https?:\/\//i.test(values.image_url.trim())) {
-      setProblem("The photo link must start with http:// or https://.");
+      setProblem("edl.photoInvalid");
       return;
     }
     save.mutate();
@@ -128,10 +130,10 @@ export function EditListingDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="theme-digital trader-console flex max-h-[90dvh] max-w-lg flex-col gap-0 border-t-border bg-t-surface p-0 text-t-ink">
         <DialogHeader className="shrink-0 border-b border-t-border p-5 pr-12 text-left">
-          <DialogTitle>Edit {productName(listing)}</DialogTitle>
+          <DialogTitle>{t("edl.title", { name: productName(listing) })}</DialogTitle>
           <DialogDescription className="text-t-muted">
-            {listing.reference} · {listing.intent === "buy" ? "Buy request" : "Sell offer"}.{" "}
-            {saveEffect(listing.status)}
+            {listing.reference} · {listing.intent === "buy" ? t("dash.buyRequest") : t("dash.sellOffer")}.{" "}
+            {t(saveEffect(listing.status))}
           </DialogDescription>
         </DialogHeader>
         <form
@@ -143,7 +145,7 @@ export function EditListingDialog({
           }}
         >
           <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2">
-            <Field label="Quantity" hint="e.g. 40 MT">
+            <Field label={t("common.quantity")} hint={t("edl.quantityHint")}>
               {(id) => (
                 <input
                   id={id}
@@ -153,7 +155,7 @@ export function EditListingDialog({
                 />
               )}
             </Field>
-            <Field label="Available from">
+            <Field label={t("ml.availableFrom")}>
               {(id) => (
                 <input
                   id={id}
@@ -164,7 +166,7 @@ export function EditListingDialog({
                 />
               )}
             </Field>
-            <Field label="Price" hint="Leave empty for price on request">
+            <Field label={t("common.price")} hint={t("edl.priceHint")}>
               {(id) => (
                 <input
                   id={id}
@@ -175,7 +177,7 @@ export function EditListingDialog({
                 />
               )}
             </Field>
-            <Field label="Currency">
+            <Field label={t("edl.currency")}>
               {(id) => (
                 <select
                   id={id}
@@ -192,32 +194,32 @@ export function EditListingDialog({
             {coffee ? (
               <>
                 <Choice
-                  label="Origin"
+                  label={t("edl.origin")}
                   value={values.region}
                   onChange={set("region")}
-                  options={COFFEE_REGIONS.map((region) => [region.id, region.name])}
+                  options={COFFEE_REGIONS.map((region) => [region.id, t(region.key)])}
                 />
                 <Choice
-                  label="Grade"
+                  label={t("ml.grade")}
                   value={values.grade}
                   onChange={set("grade")}
-                  options={COFFEE_GRADES.map((grade) => [grade, `Grade ${grade}`])}
+                  options={COFFEE_GRADES.map((grade) => [grade, t("edl.gradeN", { grade })])}
                 />
                 <Choice
-                  label="Processing"
+                  label={t("edl.processing")}
                   value={values.process}
                   onChange={set("process")}
-                  options={COFFEE_PROCESSES.map((process) => [process.id, process.name])}
+                  options={COFFEE_PROCESSES.map((process) => [process.id, localName(process)])}
                 />
                 <Choice
-                  label="Trade type"
+                  label={t("edl.tradeType")}
                   value={values.transaction_type}
                   onChange={set("transaction_type")}
-                  options={COFFEE_TRANSACTIONS.map((type) => [type.id, type.name])}
+                  options={COFFEE_TRANSACTIONS.map((type) => [type.id, localName(type)])}
                 />
               </>
             ) : (
-              <Field label="Origin">
+              <Field label={t("edl.origin")}>
                 {(id) => (
                   <input
                     id={id}
@@ -229,7 +231,7 @@ export function EditListingDialog({
               </Field>
             )}
             <div className="sm:col-span-2">
-              <Field label="Photo link" hint="A link to a photo of the product">
+              <Field label={t("edl.photoLink")} hint={t("edl.photoHint")}>
                 {(id) => (
                   <input
                     id={id}
@@ -242,7 +244,7 @@ export function EditListingDialog({
               </Field>
             </div>
             <div className="sm:col-span-2">
-              <Field label="Description">
+              <Field label={t("common.description")}>
                 {(id) => (
                   <textarea
                     id={id}
@@ -259,7 +261,7 @@ export function EditListingDialog({
           <div className="shrink-0 space-y-3 border-t border-t-border p-4">
             {(problem || save.error) && (
               <p role="alert" className="text-sm font-medium text-red-700">
-                {problem || save.error?.message}
+                {problem ? t(problem) : tx(save.error?.message ?? "")}
               </p>
             )}
             <div className="flex justify-end gap-2">
@@ -268,14 +270,14 @@ export function EditListingDialog({
                 onClick={() => onOpenChange(false)}
                 className={wsButton.default}
               >
-                Cancel
+                {t("common.cancel")}
               </button>
               <button type="submit" disabled={save.isPending} className={wsButton.primary}>
                 {save.isPending
-                  ? "Saving…"
+                  ? t("common.saving")
                   : listing.status === "Draft"
-                    ? "Save draft"
-                    : "Save and send for review"}
+                    ? t("edl.saveDraft")
+                    : t("edl.saveReview")}
               </button>
             </div>
           </div>
@@ -317,6 +319,7 @@ function Choice({
   onChange: (value: string) => void;
   options: [string, string][];
 }) {
+  const { t } = useLanguage();
   return (
     <Field label={label}>
       {(id) => (
@@ -326,7 +329,7 @@ function Choice({
           onChange={(event) => onChange(event.target.value)}
           className={wsInput}
         >
-          <option value="">Not specified</option>
+          <option value="">{t("post.notSpecified")}</option>
           {/* Keep a stored value the list no longer offers. */}
           {value && !options.some(([option]) => option === value) && (
             <option value={value}>{value}</option>

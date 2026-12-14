@@ -67,6 +67,12 @@ import {
 import { queryKeys } from "@/shared/api/query-keys";
 import { downloadCsv, toCsv } from "@/shared/lib/csv";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber, translate } from "@/shared/i18n/translate";
+import type { MessageKey } from "@/shared/i18n/use-language";
+import { unitLabel } from "@/features/marketplace/lib/commodity-labels";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { categoryLabel } from "@/features/marketplace/lib/commodity-labels";
+import type { CategoryId } from "@/features/marketplace/types/commodity";
 
 const route = getRouteApi("/dashboard/iois");
 
@@ -83,6 +89,7 @@ const inGroup = (row: UserIoiRow, group: StatusGroup) =>
   group === "all" || GROUPS[group].includes(row.status);
 
 export function MyListingsPage() {
+  const { t, tx, tp } = useLanguage();
   const { rows, listings, isPending, isFetching, error, refetch } = useMyListingRows();
   const user = useSession().user;
   const canPublish = Boolean(user?.verified && user.phone_verified);
@@ -149,27 +156,27 @@ export function MyListingsPage() {
     downloadCsv(
       "my-listings.csv",
       toCsv(filteredRows, [
-        { header: "Reference", value: (row) => row.reference },
-        { header: "Intent", value: (row) => row.intent },
-        { header: "Product", value: (row) => row.product },
-        { header: "Quantity", value: (row) => row.quantity },
-        { header: "Status", value: (row) => row.status },
-        { header: "Views", value: (row) => row.views },
-        { header: "Inquiries", value: (row) => row.inquiries },
-        { header: "Posted", value: (row) => row.postedAt },
+        { header: t("ml.csv.reference"), value: (row) => row.reference },
+        { header: t("ml.csv.intent"), value: (row) => row.intent },
+        { header: t("common.product"), value: (row) => row.product },
+        { header: t("common.quantity"), value: (row) => row.quantity },
+        { header: t("common.status"), value: (row) => row.status },
+        { header: t("common.views"), value: (row) => row.views },
+        { header: t("ml.csv.inquiries"), value: (row) => row.inquiries },
+        { header: t("ml.posted"), value: (row) => row.postedAt },
       ]),
     );
 
   /** What the owner can do next: submit a draft, resubmit after a rejection, or wait. */
   const publishAction = (row: UserIoiRow) => {
     if (row.status === "Pending Review")
-      return <span className="text-xs font-medium text-sky-700">Awaiting approval</span>;
+      return <span className="text-xs font-medium text-sky-700">{t("ml.awaitingApproval")}</span>;
     if (row.status !== "Draft" && row.status !== "Rejected")
       return <span className="text-xs text-t-muted">—</span>;
     if (!canPublish)
       return (
         <Link to="/dashboard/profile" className={cn(wsButton.link, "text-xs")}>
-          Verify to submit
+          {t("ml.verifyToSubmit")}
         </Link>
       );
     return (
@@ -180,7 +187,7 @@ export function MyListingsPage() {
         className={cn(wsButton.primary, "h-7 px-2.5 text-xs")}
       >
         <Upload className="h-3.5 w-3.5" aria-hidden />{" "}
-        {row.status === "Rejected" ? "Resubmit" : "Submit for review"}
+        {row.status === "Rejected" ? t("ml.resubmit") : t("ml.submitForReview")}
       </button>
     );
   };
@@ -191,7 +198,7 @@ export function MyListingsPage() {
   return (
     <>
       <PageHeader
-        title="My listings"
+        title={t("dash.nav.myListings")}
         subtitle={undefined}
         extra={
           <>
@@ -201,14 +208,14 @@ export function MyListingsPage() {
               disabled={filteredRows.length === 0}
               className={wsButton.default}
             >
-              <Download className="h-4 w-4" aria-hidden /> Export
+              <Download className="h-4 w-4" aria-hidden /> {t("common.export")}
             </button>
             <Link
               to="/dashboard/post-listing"
               search={search.intent ? { intent: search.intent } : {}}
               className={wsButton.primary}
             >
-              <Plus className="h-4 w-4" aria-hidden /> New listing
+              <Plus className="h-4 w-4" aria-hidden /> {t("ml.newListing")}
             </Link>
           </>
         }
@@ -217,11 +224,10 @@ export function MyListingsPage() {
       {user && !canPublish && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-sky-300/60 bg-sky-50 px-4 py-3 text-sky-900 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-100">
           <p className="max-w-2xl text-sm leading-6">
-            Your registered account can prepare IOIs and RFQs as drafts. Verify your phone and
-            identity to submit them for approval and negotiate.
+            {t("ml.draftsNotice")}
           </p>
           <Link to="/dashboard/profile" className={wsButton.primary}>
-            Continue verification
+            {t("ml.continueVerification")}
           </Link>
         </div>
       )}
@@ -231,23 +237,23 @@ export function MyListingsPage() {
           <div className="flex flex-col gap-3 border-b border-t-border p-4 xl:flex-row xl:items-center">
             <div className="overflow-x-auto">
               <Segmented
-                label="Filter by status"
+                label={t("ml.filterByStatus")}
                 value={group}
                 onChange={(value) => {
                   setGroup(value);
                   setPage(1);
                 }}
                 options={[
-                  { value: "all", label: `All (${count("all")})` },
-                  { value: "live", label: `Active (${count("live")})` },
-                  { value: "review", label: `In review (${count("review")})` },
-                  { value: "ended", label: `Ended (${count("ended")})` },
+                  { value: "all", label: t("ml.group.all", { count: formatNumber(count("all")) }) },
+                  { value: "live", label: t("ml.group.live", { count: formatNumber(count("live")) }) },
+                  { value: "review", label: t("ml.group.review", { count: formatNumber(count("review")) }) },
+                  { value: "ended", label: t("ml.group.ended", { count: formatNumber(count("ended")) }) },
                 ]}
               />
             </div>
             <div className="flex flex-1 flex-col gap-2 sm:flex-row xl:justify-end">
               <label className="relative sm:w-64">
-                <span className="sr-only">Search listings</span>
+                <span className="sr-only">{t("ml.searchListings")}</span>
                 <Search
                   className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-t-muted"
                   aria-hidden
@@ -259,12 +265,12 @@ export function MyListingsPage() {
                     setQuery(event.target.value);
                     setPage(1);
                   }}
-                  placeholder="Search product or reference"
+                  placeholder={t("ml.searchPlaceholder")}
                   className={`${wsInput} w-full pl-8`}
                 />
               </label>
               <label>
-                <span className="sr-only">Filter by intent</span>
+                <span className="sr-only">{t("ml.filterByIntent")}</span>
                 <select
                   value={intent}
                   onChange={(event) => {
@@ -273,25 +279,25 @@ export function MyListingsPage() {
                   }}
                   className={`${wsInput} w-full sm:w-36`}
                 >
-                  <option value="all">Buy and sell</option>
-                  <option value="buy">Buying</option>
-                  <option value="sell">Selling</option>
+                  <option value="all">{t("ml.buyAndSell")}</option>
+                  <option value="buy">{t("ml.buying")}</option>
+                  <option value="sell">{t("ml.selling")}</option>
                 </select>
               </label>
               {hasFilters && (
                 <button type="button" onClick={clearFilters} className={wsButton.default}>
-                  <X className="h-4 w-4" aria-hidden /> Reset
+                  <X className="h-4 w-4" aria-hidden /> {t("common.reset")}
                 </button>
               )}
               <Segmented
-                label="Layout"
+                label={t("browse.layout")}
                 value={view}
                 onChange={setView}
                 options={[
-                  { value: "table", label: <span className="sr-only">Table</span>, icon: List },
+                  { value: "table", label: <span className="sr-only">{t("ml.table")}</span>, icon: List },
                   {
                     value: "cards",
-                    label: <span className="sr-only">Cards</span>,
+                    label: <span className="sr-only">{t("ml.cards")}</span>,
                     icon: LayoutGrid,
                   },
                 ]}
@@ -302,46 +308,46 @@ export function MyListingsPage() {
 
         {isPending ? (
           <div className="p-5">
-            <TableRowsSkeleton rows={4} label="Loading your listings" />
+            <TableRowsSkeleton rows={4} label={t("ml.loading")} />
           </div>
         ) : error ? (
           <div className="p-8 text-center">
             <p className="text-sm font-medium text-red-600" role="alert">
-              {error.message}
+              {tx(error.message)}
             </p>
             <button
               type="button"
               onClick={() => void refetch()}
               className={cn(wsButton.default, "mt-3")}
             >
-              <RefreshCw className="h-4 w-4" aria-hidden /> Try again
+              <RefreshCw className="h-4 w-4" aria-hidden /> {t("common.retry")}
             </button>
           </div>
         ) : rows.length === 0 ? (
           <div className="p-5">
             <EmptyHint
               icon={PackagePlus}
-              title="You haven't posted a listing yet"
-              description="No listings yet."
+              title={t("ml.emptyTitle")}
+              description={t("ml.emptyText")}
               action={
                 <Link
                   to="/dashboard/post-listing"
                   search={search.intent ? { intent: search.intent } : {}}
                   className={emptyHintActionClass}
                 >
-                  Post a listing
+                  {t("nav.post")}
                 </Link>
               }
             />
           </div>
         ) : filteredRows.length === 0 ? (
           <div className="px-4 py-10 text-center">
-            <p className="font-medium text-t-ink">No listings match those filters</p>
+            <p className="font-medium text-t-ink">{t("ml.noMatch")}</p>
             <p className="mt-1 text-sm text-t-muted">
-              Try a different search or clear the filters.
+              {t("ml.noMatchHint")}
             </p>
             <button type="button" onClick={clearFilters} className={cn(wsButton.default, "mt-3")}>
-              Clear filters
+              {t("browse.clearFilters")}
             </button>
           </div>
         ) : view === "cards" ? (
@@ -353,30 +359,31 @@ export function MyListingsPage() {
         {rows.length > 0 && !isPending && !error && (
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-t-border px-5 py-3 text-xs text-t-muted">
             <span>
-              Showing {filteredRows.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1}-
-              {Math.min(currentPage * PAGE_SIZE, filteredRows.length)} of {filteredRows.length}
-              {hasFilters ? ` filtered` : ""} {filteredRows.length === 1 ? "listing" : "listings"}
+              {tp(hasFilters ? "ml.showingFiltered" : "ml.showing", filteredRows.length, {
+                first: formatNumber(filteredRows.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1),
+                last: formatNumber(Math.min(currentPage * PAGE_SIZE, filteredRows.length)),
+              })}
             </span>
             <div className="flex items-center gap-3">
               {pageCount > 1 && (
-                <nav aria-label="Listings pagination" className="flex items-center gap-2">
+                <nav aria-label={t("ml.pagination")} className="flex items-center gap-2">
                   <button
                     type="button"
                     onClick={() => setPage(currentPage - 1)}
                     disabled={currentPage === 1}
-                    aria-label="Previous page"
+                    aria-label={t("ml.previousPage")}
                     className="grid h-8 w-8 place-items-center rounded-md border border-t-border hover:text-t-primary disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <ChevronLeft className="h-4 w-4" aria-hidden />
                   </button>
                   <span aria-live="polite">
-                    Page {currentPage} of {pageCount}
+                    {t("common.page", { page: formatNumber(currentPage), pages: formatNumber(pageCount) })}
                   </span>
                   <button
                     type="button"
                     onClick={() => setPage(currentPage + 1)}
                     disabled={currentPage === pageCount}
-                    aria-label="Next page"
+                    aria-label={t("ml.nextPage")}
                     className="grid h-8 w-8 place-items-center rounded-md border border-t-border hover:text-t-primary disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     <ChevronRight className="h-4 w-4" aria-hidden />
@@ -393,7 +400,7 @@ export function MyListingsPage() {
                   className={cn("h-3.5 w-3.5", isFetching && "animate-spin")}
                   aria-hidden
                 />
-                {isFetching ? "Refreshing" : "Refresh"}
+                {isFetching ? t("ml.refreshing") : t("common.refresh")}
               </button>
             </div>
           </div>
@@ -401,7 +408,7 @@ export function MyListingsPage() {
       </WsCard>
       {publishMutation.error && (
         <p className="mt-3 text-sm text-red-600" role="alert">
-          {publishMutation.error.message}
+          {tx(publishMutation.error.message)}
         </p>
       )}
 
@@ -416,6 +423,13 @@ export function MyListingsPage() {
   );
 }
 
+/** "120 Quintal" with the unit in the reader's language. */
+function localQuantity(quantity: string | null | undefined) {
+  if (!quantity) return quantity;
+  const match = /^([\d.,]+)\s+(.+)$/.exec(quantity.trim());
+  return match ? `${match[1]} ${unitLabel(match[2]!)}` : quantity;
+}
+
 /** Listings as a card grid, the alternative to the table. */
 function ListingCards({
   rows,
@@ -426,6 +440,7 @@ function ListingCards({
   onOpen: (row: UserIoiRow) => void;
   action: (row: UserIoiRow) => ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <ul className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
       {rows.map((row) => (
@@ -448,16 +463,16 @@ function ListingCards({
             </span>
             <span className="mt-auto grid grid-cols-3 gap-2 text-sm">
               <span>
-                <span className="block text-xs text-t-muted">Quantity</span>
-                <span className="tabular-nums text-t-ink">{row.quantity}</span>
+                <span className="block text-xs text-t-muted">{t("common.quantity")}</span>
+                <span className="tabular-nums text-t-ink">{localQuantity(row.quantity)}</span>
               </span>
               <span>
-                <span className="block text-xs text-t-muted">Views</span>
-                <span className="tabular-nums text-t-ink">{row.views.toLocaleString()}</span>
+                <span className="block text-xs text-t-muted">{t("common.views")}</span>
+                <span className="tabular-nums text-t-ink">{formatNumber(row.views)}</span>
               </span>
               <span>
-                <span className="block text-xs text-t-muted">Inquiries</span>
-                <span className="tabular-nums text-t-ink">{row.inquiries}</span>
+                <span className="block text-xs text-t-muted">{t("ml.csv.inquiries")}</span>
+                <span className="tabular-nums text-t-ink">{formatNumber(row.inquiries)}</span>
               </span>
             </span>
           </button>
@@ -485,6 +500,7 @@ function ListingDrawer({
   onOpenChange: (open: boolean) => void;
   publish: ReactNode;
 }) {
+  const { t, tx } = useLanguage();
   const { user } = useSession();
   const { inquiries } = useMyInquiries();
   const related = listing ? inquiries.filter((inquiry) => inquiry.listing_id === listing.id) : [];
@@ -492,7 +508,7 @@ function ListingDrawer({
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [confirming, setConfirming] = useState<"close" | "delete" | null>(null);
-  const [notice, setNotice] = useState("");
+  const [notice, setNotice] = useState<MessageKey | "">("");
   const ended = listing?.status === "Closed" || listing?.status === "Expired";
   // Listings that reached others keep their history: close them instead.
   const deletable =
@@ -506,7 +522,7 @@ function ListingDrawer({
     mutationFn: (id: string) => closeMyListing(id),
     onSuccess: async () => {
       await refresh();
-      setNotice("Listing closed. It no longer appears on the market.");
+      setNotice("ml.closedNotice");
     },
   });
   const remove = useMutation({
@@ -529,22 +545,22 @@ function ListingDrawer({
   }, [open]);
   const price =
     listing?.price_amount != null
-      ? `${listing.price_amount.toLocaleString()} ${listing.price_currency}`
+      ? `${formatNumber(listing.price_amount)} ${listing.price_currency}`
       : null;
-  const details: [string, string | null | undefined][] = listing
+  const details: [MessageKey, string | null | undefined][] = listing
     ? [
-        ["Product", row?.product ?? listing.product],
-        ["Category", listing.category],
-        ["Quantity", listing.quantity],
-        ["Price", price],
-        ["Views", row ? row.views.toLocaleString() : null],
-        ["Available from", listing.available_from],
-        ["Region", listing.region],
-        ["Grade", listing.grade],
-        ["Process", listing.process],
-        ["Transaction", listing.transaction_type],
-        ["Source", listing.source],
-        ["Posted", formatDashDate(listing.created_at)],
+        ["common.product", row?.product ?? listing.product],
+        ["common.category", categoryLabel(listing.category as CategoryId)],
+        ["common.quantity", localQuantity(listing.quantity)],
+        ["common.price", price],
+        ["common.views", row ? formatNumber(row.views) : null],
+        ["ml.availableFrom", listing.available_from],
+        ["common.region", listing.region],
+        ["ml.grade", listing.grade],
+        ["ml.process", listing.process],
+        ["ml.transaction", listing.transaction_type],
+        ["ml.source", listing.source],
+        ["ml.posted", formatDashDate(listing.created_at)],
       ]
     : [];
 
@@ -557,8 +573,8 @@ function ListingDrawer({
         {!listing ? (
           <>
             <SheetHeader className="border-b border-t-border p-5">
-              <SheetTitle className="text-t-ink">Listing not found</SheetTitle>
-              <SheetDescription>It may have been removed from your account.</SheetDescription>
+              <SheetTitle className="text-t-ink">{t("ml.notFound")}</SheetTitle>
+              <SheetDescription>{t("ml.notFoundText")}</SheetDescription>
             </SheetHeader>
           </>
         ) : (
@@ -579,12 +595,12 @@ function ListingDrawer({
                   role="note"
                   className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
                 >
-                  <p className="font-semibold">Not approved</p>
+                  <p className="font-semibold">{t("ml.notApproved")}</p>
                   <p className="mt-1">
-                    {listing.review_note ?? "Our team did not approve this listing."}
+                    {listing.review_note ?? t("ml.notApprovedDefault")}
                   </p>
                   <p className="mt-2 text-xs text-red-800">
-                    Resolve the issue, then resubmit it, or post a corrected listing.
+                    {t("ml.notApprovedHint")}
                   </p>
                 </div>
               )}
@@ -593,7 +609,7 @@ function ListingDrawer({
                   role="note"
                   className="rounded-lg border border-sky-200 bg-sky-50 px-4 py-3 text-sm text-sky-900"
                 >
-                  Our team is reviewing this listing. It goes live on the market once approved.
+                  {t("ml.reviewingNote")}
                 </p>
               )}
               {listing.status === "Draft" && (
@@ -601,7 +617,7 @@ function ListingDrawer({
                   role="note"
                   className="rounded-lg border border-t-border bg-t-bg px-4 py-3 text-sm text-t-ink"
                 >
-                  Draft: submit it for review to put it on the market.
+                  {t("ml.draftNote")}
                 </p>
               )}
               <dl className="divide-y divide-t-border rounded-lg border border-t-border text-sm">
@@ -609,14 +625,14 @@ function ListingDrawer({
                   .filter(([, value]) => value)
                   .map(([label, value]) => (
                     <div key={label} className="grid grid-cols-[8rem_1fr] gap-3 px-4 py-2.5">
-                      <dt className="text-t-muted">{label}</dt>
+                      <dt className="text-t-muted">{t(label)}</dt>
                       <dd className="break-words text-t-ink">{value}</dd>
                     </div>
                   ))}
               </dl>
               {listing.description && (
                 <section>
-                  <h3 className="mb-2 text-sm font-semibold">Description</h3>
+                  <h3 className="mb-2 text-sm font-semibold">{t("common.description")}</h3>
                   <p className="whitespace-pre-line text-sm leading-6 text-t-ink/85">
                     {listing.description}
                   </p>
@@ -625,10 +641,10 @@ function ListingDrawer({
               <section>
                 <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
                   <MessageSquare className="h-4 w-4 text-t-primary" aria-hidden />
-                  Inquiries ({related.length})
+                  {t("ml.inquiriesCount", { count: formatNumber(related.length) })}
                 </h3>
                 {related.length === 0 ? (
-                  <p className="text-sm text-t-muted">No inquiries on this listing yet.</p>
+                  <p className="text-sm text-t-muted">{t("ml.noInquiries")}</p>
                 ) : (
                   <ul className="divide-y divide-t-border rounded-lg border border-t-border">
                     {related.map((inquiry) => (
@@ -663,7 +679,7 @@ function ListingDrawer({
                     actionError ? "text-red-700" : "text-t-success",
                   )}
                 >
-                  {actionError?.message ?? notice}
+                  {actionError ? tx(actionError.message) : notice && t(notice)}
                 </p>
               )}
               <div className="flex flex-wrap items-center justify-end gap-2">
@@ -673,7 +689,7 @@ function ListingDrawer({
                     onClick={() => setConfirming("delete")}
                     className={cn(wsButton.default, "text-red-700")}
                   >
-                    <Trash2 className="h-4 w-4" aria-hidden /> Delete
+                    <Trash2 className="h-4 w-4" aria-hidden /> {t("common.delete")}
                   </button>
                 )}
                 {!ended && !deletable && (
@@ -682,7 +698,7 @@ function ListingDrawer({
                     onClick={() => setConfirming("close")}
                     className={wsButton.default}
                   >
-                    <Archive className="h-4 w-4" aria-hidden /> Close listing
+                    <Archive className="h-4 w-4" aria-hidden /> {t("ml.closeListing")}
                   </button>
                 )}
                 {!ended && (
@@ -691,7 +707,7 @@ function ListingDrawer({
                     onClick={() => setEditing(true)}
                     className={wsButton.default}
                   >
-                    <Pencil className="h-4 w-4" aria-hidden /> Edit
+                    <Pencil className="h-4 w-4" aria-hidden /> {t("common.edit")}
                   </button>
                 )}
                 {live && (
@@ -700,7 +716,7 @@ function ListingDrawer({
                     params={{ postId: listing.id }}
                     className={wsButton.default}
                   >
-                    <ExternalLink className="h-4 w-4" aria-hidden /> View on market
+                    <ExternalLink className="h-4 w-4" aria-hidden /> {t("ml.viewOnMarket")}
                   </Link>
                 )}
                 {(listing.status === "Draft" ||
@@ -716,10 +732,10 @@ function ListingDrawer({
               onSaved={(saved) =>
                 setNotice(
                   saved.status === "Draft"
-                    ? "Draft saved."
+                    ? "ml.draftSaved"
                     : saved.status === "Active"
-                      ? "Changes saved and live."
-                      : "Changes saved and sent for review.",
+                      ? "ml.savedLive"
+                      : "ml.savedReview",
                 )
               }
             />
@@ -730,22 +746,22 @@ function ListingDrawer({
               <AlertDialogContent className="theme-digital trader-console">
                 <AlertDialogHeader>
                   <AlertDialogTitle>
-                    {confirming === "delete" ? "Delete this listing?" : "Close this listing?"}
+                    {confirming === "delete" ? t("ml.deleteTitle") : t("ml.closeTitle")}
                   </AlertDialogTitle>
                   <AlertDialogDescription>
                     {confirming === "delete"
-                      ? "It is removed from your account. This cannot be undone."
-                      : "It leaves the market for good and stops receiving inquiries. Existing conversations stay in your inquiries."}
+                      ? t("ml.deleteText")
+                      : t("ml.closeText")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
-                  <AlertDialogCancel>Cancel</AlertDialogCancel>
+                  <AlertDialogCancel>{t("common.cancel")}</AlertDialogCancel>
                   <AlertDialogAction
                     onClick={() =>
                       confirming === "delete" ? remove.mutate(listing.id) : close.mutate(listing.id)
                     }
                   >
-                    {confirming === "delete" ? "Delete listing" : "Close listing"}
+                    {confirming === "delete" ? t("ml.deleteListing") : t("ml.closeListing")}
                   </AlertDialogAction>
                 </AlertDialogFooter>
               </AlertDialogContent>

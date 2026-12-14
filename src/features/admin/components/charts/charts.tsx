@@ -15,18 +15,19 @@ import {
 
 import { useCardTools } from "@/features/admin/components/page/admin-page";
 import { cn } from "@/shared/lib/utils";
+import { dateFormat, numberFormat } from "@/shared/i18n/translate";
 
 /** Series colours, in fixed order; see --viz-* in styles.css. */
 export const VIZ = ["var(--viz-1)", "var(--viz-2)", "var(--viz-3)"] as const;
 
 export type Series = { key: string; label: string; color: string };
 
-const number = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+const number = numberFormat({ maximumFractionDigits: 0 });
 export const formatNumber = (value: number) => number.format(value);
 export const formatMoney = (value: number, currency = "ETB") =>
-  `${new Intl.NumberFormat("en-US", { maximumFractionDigits: value < 100 ? 2 : 0 }).format(value)} ${currency}`;
+  `${numberFormat({ maximumFractionDigits: value < 100 ? 2 : 0 }).format(value)} ${currency}`;
 
-const shortDate = new Intl.DateTimeFormat("en-GB", {
+const shortDate = dateFormat({
   day: "numeric",
   month: "short",
   timeZone: "UTC",

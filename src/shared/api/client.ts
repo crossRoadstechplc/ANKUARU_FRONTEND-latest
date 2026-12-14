@@ -14,6 +14,8 @@ export const API_BASE_URL =
       ? window.location.origin
       : `${window.location.protocol}//${window.location.hostname}:4000`);
 
+import { currentLanguage, isMessageKey, translate } from "@/shared/i18n/translate";
+
 /** A failed API response: the API's message, its error code and the HTTP status. */
 export class ApiRequestError extends Error {
   constructor(
@@ -26,8 +28,38 @@ export class ApiRequestError extends Error {
   }
 }
 
-/** The error to throw for a failed response, keeping its status for retry decisions. */
+/**
+ * The error to throw for a failed response, keeping its status for retry decisions.
+ * Its message is in the interface language: a known error code is translated; in
+ * English the API's own message, which can be more specific, is kept.
+ */
 export async function apiError(response: Response, fallback: string): Promise<ApiRequestError> {
   const body = (await response.json().catch(() => ({}))) as { message?: string; error?: string };
-  return new ApiRequestError(body.message ?? body.error ?? fallback, response.status, body.error);
+  const key = body.error ? `api.${body.error}` : undefined;
+  const english = currentLanguage() === "en";
+  let message: string;
+  if (english) {
+    message = body.message ?? fallback;
+  } else if (isMessageKey(key)) {
+    message = translate(key);
+  } else if (isMessageKey(fallback)) {
+    message = translate(fallback);
+  } else {
+    message = translate(response.status >= 500 ? "api.internal_server_error" : "api.generic");
+  }
+  return new ApiRequestError(message, response.status, body.error);
+}
+
+/**
+ * `fetch`, except that a request that never reached the API (offline, DNS, CORS)
+ * fails with a readable, translated `ApiRequestError` (status 0) instead of the
+ * browser's "Failed to fetch". Aborted requests still reject with their AbortError.
+ */
+export async function apiFetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+  try {
+    return await fetch(input, init);
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new ApiRequestError(translate("api.network"), 0, "network");
+  }
 }

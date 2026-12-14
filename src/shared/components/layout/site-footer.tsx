@@ -5,6 +5,7 @@ import { BrandLogo } from "@/shared/components/layout/brand-logo";
 import { CONTACT } from "@/shared/data/contact";
 import { SOCIAL_NETWORKS } from "@/shared/data/social-networks";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const linkClass = "text-xs text-white/80 transition-colors hover:text-white";
 
@@ -24,6 +25,7 @@ const SOCIAL_LINKS = SOCIAL_NETWORKS.filter((network) => network.key !== "tiktok
 );
 
 export function SiteFooter({ containerClassName }: { containerClassName?: string } = {}) {
+  const { t } = useLanguage();
   return (
     <footer className="border-t border-white/10 bg-t-deep text-white [--t-primary:#ffffff]">
       <div
@@ -36,60 +38,60 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
         <div className="col-span-2 md:col-span-1">
           <BrandLogo onDark />
           <p className="mt-2 max-w-36 text-xs leading-relaxed text-white/80">
-            Connecting markets. Growing opportunities.
+            {t("footer.tagline")}
           </p>
         </div>
-        <FooterColumn title="Marketplace">
+        <FooterColumn title={t("nav.market")}>
           <Link to="/explore/offers" search={{ intent: "sell" }} className={linkClass}>
-            Buy
+            {t("nav.buy")}
           </Link>
           <Link to="/explore/offers" search={{ intent: "buy" }} className={linkClass}>
-            Sell
+            {t("nav.sell")}
           </Link>
           <Link to="/explore/offers" search={{ intent: "all" }} className={linkClass}>
-            All opportunities
+            {t("footer.allOpportunities")}
           </Link>
         </FooterColumn>
-        <FooterColumn title="Resources">
+        <FooterColumn title={t("nav.resources")}>
           <Link to="/news" className={linkClass}>
-            Market insights
+            {t("footer.insights")}
           </Link>
           <Link to="/tenders" className={linkClass}>
-            Tenders
+            {t("nav.tenders")}
           </Link>
           <Link to="/events" className={linkClass}>
-            Events
+            {t("nav.events")}
           </Link>
           <Link to="/about" className={linkClass}>
-            About us
+            {t("nav.about")}
           </Link>
           <Link to="/contact" className={linkClass}>
-            Contact us
+            {t("nav.contact")}
           </Link>
         </FooterColumn>
         <div className="col-span-2 md:col-span-1">
-          <h2 className="text-xs font-bold text-white">Get market updates</h2>
+          <h2 className="text-xs font-bold text-white">{t("footer.updatesTitle")}</h2>
           <p className="mt-2 text-xs leading-relaxed text-white/80">
-            Subscribe to receive the latest opportunities, price trends and insights.
+            {t("footer.updatesText")}
           </p>
           <form className="mt-3 flex gap-2" onSubmit={(event) => event.preventDefault()}>
             <label className="sr-only" htmlFor="market-update-email">
-              Email address
+              {t("footer.emailLabel")}
             </label>
             <input
               id="market-update-email"
               type="email"
-              placeholder="Enter your email"
+              placeholder={t("footer.emailPlaceholder")}
               className="min-w-0 flex-1 rounded-lg border border-white/25 bg-white px-3 py-2 text-xs text-slate-900 outline-none placeholder:text-slate-400 focus:border-white"
             />
             <button
               type="submit"
               className="ank-btn rounded-lg bg-t-cta px-3 text-xs font-bold text-white"
             >
-              Subscribe
+              {t("footer.subscribe")}
             </button>
           </form>
-          <p className="sr-only">No live transactions</p>
+          <p className="sr-only">{t("footer.noLiveTransactions")}</p>
         </div>
       </div>
       <div className="border-t border-white/20">
@@ -102,7 +104,7 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
           <div className="flex flex-wrap justify-center gap-3">
             <StoreBadge
               href={APP_LINKS.appStore}
-              small="Download on the"
+              small={t("footer.appStoreSmall")}
               big="App Store"
               icon={
                 <path d="M16.37 12.79c-.02-2.1 1.72-3.12 1.8-3.17a3.88 3.88 0 0 0-3.05-1.65c-1.3-.13-2.54.77-3.2.77-.66 0-1.68-.75-2.76-.73a4.09 4.09 0 0 0-3.46 2.1c-1.48 2.56-.38 6.35 1.06 8.43.7 1.02 1.54 2.16 2.64 2.12 1.06-.04 1.46-.69 2.74-.69 1.28 0 1.64.69 2.76.67 1.14-.02 1.86-1.04 2.56-2.06a9.16 9.16 0 0 0 1.16-2.38 3.7 3.7 0 0 1-2.25-3.41ZM14.27 6.62a3.7 3.7 0 0 0 .86-2.68 3.78 3.78 0 0 0-2.45 1.27 3.54 3.54 0 0 0-.88 2.58 3.12 3.12 0 0 0 2.47-1.17Z" />
@@ -110,14 +112,14 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
             />
             <StoreBadge
               href={APP_LINKS.googlePlay}
-              small="Get it on"
+              small={t("footer.googlePlaySmall")}
               big="Google Play"
               icon={
                 <path d="M3.6 2.3a1.2 1.2 0 0 0-.4.92v17.56c0 .37.15.7.4.92l9.8-9.7-9.8-9.7Zm10.9 10.8 2.6 2.57-11.4 6.5 8.8-9.07Zm0-2.2L5.7 1.83l11.4 6.5-2.6 2.57Zm3.86-1.9 2.98 1.7c.85.48.85 1.72 0 2.2l-2.98 1.7-2.8-2.8 2.8-2.8Z" />
               }
             />
           </div>
-          <ul className="flex items-center gap-2" aria-label="ANKUARU on social media">
+          <ul className="flex items-center gap-2" aria-label={t("footer.socialLabel")}>
             {SOCIAL_LINKS.map((social) => (
               <li key={social.label}>
                 <a
@@ -142,7 +144,7 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
           </ul>
         </div>
         <p className="border-t border-white/10 px-4 py-3 text-center text-[11px] text-white/70">
-          © {new Date().getFullYear()} ANKUARU. All rights reserved.
+          {t("footer.copyright", { year: new Date().getFullYear() })}
         </p>
       </div>
     </footer>

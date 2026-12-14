@@ -1,6 +1,6 @@
 import { authorizedFetch } from "@/features/auth/api/auth.api";
 import type { AppNotification } from "@/features/dashboard/api/notifications.api";
-import { API_BASE_URL, apiError } from "@/shared/api/client";
+import { API_BASE_URL, apiError, apiFetch } from "@/shared/api/client";
 
 export type InquiryRecord = {
   id: string;
@@ -348,7 +348,7 @@ export async function fetchBrowsePage(query: string): Promise<BrowseResponse> {
 
 /** The ids of the listings that carry the "New" ribbon. */
 export async function fetchNewListingIds(): Promise<string[]> {
-  const response = await fetch(`${API_BASE_URL}/api/listings/new-ids`);
+  const response = await apiFetch(`${API_BASE_URL}/api/listings/new-ids`);
   if (!response.ok) throw await apiError(response, "Unable to load new listings");
   return ((await response.json()) as { ids: string[] }).ids;
 }
@@ -363,7 +363,7 @@ export type ListingOptions = {
 
 /** Live listing, product and location counts per category. */
 export async function fetchListingOptions(): Promise<ListingOptions> {
-  const response = await fetch(`${API_BASE_URL}/api/listings/options`);
+  const response = await apiFetch(`${API_BASE_URL}/api/listings/options`);
   if (!response.ok) throw await apiError(response, "Unable to load listing options");
   return (await response.json()) as ListingOptions;
 }

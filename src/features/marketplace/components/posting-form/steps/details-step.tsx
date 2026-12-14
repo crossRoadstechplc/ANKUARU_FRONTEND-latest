@@ -1,23 +1,29 @@
 import { useId } from "react";
 
-import { getProductsForCategory } from "@/features/marketplace/data/commodity-taxonomy";
-import type { ProductLine } from "@/features/marketplace/schemas/listing.schema";
+import { getProductsForCategory, localName } from "@/features/marketplace/data/commodity-taxonomy";
+import { translate } from "@/shared/i18n/translate";
+import {
+  listingErrorProduct,
+  type ProductLine,
+} from "@/features/marketplace/schemas/listing.schema";
 
 import { Switch } from "@/shared/components/ui/switch";
 
 import { fieldClass, FormField, FormSection, StepHeader } from "../form-field";
 import type { LineChange, StepProps } from "./step-props";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** The product's name for labels, e.g. "Yirgacheffe", or "Product 2" before one is chosen. */
 export function productName(line: ProductLine, index: number) {
   const product = line.categoryId
     ? getProductsForCategory(line.categoryId).find((item) => item.id === line.productId)
     : undefined;
-  return product?.name ?? `Product ${index + 1}`;
+  return product ? localName(product) : translate("post.productN", { n: index + 1 });
 }
 
 /** Price per product, then the availability and description every product shares. */
 export function DetailsStep({ draft, setField, setProductField, error }: StepProps) {
+  const { t } = useLanguage();
   // The first product's fields live on the draft itself.
   const setFirst = setField as LineChange;
   const lines: { line: ProductLine; change: LineChange }[] = [
@@ -31,10 +37,10 @@ export function DetailsStep({ draft, setField, setProductField, error }: StepPro
 
   return (
     <div className="space-y-5">
-      <StepHeader title="Pricing and terms" />
+      <StepHeader title={t("post.pricingTerms")} />
       <FormSection
-        title="Price"
-        description={multiple ? "USD per metric tonne, for each product." : "USD per metric tonne."}
+        title={t("post.price")}
+        description={t(multiple ? "post.priceEach" : "post.priceOne")}
       >
         {multiple ? (
           <div className="space-y-3">
@@ -44,7 +50,7 @@ export function DetailsStep({ draft, setField, setProductField, error }: StepPro
                 line={line}
                 onChange={change}
                 label={productName(line, index)}
-                invalid={Boolean(error.startsWith(`Product ${index + 1}:`) && line.priceAmount)}
+                invalid={Boolean(listingErrorProduct(error) === index + 1 && line.priceAmount)}
                 compact
               />
             ))}
@@ -53,15 +59,15 @@ export function DetailsStep({ draft, setField, setProductField, error }: StepPro
           <PriceFields
             line={draft}
             onChange={setFirst}
-            label="Price"
+            label={t("post.price")}
             invalid={Boolean(error && draft.priceAmount)}
           />
         )}
       </FormSection>
-      <FormSection title="Availability and notes">
+      <FormSection title={t("post.availabilityNotes")}>
         <FormField
-          label="Available from"
-          hint={multiple ? "Applies to all products" : "Optional"}
+          label={t("post.availableFrom")}
+          hint={t(multiple ? "post.appliesAll" : "post.optional")}
           className="sm:max-w-xs"
         >
           <input
@@ -72,15 +78,15 @@ export function DetailsStep({ draft, setField, setProductField, error }: StepPro
           />
         </FormField>
         <FormField
-          label="Description"
-          hint={multiple ? "Applies to all products" : "Optional"}
-          help="Include delivery terms, packaging, certifications or anything a buyer should know."
+          label={t("post.description")}
+          hint={t(multiple ? "post.appliesAll" : "post.optional")}
+          help={t("post.descriptionHelp")}
         >
           <textarea
             value={draft.description}
             onChange={(e) => setField("description", e.target.value)}
             rows={4}
-            placeholder="e.g. FOB Djibouti, 60 kg jute bags, ready for inspection in Addis Ababa."
+            placeholder={t("post.descriptionPlaceholder")}
             className={`${fieldClass} min-h-[7rem] resize-y leading-6`}
           />
         </FormField>
@@ -104,6 +110,7 @@ function PriceFields({
   /** One row per product, when there are several. */
   compact?: boolean;
 }) {
+  const { t } = useLanguage();
   const switchId = useId();
   const price = (
     <div className="relative min-w-0 flex-1">
@@ -115,7 +122,7 @@ function PriceFields({
         inputMode="decimal"
         min={0}
         value={line.priceAmount}
-        aria-label={`Price for ${label}, USD per metric tonne`}
+        aria-label={t("post.priceFor", { name: label })}
         aria-invalid={invalid}
         onChange={(e) => onChange("priceAmount", e.target.value)}
         placeholder="2,450"
@@ -136,7 +143,7 @@ function PriceFields({
         checked={line.priceOnRequest}
         onCheckedChange={(checked) => onChange("priceOnRequest", checked)}
       />
-      Price on request
+      {t("post.priceOnRequest")}
     </label>
   );
 
@@ -146,7 +153,7 @@ function PriceFields({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         {line.priceOnRequest ? (
           <p className="flex min-h-11 flex-1 items-center rounded-lg bg-t-bg px-3 text-sm text-t-muted">
-            Buyers will ask you for a price
+            {t("post.buyersWillAsk")}
           </p>
         ) : (
           price

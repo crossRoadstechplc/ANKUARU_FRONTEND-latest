@@ -2,6 +2,7 @@ import { Eye, EyeOff, type LucideIcon } from "lucide-react";
 import { forwardRef, useId, useState, type InputHTMLAttributes } from "react";
 
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const inputClass =
   "h-11 w-full rounded-lg border border-t-border bg-t-surface pl-10 pr-4 text-sm text-t-ink outline-none transition focus:border-t-primary focus:ring-4 focus:ring-t-primary/10 aria-[invalid=true]:border-red-500";
@@ -18,6 +19,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
   ref,
 ) {
   const errorId = useId();
+  const { t, tx } = useLanguage();
   const [revealed, setRevealed] = useState(false);
   const isPassword = type === "password";
 
@@ -43,7 +45,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
               type="button"
               onClick={() => setRevealed((visible) => !visible)}
               className="ank-btn absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-t-muted hover:bg-t-bg hover:text-t-ink"
-              aria-label={revealed ? "Hide password" : "Show password"}
+              aria-label={revealed ? t("auth.hidePassword") : t("auth.showPassword")}
             >
               {revealed ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -53,7 +55,7 @@ export const AuthField = forwardRef<HTMLInputElement, AuthFieldProps>(function A
       {/* Outside the label, so the message is a description, not part of the name. */}
       {error && (
         <p id={errorId} className="mt-1.5 text-xs font-semibold text-red-600">
-          {error}
+          {tx(error)}
         </p>
       )}
     </div>

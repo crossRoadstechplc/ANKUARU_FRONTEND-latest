@@ -12,6 +12,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/shared/components/ui/sheet";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 type MobileNavProps = {
   open: boolean;
@@ -20,6 +21,7 @@ type MobileNavProps = {
 
 export function MobileNav({ open, onOpenChange }: MobileNavProps) {
   const signedIn = useSignedIn();
+  const { t } = useLanguage();
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -28,17 +30,17 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
       >
         <SheetHeader>
           <SheetTitle className="font-display text-xl text-t-primary">ankuaru</SheetTitle>
-          <SheetDescription className="text-t-muted">Find your next trade action</SheetDescription>
+          <SheetDescription className="text-t-muted">{t("mobileNav.description")}</SheetDescription>
         </SheetHeader>
-        <nav className="mt-6 flex flex-col gap-1" aria-label="Mobile">
+        <nav className="mt-6 flex flex-col gap-1" aria-label={t("mobileNav.label")}>
           {[
-            { to: "/" as const, label: "Home" },
-            { to: "/explore/offers" as const, label: "Marketplace" },
-            { to: "/news" as const, label: "News" },
-            { to: "/tenders" as const, label: "Tenders" },
-            { to: "/events" as const, label: "Events" },
-            { to: "/forex" as const, label: "Forex rates" },
-            { to: "/resources" as const, label: "Resources" },
+            { to: "/" as const, label: "nav.home" as const },
+            { to: "/explore/offers" as const, label: "nav.market" as const },
+            { to: "/news" as const, label: "nav.news" as const },
+            { to: "/tenders" as const, label: "nav.tenders" as const },
+            { to: "/events" as const, label: "nav.events" as const },
+            { to: "/forex" as const, label: "nav.forex" as const },
+            { to: "/resources" as const, label: "nav.resources" as const },
           ].map((link) => (
             <Link
               key={link.label}
@@ -46,7 +48,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               onClick={() => onOpenChange(false)}
               className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-ink hover:bg-t-bg"
             >
-              {link.label}
+              {t(link.label)}
             </Link>
           ))}
           <button
@@ -57,7 +59,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
             }}
             className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-primary hover:bg-t-bg"
           >
-            + Post a listing
+            + {t("nav.post")}
           </button>
         </nav>
         <div className="mt-6 border-t border-t-border pt-6">
@@ -68,7 +70,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
                 onClick={() => onOpenChange(false)}
                 className="ank-btn flex min-h-12 items-center justify-center rounded-xl bg-t-primary px-4 text-sm font-bold text-white"
               >
-                My dashboard
+                {t("mobileNav.dashboard")}
               </Link>
               <button
                 type="button"
@@ -78,7 +80,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
                 }}
                 className="ank-btn flex min-h-12 items-center justify-center gap-2 rounded-xl border border-t-border px-4 text-sm font-semibold"
               >
-                <LogOut className="h-4 w-4" aria-hidden /> Sign out
+                <LogOut className="h-4 w-4" aria-hidden /> {t("header.signOut")}
               </button>
             </div>
           ) : (
@@ -86,7 +88,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               onClick={() => onOpenChange(false)}
               className="ank-btn flex min-h-12 items-center justify-center rounded-xl bg-t-primary px-4 text-sm font-bold text-white"
             >
-              Sign in
+              {t("header.signIn")}
             </SignInLink>
           )}
         </div>

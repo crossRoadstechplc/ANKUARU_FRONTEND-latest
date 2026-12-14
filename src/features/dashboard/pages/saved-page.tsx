@@ -10,18 +10,20 @@ import { useSavedPosts } from "@/features/marketplace/hooks/use-listing-lookups"
 import { parseOfferSearch } from "@/features/marketplace/lib/market-post-filters";
 import { EmptyHint, emptyHintActionClass } from "@/features/marketplace/components/empty-state";
 import { PageHeader } from "@/features/dashboard/components/ui/workspace";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 export function SavedPage() {
+  const { t } = useLanguage();
   const { savedIds } = useSavedListings();
   const { searches, removeSearch } = useSavedSearches();
   // Only the saved listings are fetched; ones no longer live drop out.
   const { posts: savedPosts, isPending } = useSavedPosts(savedIds);
   return (
     <>
-      <PageHeader title="Saved" subtitle="Listings and searches you saved to come back to." />
+      <PageHeader title={t("dash.nav.saved")} subtitle={t("saved.subtitle")} />
       <div className="space-y-6">
-        <DashPanel title="Saved searches">
-          {searches.length === 0 && <EmptyHint icon={Search} title="No saved searches yet" />}
+        <DashPanel title={t("saved.searches")}>
+          {searches.length === 0 && <EmptyHint icon={Search} title={t("saved.noSearches")} />}
           <ul className="divide-y divide-t-border">
             {searches.map((search) => (
               <li key={search.id} className="flex items-center justify-between gap-3 py-2.5">
@@ -36,7 +38,7 @@ export function SavedPage() {
                 <button
                   type="button"
                   onClick={() => removeSearch(search.id)}
-                  aria-label={`Remove saved search ${search.label}`}
+                  aria-label={t("saved.removeSearch", { label: search.label })}
                   className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-t-muted hover:bg-t-bg"
                 >
                   <X className="h-4 w-4" aria-hidden />
@@ -45,7 +47,7 @@ export function SavedPage() {
             ))}
           </ul>
         </DashPanel>
-        <DashPanel title="Saved listings">
+        <DashPanel title={t("saved.listings")}>
           {isPending && savedIds.length > 0 && (
             <ListingGridSkeleton
               count={Math.min(savedIds.length, 3)}
@@ -56,11 +58,11 @@ export function SavedPage() {
           {!isPending && savedPosts.length === 0 && (
             <EmptyHint
               icon={Bookmark}
-              title="No saved listings yet"
-              description="Tap the bookmark on any listing to keep it here while you compare offers."
+              title={t("saved.noListings")}
+              description={t("saved.noListingsText")}
               action={
                 <Link to="/explore/offers" className={emptyHintActionClass}>
-                  Browse the market
+                  {t("dash.browseMarket")}
                 </Link>
               }
             />

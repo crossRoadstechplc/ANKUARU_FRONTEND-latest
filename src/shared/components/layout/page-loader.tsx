@@ -2,6 +2,8 @@ import type { QueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
+import { useLanguage } from "@/shared/i18n/use-language";
+
 /** The logo with its blue circle taken out; the circle is drawn by LogoSpinner instead. */
 const LOGO_NO_RING_SRC = "/brand/ankuaru-logo-no-ring.png";
 const LOADER_ID = "page-loader";
@@ -225,14 +227,15 @@ export function usePageLoaderDismiss(queryClient: QueryClient) {
  * `open` for slow work (e.g. a long save), or rely on RouteLoadingModal for
  * page changes.
  */
-export function LoadingModal({ open, label = "Loading…" }: { open: boolean; label?: string }) {
+export function LoadingModal({ open, label }: { open: boolean; label?: string }) {
+  const { t } = useLanguage();
   if (!open) return null;
   return (
     <div
       className="loading-modal"
       role="alertdialog"
       aria-modal="true"
-      aria-label={label}
+      aria-label={label ?? t("common.loading")}
       aria-busy="true"
     >
       <div className="loading-modal__card">
@@ -249,6 +252,7 @@ export function LoadingModal({ open, label = "Loading…" }: { open: boolean; la
  */
 export function RouteLoadingModal({ queryClient }: { queryClient: QueryClient }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const [navigation, setNavigation] = useState(0);
   const [loading, setLoading] = useState(false);
   const [show, setShow] = useState(false);
@@ -301,5 +305,5 @@ export function RouteLoadingModal({ queryClient }: { queryClient: QueryClient })
     }
   }, [loading, show, minDone]);
 
-  return <LoadingModal open={show} label="Loading page…" />;
+  return <LoadingModal open={show} label={t("common.loadingPage")} />;
 }

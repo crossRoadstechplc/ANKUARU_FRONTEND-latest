@@ -6,8 +6,10 @@ import { useSession } from "@/features/auth/hooks/use-session";
 import { TraderShell } from "@/features/dashboard/components/shell/trader-shell";
 import { DashboardContentSkeleton } from "@/features/dashboard/components/skeletons/dashboard-skeletons";
 import { isStaffRole } from "@/features/admin/lib/roles";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 export function DashboardLayout() {
+  const { t } = useLanguage();
   const { status, user } = useSession();
   const navigate = useNavigate();
 
@@ -16,7 +18,7 @@ export function DashboardLayout() {
     return <Navigate to="/admin" replace />;
   }
   // Signed-out visitors sign in right here, in the sign-in modal.
-  if (status === "signed-out") return <SignInRequired message="Sign in to open your dashboard." />;
+  if (status === "signed-out") return <SignInRequired message={t("dash.signInToOpen")} />;
 
   return (
     <TraderShell

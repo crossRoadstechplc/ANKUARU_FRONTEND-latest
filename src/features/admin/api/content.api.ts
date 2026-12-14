@@ -1,6 +1,6 @@
 import { authorizedFetch } from "@/features/auth/api/auth.api";
 import type { NewsItem } from "@/features/marketplace/data/news";
-import { API_BASE_URL, apiError } from "@/shared/api/client";
+import { API_BASE_URL, apiError, apiFetch } from "@/shared/api/client";
 
 /** Structured tender/event details (all nullable; unused by news). */
 export type ContentDetails = {
@@ -91,7 +91,7 @@ async function fetchPublicContentPage(
 ): Promise<PublicContentPage> {
   const url = new URL(publicContentUrl(kind, limit));
   if (cursor) url.searchParams.set("cursor", cursor);
-  const response = await fetch(url);
+  const response = await apiFetch(url);
   if (!response.ok) throw await apiError(response, `Unable to load ${kind}`);
   return {
     items: (await response.json()) as NewsItem[],
@@ -100,7 +100,7 @@ async function fetchPublicContentPage(
 }
 
 export async function fetchPublicNews(limit?: number): Promise<NewsItem[]> {
-  const response = await fetch(publicContentUrl("news", limit));
+  const response = await apiFetch(publicContentUrl("news", limit));
   if (!response.ok) throw await apiError(response, "Unable to load news");
   return (await response.json()) as NewsItem[];
 }
@@ -109,7 +109,7 @@ export const fetchPublicNewsPage = (limit: number, cursor?: string) =>
   fetchPublicContentPage("news", limit, cursor);
 
 export async function fetchPublicTenders(limit?: number): Promise<NewsItem[]> {
-  const response = await fetch(publicContentUrl("tenders", limit));
+  const response = await apiFetch(publicContentUrl("tenders", limit));
   if (!response.ok) throw await apiError(response, "Unable to load tenders");
   return (await response.json()) as NewsItem[];
 }
@@ -118,7 +118,7 @@ export const fetchPublicTendersPage = (limit: number, cursor?: string) =>
   fetchPublicContentPage("tenders", limit, cursor);
 
 export async function fetchPublicEvents(limit?: number): Promise<NewsItem[]> {
-  const response = await fetch(publicContentUrl("events", limit));
+  const response = await apiFetch(publicContentUrl("events", limit));
   if (!response.ok) throw await apiError(response, "Unable to load events");
   return (await response.json()) as NewsItem[];
 }

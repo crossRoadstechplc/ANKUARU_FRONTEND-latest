@@ -8,9 +8,11 @@ import { WsCard } from "@/features/dashboard/components/ui/workspace";
 import { formatDashDate } from "@/features/dashboard/data/dashboard";
 import { queryKeys } from "@/shared/api/query-keys";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** The newest announcements from the ANKUARU team; hidden until there is one. */
 export function LatestAnnouncements() {
+  const { t } = useLanguage();
   const { data } = useQuery({
     queryKey: queryKeys.me.announcements,
     queryFn: fetchMyAnnouncements,
@@ -20,12 +22,12 @@ export function LatestAnnouncements() {
 
   return (
     <WsCard
-      title="Announcements"
+      title={t("dash.nav.announcements")}
       icon={Megaphone}
       flush
       extra={
         <Link to="/dashboard/announcements" className={wsButton.link}>
-          View all
+          {t("common.viewAll")}
         </Link>
       }
     >
@@ -50,7 +52,7 @@ export function LatestAnnouncements() {
                 <span className="flex items-baseline justify-between gap-3">
                   <span className="truncate text-sm font-semibold text-t-ink">
                     {item.title}
-                    {!item.read_at && <span className="sr-only"> (new)</span>}
+                    {!item.read_at && <span className="sr-only">{t("ann.newSr")}</span>}
                   </span>
                   <span className="shrink-0 text-xs text-t-muted">
                     {formatDashDate(item.created_at)}

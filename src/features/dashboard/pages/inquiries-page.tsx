@@ -19,6 +19,7 @@ import {
   PageHeader,
   Segmented,
   StatusTag,
+  statusLabel,
   WsCard,
 } from "@/features/dashboard/components/ui/workspace";
 import { wsButton, wsInput } from "@/features/dashboard/components/ui/workspace-styles";
@@ -46,8 +47,11 @@ import {
 } from "@/shared/components/ui/dropdown-menu";
 import { queryKeys } from "@/shared/api/query-keys";
 import { downloadCsv, toCsv } from "@/shared/lib/csv";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { formatNumber } from "@/shared/i18n/translate";
 
 export function InquiriesPage() {
+  const { t, tx } = useLanguage();
   const { user } = useSession();
   const { inquiries, isPending, error } = useMyInquiries();
   const queryClient = useQueryClient();
@@ -95,21 +99,21 @@ export function InquiriesPage() {
       `inquiries-${view}.csv`,
       toCsv(shown, [
         {
-          header: view === "received" ? "From" : "To",
+          header: view === "received" ? t("inq.from") : t("inq.to"),
           value: (row) => counterpartName(row, user?.id),
         },
-        { header: "Listing", value: (row) => row.listing_reference },
-        { header: "Product", value: (row) => inquiryProduct(row) },
-        { header: "Message", value: (row) => row.message },
-        { header: "Status", value: (row) => row.status },
-        { header: "Date", value: (row) => row.created_at },
+        { header: t("inq.listing"), value: (row) => row.listing_reference },
+        { header: t("common.product"), value: (row) => inquiryProduct(row) },
+        { header: t("inq.message"), value: (row) => row.message },
+        { header: t("common.status"), value: (row) => row.status },
+        { header: t("common.date"), value: (row) => row.created_at },
       ]),
     );
 
   return (
     <>
       <PageHeader
-        title="Inquiries"
+        title={t("dash.nav.inquiries")}
         subtitle={undefined}
         extra={
           <button
@@ -118,7 +122,7 @@ export function InquiriesPage() {
             disabled={shown.length === 0}
             className={wsButton.default}
           >
-            <Download className="h-4 w-4" aria-hidden /> Export
+            <Download className="h-4 w-4" aria-hidden /> {t("common.export")}
           </button>
         }
       />
@@ -126,17 +130,17 @@ export function InquiriesPage() {
       <WsCard flush>
         <div className="flex flex-col gap-3 border-b border-t-border p-4 lg:flex-row lg:items-center">
           <Segmented
-            label="Inquiry direction"
+            label={t("inq.direction")}
             value={view}
             onChange={setView}
             options={[
-              { value: "received", label: `Received (${received.length})`, icon: ArrowDownLeft },
-              { value: "sent", label: `Sent (${sent.length})`, icon: ArrowUpRight },
+              { value: "received", label: t("inq.received", { count: formatNumber(received.length) }), icon: ArrowDownLeft },
+              { value: "sent", label: t("inq.sent", { count: formatNumber(sent.length) }), icon: ArrowUpRight },
             ]}
           />
           <div className="flex flex-1 flex-col gap-2 sm:flex-row lg:justify-end">
             <label className="relative sm:w-72">
-              <span className="sr-only">Search inquiries</span>
+              <span className="sr-only">{t("inq.search")}</span>
               <Search
                 className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-t-muted"
                 aria-hidden
@@ -145,21 +149,21 @@ export function InquiriesPage() {
                 type="search"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search name, listing or message"
+                placeholder={t("inq.searchPlaceholder")}
                 className={`${wsInput} w-full pl-8`}
               />
             </label>
             <label>
-              <span className="sr-only">Filter by status</span>
+              <span className="sr-only">{t("ml.filterByStatus")}</span>
               <select
                 value={status}
                 onChange={(event) => setStatus(event.target.value as "all" | InquiryStatus)}
                 className={`${wsInput} w-full sm:w-40`}
               >
-                <option value="all">All statuses</option>
+                <option value="all">{t("inq.allStatuses")}</option>
                 {INQUIRY_STATUSES.map((value) => (
                   <option key={value} value={value}>
-                    {value}
+                    {statusLabel(value)}
                   </option>
                 ))}
               </select>
@@ -173,7 +177,7 @@ export function InquiriesPage() {
                 }}
                 className={wsButton.default}
               >
-                <X className="h-4 w-4" aria-hidden /> Reset
+                <X className="h-4 w-4" aria-hidden /> {t("common.reset")}
               </button>
             )}
           </div>
@@ -181,29 +185,29 @@ export function InquiriesPage() {
 
         {isPending ? (
           <div className="p-5">
-            <TableRowsSkeleton rows={4} label="Loading inquiries" />
+            <TableRowsSkeleton rows={4} label={t("inq.loading")} />
           </div>
         ) : error ? (
           <p className="p-8 text-center text-sm font-medium text-red-600" role="alert">
-            {error.message}
+            {tx(error.message)}
           </p>
         ) : directional.length === 0 ? (
           <div className="p-5">
             <EmptyHint
               icon={MessageSquare}
-              title={view === "received" ? "No inquiries yet" : "You haven't sent an inquiry yet"}
+              title={view === "received" ? t("inq.noneYet") : t("inq.noneSent")}
               description={
-                view === "received" ? "No inquiries yet." : "You haven't sent an inquiry yet."
+                view === "received" ? t("inq.noneYetText") : t("inq.noneSentText")
               }
               action={
                 <Link to="/explore/offers" className={emptyHintActionClass}>
-                  Browse the market
+                  {t("dash.browseMarket")}
                 </Link>
               }
             />
           </div>
         ) : shown.length === 0 ? (
-          <p className="p-10 text-center text-sm text-t-muted">No inquiries match those filters.</p>
+          <p className="p-10 text-center text-sm text-t-muted">{t("inq.noMatch")}</p>
         ) : (
           <InquiriesTable
             rows={shown}
@@ -215,7 +219,7 @@ export function InquiriesPage() {
         )}
         {statusChange.error && (
           <p className="border-t border-t-border px-5 py-3 text-sm text-red-600" role="alert">
-            {statusChange.error.message}
+            {tx(statusChange.error.message)}
           </p>
         )}
       </WsCard>
@@ -236,19 +240,20 @@ function InquiriesTable({
   saving: boolean;
   onStatus: (id: string, status: InquiryStatus) => void;
 }) {
+  const { t } = useLanguage();
   const navigate = useNavigate();
   return (
     <div className="overflow-x-auto">
       <table className="ws-table responsive-table w-full min-w-[820px] text-left text-sm">
         <thead>
           <tr className="text-xs text-t-muted">
-            <th className="px-5 py-3 font-medium">{incoming ? "From" : "To"}</th>
-            <th className="px-3 py-3 font-medium">Listing</th>
-            <th className="px-3 py-3 font-medium">Message</th>
-            <th className="px-3 py-3 font-medium">Status</th>
-            <th className="px-3 py-3 text-right font-medium">Date</th>
+            <th className="px-5 py-3 font-medium">{incoming ? t("inq.from") : t("inq.to")}</th>
+            <th className="px-3 py-3 font-medium">{t("inq.listing")}</th>
+            <th className="px-3 py-3 font-medium">{t("inq.message")}</th>
+            <th className="px-3 py-3 font-medium">{t("common.status")}</th>
+            <th className="px-3 py-3 text-right font-medium">{t("common.date")}</th>
             <th className="px-5 py-3 text-right font-medium">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t("common.actions")}</span>
             </th>
           </tr>
         </thead>
@@ -261,44 +266,44 @@ function InquiriesTable({
             } as const;
             return (
               <tr key={inquiry.id} className="cursor-pointer" onClick={() => void navigate(detail)}>
-                <td data-label={incoming ? "From" : "To"} className="px-5 py-3">
+                <td data-label={incoming ? t("inq.from") : t("inq.to")} className="px-5 py-3">
                   <Link
                     {...detail}
                     onClick={(event) => event.stopPropagation()}
                     className="flex items-center gap-2.5 font-medium text-t-ink hover:text-t-primary"
                   >
                     <Avatar name={name} />
-                    <span className="truncate">{incoming ? `From ${name}` : `To ${name}`}</span>
+                    <span className="truncate">{incoming ? t("inq.fromName", { name }) : t("inq.toName", { name })}</span>
                   </Link>
                 </td>
-                <td data-label="Listing" className="px-3 py-3">
+                <td data-label={t("inq.listing")} className="px-3 py-3">
                   <span className="block truncate text-t-ink">
-                    {inquiryProduct(inquiry) ?? "Listing"}
+                    {inquiryProduct(inquiry) ?? t("inq.listing")}
                   </span>
                   <span className="block truncate text-xs text-t-muted">
                     {inquiry.listing_reference}
                   </span>
                 </td>
-                <td data-label="Message" className="max-w-[18rem] px-3 py-3">
+                <td data-label={t("inq.message")} className="max-w-[18rem] px-3 py-3">
                   <span className="line-clamp-2 text-t-ink/80">{inquiry.message}</span>
                 </td>
-                <td data-label="Status" className="px-3 py-3">
+                <td data-label={t("common.status")} className="px-3 py-3">
                   <StatusTag status={inquiry.status} />
                 </td>
                 <td
-                  data-label="Date"
+                  data-label={t("common.date")}
                   className="whitespace-nowrap px-3 py-3 text-right text-xs text-t-muted"
                 >
                   {formatDashDate(inquiry.created_at)}
                 </td>
                 <td
-                  data-label="Actions"
+                  data-label={t("common.actions")}
                   className="px-5 py-3 text-right"
                   onClick={(event) => event.stopPropagation()}
                 >
                   <DropdownMenu>
                     <DropdownMenuTrigger
-                      aria-label={`Actions for the inquiry ${incoming ? "from" : "to"} ${name}`}
+                      aria-label={t(incoming ? "inq.actionsFrom" : "inq.actionsTo", { name })}
                       disabled={saving}
                       className="inline-grid h-8 w-8 place-items-center rounded-md text-t-muted hover:bg-t-bg hover:text-t-ink disabled:opacity-50"
                     >
@@ -307,12 +312,12 @@ function InquiriesTable({
                     <DropdownMenuContent align="end" className="theme-digital trader-console w-48">
                       <DropdownMenuItem asChild>
                         <Link {...detail}>
-                          <Eye className="h-4 w-4" aria-hidden /> View details
+                          <Eye className="h-4 w-4" aria-hidden /> {t("inq.viewDetails")}
                         </Link>
                       </DropdownMenuItem>
                       <DropdownMenuSeparator />
                       <DropdownMenuLabel className="text-xs font-normal text-t-muted">
-                        Set status
+                        {t("inq.setStatus")}
                       </DropdownMenuLabel>
                       {INQUIRY_STATUSES.map((value) => (
                         <DropdownMenuItem

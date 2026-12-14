@@ -10,7 +10,9 @@ import type {
   CoffeeTransaction,
   PostIntent,
 } from "@/features/marketplace/types/commodity";
-import { optionalText } from "@/shared/lib/validation";
+import { messageRef } from "@/shared/i18n/translate";
+import { maxChars, optionalText } from "@/shared/lib/validation";
+import { unitLabel } from "@/features/marketplace/lib/commodity-labels";
 
 /**
  * Units a listing's quantity can be given in. The API stores quantity as one
@@ -134,11 +136,11 @@ const categoryIds = new Set<string>(CATEGORIES.map((category) => category.id));
 
 /** Rules match the API's, so the form catches what the API would refuse. */
 export const listingDraftSchema = z.object({
-  intent: z.enum(["buy", "sell"], { message: "Choose Buy or Sell to continue." }),
+  intent: z.enum(["buy", "sell"], { message: "validation.chooseIntent" }),
   categoryId: z.custom<CategoryId>((value) => categoryIds.has(value as string), {
-    message: "Choose a category.",
+    message: "validation.chooseCategory",
   }),
-  productId: z.string().min(1, "Choose a product."),
+  productId: z.string().min(1, "validation.chooseProduct"),
   region: z.string(),
   grade: z.string(),
   process: z.string(),
@@ -148,28 +150,28 @@ export const listingDraftSchema = z.object({
     .trim()
     .refine(
       (value) => value === "" || (Number.isFinite(Number(value)) && Number(value) > 0),
-      "Enter the quantity as a number greater than 0.",
+      "validation.quantityPositive",
     ),
-  quantityUnit: z.enum(QUANTITY_UNITS, { message: "Choose a unit." }),
+  quantityUnit: z.enum(QUANTITY_UNITS, { message: "validation.chooseUnit" }),
   priceOnRequest: z.boolean(),
   priceAmount: z
     .string()
     .trim()
     .refine(
       (value) => value === "" || (Number.isFinite(Number(value)) && Number(value) >= 0),
-      "Enter a price of 0 or more.",
+      "validation.priceNonNegative",
     ),
   availableFrom: z
     .string()
-    .refine((value) => value === "" || isCalendarDate(value), "Enter a valid date."),
+    .refine((value) => value === "" || isCalendarDate(value), "validation.dateInvalid"),
   description: optionalText(),
   imageUrl: z
     .string()
     .trim()
-    .max(4000, "Use at most 4000 characters.")
+    .max(4000, maxChars(4000))
     .refine(
       (value) => value === "" || isWebLink(value),
-      "Use a full image link starting with https://.",
+      "validation.imageLink",
     ),
 });
 
@@ -195,6 +197,18 @@ const lineFields = new Set<string>(PRODUCT_LINE_FIELDS);
  * The first problem among `fields`, or null when they are all valid. With more
  * than one product, a product's problem says which product it is.
  */
+/** Which product (1-based) a `listingDraftError` message is about, or null when it is not about one. */
+export function listingErrorProduct(error: string): number | null {
+  const prefix = `${messageRef("validation.productProblem", {}).split("{")[0]}`;
+  if (!error.startsWith(prefix)) return null;
+  try {
+    const vars = JSON.parse(error.slice(prefix.length)) as { index?: unknown };
+    return typeof vars.index === "number" ? vars.index : null;
+  } catch {
+    return null;
+  }
+}
+
 export function listingDraftError(draft: ListingDraft, fields?: (keyof ListingDraft)[]) {
   const items = draftItems(draft);
   for (const [index, item] of items.entries()) {
@@ -209,7 +223,7 @@ export function listingDraftError(draft: ListingDraft, fields?: (keyof ListingDr
     if (!issue) continue;
     const field = issue.path[0] as string;
     return items.length > 1 && lineFields.has(field)
-      ? `Product ${index + 1}: ${issue.message}`
+      ? messageRef("validation.productProblem", { index: index + 1, problem: issue.message })
       : issue.message;
   }
   return null;
@@ -246,5 +260,5 @@ export function toCreateListingInput(draft: ListingDraft): CreateListingInput {
 /** "500" and "Quintal" → "500 Quintal", the form the API stores. */
 export function formatQuantity(amount: string, unit: string) {
   const value = amount.trim();
-  return value ? `${value} ${unit}` : "";
+  return value ? `${value} ${unitLabel(unit)}` : "";
 }

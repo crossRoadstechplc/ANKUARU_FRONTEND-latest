@@ -26,8 +26,9 @@ const GRID_CLASS = "grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4";
 
 /** Placeholder cards laid out like the grid, so nothing jumps when listings arrive. */
 function HomeListingsSkeleton() {
+  const { t } = useLanguage();
   return (
-    <LoadingRegion label="Loading listings" className={GRID_CLASS}>
+    <LoadingRegion label={t("market.loadingListings")} className={GRID_CLASS}>
       {Array.from({ length: SKELETON_CARDS }, (_, index) => (
         <div
           key={index}
@@ -83,11 +84,11 @@ export function MarketBrowser() {
     <section
       id="market"
       className="page-container scroll-mt-20 pt-8 sm:pt-10"
-      aria-label="Latest listings"
+      aria-label={t("market.latestListings")}
     >
       <div
         role="tablist"
-        aria-label="Listings"
+        aria-label={t("tab.listings")}
         className="mx-auto flex w-fit rounded-full border border-t-border bg-t-surface p-1 shadow-sm"
       >
         {TABS.map(({ intent: value, labelKey, icon: Icon }) => {
@@ -127,7 +128,7 @@ export function MarketBrowser() {
           <Carousel
             key={intent}
             opts={{ align: "start", containScroll: "trimSnaps", dragFree: true }}
-            aria-label="Latest listings"
+            aria-label={t("market.latestListings")}
             className="cursor-grab touch-pan-y active:cursor-grabbing"
           >
             <CarouselContent className="-ml-4 py-2">
@@ -158,7 +159,7 @@ export function MarketBrowser() {
           search={{ intent }}
           className="inline-flex items-center gap-0.5 text-sm font-medium text-t-muted transition-colors hover:text-t-primary"
         >
-          See all listings
+          {t("market.seeAllListings")}
           <ChevronRight className="h-4 w-4" aria-hidden />
         </Link>
       </div>

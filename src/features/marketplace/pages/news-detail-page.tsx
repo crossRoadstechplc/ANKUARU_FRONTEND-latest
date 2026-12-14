@@ -18,10 +18,11 @@ import { recordNewsEvent } from "@/features/admin/api/content.api";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { NewsComments } from "@/features/marketplace/components/news-comments";
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
-import { formatNewsDate, type NewsItem } from "@/features/marketplace/data/news";
+import { formatNewsDate, newsCategoryLabel, type NewsItem } from "@/features/marketplace/data/news";
 import { FALLBACK_IMAGE } from "@/features/marketplace/lib/fallback-images";
 import { FallbackImage } from "@/shared/components/ui/fallback-image";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const route = getRouteApi("/news_/$newsId");
 
@@ -67,6 +68,7 @@ function storyBlocks(body: string): { text: string; heading: boolean }[] {
 
 /** One story: headline, byline, picture, lead and body, with story details and sharing beside it. */
 export function NewsDetailPage() {
+  const { t, tp } = useLanguage();
   const { item, all } = route.useLoaderData();
   useReadTracking(item.id);
   const byDate = [...all].sort((a, b) => b.publishedAt.localeCompare(a.publishedAt));
@@ -103,17 +105,17 @@ export function NewsDetailPage() {
   return (
     <MarketplaceShell breadcrumbs={false}>
       <main id="main-content" className="page-container pb-20 pt-6 sm:pt-7">
-        <nav aria-label="Breadcrumb" className="text-sm text-t-muted">
+        <nav aria-label={t("crumb.label")} className="text-sm text-t-muted">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
               <Link to="/" className="hover:text-t-primary">
-                Home
+                {t("nav.home")}
               </Link>
             </li>
             <li aria-hidden>/</li>
             <li>
               <Link to="/news" className="hover:text-t-primary">
-                News
+                {t("nav.news")}
               </Link>
             </li>
             <li aria-hidden>/</li>
@@ -124,7 +126,7 @@ export function NewsDetailPage() {
                 aria-current="page"
                 className="text-t-ink/80 hover:text-t-primary"
               >
-                {item.category}
+                {newsCategoryLabel(item.category)}
               </Link>
             </li>
           </ol>
@@ -164,7 +166,7 @@ export function NewsDetailPage() {
               <span className="hidden h-5 w-px bg-t-border sm:block" aria-hidden />
               <time dateTime={item.publishedAt}>{formatNewsDate(item.publishedAt)}</time>
               <span className="hidden h-5 w-px bg-t-border sm:block" aria-hidden />
-              <span>{minutes} min read</span>
+              <span>{t("news.minRead", { count: minutes })}</span>
             </div>
             <div className="flex items-center gap-1 text-sm">
               <SaveButton postId={item.id} />
@@ -175,7 +177,7 @@ export function NewsDetailPage() {
         </header>
 
         <div className="mt-6 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:gap-10">
-          <article aria-label="Story" className="min-w-0 lg:col-start-1 lg:row-start-1">
+          <article aria-label={t("news.story")} className="min-w-0 lg:col-start-1 lg:row-start-1">
             <StoryImage item={item} />
 
             {/* A real summary leads the story; an excerpt of the body would only repeat it. */}
@@ -192,7 +194,7 @@ export function NewsDetailPage() {
               <section className={cn("mt-6", !summaryIsExcerpt && "border-t border-t-border pt-6")}>
                 {!summaryIsExcerpt && (
                   <h2 lang={lang} className="font-display text-lg font-semibold text-t-ink">
-                    {inAmharic ? "ተጨማሪ ዝርዝሮች" : "Full story"}
+                    {inAmharic ? "ተጨማሪ ዝርዝሮች" : t("news.fullStory")}
                   </h2>
                 )}
                 <div
@@ -221,14 +223,14 @@ export function NewsDetailPage() {
             ) : (
               original && (
                 <p className="mt-6 max-w-prose border-t border-t-border pt-6 text-[15px] leading-7 text-t-muted">
-                  The full story is published by {publisher}.{" "}
+                  {t("news.publishedBy", { publisher })}{" "}
                   <a
                     href={original}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="font-semibold text-t-primary hover:underline"
                   >
-                    Read it there
+                    {t("news.readThere")}
                   </a>
                   .
                 </p>
@@ -237,7 +239,7 @@ export function NewsDetailPage() {
 
             {(newer || older) && (
               <nav
-                aria-label="More stories"
+                aria-label={t("news.moreStories")}
                 className="mt-12 grid gap-4 border-t border-t-border pt-8 sm:grid-cols-2"
               >
                 {older ? <StepLink story={older} direction="older" /> : <span />}
@@ -251,18 +253,18 @@ export function NewsDetailPage() {
 
           <aside className="space-y-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
             <section className="rounded-2xl border border-t-border bg-t-surface p-6 shadow-sm">
-              <h2 className="font-display text-lg font-bold text-t-ink">About this story</h2>
+              <h2 className="font-display text-lg font-bold text-t-ink">{t("news.aboutStory")}</h2>
               <dl className="mt-3 divide-y divide-t-border text-sm">
-                <Row label="Topic">
+                <Row label={t("news.topic")}>
                   <Link
                     to="/news"
                     search={{ category: item.category }}
                     className="font-medium text-t-primary hover:underline"
                   >
-                    {item.category}
+                    {newsCategoryLabel(item.category)}
                   </Link>
                 </Row>
-                <Row label="Publisher">
+                <Row label={t("news.publisher")}>
                   {original ? (
                     <a
                       href={original}
@@ -276,17 +278,17 @@ export function NewsDetailPage() {
                     publisher
                   )}
                 </Row>
-                <Row label="Published">{formatNewsDate(item.publishedAt)}</Row>
+                <Row label={t("news.published")}>{formatNewsDate(item.publishedAt)}</Row>
                 {(item.period || item.periodAm) && (
-                  <Row label="Covers">{item.period || item.periodAm}</Row>
+                  <Row label={t("news.covers")}>{item.period || item.periodAm}</Row>
                 )}
-                <Row label="Reading time">
-                  {minutes} {minutes === 1 ? "minute" : "minutes"}
+                <Row label={t("news.readingTime")}>
+                  {tp("news.minutes", minutes)}
                 </Row>
               </dl>
 
               <div className="mt-5 border-t border-t-border pt-5">
-                <h2 className="font-display text-lg font-bold text-t-ink">Share this story</h2>
+                <h2 className="font-display text-lg font-bold text-t-ink">{t("news.shareStory")}</h2>
                 <ShareButtons title={headline} postId={item.id} />
               </div>
             </section>
@@ -299,10 +301,10 @@ export function NewsDetailPage() {
           <section className="mt-16" aria-labelledby="related-news">
             <div className="flex items-end justify-between gap-3">
               <h2 id="related-news" className="font-display text-2xl font-bold text-t-ink">
-                Keep reading
+                {t("news.keepReading")}
               </h2>
               <Link to="/news" className="text-sm font-semibold text-t-primary hover:underline">
-                All news →
+                {t("news.all")}
               </Link>
             </div>
             <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -319,7 +321,7 @@ export function NewsDetailPage() {
             className="inline-flex items-center gap-2 rounded-full border border-t-border bg-t-surface px-5 py-2.5 text-sm font-semibold text-t-ink transition-colors hover:border-t-primary hover:text-t-primary"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
-            Back to all news
+            {t("news.backToAll")}
           </Link>
         </div>
       </main>
@@ -329,6 +331,7 @@ export function NewsDetailPage() {
 
 /** The story's photo, or a labelled illustration when it has none (or it fails to load). */
 function StoryImage({ item }: { item: NewsItem }) {
+  const { t } = useLanguage();
   const [ownFailed, setOwnFailed] = useState(false);
   const illustrative = !item.imageUrl || ownFailed;
   return (
@@ -344,7 +347,7 @@ function StoryImage({ item }: { item: NewsItem }) {
       </div>
       {illustrative && (
         <figcaption className="mt-2 text-xs text-t-muted">
-          Illustrative image · {item.category} news
+          {t("news.illustrative", { category: newsCategoryLabel(item.category) })}
         </figcaption>
       )}
     </figure>
@@ -373,6 +376,7 @@ function readSaved(): string[] {
 
 /** Bookmarks the story in this browser. */
 function SaveButton({ postId }: { postId: string }) {
+  const { t } = useLanguage();
   const [saved, setSaved] = useState(false);
   useEffect(() => setSaved(readSaved().includes(postId)), [postId]);
   const toggle = () => {
@@ -399,7 +403,7 @@ function SaveButton({ postId }: { postId: string }) {
       )}
     >
       <Icon className={cn("h-5 w-5", saved && "fill-current")} aria-hidden />
-      {saved ? "Saved" : "Save"}
+      {t(saved ? "card.saved" : "card.save")}
     </button>
   );
 }
@@ -414,6 +418,7 @@ function QuickShare({
   summary: string;
   postId: string;
 }) {
+  const { t } = useLanguage();
   const [copied, setCopied] = useState(false);
   const share = async () => {
     const url = window.location.href;
@@ -441,7 +446,7 @@ function QuickShare({
       ) : (
         <Share2 className="h-5 w-5" aria-hidden />
       )}
-      <span aria-live="polite">{copied ? "Link copied" : "Share"}</span>
+      <span aria-live="polite">{t(copied ? "news.linkCopied" : "common.share")}</span>
     </button>
   );
 }
@@ -481,6 +486,7 @@ function useReadTracking(postId: string) {
 }
 
 function ShareButtons({ title, postId }: { title: string; postId: string }) {
+  const { t } = useLanguage();
   const countShare = () => {
     if (isLiveStory(postId)) recordNewsEvent(postId, "share");
   };
@@ -520,7 +526,7 @@ function ShareButtons({ title, postId }: { title: string; postId: string }) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={countShare}
-            aria-label={`Share on ${share.label}`}
+            aria-label={t("news.shareOn", { network: share.label })}
             title={share.label}
             className="grid h-11 w-14 place-items-center rounded-lg border border-t-border text-t-ink transition-colors hover:border-t-primary hover:text-t-primary"
           >
@@ -544,7 +550,7 @@ function ShareButtons({ title, postId }: { title: string; postId: string }) {
         ) : (
           <Link2 className="h-4 w-4" aria-hidden />
         )}
-        <span aria-live="polite">{copied ? "Link copied" : "Copy link"}</span>
+        <span aria-live="polite">{t(copied ? "news.linkCopied" : "news.copyLink")}</span>
       </button>
     </div>
   );
@@ -552,19 +558,20 @@ function ShareButtons({ title, postId }: { title: string; postId: string }) {
 
 /** Points readers at the market: straight in when signed in, via sign-in otherwise. */
 function MarketCta() {
+  const { t } = useLanguage();
   const signedIn = useSession().status === "signed-in";
   return (
     <section className="rounded-2xl bg-t-soft/60 p-6">
-      <h2 className="font-display text-lg font-bold text-t-ink">Explore the marketplace</h2>
+      <h2 className="font-display text-lg font-bold text-t-ink">{t("news.exploreMarket")}</h2>
       <p className="mt-2 text-sm leading-6 text-t-muted">
-        Discover coffee offers and connect with traders.
+        {t("news.exploreText")}
       </p>
       {signedIn ? (
         <Link
           to="/explore/offers"
           className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-t-primary hover:underline"
         >
-          Browse marketplace
+          {t("news.browseMarket")}
           <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
       ) : (
@@ -572,7 +579,7 @@ function MarketCta() {
           next="/explore/offers"
           className="mt-4 inline-flex items-center gap-2 text-sm font-semibold text-t-primary hover:underline"
         >
-          Sign in to the marketplace
+          {t("news.signInMarket")}
           <ArrowRight className="h-4 w-4" aria-hidden />
         </SignInLink>
       )}
@@ -581,6 +588,7 @@ function MarketCta() {
 }
 
 function StepLink({ story, direction }: { story: NewsItem; direction: "older" | "newer" }) {
+  const { t } = useLanguage();
   return (
     <Link
       to="/news/$newsId"
@@ -590,11 +598,11 @@ function StepLink({ story, direction }: { story: NewsItem; direction: "older" | 
       <span className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wide text-t-muted">
         {direction === "older" ? (
           <>
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> Previous story
+            <ArrowLeft className="h-3.5 w-3.5" aria-hidden /> {t("news.previousStory")}
           </>
         ) : (
           <>
-            Next story <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+            {t("news.nextStory")} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </>
         )}
       </span>
@@ -606,6 +614,7 @@ function StepLink({ story, direction }: { story: NewsItem; direction: "older" | 
 }
 
 function RelatedStory({ item }: { item: NewsItem }) {
+  const { t } = useLanguage();
   return (
     <Link
       to="/news/$newsId"
@@ -624,14 +633,14 @@ function RelatedStory({ item }: { item: NewsItem }) {
       </div>
       <div className="flex flex-1 flex-col p-5">
         <p className="text-xs font-semibold uppercase tracking-wide text-t-primary">
-          {item.category} · {formatNewsDate(item.publishedAt)}
+          {newsCategoryLabel(item.category)} · {formatNewsDate(item.publishedAt)}
         </p>
         <h3 className="mt-2 line-clamp-2 font-display text-lg font-bold leading-snug text-t-ink">
           {item.title}
         </h3>
         <p className="mt-2 line-clamp-2 text-sm text-t-muted">{item.summary}</p>
         <span className="mt-auto inline-flex items-center gap-1 pt-3 text-sm font-semibold text-t-primary">
-          Read story
+          {t("news.readStory")}
         </span>
       </div>
     </Link>

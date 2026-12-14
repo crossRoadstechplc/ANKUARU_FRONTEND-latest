@@ -1,5 +1,5 @@
 import { authorizedFetch } from "@/features/auth/api/auth.api";
-import { API_BASE_URL, apiError } from "@/shared/api/client";
+import { API_BASE_URL, apiError, apiFetch } from "@/shared/api/client";
 
 export type CatalogProduct = {
   id: string;
@@ -52,7 +52,7 @@ async function send<T>(path: string, init?: RequestInit): Promise<T> {
 
 /** Active categories and products, for traders and the public market. */
 export async function fetchCatalog(): Promise<CatalogCategory[]> {
-  const response = await fetch(`${API_BASE_URL}/api/catalog`);
+  const response = await apiFetch(`${API_BASE_URL}/api/catalog`);
   if (!response.ok) throw await apiError(response, "Unable to load products");
   const body: unknown = await response.json();
   // Anything but a list means no usable catalog; callers fall back to built-in products.

@@ -10,6 +10,7 @@ import { STAFF_ROLE_LABELS, type Permission, type StaffRole } from "@/features/a
 import { FormAlert } from "@/features/auth/components/form-alert";
 import { TableRowsSkeleton } from "@/features/dashboard/components/skeletons/dashboard-skeletons";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 type Drafts = Partial<Record<StaffRole, Permission[]>>;
 
@@ -19,16 +20,17 @@ const permissionColumn = createColumnHelper<PermissionInfo>();
 
 /** Lets super admins manage staff access from one permissions table. */
 export function AdminRolesPage() {
+  const { t } = useLanguage();
   const roles = useRoles();
   const [notice, setNotice] = useState("");
 
   return (
     <>
       <AdminPageHeader
-        title="Roles & permissions"
+        title={t("ptitle.roles")}
         actions={
           <AddStaffDialog
-            onAdded={(name, role) => setNotice(`${name} is now a ${STAFF_ROLE_LABELS[role]}.`)}
+            onAdded={(name, role) => setNotice(t("adm.isNowRole", { name, role: STAFF_ROLE_LABELS[role] }))}
           />
         }
       />
@@ -39,9 +41,9 @@ export function AdminRolesPage() {
       >
         {notice}
       </p>
-      {roles.isError && <FormAlert message={`Roles could not be loaded: ${roles.error.message}`} />}
+      {roles.isError && <FormAlert message={t("adm.rolesFailed", { error: roles.error.message })} />}
       {roles.isPending ? (
-        <TableRowsSkeleton rows={6} label="Loading roles" />
+        <TableRowsSkeleton rows={6} label={t("adm.loadingRoles")} />
       ) : (
         roles.data && (
           <PermissionMatrix
@@ -64,6 +66,7 @@ function PermissionMatrix({
   permissions: PermissionInfo[];
   onSaved: (message: string) => void;
 }) {
+  const { t } = useLanguage();
   const update = useUpdateRolePermissions();
   const [drafts, setDrafts] = useState<Drafts>({});
   const [saving, setSaving] = useState(false);
@@ -89,7 +92,7 @@ function PermissionMatrix({
         await update.mutateAsync({ role: role.role, permissions: drafts[role.role]! });
       }
       setDrafts({});
-      onSaved(`Saved permissions for ${changed.map((role) => role.label).join(", ")}.`);
+      onSaved(t("adm.savedPermissions", { roles: changed.map((role) => role.label).join(", ") }));
     } catch {
       // The error shows below the table; unsaved drafts stay for another try.
     } finally {
@@ -99,7 +102,7 @@ function PermissionMatrix({
 
   const columns = [
     permissionColumn.accessor("label", {
-      header: "Permission",
+      header: t("adm.permission"),
       cell: ({ row }) => (
         <div>
           <p className="font-medium text-t-ink">{row.original.label}</p>
@@ -128,12 +131,12 @@ function PermissionMatrix({
                 checked={checked}
                 disabled={locked || saving}
                 onChange={() => toggle(role, permission.key)}
-                aria-label={`${role.label}: ${permission.label}`}
+                aria-label={t("adm.rolePermission", { role: role.label, permission: permission.label })}
                 title={
                   !role.configurable
-                    ? "Super admins always hold every permission"
+                    ? t("adm.superAdminsAlwaysHoldEvery")
                     : permission.reserved
-                      ? "Only super admins hold this permission"
+                      ? t("adm.onlySuperAdminsHoldThis")
                       : undefined
                 }
                 className="h-4 w-4 accent-[var(--t-primary)] disabled:cursor-not-allowed disabled:opacity-60"
@@ -154,13 +157,13 @@ function PermissionMatrix({
         data={permissions}
         getRowId={(permission) => permission.key}
         minWidth="720px"
-        emptyMessage="No permissions are available."
+        emptyMessage={t("adm.noPermissionsAreAvailable")}
       />
       <div className="flex flex-wrap items-center justify-between gap-3 border-t border-t-border px-5 py-3">
         <p className="text-xs text-t-muted">
           {changed.length
-            ? `Unsaved changes: ${changed.map((role) => role.label).join(", ")}`
-            : "Super admin access is fixed, so the platform can never be locked out."}
+            ? t("adm.unsavedChanges", { roles: changed.map((role) => role.label).join(", ") })
+            : t("adm.superAdminAccessIsFixed")}
         </p>
         <div className="flex gap-2">
           <button
@@ -172,7 +175,7 @@ function PermissionMatrix({
             }}
             className="h-9 rounded-lg border border-t-border px-3 text-sm font-medium disabled:opacity-50"
           >
-            Discard
+            {t("adm.discard")}
           </button>
           <button
             type="button"
@@ -180,7 +183,7 @@ function PermissionMatrix({
             onClick={() => void save()}
             className="h-9 rounded-lg bg-t-primary px-4 text-sm font-semibold text-white disabled:opacity-50"
           >
-            {saving ? "Saving…" : "Save changes"}
+            {saving ? t("common.saving") : t("common.saveChanges")}
           </button>
         </div>
       </div>

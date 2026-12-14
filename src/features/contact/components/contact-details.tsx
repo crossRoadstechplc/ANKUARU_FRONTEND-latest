@@ -20,9 +20,8 @@ import { CONTACT, OFFICES, type Department, type Office } from "@/shared/data/co
 import { SOCIAL_NETWORKS } from "@/shared/data/social-networks";
 import { mapsDirectionsUrl, mapsEmbedUrl } from "@/shared/lib/maps";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
-/** A detail not filled in yet (shared/data/contact.ts) reads this. */
-const SOON = "Coming soon";
 /** Where the map points until an office address is filled in. */
 const DEFAULT_CITY = "Addis Ababa, Ethiopia";
 
@@ -44,12 +43,13 @@ const officePlace = (office: Office) => office.mapUrl || office.address || DEFAU
 
 /** The page header: who to talk to, how fast we reply, and one-tap call / email / WhatsApp. */
 export function ContactHero() {
+  const { t } = useLanguage();
   const actions = [
-    CONTACT.phone && { icon: Phone, label: "Call us", href: telHref(CONTACT.phone) },
-    CONTACT.email && { icon: Mail, label: "Email us", href: `mailto:${CONTACT.email}` },
+    CONTACT.phone && { icon: Phone, label: t("contact.callUs"), href: telHref(CONTACT.phone) },
+    CONTACT.email && { icon: Mail, label: t("contact.emailUs"), href: `mailto:${CONTACT.email}` },
     CONTACT.whatsapp && {
       icon: MessageCircle,
-      label: "WhatsApp",
+      label: t("contact.whatsapp"),
       href: whatsappHref(CONTACT.whatsapp),
     },
   ].filter((action): action is { icon: LucideIcon; label: string; href: string } =>
@@ -65,7 +65,7 @@ export function ContactHero() {
       />
       <div className="relative max-w-2xl">
         <h1 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-          Contact us
+          {t("nav.contact")}
         </h1>
         {actions.length > 0 && (
           <div className="mt-6 flex flex-wrap gap-3">
@@ -98,39 +98,41 @@ type InfoRow = { icon: LucideIcon; label: string; value: string; href?: string |
 
 /** Beside the form: every direct channel, the office, hours and social profiles. */
 export function ContactInfoPanel() {
+  const { t, tx } = useLanguage();
+  const SOON = t("contact.comingSoon");
   const office = officesToShow()[0];
   const rows: InfoRow[] = [
     {
       icon: Phone,
-      label: "Phone",
+      label: t("common.phone"),
       value: CONTACT.phone,
       href: CONTACT.phone ? telHref(CONTACT.phone) : undefined,
     },
     {
       icon: Mail,
-      label: "Email",
+      label: t("common.email"),
       value: CONTACT.email,
       href: CONTACT.email ? `mailto:${CONTACT.email}` : undefined,
     },
     {
       icon: MessageCircle,
-      label: "WhatsApp",
+      label: t("contact.whatsapp"),
       value: CONTACT.whatsapp,
       href: CONTACT.whatsapp ? whatsappHref(CONTACT.whatsapp) : undefined,
     },
     {
       icon: Send,
-      label: "Telegram",
+      label: t("contact.telegram"),
       value: CONTACT.telegram,
       href: CONTACT.telegram ? telegramHref(CONTACT.telegram) : undefined,
     },
     {
       icon: MapPin,
-      label: office?.name ?? "Office",
+      label: office?.name ? tx(office.name) : t("contact.office"),
       value: office?.address || "",
       href: office?.address ? "#locations" : undefined,
     },
-    { icon: Clock, label: "Office hours", value: office?.hours || CONTACT.hours },
+    { icon: Clock, label: t("contact.officeHours"), value: tx(office?.hours || CONTACT.hours) },
   ];
   const socials = SOCIAL_NETWORKS.flatMap((network) => {
     const href = CONTACT.social[network.key].trim();
@@ -139,7 +141,7 @@ export function ContactInfoPanel() {
 
   return (
     <div className="flex h-full flex-col rounded-3xl border border-t-border bg-t-surface p-6 sm:p-8">
-      <h2 className="font-display text-xl font-bold text-t-ink">Contact information</h2>
+      <h2 className="font-display text-xl font-bold text-t-ink">{t("contact.info")}</h2>
       <ul className="mt-6 space-y-5">
         {rows.map(({ icon: Icon, label, value, href }) => (
           <li key={label} className="flex items-start gap-3.5">
@@ -172,7 +174,9 @@ export function ContactInfoPanel() {
       </ul>
       {socials.length > 0 && (
         <div className="mt-auto pt-8">
-          <p className="text-xs font-medium uppercase tracking-wide text-t-muted">Follow us</p>
+          <p className="text-xs font-medium uppercase tracking-wide text-t-muted">
+            {t("contact.followUs")}
+          </p>
           <ul className="mt-3 flex flex-wrap gap-2">
             {socials.map((social) => (
               <li key={social.key}>
@@ -215,10 +219,11 @@ const DEPARTMENT_ICONS: Record<NonNullable<Department["topic"]>, LucideIcon> = {
 
 /** Talk to the right team: each department's contacts, and a message straight to them. */
 export function DepartmentContacts() {
+  const { t, tx } = useLanguage();
   return (
     <section aria-labelledby="departments-title">
       <h2 id="departments-title" className={SECTION_TITLE}>
-        Departments
+        {t("contact.departments")}
       </h2>
       <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {CONTACT.departments.map((department) => {
@@ -232,8 +237,11 @@ export function DepartmentContacts() {
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <h3 className="mt-4 font-display text-lg font-semibold text-t-ink">
-                {department.name}
+                {tx(department.name)}
               </h3>
+              {department.about && (
+                <p className="mt-1 text-sm text-t-muted">{tx(department.about)}</p>
+              )}
               <div className="mt-4 space-y-2 text-sm">
                 <ContactLine
                   icon={Mail}
@@ -253,7 +261,7 @@ export function DepartmentContacts() {
                 resetScroll={false}
                 className="mt-auto inline-flex items-center gap-1 pt-5 text-sm font-semibold text-t-primary hover:underline"
               >
-                Send a message
+                {t("contact.sendMessageShort")}
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
             </li>
@@ -273,6 +281,7 @@ function ContactLine({
   value: string | undefined;
   href: string | undefined;
 }) {
+  const { t } = useLanguage();
   return (
     <p className="flex items-center gap-2">
       <Icon className="h-4 w-4 shrink-0 text-t-primary" aria-hidden />
@@ -281,7 +290,7 @@ function ContactLine({
           {value}
         </a>
       ) : (
-        <span className="text-t-muted">{SOON}</span>
+        <span className="text-t-muted">{t("contact.comingSoon")}</span>
       )}
     </p>
   );
@@ -291,6 +300,7 @@ function ContactLine({
 
 /** Every office on one map: pick an office to move the map, then get directions. */
 export function OfficeLocations() {
+  const { t, tx } = useLanguage();
   const offices = officesToShow();
   const [selected, setSelected] = useState(0);
   const office = offices[selected] ?? offices[0];
@@ -301,12 +311,12 @@ export function OfficeLocations() {
   return (
     <section id="locations" aria-labelledby="locations-title" className="scroll-mt-24">
       <h2 id="locations-title" className={SECTION_TITLE}>
-        Our {offices.length > 1 ? "locations" : "office"}
+        {offices.length > 1 ? t("contact.ourLocations") : t("contact.ourOffice")}
       </h2>
       <div className="mt-6 flex flex-col gap-6 lg:flex-row lg:items-stretch">
         <ul
           className="divide-y divide-t-border overflow-hidden rounded-3xl border border-t-border bg-t-surface lg:w-96 lg:shrink-0"
-          aria-label="Offices"
+          aria-label={t("contact.offices")}
         >
           {offices.map((item, index) => {
             const active = index === selected;
@@ -332,12 +342,12 @@ export function OfficeLocations() {
                     <MapPin className="h-5 w-5" aria-hidden />
                   </span>
                   <span className="min-w-0 space-y-1 text-sm">
-                    <span className="block font-semibold text-t-ink">{item.name}</span>
+                    <span className="block font-semibold text-t-ink">{tx(item.name)}</span>
                     <span className="block text-t-muted">
-                      {item.address || `${DEFAULT_CITY} · exact address ${SOON.toLowerCase()}`}
+                      {item.address || t("contact.addressSoon", { city: DEFAULT_CITY })}
                     </span>
                     {phone && <span className="block text-t-muted">{phone}</span>}
-                    {hours && <span className="block text-t-muted">{hours}</span>}
+                    {hours && <span className="block text-t-muted">{tx(hours)}</span>}
                   </span>
                 </button>
               </li>
@@ -351,14 +361,14 @@ export function OfficeLocations() {
               className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-primary px-5 text-sm font-semibold text-white transition hover:brightness-110"
             >
               <Navigation className="h-4 w-4" aria-hidden />
-              {known ? `Directions to ${office.name.toLowerCase()}` : "Open map"}
+              {known ? t("contact.directionsTo", { place: tx(office.name) }) : t("contact.openMap")}
             </a>
           </li>
         </ul>
         {map && (
           <iframe
             key={map}
-            title={`Map: ${office.address || DEFAULT_CITY}`}
+            title={t("contact.mapTitle", { place: office.address || DEFAULT_CITY })}
             src={map}
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"
@@ -374,22 +384,24 @@ export function OfficeLocations() {
 
 /** The registered company details, in one quiet strip at the end of the page. */
 export function CompanyFacts() {
+  const { t } = useLanguage();
+  const SOON = t("contact.comingSoon");
   const { company } = CONTACT;
-  const facts = [
-    { label: "Registered name", value: company.legalName || "ANKUARU" },
-    { label: "Registration", value: company.registration },
-    { label: "P.O. Box", value: company.poBox },
+  const facts: { label: string; value: string; href?: string | undefined }[] = [
+    { label: t("contact.registeredName"), value: company.legalName || "ANKUARU" },
+    { label: t("contact.registration"), value: company.registration },
+    { label: t("contact.poBox"), value: company.poBox },
     {
-      label: "Other line",
+      label: t("contact.otherLine"),
       value: CONTACT.phoneAlt,
       href: CONTACT.phoneAlt ? telHref(CONTACT.phoneAlt) : undefined,
     },
   ];
-  if (company.founded) facts.splice(1, 0, { label: "Founded", value: company.founded });
+  if (company.founded) facts.splice(1, 0, { label: t("contact.founded"), value: company.founded });
 
   return (
     <section
-      aria-label="Company details"
+      aria-label={t("contact.companyDetails")}
       className="rounded-2xl border border-t-border bg-t-bg px-6 py-5"
     >
       <dl className="grid gap-x-8 gap-y-4 sm:grid-cols-2 lg:grid-cols-5">

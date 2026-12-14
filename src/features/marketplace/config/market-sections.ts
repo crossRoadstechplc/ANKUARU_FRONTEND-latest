@@ -8,6 +8,8 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import type { MessageKey } from "@/shared/i18n/use-language";
+
 /**
  * How far along a marketplace section is:
  * - `live`: real data from the API.
@@ -18,9 +20,10 @@ export type SectionStatus = "live" | "preview" | "planned";
 
 export type MarketSection = {
   id: "market" | "auctions" | "insights" | "suppliers" | "tenders" | "events";
-  label: string;
-  /** One line for menus and the homepage. */
-  description: string;
+  /** Message key of the section's name. */
+  label: MessageKey;
+  /** Message key of one line for menus and the homepage. */
+  description: MessageKey;
   icon: LucideIcon;
   /** Where the section starts. Planned sections have none yet. */
   to?: "/explore/offers" | "/news" | "/tenders" | "/events";
@@ -37,8 +40,8 @@ export type MarketSection = {
 export const MARKET_SECTIONS: MarketSection[] = [
   {
     id: "market",
-    label: "Marketplace",
-    description: "Sell offers and buy requests from verified traders",
+    label: "nav.market",
+    description: "section.marketText",
     icon: LayoutGrid,
     to: "/explore/offers",
     match: ["/explore/offers"],
@@ -46,8 +49,8 @@ export const MARKET_SECTIONS: MarketSection[] = [
   },
   {
     id: "auctions",
-    label: "Auctions",
-    description: "Timed bidding on commodity lots",
+    label: "crumb.auctions",
+    description: "section.auctionsText",
     icon: Gavel,
     // No page yet: shown as a disabled tab until auctions launch.
     match: ["/explore/auctions"],
@@ -55,8 +58,8 @@ export const MARKET_SECTIONS: MarketSection[] = [
   },
   {
     id: "insights",
-    label: "Insights",
-    description: "Market news, prices and analysis",
+    label: "nav.insights",
+    description: "section.insightsText",
     icon: Newspaper,
     to: "/news",
     match: ["/news"],
@@ -64,8 +67,8 @@ export const MARKET_SECTIONS: MarketSection[] = [
   },
   {
     id: "tenders",
-    label: "Tenders",
-    description: "Open procurement opportunities across the market",
+    label: "nav.tenders",
+    description: "section.tendersText",
     icon: FileText,
     to: "/tenders",
     match: ["/tenders"],
@@ -73,8 +76,8 @@ export const MARKET_SECTIONS: MarketSection[] = [
   },
   {
     id: "events",
-    label: "Events",
-    description: "Trade forums, expos and industry events",
+    label: "nav.events",
+    description: "section.eventsText",
     icon: CalendarDays,
     to: "/events",
     match: ["/events"],
@@ -82,8 +85,8 @@ export const MARKET_SECTIONS: MarketSection[] = [
   },
   {
     id: "suppliers",
-    label: "Suppliers",
-    description: "A directory of verified suppliers and cooperatives",
+    label: "section.suppliers",
+    description: "section.suppliersText",
     icon: Store,
     match: ["/explore/suppliers"],
     status: "planned",
@@ -97,7 +100,7 @@ export function activeSection(pathname: string) {
   );
 }
 
-export const STATUS_LABELS: Record<Exclude<SectionStatus, "live">, string> = {
-  preview: "Preview",
-  planned: "Soon",
+export const STATUS_LABELS: Record<Exclude<SectionStatus, "live">, MessageKey> = {
+  preview: "section.preview",
+  planned: "section.soon",
 };

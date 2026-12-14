@@ -13,6 +13,7 @@ import {
 } from "@/shared/components/ui/dialog";
 
 import { PhoneSignInForm } from "./phone-sign-in-form";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * Trader sign-in in a modal over the current page, so signing in never leaves it.
@@ -21,11 +22,12 @@ import { PhoneSignInForm } from "./phone-sign-in-form";
 export function SignInModal() {
   const { open, next, hide } = useSignInModal();
   const router = useRouter();
+  const { t } = useLanguage();
 
   const onSignedIn = async (account: AccountUser) => {
     if (isStaffRole(account.account_role)) {
       await signOut();
-      throw new Error("Admin accounts must sign in through the admin portal.");
+      throw new Error(t("auth.adminPortalOnly"));
     }
     hide();
     if (next) router.history.push(next);
@@ -40,10 +42,10 @@ export function SignInModal() {
           <BrandLogo />
         </div>
         <DialogTitle className="text-center text-xl font-semibold tracking-tight">
-          Sign in
+          {t("common.signIn")}
         </DialogTitle>
         <DialogDescription className="sr-only">
-          Sign in with your phone number and PIN, or a code sent to your phone.
+          {t("auth.modalDescription")}
         </DialogDescription>
         {/* A fresh form each time the modal opens. */}
         {open && <PhoneSignInForm onSignedIn={onSignedIn} />}

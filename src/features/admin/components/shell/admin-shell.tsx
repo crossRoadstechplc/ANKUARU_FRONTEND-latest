@@ -10,6 +10,7 @@ import { cn } from "@/shared/lib/utils";
 import { AdminCommandMenu } from "./admin-command-menu";
 import { AdminSidebar } from "./admin-sidebar";
 import { AdminTopbar } from "./admin-topbar";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** The admin console: the area rail and page menu, a top bar and the current page. */
 export function AdminShell({
@@ -21,6 +22,7 @@ export function AdminShell({
   onSignOut: () => void;
   children: ReactNode;
 }) {
+  const { t } = useLanguage();
   useHydrated(useAdminUiStore);
   const collapsed = useAdminUiStore((state) => state.sidebarCollapsed);
   const toggleSidebar = useAdminUiStore((state) => state.toggleSidebar);
@@ -43,7 +45,7 @@ export function AdminShell({
 
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetContent side="left" className="theme-digital admin-console w-64 border-0 p-0">
-            <SheetTitle className="sr-only">Admin navigation</SheetTitle>
+            <SheetTitle className="sr-only">{t("adm.adminNavigation")}</SheetTitle>
             <AdminSidebar onNavigate={() => setMenuOpen(false)} />
           </SheetContent>
         </Sheet>

@@ -7,6 +7,7 @@ import { BrandMark } from "@/shared/components/layout/brand-logo";
 import { cn } from "@/shared/lib/utils";
 
 import { isActive, TRADER_NAV } from "./trader-nav";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * The workspace menu, docked on the left as in an Ant Design layout: brand,
@@ -22,6 +23,7 @@ export function TraderSidebar({
   onToggle?: () => void;
   onNavigate?: () => void;
 }) {
+  const { t } = useLanguage();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const { user } = useSession();
   const { inquiries } = useMyInquiries();
@@ -33,8 +35,8 @@ export function TraderSidebar({
     <div className="flex h-full flex-col border-r border-t-border bg-t-surface">
       <Link
         to="/"
-        aria-label="ankuaru home"
-        title="ankuaru home"
+        aria-label={t("dash.home")}
+        title={t("dash.home")}
         className={cn(
           "flex h-16 shrink-0 items-center border-b border-t-border",
           collapsed ? "justify-center px-2" : "gap-3 px-5",
@@ -43,7 +45,7 @@ export function TraderSidebar({
         {collapsed ? (
           <BrandMark withName={false} className="text-[19px]" />
         ) : (
-          <BrandMark title="Trader" accent="text-[#a55b00]" className="text-[19px]" />
+          <BrandMark title={t("dash.brandTitle")} accent="text-[#a55b00]" className="text-[19px]" />
         )}
       </Link>
 
@@ -52,22 +54,22 @@ export function TraderSidebar({
           to="/dashboard/post-listing"
           search={{}}
           onClick={onNavigate}
-          aria-label={collapsed ? "Post a listing" : undefined}
-          title={collapsed ? "Post a listing" : undefined}
+          aria-label={collapsed ? t("nav.post") : undefined}
+          title={collapsed ? t("nav.post") : undefined}
           className="flex h-9 items-center justify-center gap-2 rounded-md bg-t-primary text-sm font-medium text-white shadow-sm transition hover:brightness-110"
         >
           <Plus className="h-4 w-4" aria-hidden />
-          {!collapsed && "Post a listing"}
+          {!collapsed && t("nav.post")}
         </Link>
       </div>
 
-      <nav aria-label="Dashboard" className="flex-1 overflow-y-auto py-3">
+      <nav aria-label={t("dash.navLabel")} className="flex-1 overflow-y-auto py-3">
         {TRADER_NAV.map((group) => (
           <div key={group.label} className="mb-3 last:mb-0">
             {collapsed ? (
-              <p className="sr-only">{group.label}</p>
+              <p className="sr-only">{t(group.label)}</p>
             ) : (
-              <p className="mb-1 px-6 text-xs text-t-muted">{group.label}</p>
+              <p className="mb-1 px-6 text-xs text-t-muted">{t(group.label)}</p>
             )}
             <ul className={cn("space-y-1", collapsed ? "px-2" : "px-2")}>
               {group.items.map((item) => {
@@ -81,7 +83,7 @@ export function TraderSidebar({
                       search={{}}
                       onClick={onNavigate}
                       aria-current={active ? "page" : undefined}
-                      title={collapsed ? item.label : undefined}
+                      title={collapsed ? t(item.label) : undefined}
                       className={cn(
                         "relative flex h-10 items-center gap-2.5 rounded-md text-sm transition-colors",
                         collapsed ? "justify-center" : "px-4",
@@ -91,7 +93,7 @@ export function TraderSidebar({
                       )}
                     >
                       <Icon className="h-4 w-4 shrink-0" aria-hidden />
-                      <span className={cn(collapsed && "sr-only")}>{item.label}</span>
+                      <span className={cn(collapsed && "sr-only")}>{t(item.label)}</span>
                       {badge && (
                         <span
                           className={cn(
@@ -102,7 +104,7 @@ export function TraderSidebar({
                           )}
                         >
                           {newInquiries}
-                          <span className="sr-only"> new</span>
+                          <span className="sr-only">{t("dash.newSr")}</span>
                         </span>
                       )}
                     </Link>
@@ -121,14 +123,14 @@ export function TraderSidebar({
             onClick={onNavigate}
             className="flex h-10 items-center px-6 text-sm text-t-muted hover:text-t-primary"
           >
-            ← Back to the market
+            {t("dash.backToMarket")}
           </Link>
         )}
         {onToggle && (
           <button
             type="button"
             onClick={onToggle}
-            aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+            aria-label={collapsed ? t("dash.expandSidebar") : t("dash.collapseSidebar")}
             className="flex h-12 w-full items-center justify-center border-t border-t-border text-t-muted hover:bg-t-bg hover:text-t-ink"
           >
             {collapsed ? (

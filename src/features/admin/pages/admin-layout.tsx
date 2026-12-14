@@ -9,9 +9,11 @@ import { refreshAccount, signOut } from "@/features/auth/api/auth.api";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { DashboardContentSkeleton } from "@/features/dashboard/components/skeletons/dashboard-skeletons";
 import { isStaffRole } from "@/features/admin/lib/roles";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Admin pages require an admin account; the sign-in page renders on its own. */
 export function AdminLayout() {
+  const { t } = useLanguage();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const href = useRouterState({ select: (state) => state.location.href });
   const navigate = useNavigate();
@@ -63,7 +65,7 @@ export function AdminLayout() {
               role="note"
               className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900"
             >
-              <strong>Sample data.</strong> This page isn&apos;t connected to real figures yet, so
+              <strong>{t("adm.sampleData")}</strong> This page isn&apos;t connected to real figures yet, so
               it&apos;s hidden from the menu. Don&apos;t rely on its numbers.
             </p>
           )}
@@ -76,17 +78,18 @@ export function AdminLayout() {
 
 /** A staff page this role may not open, e.g. from an old link or bookmark. */
 function NoAccess() {
+  const { t } = useLanguage();
   return (
     <div className="mx-auto max-w-md rounded-2xl border border-t-border bg-t-surface p-8 text-center">
-      <h1 className="font-display text-lg font-semibold text-t-ink">No access to this page</h1>
+      <h1 className="font-display text-lg font-semibold text-t-ink">{t("adm.noAccessToThisPage")}</h1>
       <p className="mt-2 text-sm text-t-muted">
-        Your staff role does not include this area. Ask a super admin if you need it.
+        {t("adm.noAccessText")}
       </p>
       <Link
         to="/admin"
         className="mt-5 inline-flex min-h-10 items-center rounded-xl bg-t-primary px-4 text-sm font-semibold text-white"
       >
-        Back to the dashboard
+        {t("adm.backToTheDashboard")}
       </Link>
     </div>
   );

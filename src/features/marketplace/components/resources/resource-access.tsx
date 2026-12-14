@@ -13,6 +13,7 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const MIN_REASON = 10;
 const MAX_REASON = 500;
@@ -25,14 +26,17 @@ const pill = (size: "sm" | "lg") =>
 
 /** "Restricted" with who provides it, under a resource's title. */
 export function ResourceProvider({ resource }: { resource: PublicResource }) {
+  const { t } = useLanguage();
   if (!resource.provider && resource.access !== "restricted") return null;
   return (
     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-t-muted">
-      {resource.provider && <span>Provided by {resource.provider}</span>}
+      {resource.provider && (
+        <span>{t("res.providedBy", { provider: resource.provider })}</span>
+      )}
       {resource.access === "restricted" && (
         <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-800">
           <Lock className="size-3" aria-hidden />
-          {resource.locked ? "Restricted" : "Access granted"}
+          {t(resource.locked ? "res.restricted" : "res.accessGranted")}
         </span>
       )}
     </p>
@@ -50,6 +54,7 @@ export function RequestAccessButton({
   resource: PublicResource;
   size?: "sm" | "lg";
 }) {
+  const { t } = useLanguage();
   const { status } = useSession();
   const [open, setOpen] = useState(false);
 
@@ -65,7 +70,7 @@ export function RequestAccessButton({
         )}
       >
         <Lock className="size-4 shrink-0" aria-hidden />
-        Sign in to request access
+        {t("res.signInToRequest")}
       </Link>
     );
   }
@@ -73,7 +78,7 @@ export function RequestAccessButton({
     return (
       <span className={cn(pill(size), "bg-t-soft text-t-muted")} role="status">
         <Clock3 className="size-4 shrink-0" aria-hidden />
-        Access requested
+        {t("res.accessRequested")}
       </span>
     );
   }
@@ -88,7 +93,7 @@ export function RequestAccessButton({
         className={cn(pill(size), "bg-t-primary text-white hover:bg-t-primary/90")}
       >
         <KeyRound className="size-4 shrink-0" aria-hidden />
-        {resource.access_status === "Rejected" ? "Request again" : "Request access"}
+        {t(resource.access_status === "Rejected" ? "res.requestAgain" : "res.requestAccess")}
       </button>
       <RequestAccessDialog resource={resource} open={open} onOpenChange={setOpen} />
     </>
@@ -104,6 +109,7 @@ function RequestAccessDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
   const send = useMutation({
@@ -124,15 +130,16 @@ function RequestAccessDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="theme-digital w-[calc(100%-2rem)] max-w-md rounded-2xl border-t-border bg-t-surface p-6 text-t-ink">
-        <DialogTitle className="font-display text-lg font-bold">Request access</DialogTitle>
+        <DialogTitle className="font-display text-lg font-bold">
+          {t("res.requestAccess")}
+        </DialogTitle>
         <DialogDescription className="text-sm text-t-muted">
           {resource.title}
-          {resource.provider ? ` · ${resource.provider}` : ""}. An admin reviews your request and
-          you are notified of the decision.
+          {resource.provider ? ` · ${resource.provider}` : ""}. {t("res.requestText")}
         </DialogDescription>
         <form onSubmit={submit} className="space-y-3">
           <label className="block text-sm font-medium" htmlFor={`reason-${resource.id}`}>
-            Why do you need this document?
+            {t("res.whyNeed")}
           </label>
           <textarea
             id={`reason-${resource.id}`}
@@ -141,11 +148,15 @@ function RequestAccessDialog({
             maxLength={MAX_REASON}
             rows={4}
             required
-            placeholder="e.g. We export washed coffee and need the grading standard for our contracts."
+            placeholder={t("res.whyPlaceholder")}
             className="w-full rounded-xl border border-t-border bg-t-bg px-3 py-2 text-sm outline-none focus:border-t-primary"
           />
           <p className="text-xs text-t-muted">
-            {reason.trim().length}/{MAX_REASON} · at least {MIN_REASON} characters
+            {t("res.minChars", {
+              count: reason.trim().length,
+              max: MAX_REASON,
+              min: MIN_REASON,
+            })}
           </p>
           {send.error && (
             <p role="alert" className="text-sm text-red-600">
@@ -158,14 +169,14 @@ function RequestAccessDialog({
               onClick={() => onOpenChange(false)}
               className="h-10 rounded-lg border border-t-border px-4 text-sm font-medium"
             >
-              Cancel
+              {t("common.cancel")}
             </button>
             <button
               type="submit"
               disabled={tooShort || send.isPending}
               className="h-10 rounded-lg bg-t-primary px-4 text-sm font-semibold text-white disabled:opacity-50"
             >
-              {send.isPending ? "Sending…" : "Send request"}
+              {send.isPending ? t("common.sending") : t("res.sendRequest")}
             </button>
           </div>
         </form>

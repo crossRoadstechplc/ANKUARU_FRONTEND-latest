@@ -1,11 +1,11 @@
 const DAY_MS = 86_400_000;
 
 export const FOREX_RANGES = [
-  { days: 7, label: "7D" },
-  { days: 30, label: "30D" },
-  { days: 90, label: "90D" },
-  { days: 365, label: "1Y" },
-  { days: Infinity, label: "All" },
+  { days: 7, label: "forex.range7d" },
+  { days: 30, label: "forex.range30d" },
+  { days: 90, label: "forex.range90d" },
+  { days: 365, label: "forex.range1y" },
+  { days: Infinity, label: "common.all" },
 ] as const;
 
 export const forexTimestamp = (date: string) => Date.parse(`${date}T00:00:00Z`);

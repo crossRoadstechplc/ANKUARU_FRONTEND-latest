@@ -5,26 +5,27 @@ import { ClipboardList, Home, PlusCircle, Search, User } from "lucide-react";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { PostAuthLink } from "@/features/marketplace/components/post-auth-link";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Mobile marketplace navigation: Home · Market · Post · Listings · Account. */
 const tabs = [
-  { to: "/" as const, label: "Home", icon: Home, match: ["/"] },
+  { to: "/" as const, label: "tab.home" as const, icon: Home, match: ["/"] },
   {
     to: "/explore/offers" as const,
-    label: "Market",
+    label: "tab.market" as const,
     icon: Search,
     match: ["/explore", "/explore/offers"],
   },
-  { to: "/post" as const, label: "Post", icon: PlusCircle, match: ["/post"] },
+  { to: "/post" as const, label: "tab.post" as const, icon: PlusCircle, match: ["/post"] },
   {
     to: "/dashboard/iois" as const,
-    label: "Listings",
+    label: "tab.listings" as const,
     icon: ClipboardList,
     match: ["/dashboard/iois"],
   },
   {
     to: "/dashboard/profile" as const,
-    label: "Account",
+    label: "tab.account" as const,
     icon: User,
     match: ["/login", "/dashboard/profile"],
   },
@@ -33,16 +34,17 @@ const tabs = [
 export function MobileTabBar() {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { user } = useSession();
+  const { t } = useLanguage();
 
   return (
     <nav
       className="fixed inset-x-0 bottom-0 z-40 border-t border-t-border/80 bg-t-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl md:hidden"
-      aria-label="Primary"
+      aria-label={t("nav.primaryLabel")}
     >
       <ul className="mx-auto grid max-w-lg grid-cols-5">
         {tabs.map((tab) => {
-          const isAccount = tab.label === "Account";
-          const label = isAccount && user ? "Profile" : tab.label;
+          const isAccount = tab.label === "tab.account";
+          const label = t(isAccount && user ? "header.profile" : tab.label);
           const Icon = tab.icon;
           const active =
             tab.match.length > 0 &&
@@ -57,7 +59,7 @@ export function MobileTabBar() {
               {tab.to === "/post" ? (
                 <PostAuthLink className={className}>
                   <Icon className="h-5 w-5" strokeWidth={active ? 2.25 : 1.75} />
-                  {tab.label}
+                  {label}
                 </PostAuthLink>
               ) : isAccount && !user ? (
                 // Signed out: sign in in the modal, then open the profile.

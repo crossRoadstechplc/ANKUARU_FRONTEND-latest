@@ -13,6 +13,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/shared/components/ui/dialog";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Sends the trader an inquiry about this listing. */
 export function InquiryDialog({
@@ -26,11 +27,12 @@ export function InquiryDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t, tx } = useLanguage();
   const queryClient = useQueryClient();
   const form = useForm<InquiryValues>({
     resolver: zodResolver(inquirySchema),
     defaultValues: {
-      message: `Hello, I am interested in your ${post.productName} listing. Please share availability and commercial terms.`,
+      message: t("inquiry.defaultMessage", { product: post.productName }),
     },
   });
   const send = useMutation({
@@ -46,11 +48,11 @@ export function InquiryDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="theme-digital max-w-sm rounded-2xl border-t-border bg-t-surface text-t-ink">
         <DialogHeader>
-          <DialogTitle>{send.isSuccess ? "Inquiry sent" : title}</DialogTitle>
+          <DialogTitle>{send.isSuccess ? t("inquiry.sent") : title}</DialogTitle>
           <DialogDescription className="text-t-muted">
             {send.isSuccess
-              ? "Your message has been sent. Follow the conversation from your dashboard."
-              : "Ask about availability, delivery, or pricing."}
+              ? t("inquiry.sentText")
+              : t("inquiry.ask")}
           </DialogDescription>
         </DialogHeader>
         {send.isSuccess ? (
@@ -59,7 +61,7 @@ export function InquiryDialog({
             onClick={() => onOpenChange(false)}
             className="ank-btn h-11 rounded-xl bg-t-primary text-sm font-semibold text-white"
           >
-            Done
+            {t("common.done")}
           </button>
         ) : (
           <form
@@ -68,7 +70,7 @@ export function InquiryDialog({
             onSubmit={(event) => void form.handleSubmit((values) => send.mutate(values))(event)}
           >
             <label className="block text-sm font-semibold">
-              Message
+              {t("common.message")}
               <textarea
                 rows={5}
                 aria-invalid={Boolean(form.formState.errors.message)}
@@ -78,7 +80,7 @@ export function InquiryDialog({
             </label>
             {error && (
               <p className="text-xs font-semibold text-red-600" role="alert">
-                {error}
+                {tx(error)}
               </p>
             )}
             <button
@@ -86,7 +88,7 @@ export function InquiryDialog({
               disabled={send.isPending}
               className="ank-btn h-11 w-full rounded-xl bg-t-cta text-sm font-bold text-white disabled:cursor-wait disabled:opacity-60"
             >
-              {send.isPending ? "Sending…" : "Send inquiry"}
+              {send.isPending ? t("common.sending") : t("inquiry.send")}
             </button>
           </form>
         )}

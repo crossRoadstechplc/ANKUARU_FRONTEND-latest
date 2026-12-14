@@ -3,6 +3,8 @@ import { ArrowDownRight, ArrowLeft, ArrowUpRight, type LucideIcon } from "lucide
 import type { ReactNode } from "react";
 
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { isMessageKey, translate } from "@/shared/i18n/translate";
 
 /**
  * Building blocks for the trader workspace, modelled on an Ant Design admin:
@@ -124,16 +126,24 @@ const STATUS_TONE: Record<string, TagTone> = {
   Resolved: "green",
 };
 
+/** A status in the reader's language; unknown statuses pass through. */
+export function statusLabel(status: string): string {
+  const key = `dash.status.${status.replace(/\s+/g, "")}`;
+  return isMessageKey(key) ? translate(key) : status;
+}
+
 /** A listing or inquiry status, coloured the same way everywhere. */
 export function StatusTag({ status }: { status: string }) {
-  return <Tag tone={STATUS_TONE[status] ?? "default"}>{status}</Tag>;
+  useLanguage(); // re-render on language change
+  return <Tag tone={STATUS_TONE[status] ?? "default"}>{statusLabel(status)}</Tag>;
 }
 
 /** A listing's marketplace type. */
 export function IntentTag({ intent }: { intent: "buy" | "sell" }) {
+  const { t } = useLanguage();
   return (
     <Tag tone={intent === "buy" ? "blue" : "gold"}>
-      {intent === "buy" ? "Buy request" : "Sell offer"}
+      {intent === "buy" ? t("dash.buyRequest") : t("dash.sellOffer")}
     </Tag>
   );
 }
@@ -184,7 +194,8 @@ export function Segmented<T extends string>({
 
 /** "▲ 12%" against the previous period; nothing when there is no basis. */
 export function Trend({ change }: { change: number | null }) {
-  if (change === null) return <span className="text-xs text-t-muted">No earlier data</span>;
+  const { t } = useLanguage();
+  if (change === null) return <span className="text-xs text-t-muted">{t("dash.noEarlierData")}</span>;
   const up = change >= 0;
   const Icon = up ? ArrowUpRight : ArrowDownRight;
   return (

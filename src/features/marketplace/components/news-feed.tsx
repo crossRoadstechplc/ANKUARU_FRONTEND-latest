@@ -9,9 +9,9 @@ import {
   newsCategories,
   newsItems,
   type NewsCategory,
-  type NewsItem,
-} from "@/features/marketplace/data/news";
+  type NewsItem, newsCategoryLabel } from "@/features/marketplace/data/news";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 type NewsFeedProps = {
   category: NewsCategory | "All";
@@ -35,6 +35,7 @@ export function NewsFeed({
   loadingMore = false,
   onLoadMore,
 }: NewsFeedProps) {
+  const { t, tp } = useLanguage();
   const [query, setQuery] = useState("");
   const searchTerm = query.trim().toLowerCase();
   const items = sourceItems
@@ -52,11 +53,11 @@ export function NewsFeed({
   return (
     <section className="page-container pb-20 pt-6 sm:pt-8" aria-labelledby="news-heading">
       <h1 id="news-heading" className="sr-only">
-        Market news
+        {t("news.title")}
       </h1>
 
       <div className="flex flex-wrap items-center gap-2 border-b border-t-border pb-4">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label="News categories">
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t("news.categories")}>
           {newsCategories.map((item) => (
             <button
               key={item}
@@ -70,12 +71,12 @@ export function NewsFeed({
                   : "border-t-border bg-transparent text-t-ink hover:border-t-primary hover:text-t-primary",
               )}
             >
-              {item}
+              {item === "All" ? t("common.all") : newsCategoryLabel(item)}
             </button>
           ))}
         </div>
         <label className="relative ml-auto block w-48">
-          <span className="sr-only">Search news</span>
+          <span className="sr-only">{t("news.search")}</span>
           <Search
             className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-t-muted"
             aria-hidden
@@ -84,13 +85,13 @@ export function NewsFeed({
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search…"
+            placeholder={t("common.searchPlaceholder")}
             className="w-full rounded-full border border-t-border bg-t-surface py-1.5 pl-8 pr-8 text-xs text-t-ink outline-none transition-colors focus:border-t-primary [&::-webkit-search-cancel-button]:appearance-none"
           />
           {query && (
             <button
               type="button"
-              aria-label="Clear search"
+              aria-label={t("res.clearSearch")}
               onClick={() => setQuery("")}
               className="absolute right-2 top-1/2 grid h-5 w-5 -translate-y-1/2 place-items-center rounded-full text-t-muted hover:bg-t-soft"
             >
@@ -102,7 +103,7 @@ export function NewsFeed({
 
       {loading && (
         <p className="sr-only" role="status">
-          Loading stories…
+          {t("news.loadingStories")}
         </p>
       )}
 
@@ -119,15 +120,11 @@ export function NewsFeed({
             <Newspaper className="h-6 w-6" aria-hidden />
           </span>
           <p className="mt-4 text-lg font-semibold text-t-ink">
-            {loadError
-              ? "News is unavailable right now"
-              : filtered
-                ? "No stories match"
-                : "No news yet"}
+            {t(loadError ? "news.unavailable" : filtered ? "news.noneMatch" : "news.noneYet")}
           </p>
           <p className="mt-1 text-sm text-t-muted">
             {loadError ??
-              (filtered ? "Try another word or topic." : "New stories will appear here.")}
+              t(filtered ? "news.noneMatchHint" : "news.noneYetHint")}
           </p>
           {filtered && (
             <button
@@ -138,7 +135,7 @@ export function NewsFeed({
               }}
               className="mt-5 rounded-full bg-t-primary px-6 py-2.5 text-sm font-semibold text-white"
             >
-              Show all stories
+              {t("news.showAll")}
             </button>
           )}
         </div>
@@ -149,10 +146,10 @@ export function NewsFeed({
             <>
               <div className="mt-10 flex items-end justify-between gap-3 border-b border-t-border pb-4">
                 <h2 className="font-display text-2xl font-bold tracking-tight text-t-ink sm:text-4xl">
-                  Latest stories
+                  {t("news.latest")}
                 </h2>
                 <p className="text-sm text-t-muted sm:text-base" aria-live="polite">
-                  {items.length} {items.length === 1 ? "story" : "stories"}
+                  {tp("news.count", items.length)}
                 </p>
               </div>
               <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -172,7 +169,7 @@ export function NewsFeed({
             disabled={loadingMore}
             className="rounded-full border border-t-border bg-t-surface px-6 py-3 text-sm font-semibold text-t-ink transition-colors hover:border-t-primary hover:text-t-primary disabled:cursor-wait disabled:opacity-60"
           >
-            {loadingMore ? "Loading stories…" : "Load more stories"}
+            {t(loadingMore ? "news.loadingStories" : "news.loadMore")}
           </button>
         </div>
       )}
@@ -259,6 +256,7 @@ function StoryMeta({ item }: { item: NewsItem }) {
 
 /** Every story has its own page, open to everyone. */
 function ReadLink({ item, className }: { item: NewsItem; className?: string }) {
+  const { t } = useLanguage();
   return (
     <div className={className}>
       <Link
@@ -266,7 +264,7 @@ function ReadLink({ item, className }: { item: NewsItem; className?: string }) {
         params={{ newsId: item.id }}
         className="group/read inline-flex items-center gap-1 text-base font-semibold text-t-primary hover:underline"
       >
-        Read story
+        {t("news.readStory")}
         <ArrowUpRight
           className="h-4 w-4 transition-transform group-hover/read:-translate-y-0.5 group-hover/read:translate-x-0.5"
           aria-hidden

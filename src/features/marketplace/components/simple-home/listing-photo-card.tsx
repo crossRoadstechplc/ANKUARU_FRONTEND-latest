@@ -14,6 +14,7 @@ import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { FALLBACK_IMAGE, listingFallback } from "@/features/marketplace/lib/fallback-images";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
+import type { MessageKey } from "@/shared/i18n/use-language";
 
 type CardProps = {
   post: MarketPost;
@@ -105,7 +106,7 @@ export function ListingPhotoCard({
           </h3>
           <p className="mt-1 flex items-center gap-1 text-sm text-t-muted">
             <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden />
-            {post.region ? regionLabel(post.region) : "Ethiopia"}
+            {post.region ? regionLabel(post.region) : t("card.ethiopia")}
             <span className="opacity-50">·</span>
             <Package className="h-3.5 w-3.5 shrink-0" aria-hidden />
             <span className="truncate">{quantity}</span>
@@ -113,7 +114,7 @@ export function ListingPhotoCard({
           <p className="mt-1 flex items-center gap-1 truncate text-xs text-t-muted">
             {post.displayName}
             {(post.verifiedSupplier || post.phoneVerified) && (
-              <BadgeCheck className="h-3.5 w-3.5 text-t-success" aria-label="Verified" />
+              <BadgeCheck className="h-3.5 w-3.5 text-t-success" aria-label={t("card.verified")} />
             )}
           </p>
           <div
@@ -128,7 +129,7 @@ export function ListingPhotoCard({
               <p
                 className={cn("font-bold text-t-ink", compact ? "text-lg" : "text-xl sm:text-2xl")}
               >
-                <span className="sr-only">Price: </span>
+                <span className="sr-only">{t("card.priceLabel")} </span>
                 {price}
               </p>
             )}
@@ -168,12 +169,12 @@ export function ListingPhotoCard({
 
 const STATUS_STYLE: Record<
   MarketPost["status"],
-  { label: string; className: string; dot: string }
+  { label: MessageKey; className: string; dot: string }
 > = {
-  Active: { label: "Active", className: "bg-white/95 text-t-success", dot: "bg-t-success" },
-  "Closing Soon": { label: "Closing soon", className: "bg-t-cta text-white", dot: "bg-white" },
-  Expired: { label: "Expired", className: "bg-slate-900/75 text-white", dot: "bg-red-400" },
-  Closed: { label: "Closed", className: "bg-slate-900/75 text-white", dot: "bg-slate-300" },
+  Active: { label: "status.Active", className: "bg-white/95 text-t-success", dot: "bg-t-success" },
+  "Closing Soon": { label: "status.Closing Soon", className: "bg-t-cta text-white", dot: "bg-white" },
+  Expired: { label: "status.Expired", className: "bg-slate-900/75 text-white", dot: "bg-red-400" },
+  Closed: { label: "status.Closed", className: "bg-slate-900/75 text-white", dot: "bg-slate-300" },
 };
 
 /** Whether the listing is still open: Active, Closing soon, Expired or Closed. */

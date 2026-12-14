@@ -13,33 +13,35 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
+import type { MessageKey } from "@/shared/i18n/use-language";
+
 export type TraderNavItem = {
   to: string;
-  label: string;
+  label: MessageKey;
   icon: LucideIcon;
   exact?: boolean;
 };
 
-export const TRADER_NAV: { label: string; items: TraderNavItem[] }[] = [
+export const TRADER_NAV: { label: MessageKey; items: TraderNavItem[] }[] = [
   {
-    label: "Trading",
+    label: "dash.nav.trading",
     items: [
-      { to: "/dashboard", label: "Overview", icon: LayoutDashboard, exact: true },
-      { to: "/dashboard/iois", label: "My listings", icon: ClipboardList },
-      { to: "/dashboard/inquiries", label: "Inquiries", icon: MessageSquare },
-      { to: "/dashboard/my-tenders", label: "My tenders", icon: FileText },
-      { to: "/dashboard/my-events", label: "My events", icon: CalendarDays },
-      { to: "/dashboard/saved", label: "Saved", icon: Bookmark },
-      { to: "/dashboard/alerts", label: "Listing alerts", icon: BellRing },
-      { to: "/dashboard/announcements", label: "Announcements", icon: Megaphone },
+      { to: "/dashboard", label: "dash.nav.overview", icon: LayoutDashboard, exact: true },
+      { to: "/dashboard/iois", label: "dash.nav.myListings", icon: ClipboardList },
+      { to: "/dashboard/inquiries", label: "dash.nav.inquiries", icon: MessageSquare },
+      { to: "/dashboard/my-tenders", label: "dash.nav.myTenders", icon: FileText },
+      { to: "/dashboard/my-events", label: "dash.nav.myEvents", icon: CalendarDays },
+      { to: "/dashboard/saved", label: "dash.nav.saved", icon: Bookmark },
+      { to: "/dashboard/alerts", label: "dash.nav.alerts", icon: BellRing },
+      { to: "/dashboard/announcements", label: "dash.nav.announcements", icon: Megaphone },
     ],
   },
   {
-    label: "Account",
+    label: "dash.nav.account",
     items: [
-      { to: "/dashboard/profile", label: "Profile", icon: UserRound },
-      { to: "/dashboard/settings", label: "Settings", icon: Settings },
-      { to: "/dashboard/activity", label: "Activity", icon: Activity },
+      { to: "/dashboard/profile", label: "dash.nav.profile", icon: UserRound },
+      { to: "/dashboard/settings", label: "dash.nav.settings", icon: Settings },
+      { to: "/dashboard/activity", label: "dash.nav.activity", icon: Activity },
     ],
   },
 ];

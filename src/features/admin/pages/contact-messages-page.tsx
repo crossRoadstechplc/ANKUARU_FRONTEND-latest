@@ -29,6 +29,7 @@ import { TableRowsSkeleton } from "@/features/dashboard/components/skeletons/das
 import { formatDashDate } from "@/features/dashboard/data/dashboard";
 import { EmptyHint } from "@/features/marketplace/components/empty-state";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber } from "@/shared/i18n/translate";
 
 const TABS: { id: ContactStatus; label: string }[] = [
   { id: "New", label: "New" },
@@ -192,7 +193,7 @@ export function ContactMessagesPage() {
           <div className="admin-table-bar flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-t-border px-4 py-3 text-sm text-t-ink">
             <p className="tabular-nums text-t-ink/80">
               {(current - 1) * pageSize + 1}–{Math.min(current * pageSize, total)} of{" "}
-              {total.toLocaleString()} messages
+              {formatNumber(total)} messages
             </p>
             <nav aria-label="Pagination" className="flex items-center gap-1">
               <button

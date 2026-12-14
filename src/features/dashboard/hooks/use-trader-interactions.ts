@@ -5,6 +5,10 @@ import { fetchMyResourceRequests } from "@/features/admin/api/content.api";
 import { fetchTraderInteractions } from "@/features/dashboard/api/trader-dashboard.api";
 import type { DashActivity } from "@/features/dashboard/data/dashboard";
 import { queryKeys } from "@/shared/api/query-keys";
+import { currentLanguage, translate, translatePluralIn } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { statusLabel } from "@/features/dashboard/components/ui/workspace";
+import { valueLabel } from "@/features/dashboard/lib/listing-alert-options";
 
 /** "export-coffee" → "Export Coffee"; catalog names pass through. */
 const readable = (value: string) =>
@@ -30,23 +34,28 @@ export function useTraderInteractions(): { items: DashActivity[]; isPending: boo
   });
 
   const data = interactions.data;
+  const { language } = useLanguage();
   const accessRequests = requests.data;
   const items = useMemo(() => {
     const updates: DashActivity[] = (data?.inquiry_updates ?? []).map((event) => {
-      const who = event.by_me ? "You" : (event.counterpart_name ?? "The other trader");
+      const who = event.by_me
+        ? translate("act.you")
+        : (event.counterpart_name ?? translate("act.otherTrader"));
       return {
         id: `inquiry-update-${event.id}`,
         kind: "inquiry_update",
-        title: `${who} marked the inquiry ${event.to_status}`,
-        detail: `${event.listing_reference} · ${readable(event.product)}${event.incoming ? " · received" : " · sent"}`,
+        title: translate("act.markedInquiry", { who, status: statusLabel(event.to_status) }),
+        detail: `${event.listing_reference} · ${valueLabel(readable(event.product))}${translate(event.incoming ? "act.received" : "act.sent")}`,
         at: event.created_at,
       };
     });
     const matches: DashActivity[] = (data?.alert_matches ?? []).map((match) => ({
       id: `alert-match-${match.listing_id}-${match.listing_status ?? ""}`,
       kind: "alert_match",
-      title: `${match.listing_reference} matched ${match.traders} trader${match.traders === 1 ? "'s" : "s'"} alerts`,
-      detail: `${readable(match.product)}${match.listing_status === "Closing Soon" ? " · when closing soon" : ""}`,
+      title: translatePluralIn(currentLanguage(), "act.matched", match.traders, {
+        reference: match.listing_reference,
+      }),
+      detail: `${valueLabel(readable(match.product))}${match.listing_status === "Closing Soon" ? translate("act.whenClosing") : ""}`,
       at: match.last_at,
     }));
     const access: DashActivity[] = (accessRequests ?? []).map((request) => ({
@@ -54,13 +63,17 @@ export function useTraderInteractions(): { items: DashActivity[]; isPending: boo
       kind: "resource_access",
       title:
         request.status === "Pending"
-          ? `You requested access to ${request.resource_title}`
-          : `Access ${request.status === "Approved" ? "granted" : "declined"}: ${request.resource_title}`,
-      detail: request.decision_note ?? request.resource_provider ?? "Resources",
+          ? translate("act.requestedAccess", { title: request.resource_title })
+          : translate(request.status === "Approved" ? "act.accessGranted" : "act.accessDeclined", {
+              title: request.resource_title,
+            }),
+      detail: request.decision_note ?? request.resource_provider ?? translate("act.resources"),
       at: request.updated_at,
     }));
     return [...updates, ...matches, ...access];
-  }, [data, accessRequests]);
+    // Wording follows the interface language.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [data, accessRequests, language]);
 
   return {
     items,

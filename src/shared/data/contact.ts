@@ -1,13 +1,15 @@
 /**
  * How to reach the company: shown on the Contact us page (and the footer's
  * social links). Fill `COMPANY_CONTACT` in with the real details; until then a
- * detail reads "Coming soon". With sample data on (`VITE_DEMO_DATA=true`) and no
+ * detail reads "Coming soon". Names, "about" lines and hours may be message keys
+ * (shared/i18n/messages/contact.ts) so they show in the visitor's language; plain
+ * text is shown as written. With sample data on (`VITE_DEMO_DATA=true`) and no
  * real details yet, `DEMO_CONTACT` fills the page so the layout can be seen.
  */
 import { DEMO_DATA_ENABLED } from "@/shared/lib/demo-mode";
 
 export type Office = {
-  /** e.g. "Head office", "Akaki warehouse". */
+  /** e.g. "contact.office.head", "contact.office.akakiWarehouse". */
   name: string;
   /** One line: building, street, sub-city, city. */
   address: string;
@@ -58,35 +60,35 @@ const COMPANY_CONTACT = {
   hours: "",
 
   /** The first office is the main one: it goes on the map beside the form. */
-  offices: [{ name: "Head office", address: "", mapUrl: "", phone: "", hours: "" }] as Office[],
+  offices: [{ name: "contact.office.head", address: "", mapUrl: "", phone: "", hours: "" }] as Office[],
 
   /** Who to contact for what; a department with no email or phone is not shown. */
   departments: [
     {
-      name: "Customer support",
+      name: "contact.dept.support",
       topic: "support",
-      about: "Accounts, listings and inquiries",
+      about: "contact.dept.supportAbout",
       email: "",
       phone: "",
     },
     {
-      name: "Verification",
+      name: "contact.dept.verification",
       topic: "verification",
-      about: "Business verification (KYC)",
+      about: "contact.dept.verificationAbout",
       email: "",
       phone: "",
     },
     {
-      name: "Partnerships",
+      name: "contact.dept.partnership",
       topic: "partnership",
-      about: "Cooperatives, unions and institutions",
+      about: "contact.dept.partnershipAbout",
       email: "",
       phone: "",
     },
     {
-      name: "Advertising",
+      name: "contact.dept.advertising",
       topic: "advertising",
-      about: "Placements and sponsorships",
+      about: "contact.dept.advertisingAbout",
       email: "",
       phone: "",
     },
@@ -117,17 +119,17 @@ const DEMO_CONTACT: typeof COMPANY_CONTACT = {
   phoneAlt: "+251 900 000 000",
   whatsapp: "+251 900 000 000",
   telegram: "@ankuaru_demo",
-  hours: "Mon–Fri, 8:30 AM – 5:30 PM (EAT)",
+  hours: "contact.hoursWeekdays",
   offices: [
     {
-      name: "Head office",
+      name: "contact.office.head",
       address: "Bole Road, Bole Sub-city, Addis Ababa",
       mapUrl: "",
       phone: "+251 11 000 0000",
-      hours: "Mon–Fri, 8:30 AM – 5:30 PM (EAT)",
+      hours: "contact.hoursWeekdays",
     },
     {
-      name: "Akaki warehouse",
+      name: "contact.office.akakiWarehouse",
       address: "Akaki Kality Sub-city, Addis Ababa",
       mapUrl: "",
       phone: "+251 11 000 0001",
@@ -135,30 +137,30 @@ const DEMO_CONTACT: typeof COMPANY_CONTACT = {
   ],
   departments: [
     {
-      name: "Customer support",
+      name: "contact.dept.support",
       topic: "support",
-      about: "Accounts, listings and inquiries",
+      about: "contact.dept.supportAbout",
       email: "support@example.com",
       phone: "+251 11 000 0002",
     },
     {
-      name: "Verification",
+      name: "contact.dept.verification",
       topic: "verification",
-      about: "Business verification (KYC)",
+      about: "contact.dept.verificationAbout",
       email: "kyc@example.com",
       phone: "+251 11 000 0003",
     },
     {
-      name: "Partnerships",
+      name: "contact.dept.partnership",
       topic: "partnership",
-      about: "Cooperatives, unions and institutions",
+      about: "contact.dept.partnershipAbout",
       email: "partners@example.com",
       phone: "+251 11 000 0004",
     },
     {
-      name: "Advertising",
+      name: "contact.dept.advertising",
       topic: "advertising",
-      about: "Placements and sponsorships",
+      about: "contact.dept.advertisingAbout",
       email: "ads@example.com",
       phone: "+251 11 000 0005",
     },

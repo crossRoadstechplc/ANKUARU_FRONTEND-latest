@@ -25,16 +25,19 @@ import { downloadCsv } from "@/features/admin/components/tables/table-utils";
 import { FormAlert } from "@/features/auth/components/form-alert";
 import { formatDashDate } from "@/features/dashboard/data/dashboard";
 import { queryKeys } from "@/shared/api/query-keys";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { translate } from "@/shared/i18n/translate";
 
 const column = createColumnHelper<VerificationRequest>();
 type StatusTab = "Pending" | "Approved" | "Declined" | "all";
 type TypeFilter = "all" | VerificationRequest["verification_type"];
 
 const typeLabel = (type: VerificationRequest["verification_type"]) =>
-  type === "business" ? "Business" : "Individual";
+  translate(type === "business" ? "adm.business" : "adm.individual");
 
 /** Trader verification (KYC) requests: review pending ones, look back at decided ones. */
 export function AdminVerificationPage() {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const requests = useQuery({
     queryKey: queryKeys.admin.verifications,
@@ -101,15 +104,15 @@ export function AdminVerificationPage() {
         return (
           <RowActions>
             <HoverButton
-              label={`View ${request.trader_name}'s request`}
-              text="View"
+              label={t("adm.viewRequestOf", { name: request.trader_name })}
+              text={t("common.view")}
               onClick={() => setViewingId(request.id)}
             />
             {request.status === "Pending" && (
               <>
                 <IconAction
-                  label={`Decline ${request.trader_name}'s request`}
-                  title="Decline"
+                  label={t("adm.declineRequestOf", { name: request.trader_name })}
+                  title={t("adm.decline")}
                   icon={X}
                   tone="danger"
                   onClick={() => decide(request, "Declined")}
@@ -117,8 +120,8 @@ export function AdminVerificationPage() {
                   busy={busyWith(request, "Declined")}
                 />
                 <IconAction
-                  label={`Approve ${request.trader_name}'s request`}
-                  title="Approve"
+                  label={t("adm.approveRequestOf", { name: request.trader_name })}
+                  title={t("adm.approve")}
                   icon={Check}
                   tone="success"
                   onClick={() => decide(request, "Approved")}
@@ -139,20 +142,20 @@ export function AdminVerificationPage() {
       {requests.isError && (
         <div className="mb-4 flex flex-wrap items-center gap-3">
           <FormAlert
-            message={`Verification requests could not be loaded: ${requests.error.message}`}
+            message={t("adm.verificationFailed", { error: requests.error.message })}
           />
           <button
             type="button"
             onClick={() => void requests.refetch()}
             className="h-9 rounded-lg border border-t-border px-3 text-sm font-medium hover:bg-t-bg"
           >
-            Try again
+            {t("common.retry")}
           </button>
         </div>
       )}
       {review.isError && (
         <div className="mb-4">
-          <FormAlert message={`The request could not be updated: ${review.error.message}`} />
+          <FormAlert message={t("adm.requestUpdateFailed", { error: review.error.message })} />
         </div>
       )}
 
@@ -170,14 +173,14 @@ export function AdminVerificationPage() {
         }}
         filters={
           <select
-            aria-label="Verification type"
+            aria-label={t("adm.verificationType")}
             value={type}
             onChange={(event) => setType(event.target.value as TypeFilter)}
             className={toolbarSelectClass}
           >
-            <option value="all">All types</option>
-            <option value="individual">Individual</option>
-            <option value="business">Business</option>
+            <option value="all">{t("res.allTypes")}</option>
+            <option value="individual">{t("adm.individual")}</option>
+            <option value="business">{t("adm.business")}</option>
           </select>
         }
         tabs={undefined}
@@ -201,8 +204,8 @@ export function AdminVerificationPage() {
         pageSize={10}
         emptyMessage={
           tab === "Pending"
-            ? "There are no verification requests waiting for review."
-            : "No requests here."
+            ? t("adm.thereAreNoVerificationRequests")
+            : t("adm.noRequestsHere")
         }
       />
 
@@ -212,7 +215,7 @@ export function AdminVerificationPage() {
         title={viewing ? viewing.trader_name : ""}
         description={
           viewing
-            ? `${typeLabel(viewing.verification_type)} verification · submitted ${formatDashDate(viewing.created_at)}`
+            ? t("adm.typeVerificationSubmitted", { type: typeLabel(viewing.verification_type), date: formatDashDate(viewing.created_at) })
             : ""
         }
       >
@@ -232,7 +235,7 @@ export function AdminVerificationPage() {
                 ))}
               </dl>
             ) : (
-              <p className="text-sm text-t-muted">No extra details were submitted.</p>
+              <p className="text-sm text-t-muted">{t("adm.noExtraDetailsWereSubmitted")}</p>
             )}
             {viewing.status === "Pending" && (
               <div className="flex justify-end gap-2 border-t border-t-border pt-4">
@@ -242,7 +245,7 @@ export function AdminVerificationPage() {
                   disabled={review.isPending}
                   className="h-10 rounded-lg border border-t-border px-4 text-sm font-semibold text-red-700 hover:bg-red-50 disabled:opacity-60"
                 >
-                  {busyWith(viewing, "Declined") ? "Declining…" : "Decline"}
+                  {busyWith(viewing, "Declined") ? t("adm.declining") : t("adm.decline")}
                 </button>
                 <button
                   type="button"
@@ -250,7 +253,7 @@ export function AdminVerificationPage() {
                   disabled={review.isPending}
                   className="h-10 rounded-lg bg-t-primary px-5 text-sm font-semibold text-[var(--t-on-primary)] hover:bg-t-primary/90 disabled:opacity-60"
                 >
-                  {busyWith(viewing, "Approved") ? "Approving…" : "Approve"}
+                  {busyWith(viewing, "Approved") ? t("adm.approving") : t("adm.approve")}
                 </button>
               </div>
             )}

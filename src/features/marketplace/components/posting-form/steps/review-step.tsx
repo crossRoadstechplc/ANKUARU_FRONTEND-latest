@@ -11,6 +11,7 @@ import { cn } from "@/shared/lib/utils";
 import {
   getProductsForCategory,
   displayOrNA,
+  localName,
 } from "@/features/marketplace/data/commodity-taxonomy";
 import {
   categoryLabel,
@@ -29,16 +30,18 @@ import {
 
 import { fieldClass, FormField, FormSection, StepHeader } from "../form-field";
 import type { StepProps } from "./step-props";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 export function ReviewStep({ draft, setField, error }: StepProps) {
+  const { t } = useLanguage();
   const items = draftItems(draft);
   return (
     <div className="space-y-5">
-      <StepHeader title="Review and submit" />
+      <StepHeader title={t("post.reviewSubmit")} />
       <FormSection
-        title="Product photo"
+        title={t("post.photo")}
         description={
-          items.length > 1 ? `Optional · used for all ${items.length} products` : "Optional"
+          items.length > 1 ? t("post.photoAll", { count: items.length }) : t("post.optional")
         }
       >
         <PhotoField
@@ -48,13 +51,17 @@ export function ReviewStep({ draft, setField, error }: StepProps) {
         />
       </FormSection>
 
-      <FormSection title={items.length > 1 ? `Summary · ${items.length} listings` : "Summary"}>
+      <FormSection
+        title={
+          items.length > 1 ? t("post.summaryMany", { count: items.length }) : t("post.summary")
+        }
+      >
         <div className="space-y-3">
           {items.map((item, index) => (
             <div key={index} className="overflow-hidden rounded-lg border border-t-border">
               {items.length > 1 && (
                 <p className="border-b border-t-border bg-t-bg px-4 py-2 text-xs font-semibold uppercase tracking-wide text-t-muted">
-                  Product {index + 1}
+                  {t("post.productN", { n: index + 1 })}
                 </p>
               )}
               <DraftSummary draft={item} showIntent={index === 0} />
@@ -67,25 +74,31 @@ export function ReviewStep({ draft, setField, error }: StepProps) {
 }
 
 function DraftSummary({ draft, showIntent }: { draft: ListingDraft; showIntent: boolean }) {
+  const { t } = useLanguage();
   const product = draft.categoryId
     ? getProductsForCategory(draft.categoryId).find((p) => p.id === draft.productId)
     : undefined;
+  const notSet = t("post.notSet");
+  const na = t("market.na");
   const rows: [string, string][] = [
     ...(showIntent
-      ? [["Intent", draft.intent ? intentLabel(draft.intent) : "Not set"] as [string, string]]
+      ? [[t("post.intent"), draft.intent ? intentLabel(draft.intent) : notSet] as [string, string]]
       : []),
-    ["Category", draft.categoryId ? categoryLabel(draft.categoryId) : "Not set"],
-    ["Product", product?.name ?? "Not set"],
+    [t("post.category"), draft.categoryId ? categoryLabel(draft.categoryId) : notSet],
+    [t("post.product"), product ? localName(product) : notSet],
   ];
   if (draft.categoryId === "coffee") {
     rows.push(
-      ["Region", draft.region ? regionLabel(draft.region) : "N/A"],
-      ["Grade", gradeDisplay(draft.grade || undefined)],
-      ["Process", draft.process ? processLabel(draft.process) : "N/A"],
-      ["Transaction", draft.transaction ? transactionLabel(draft.transaction) : "N/A"],
+      [t("post.region"), draft.region ? regionLabel(draft.region) : na],
+      [t("post.grade"), gradeDisplay(draft.grade || undefined)],
+      [t("post.process"), draft.process ? processLabel(draft.process) : na],
+      [t("post.transaction"), draft.transaction ? transactionLabel(draft.transaction) : na],
     );
   }
-  rows.push(["Quantity", displayOrNA(formatQuantity(draft.quantity, draft.quantityUnit))]);
+  rows.push([
+    t("post.quantity"),
+    displayOrNA(formatQuantity(draft.quantity, draft.quantityUnit)),
+  ]);
 
   return (
     <dl className="divide-y divide-t-border text-sm">
@@ -96,10 +109,10 @@ function DraftSummary({ draft, showIntent }: { draft: ListingDraft; showIntent: 
         </div>
       ))}
       <div className="grid grid-cols-[8rem_1fr] gap-3 bg-t-bg/60 px-4 py-2.5">
-        <dt className="text-t-muted">Price</dt>
+        <dt className="text-t-muted">{t("post.price")}</dt>
         <dd className="font-semibold text-t-ink">
           {draft.priceOnRequest
-            ? "Price on request"
+            ? t("post.priceOnRequest")
             : formatPrice(draft.priceAmount ? Number(draft.priceAmount) : null, "MT")}
         </dd>
       </div>
@@ -120,6 +133,7 @@ function PhotoField({
   invalid: boolean;
   onChange: (url: string) => void;
 }) {
+  const { t, tx } = useLanguage();
   const { user } = useSession();
   const inputRef = useRef<HTMLInputElement>(null);
   const [broken, setBroken] = useState(false);
@@ -133,7 +147,7 @@ function PhotoField({
       setProblem("");
       onChange(url);
     },
-    onError: (failure) => setProblem(failure.message || "The photo could not be uploaded."),
+    onError: (failure) => setProblem(failure.message || "post.uploadFailed"),
   });
 
   const url = value.trim();
@@ -141,7 +155,7 @@ function PhotoField({
 
   const choose = () => {
     if (!user) {
-      setProblem("Sign in to upload a photo. Your listing is kept.");
+      setProblem("post.signInToUpload");
       openSignIn(null);
       return;
     }
@@ -171,12 +185,12 @@ function PhotoField({
         <div className="flex items-center gap-4 rounded-lg border border-t-border p-3">
           <img
             src={url}
-            alt="Listing photo"
+            alt={t("post.listingPhoto")}
             className="size-20 shrink-0 rounded-md object-cover"
             onError={() => setBroken(true)}
           />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-t-ink">Photo added</p>
+            <p className="text-sm font-medium text-t-ink">{t("post.photoAdded")}</p>
             <p className="truncate text-xs text-t-muted">{url.split("/").pop()}</p>
           </div>
           <div className="flex shrink-0 gap-2">
@@ -191,12 +205,12 @@ function PhotoField({
               ) : (
                 <RefreshCw className="h-4 w-4" aria-hidden />
               )}
-              Replace
+              {t("post.replace")}
             </button>
             <button
               type="button"
               onClick={() => onChange("")}
-              aria-label="Remove photo"
+              aria-label={t("post.removePhoto")}
               className="inline-flex size-9 items-center justify-center rounded-lg border border-t-border text-t-muted transition hover:bg-red-50 hover:text-red-700"
             >
               <Trash2 className="h-4 w-4" aria-hidden />
@@ -228,7 +242,7 @@ function PhotoField({
           {upload.isPending ? (
             <>
               <Loader2 className="h-6 w-6 animate-spin text-t-primary" aria-hidden />
-              <span className="text-sm font-medium text-t-ink">Uploading photo…</span>
+              <span className="text-sm font-medium text-t-ink">{t("post.uploading")}</span>
             </>
           ) : (
             <>
@@ -236,10 +250,11 @@ function PhotoField({
                 <ImagePlus className="h-5 w-5" aria-hidden />
               </span>
               <span className="text-sm font-medium text-t-ink">
-                <span className="text-t-primary">Upload a photo</span> or drag it here
+                <span className="text-t-primary">{t("post.uploadPhoto")}</span>
+                {t("post.orDrag")}
               </span>
               <span className="text-xs text-t-muted">
-                JPEG, PNG or WebP · resized automatically
+                {t("post.photoFormats")}
               </span>
             </>
           )}
@@ -248,13 +263,13 @@ function PhotoField({
 
       {problem && (
         <p role="alert" className="text-sm text-red-600">
-          {problem}
+          {tx(problem)}
         </p>
       )}
 
       {!hasPhoto &&
         (showLink || url ? (
-          <FormField label="Or paste an image link">
+          <FormField label={t("post.orPasteLink")}>
             <input
               value={value}
               aria-invalid={invalid}
@@ -272,7 +287,7 @@ function PhotoField({
             onClick={() => setShowLink(true)}
             className="text-sm font-medium text-t-primary hover:underline"
           >
-            Paste an image link instead
+            {t("post.pasteLinkInstead")}
           </button>
         ))}
     </div>

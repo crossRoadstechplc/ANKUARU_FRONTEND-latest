@@ -79,9 +79,9 @@ export function useAlertDraft(alert: ListingAlert | null) {
       max_quantity !== null &&
       min_quantity > max_quantity
     )
-      return "The minimum quantity is above the maximum.";
+      return "al.errQuantity";
     if (index === 2 && min_price !== null && max_price !== null && min_price > max_price)
-      return "The minimum price is above the maximum.";
+      return "al.errPrice";
     return "";
   };
 

@@ -118,20 +118,23 @@ function ContentCard({
 
 /** The event's dates or the tender's deadline (to the calendar) and its place (to the map). */
 function CardFacts({ item, kind }: { item: NewsItem; kind: "tender" | "event" }) {
+  const { t } = useLanguage();
   const location = item.location?.trim() || "";
   const when = kind === "tender" ? item.deadlineAt : item.startsAt;
   const date = when ? new Date(when) : null;
   const upcoming = date !== null && !Number.isNaN(date.getTime()) && date.getTime() > Date.now();
   const label =
     kind === "tender"
-      ? `Closing date: ${formatContentDate(item.deadlineAt) || "Not specified"}`
+      ? t("content.closingDate", {
+          date: formatContentDate(item.deadlineAt) || t("content.notSpecified"),
+        })
       : item.startsAt
         ? formatEventWhen(item.startsAt, item.endsAt)
         : "";
   const calendar =
     upcoming && date
       ? googleCalendarUrl({
-          title: kind === "tender" ? `Tender deadline: ${item.title}` : item.title,
+          title: kind === "tender" ? t("content.tenderDeadline", { title: item.title }) : item.title,
           start: date,
           end: kind === "event" && item.endsAt ? new Date(item.endsAt) : null,
           location,
@@ -149,7 +152,7 @@ function CardFacts({ item, kind }: { item: NewsItem; kind: "tender" | "event" })
               href={calendar}
               target="_blank"
               rel="noopener noreferrer"
-              title="Add to Google Calendar"
+              title={t("content.addToCalendar")}
               className={cn(
                 chip,
                 kind === "tender" &&
@@ -179,7 +182,7 @@ function CardFacts({ item, kind }: { item: NewsItem; kind: "tender" | "event" })
             href={mapsLink(location)}
             target="_blank"
             rel="noopener noreferrer"
-            title="Open in Google Maps"
+            title={t("content.openInMaps")}
             className={chip}
           >
             <MapPin className="size-3.5 shrink-0" aria-hidden />
@@ -190,6 +193,28 @@ function CardFacts({ item, kind }: { item: NewsItem; kind: "tender" | "event" })
     </ul>
   );
 }
+
+/** What a home feed says while loading, on failure, when empty, and as its label. */
+const FEED_COPY = {
+  tender: {
+    loading: "content.loadingTenders",
+    failed: "content.tendersFailed",
+    empty: "content.noTenders",
+    label: "content.publishedTenders",
+  },
+  event: {
+    loading: "content.loadingEvents",
+    failed: "content.eventsFailed",
+    empty: "content.noEvents",
+    label: "content.publishedEvents",
+  },
+  news: {
+    loading: "content.loadingNews",
+    failed: "content.newsFailed",
+    empty: "content.noNews",
+    label: "content.publishedNews",
+  },
+} as const;
 
 function FeedContents({
   items,
@@ -202,27 +227,27 @@ function FeedContents({
   error: Error | null;
   kind: ContentKind;
 }) {
-  const label = kind === "tender" ? "tenders" : kind === "event" ? "events" : "news stories";
-  const heading = kind === "tender" ? "Tenders" : kind === "event" ? "Events" : "News";
+  const { t } = useLanguage();
+  const copy = FEED_COPY[kind];
 
   if (isPending) {
-    return <ContentFeedSkeleton label={`Loading ${label}…`} carousel />;
+    return <ContentFeedSkeleton label={t(copy.loading)} carousel />;
   }
   if (error) {
     return (
       <p role="alert" className="text-sm text-t-muted">
-        {heading} could not be loaded right now.
+        {t(copy.failed)}
       </p>
     );
   }
   if (!items?.length) {
-    return <p className="text-sm text-t-muted">No published {label} right now.</p>;
+    return <p className="text-sm text-t-muted">{t(copy.empty)}</p>;
   }
 
   return (
     <Carousel
       opts={{ align: "start", containScroll: "trimSnaps", dragFree: true }}
-      aria-label={`Published ${label}`}
+      aria-label={t(copy.label)}
       className="cursor-grab touch-pan-y active:cursor-grabbing"
     >
       <CarouselContent className="-ml-4 py-3">
@@ -314,7 +339,7 @@ export function HomeNews() {
         id="home-news"
         className="mb-4 font-display text-2xl font-semibold text-t-ink sm:text-3xl"
       >
-        News
+        {t("nav.news")}
       </h2>
       {news.isPending || news.error || !lead ? (
         <FeedContents items={news.data} isPending={news.isPending} error={news.error} kind="news" />

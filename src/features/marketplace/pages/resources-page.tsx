@@ -39,12 +39,16 @@ import {
   DialogTitle,
 } from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
+import { translate } from "@/shared/i18n/translate";
+import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
+import { categoryLabel } from "@/features/marketplace/lib/commodity-labels";
+import type { CategoryId } from "@/features/marketplace/types/commodity";
 
-const TYPES: { id: ResourceType; label: string; icon: LucideIcon }[] = [
-  { id: "Report", label: "Reports", icon: FileBarChart },
-  { id: "Guide", label: "Guides", icon: BookOpen },
-  { id: "Regulation", label: "Regulations", icon: Scale },
-  { id: "Video", label: "Videos", icon: PlayCircle },
+const TYPES: { id: ResourceType; label: MessageKey; icon: LucideIcon }[] = [
+  { id: "Report", label: "res.type.Report", icon: FileBarChart },
+  { id: "Guide", label: "res.type.Guide", icon: BookOpen },
+  { id: "Regulation", label: "res.type.Regulation", icon: Scale },
+  { id: "Video", label: "res.type.Video", icon: PlayCircle },
 ];
 const TYPE_ICON = Object.fromEntries(TYPES.map((type) => [type.id, type.icon])) as Record<
   ResourceType,
@@ -53,8 +57,10 @@ const TYPE_ICON = Object.fromEntries(TYPES.map((type) => [type.id, type.icon])) 
 
 const categoryName = (id: string) =>
   id === "all"
-    ? "All commodities"
-    : (CATEGORIES.find((category) => category.id === id)?.name ?? id);
+    ? translate("res.allCommodities")
+    : CATEGORIES.some((category) => category.id === id)
+      ? categoryLabel(id as CategoryId)
+      : id;
 
 /** Text without pasted web addresses (the file has its own button). */
 const cleanText = (value: string) =>
@@ -77,8 +83,8 @@ function periodOf(resource: Resource): string | null {
 }
 
 /** What the link opens, from its file extension. */
-function fileKind(link: string, type: ResourceType): string {
-  if (type === "Video") return "Video";
+function fileKind(link: string, type: ResourceType): MessageKey | "" {
+  if (type === "Video") return "res.kind.Video";
   let path = link;
   try {
     path = decodeURIComponent(new URL(link).pathname);
@@ -86,10 +92,10 @@ function fileKind(link: string, type: ResourceType): string {
     /* keep the raw link */
   }
   const extension = /\.([a-z0-9]{2,5})$/i.exec(path)?.[1]?.toLowerCase();
-  if (extension === "xlsx" || extension === "xls" || extension === "csv") return "Excel";
-  if (extension === "pdf") return "PDF";
-  if (extension === "doc" || extension === "docx") return "Word";
-  if (extension === "ppt" || extension === "pptx") return "Slides";
+  if (extension === "xlsx" || extension === "xls" || extension === "csv") return "res.kind.Excel";
+  if (extension === "pdf") return "res.kind.PDF";
+  if (extension === "doc" || extension === "docx") return "res.kind.Word";
+  if (extension === "ppt" || extension === "pptx") return "res.kind.Slides";
   return "";
 }
 
@@ -112,6 +118,7 @@ const defaultFilters: Filters = {
 
 /** Market reports, price sheets and guides from the past three months, like Events and Tenders. */
 export function ResourcesPage() {
+  const { t, tp } = useLanguage();
   const { user } = useSession();
   // Restricted documents open per trader, so each account has its own copy.
   const query = useQuery({
@@ -156,7 +163,6 @@ export function ResourcesPage() {
     Number(Boolean(filters.from)) +
     Number(Boolean(filters.to));
   const anyFilter = panelCount > 0 || term !== "" || filters.type !== "all";
-  const noun = filtered.length === 1 ? "resource" : "resources";
 
   const panel = (
     <ResourceFiltersPanel
@@ -172,16 +178,16 @@ export function ResourcesPage() {
     <MarketplaceShell breadcrumbs={false}>
       <main id="main-content" className="pb-20">
         <div className="page-container flex flex-wrap items-center justify-between gap-3 pt-6">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-sm text-t-muted">
+          <nav aria-label={t("crumb.label")} className="flex items-center gap-1 text-sm text-t-muted">
             <Link to="/" className="hover:text-t-primary">
-              Home
+              {t("nav.home")}
             </Link>
             <ChevronRight className="h-4 w-4" aria-hidden />
             <span aria-current="page" className="text-t-ink">
-              Resources
+              {t("nav.resources")}
             </span>
           </nav>
-          <h1 className="sr-only">Resources</h1>
+          <h1 className="sr-only">{t("nav.resources")}</h1>
         </div>
 
         <div className="page-container grid gap-6 pt-4 lg:grid-cols-[minmax(0,1fr)_280px] lg:items-start">
@@ -192,8 +198,8 @@ export function ResourcesPage() {
                 <Search className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
                 <input
                   type="search"
-                  aria-label="Search resources"
-                  placeholder="Search…"
+                  aria-label={t("res.search")}
+                  placeholder={t("common.searchPlaceholder")}
                   value={filters.search}
                   onChange={(event) => update({ search: event.target.value })}
                   className="min-h-11 min-w-0 flex-1 bg-transparent text-sm text-t-ink outline-none placeholder:text-t-muted"
@@ -202,7 +208,7 @@ export function ResourcesPage() {
                   <button
                     type="button"
                     onClick={() => update({ search: "" })}
-                    aria-label="Clear search"
+                    aria-label={t("res.clearSearch")}
                     className="rounded-full p-1 text-t-muted hover:bg-t-soft hover:text-t-ink"
                   >
                     <X className="h-4 w-4" aria-hidden />
@@ -210,14 +216,14 @@ export function ResourcesPage() {
                 )}
               </div>
               <label className="flex items-center gap-1.5 rounded-xl border border-t-border bg-t-surface px-3.5 text-sm text-t-muted">
-                <span className="shrink-0">Sort</span>
+                <span className="shrink-0">{t("res.sort")}</span>
                 <select
                   value={filters.sort}
                   onChange={(event) => update({ sort: event.target.value as Filters["sort"] })}
                   className="min-h-11 bg-transparent font-medium text-t-ink outline-none"
                 >
-                  <option value="newest">Newest</option>
-                  <option value="oldest">Oldest</option>
+                  <option value="newest">{t("res.newest")}</option>
+                  <option value="oldest">{t("res.oldest")}</option>
                 </select>
               </label>
               <button
@@ -233,7 +239,7 @@ export function ResourcesPage() {
                 )}
               >
                 <SlidersHorizontal className="size-4" aria-hidden />
-                Filters
+                {t("common.filters")}
                 {panelCount > 0 && (
                   <span className="rounded-full bg-t-primary px-1.5 text-xs text-white">
                     {panelCount}
@@ -244,10 +250,10 @@ export function ResourcesPage() {
 
             <div
               role="group"
-              aria-label="Filter resources by type"
+              aria-label={t("res.filterByType")}
               className="mt-2.5 flex gap-1.5 overflow-x-auto pb-0.5"
             >
-              {[{ id: "all" as const, label: "All" }, ...types].map(({ id, label }) => {
+              {[{ id: "all" as const, label: "common.all" as MessageKey }, ...types].map(({ id, label }) => {
                 const selected = filters.type === id;
                 return (
                   <button
@@ -262,7 +268,7 @@ export function ResourcesPage() {
                         : "border border-t-border bg-t-surface text-t-muted hover:bg-t-soft hover:text-t-ink",
                     )}
                   >
-                    {label}
+                    {t(label)}
                     {!query.isPending && (
                       <span
                         className={cn(
@@ -291,12 +297,9 @@ export function ResourcesPage() {
             <div className="mb-3 mt-5 flex flex-wrap items-center justify-between gap-2 px-1">
               <p className="text-sm text-t-muted" role="status" aria-live="polite">
                 {query.isPending ? (
-                  "Loading resources…"
+                  t("res.loading")
                 ) : (
-                  <>
-                    <span className="font-semibold text-t-ink">{filtered.length}</span> {noun} from
-                    the past 3 months
-                  </>
+                  tp("res.count", filtered.length)
                 )}
               </p>
               {anyFilter && (
@@ -305,7 +308,7 @@ export function ResourcesPage() {
                   onClick={() => setFilters({ ...defaultFilters, sort: filters.sort })}
                   className="text-sm font-semibold text-t-primary hover:underline"
                 >
-                  Reset filters
+                  {t("res.resetFilters")}
                 </button>
               )}
             </div>
@@ -315,17 +318,17 @@ export function ResourcesPage() {
                 role="alert"
                 className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
               >
-                Resources could not be loaded.{" "}
+                {t("res.failed")}{" "}
                 <button
                   type="button"
                   onClick={() => void query.refetch()}
                   className="font-semibold underline"
                 >
-                  Try again
+                  {t("common.retry")}
                 </button>
               </p>
             ) : query.isPending ? (
-              <div role="status" aria-label="Loading resources…" className="flex flex-col gap-4">
+              <div role="status" aria-label={t("res.loading")} className="flex flex-col gap-4">
                 {[0, 1, 2].map((key) => (
                   <div
                     key={key}
@@ -336,12 +339,8 @@ export function ResourcesPage() {
             ) : filtered.length === 0 ? (
               <EmptyHint
                 icon={FileBarChart}
-                title={items.length ? "No resources match" : "No resources yet"}
-                description={
-                  items.length
-                    ? "Try another type or reset your filters."
-                    : "New reports and guides are added every night as they are published."
-                }
+                title={t(items.length ? "res.noneMatch" : "res.noneYet")}
+                description={t(items.length ? "res.noneMatchHint" : "res.noneYetHint")}
                 action={
                   items.length > 0 ? (
                     <button
@@ -349,7 +348,7 @@ export function ResourcesPage() {
                       onClick={() => setFilters({ ...defaultFilters })}
                       className="rounded-full border border-t-border px-5 py-2 text-sm font-semibold text-t-ink hover:border-t-primary hover:text-t-primary"
                     >
-                      Reset filters
+                      {t("res.resetFilters")}
                     </button>
                   ) : undefined
                 }
@@ -365,7 +364,7 @@ export function ResourcesPage() {
 
           {/* Desktop filter panel */}
           <aside
-            aria-label="More filters"
+            aria-label={t("res.moreFilters")}
             className="hidden rounded-2xl border border-t-border bg-t-surface p-5 shadow-sm lg:sticky lg:top-24 lg:block"
           >
             {panel}
@@ -390,44 +389,45 @@ function ResourceFiltersPanel({
   onChange: (patch: Partial<Filters>) => void;
   onClear: () => void;
 }) {
+  const { t } = useLanguage();
   const field =
     "mt-1.5 min-h-10 w-full rounded-xl border border-t-border bg-t-bg px-3 text-sm text-t-ink outline-none focus:border-t-primary";
   const label = "text-xs font-semibold text-t-ink";
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <p className="font-semibold text-t-ink">More filters</p>
+        <p className="font-semibold text-t-ink">{t("res.moreFilters")}</p>
         <button
           type="button"
           onClick={onClear}
           className="text-xs font-medium text-t-muted hover:text-t-primary"
         >
-          Clear
+          {t("common.clear")}
         </button>
       </div>
       <label className="block">
-        <span className={label}>Type</span>
+        <span className={label}>{t("common.type")}</span>
         <select
           value={value.type}
           onChange={(event) => onChange({ type: event.target.value as Filters["type"] })}
           className={field}
         >
-          <option value="all">All types</option>
+          <option value="all">{t("res.allTypes")}</option>
           {types.map((type) => (
             <option key={type.id} value={type.id}>
-              {type.label}
+              {t(type.label)}
             </option>
           ))}
         </select>
       </label>
       <label className="block">
-        <span className={label}>Commodity</span>
+        <span className={label}>{t("res.commodity")}</span>
         <select
           value={value.category}
           onChange={(event) => onChange({ category: event.target.value })}
           className={field}
         >
-          <option value="all">All commodities</option>
+          <option value="all">{t("res.allCommodities")}</option>
           {categories.map((id) => (
             <option key={id} value={id}>
               {categoryName(id)}
@@ -436,10 +436,10 @@ function ResourceFiltersPanel({
         </select>
       </label>
       <fieldset>
-        <legend className={label}>Posted between</legend>
+        <legend className={label}>{t("res.postedBetween")}</legend>
         <div className="mt-1.5 grid grid-cols-2 gap-2">
           <label className="block text-xs text-t-muted">
-            From
+            {t("common.from")}
             <input
               type="date"
               value={value.from}
@@ -449,7 +449,7 @@ function ResourceFiltersPanel({
             />
           </label>
           <label className="block text-xs text-t-muted">
-            To
+            {t("common.to")}
             <input
               type="date"
               value={value.to}
@@ -472,11 +472,16 @@ function ResourceAction({
   resource: PublicResource;
   size?: "sm" | "lg";
 }) {
+  const { t } = useLanguage();
   if (resource.locked) return <RequestAccessButton resource={resource} size={size} />;
   if (!resource.link) return null;
   const kind = fileKind(resource.link, resource.type);
   const action =
-    resource.type === "Video" ? "Watch video" : kind ? `Download ${kind}` : "Open resource";
+    resource.type === "Video"
+      ? t("res.watchVideo")
+      : kind
+        ? t("res.download", { kind: t(kind) })
+        : t("res.openResource");
   const ActionIcon = resource.type === "Video" ? PlayCircle : kind ? Download : ArrowUpRight;
   return (
     <a
@@ -503,13 +508,14 @@ function ResourceAction({
  * details in a modal; only the Download button downloads the file.
  */
 function ResourceCard({ resource }: { resource: PublicResource }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const period = periodOf(resource);
   const TypeIcon = TYPE_ICON[resource.type];
   const summary = cleanText(resource.summary) || cleanText(resource.body);
   const body = cleanText(resource.body);
   const meta = [
-    period ? `Week of ${period}` : "",
+    period ? t("res.weekOf", { period }) : "",
     resource.category_id !== "all" ? categoryName(resource.category_id) : "",
   ].filter(Boolean);
 
@@ -554,7 +560,9 @@ function ResourceCard({ resource }: { resource: PublicResource }) {
 
         <div className="mt-4 flex items-center justify-between gap-4 border-t border-t-border/50 pt-3">
           <span className="text-xs text-t-muted">
-            Posted <time dateTime={resource.created_at}>{formatNewsDate(resource.created_at)}</time>
+            <time dateTime={resource.created_at}>
+              {t("res.posted", { date: formatNewsDate(resource.created_at) })}
+            </time>
           </span>
           <ResourceAction resource={resource} />
         </div>
@@ -574,8 +582,9 @@ function ResourceCard({ resource }: { resource: PublicResource }) {
                 </span>
               )}
               <span>
-                Posted{" "}
-                <time dateTime={resource.created_at}>{formatNewsDate(resource.created_at)}</time>
+                <time dateTime={resource.created_at}>
+                  {t("res.posted", { date: formatNewsDate(resource.created_at) })}
+                </time>
               </span>
             </DialogDescription>
           </div>
@@ -588,8 +597,8 @@ function ResourceCard({ resource }: { resource: PublicResource }) {
           {resource.locked && (
             <p className="rounded-xl bg-t-soft px-4 py-3 text-sm text-t-muted">
               {resource.access_status === "Rejected"
-                ? "Your last request was declined. You can explain your need and ask again."
-                : "The full document is shared with traders an admin has approved."}
+                ? t("res.declined")
+                : t("res.approvedOnly")}
             </p>
           )}
           <div className="flex justify-end border-t border-t-border/60 pt-4">

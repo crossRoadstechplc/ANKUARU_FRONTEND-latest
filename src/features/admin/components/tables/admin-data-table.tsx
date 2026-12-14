@@ -57,6 +57,8 @@ import {
 } from "@/shared/components/ui/table";
 import { pageNumbers } from "@/features/admin/lib/page-numbers";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 declare module "@tanstack/react-table" {
   // Augmenting the library's interface: its type parameters must keep their names.
@@ -181,6 +183,7 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
   /** Search, sort and page on the server instead of in the browser. */
   server?: ServerTable | undefined;
 }) {
+  const { t, tx } = useLanguage();
   const [localSorting, setLocalSorting] = useState<SortingState>(initialSorting ?? []);
   const [localQuery, setLocalQuery] = useState("");
   const [visibility, setVisibility] = useState<VisibilityState>(() =>
@@ -228,7 +231,7 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
     header: ({ table }) => (
       <input
         type="checkbox"
-        aria-label="Select all rows on this page"
+        aria-label={t("adm.selectAllRowsOnThis")}
         checked={table.getIsAllPageRowsSelected()}
         ref={(input) => {
           if (input)
@@ -242,7 +245,7 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
     cell: ({ row }) => (
       <input
         type="checkbox"
-        aria-label="Select row"
+        aria-label={t("adm.selectRow")}
         checked={row.getIsSelected()}
         onChange={(event) => row.toggleSelected(event.target.checked)}
         className={checkboxClass}
@@ -306,15 +309,15 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
           fullscreen && "fixed inset-3 z-50 flex flex-col shadow-2xl",
           className,
         )}
-        {...(fullscreen ? { role: "dialog", "aria-modal": true, "aria-label": ariaLabel } : {})}
+        {...(fullscreen ? { role: "dialog", "aria-modal": true, "aria-label": tx(ariaLabel) } : {})}
       >
         {hasToolbar && (
           <div className="admin-table-bar flex flex-wrap items-center gap-2 px-4 py-3">
             {title && (
               <h2 className="mr-2 text-[15px] font-semibold text-t-ink" role="status">
-                {title}{" "}
+                {typeof title === "string" ? tx(title) : title}{" "}
                 <span className="font-normal text-t-muted">
-                  ({loading ? "…" : matching.toLocaleString()})
+                  ({loading ? "…" : formatNumber(matching)})
                 </span>
               </h2>
             )}
@@ -323,8 +326,8 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                 <input
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
-                  placeholder={search.placeholder}
-                  aria-label={search.placeholder}
+                  placeholder={tx(search.placeholder)}
+                  aria-label={tx(search.placeholder)}
                   className="min-w-0 flex-1 bg-t-surface px-2.5 text-sm text-t-ink outline-none placeholder:text-t-muted/80"
                 />
                 {query && (
@@ -332,7 +335,7 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                     type="button"
                     data-compact
                     onClick={() => setQuery("")}
-                    aria-label="Clear search"
+                    aria-label={t("res.clearSearch")}
                     className="grid w-7 place-items-center bg-t-surface text-t-muted hover:text-t-ink"
                   >
                     <X className="h-3.5 w-3.5" aria-hidden />
@@ -350,13 +353,13 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
             <div className="ml-auto flex items-center gap-1">
               {actions}
               {onRefresh && (
-                <Tool label="Refresh" onClick={onRefresh}>
+                <Tool label={t("common.refresh")} onClick={onRefresh}>
                   <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} aria-hidden />
                 </Tool>
               )}
               {onExport && (
                 <Tool
-                  label="Download CSV"
+                  label={t("adm.downloadCsv")}
                   onClick={() =>
                     onExport(table.getSortedRowModel().rows.map((row) => row.original))
                   }
@@ -372,14 +375,14 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                         <button
                           type="button"
                           data-compact
-                          aria-label="Row density"
+                          aria-label={t("adm.rowDensity")}
                           className={toolIcon}
                         >
                           <Rows3 className="h-4 w-4" aria-hidden />
                         </button>
                       </DropdownMenuTrigger>
                     </TooltipTrigger>
-                    <TooltipContent>Row density</TooltipContent>
+                    <TooltipContent>{t("adm.rowDensity")}</TooltipContent>
                   </Tooltip>
                   <DropdownMenuContent
                     align="end"
@@ -389,8 +392,8 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                       value={density}
                       onValueChange={(value) => setDensity(value as Density)}
                     >
-                      <DropdownMenuRadioItem value="comfortable">Comfortable</DropdownMenuRadioItem>
-                      <DropdownMenuRadioItem value="compact">Compact</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="comfortable">{t("adm.comfortable")}</DropdownMenuRadioItem>
+                      <DropdownMenuRadioItem value="compact">{t("adm.compact")}</DropdownMenuRadioItem>
                     </DropdownMenuRadioGroup>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -403,21 +406,21 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                         <button
                           type="button"
                           data-compact
-                          aria-label="Column settings"
+                          aria-label={t("adm.columnSettings")}
                           className={toolIcon}
                         >
                           <Settings2 className="h-4 w-4" aria-hidden />
                         </button>
                       </DropdownMenuTrigger>
                     </TooltipTrigger>
-                    <TooltipContent>Column settings</TooltipContent>
+                    <TooltipContent>{t("adm.columnSettings")}</TooltipContent>
                   </Tooltip>
                   <DropdownMenuContent
                     align="end"
                     className="theme-digital admin-console w-48 border-t-border bg-t-surface text-t-ink"
                   >
                     <DropdownMenuLabel className="text-xs text-t-muted">
-                      Show columns
+                      {t("adm.showColumns")}
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator />
                     {table
@@ -430,7 +433,7 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                           onCheckedChange={(value) => column.toggleVisibility(Boolean(value))}
                           onSelect={(event) => event.preventDefault()}
                         >
-                          {columnName(column.columnDef, column.id)}
+                          {tx(columnName(column.columnDef, column.id))}
                         </DropdownMenuCheckboxItem>
                       ))}
                   </DropdownMenuContent>
@@ -438,7 +441,7 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
               )}
               {tools && (
                 <Tool
-                  label={fullscreen ? "Exit full screen" : "Full screen"}
+                  label={fullscreen ? t("adm.exitFullScreen") : t("adm.fullScreen")}
                   onClick={() => setFullscreen((value) => !value)}
                 >
                   {fullscreen ? (
@@ -455,7 +458,7 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
         {tabs && (
           <div
             role="tablist"
-            aria-label={`${ariaLabel} views`}
+            aria-label={t("adm.tableViews", { name: tx(ariaLabel) })}
             className="flex gap-6 border-b border-t-border px-4"
           >
             {tabs.items.map((tab) => {
@@ -479,10 +482,10 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                       : "border-transparent text-t-ink/70 hover:text-t-primary",
                   )}
                 >
-                  {tab.label}
+                  {tx(tab.label)}
                   {tab.count !== undefined && (
                     <span className="tabular-nums text-t-muted">
-                      ({tab.count.toLocaleString()})
+                      ({formatNumber(tab.count)})
                     </span>
                   )}
                 </button>
@@ -508,13 +511,13 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
               onClick={() => setSelection({})}
               className="ml-auto text-sm text-t-primary hover:underline"
             >
-              Clear selection
+              {t("adm.clearSelection")}
             </button>
           </div>
         )}
 
         <div className={cn(fullscreen && "min-h-0 flex-1 overflow-auto")}>
-          <Table aria-label={ariaLabel} style={{ minWidth }} className="text-left">
+          <Table aria-label={tx(ariaLabel)} style={{ minWidth }} className="text-left">
             <TableHeader className={cn(fullscreen && "sticky top-0 z-10")}>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="border-t-border bg-t-bg hover:bg-t-bg">
@@ -544,9 +547,11 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                               "inline-flex items-center gap-2 font-semibold text-t-ink",
                               meta?.align === "right" && "flex-row",
                             )}
-                            aria-label={`Sort by ${header.column.id}`}
+                            aria-label={t("adm.sortBy", { column: tx(columnName(header.column.columnDef, header.column.id)) })}
                           >
-                            {flexRender(header.column.columnDef.header, header.getContext())}
+                            {typeof header.column.columnDef.header === "string"
+                              ? tx(header.column.columnDef.header)
+                              : flexRender(header.column.columnDef.header, header.getContext())}
                             <span className="flex flex-col leading-none" aria-hidden>
                               <ChevronUp
                                 className={cn(
@@ -565,7 +570,11 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                             </span>
                           </button>
                         ) : (
-                          flexRender(header.column.columnDef.header, header.getContext())
+                          typeof header.column.columnDef.header === "string" ? (
+                            tx(header.column.columnDef.header)
+                          ) : (
+                            flexRender(header.column.columnDef.header, header.getContext())
+                          )
                         )}
                       </TableHead>
                     );
@@ -618,7 +627,11 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                     colSpan={leafColumns}
                     className="px-4 py-14 text-center text-sm text-t-muted"
                   >
-                    {query ? `Nothing matches "${query}".` : (emptyMessage ?? "No data.")}
+                    {query
+                      ? t("adm.nothingMatches", { query })
+                      : emptyMessage
+                        ? tx(emptyMessage)
+                        : t("adm.noData")}
                   </TableCell>
                 </TableRow>
               )}
@@ -629,15 +642,20 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
         {paged && !loading && matching > 0 && (
           <div className="admin-table-bar flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-t-border px-4 py-3 text-sm text-t-ink">
             <p className="tabular-nums text-t-ink/80">
-              {first}–{last} of {matching.toLocaleString()} {itemNoun}
+              {t("adm.rangeOf", {
+                first: formatNumber(first),
+                last: formatNumber(last),
+                total: formatNumber(matching),
+                noun: tx(itemNoun),
+              })}
             </p>
-            <nav aria-label="Pagination" className="flex items-center gap-1">
+            <nav aria-label={t("adm.pagination")} className="flex items-center gap-1">
               <button
                 type="button"
                 data-compact
                 onClick={() => table.previousPage()}
                 disabled={!table.getCanPreviousPage()}
-                aria-label="Previous page"
+                aria-label={t("ml.previousPage")}
                 className={pageButton}
               >
                 <ChevronLeft className="h-4 w-4" aria-hidden />
@@ -670,14 +688,14 @@ export function AdminDataTable<TData extends RowData, TTab extends string = stri
                 data-compact
                 onClick={() => table.nextPage()}
                 disabled={!table.getCanNextPage()}
-                aria-label="Next page"
+                aria-label={t("ml.nextPage")}
                 className={pageButton}
               >
                 <ChevronRight className="h-4 w-4" aria-hidden />
               </button>
             </nav>
             <select
-              aria-label="Rows per page"
+              aria-label={t("common.rowsPerPage")}
               value={pagination.pageSize}
               onChange={(event) => table.setPageSize(Number(event.target.value))}
               className={cn(toolbarSelectClass, "min-w-0")}
@@ -705,6 +723,7 @@ function Tool({
   onClick: () => void;
   children: ReactNode;
 }) {
+  const { tx } = useLanguage();
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -718,7 +737,7 @@ function Tool({
           {children}
         </button>
       </TooltipTrigger>
-      <TooltipContent>{label}</TooltipContent>
+      <TooltipContent>{tx(label)}</TooltipContent>
     </Tooltip>
   );
 }

@@ -1,43 +1,46 @@
 import {
   formatQuantity,
   gradeDisplay,
+  processLabel,
   regionLabel,
+  unitLabel,
 } from "@/features/marketplace/lib/commodity-labels";
 import { isReadyToShip } from "@/features/marketplace/lib/market-post-filters";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
+import { dateFormat, formatNumber, translate } from "@/shared/i18n/translate";
 
-const availableFromFormat = new Intl.DateTimeFormat("en-GB", {
-  day: "numeric",
-  month: "short",
-  timeZone: "UTC",
-});
+const availableFromFormat = dateFormat({ day: "numeric", month: "short", timeZone: "UTC" });
 
 /** The short facts a listing card or preview shows, worded the same everywhere. */
 export function listingSummary(post: MarketPost) {
   const quantity =
     post.quantityValue != null && post.quantityUnit
-      ? `${post.quantityValue} ${post.quantityUnit}`
+      ? `${formatNumber(post.quantityValue)} ${unitLabel(post.quantityUnit)}`
       : formatQuantity(post);
   const location =
     post.region && post.region !== "any-region"
-      ? `${regionLabel(post.region)}, Ethiopia`
-      : "Ethiopia";
+      ? translate("market.inEthiopia", { place: regionLabel(post.region) })
+      : translate("card.ethiopia");
   const ready = isReadyToShip(post);
   const availability = ready
-    ? "Ready now"
+    ? translate("market.readyNow")
     : post.availableFrom
-      ? `From ${availableFromFormat.format(new Date(post.availableFrom))}`
+      ? translate("market.availableFrom", {
+          date: availableFromFormat.format(new Date(post.availableFrom)),
+        })
       : undefined;
   const specs = [
     post.grade ? gradeDisplay(post.grade) : undefined,
-    post.process ? post.process.charAt(0).toUpperCase() + post.process.slice(1) : undefined,
+    post.process ? processLabel(post.process) : undefined,
   ]
     .filter(Boolean)
     .join(" · ");
   const publisher = post.verifiedSupplier
-    ? `Verified ${post.publisherType}`
+    ? post.publisherType === "buyer"
+      ? translate("market.verifiedBuyer")
+      : translate("market.verifiedSeller")
     : post.publisherType === "buyer"
-      ? "Buyer listing"
-      : "Seller listing";
+      ? translate("market.buyerListing")
+      : translate("market.sellerListing");
   return { quantity, location, ready, availability, specs, publisher };
 }

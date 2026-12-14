@@ -10,27 +10,34 @@ import { DashPanel } from "@/features/dashboard/components/dash-shell";
 import { KycPanel } from "@/features/dashboard/components/kyc-panel";
 import { PhoneVerificationPanel } from "@/features/dashboard/components/phone-verification-panel";
 import { PageHeader } from "@/features/dashboard/components/ui/workspace";
+import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
+import { messageRef } from "@/shared/i18n/translate";
 
 const profileSchema = z.object({
   display_name: z
     .string()
     .trim()
-    .min(1, "Enter your name or business name.")
-    .max(100, "Use 100 characters or fewer."),
+    .min(1, "validation.businessNameRequired")
+    .max(100, messageRef("validation.maxChars", { max: 100 })),
   role: z.enum(["buyer", "seller", "both"]),
-  city: z.string().trim().min(1, "Enter your city.").max(100, "Use 100 characters or fewer."),
+  city: z
+    .string()
+    .trim()
+    .min(1, "validation.cityRequired")
+    .max(100, messageRef("validation.maxChars", { max: 100 })),
 });
 
 const field =
   "mt-1 w-full rounded-xl border border-t-border bg-t-surface px-3 py-2.5 text-sm outline-none transition focus:border-t-primary focus:ring-2 focus:ring-t-primary/15";
 
-const roleLabels: Record<AccountUser["role"], string> = {
-  buyer: "Buyer",
-  seller: "Seller",
-  both: "Buyer and seller",
+const roleLabels: Record<AccountUser["role"], MessageKey> = {
+  buyer: "common.buyer",
+  seller: "common.seller",
+  both: "common.both",
 };
 
 export function ProfilePage() {
+  const { t, tx } = useLanguage();
   const { user } = useSession();
   const [displayName, setDisplayName] = useState(user?.display_name ?? "");
   const [role, setRole] = useState<AccountUser["role"]>(user?.role ?? "both");
@@ -60,7 +67,7 @@ export function ProfilePage() {
     event.preventDefault();
     const result = profileSchema.safeParse({ display_name: displayName, role, city });
     if (!result.success) {
-      setValidationMessage(result.error.issues[0]?.message ?? "Check your profile details.");
+      setValidationMessage(result.error.issues[0]?.message ?? "validation.checkProfile");
       return;
     }
     setValidationMessage("");
@@ -81,12 +88,12 @@ export function ProfilePage() {
   return (
     <>
       <PageHeader
-        title="Business profile"
-        subtitle="Your details, verification and how other traders see you."
+        title={t("ptitle.profile")}
+        subtitle={t("prof.subtitle")}
       />
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="grid gap-5">
-          <DashPanel title="Profile details">
+          <DashPanel title={t("prof.details")}>
             <div className="mb-5 flex items-center gap-3 rounded-xl border border-t-border bg-t-bg/50 p-4">
               <span
                 className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-t-primary text-sm font-bold text-white"
@@ -102,19 +109,19 @@ export function ProfilePage() {
 
             <form className="grid gap-4 sm:grid-cols-2" onSubmit={submit} onChange={clearFeedback}>
               <label className="text-sm font-semibold text-t-ink sm:col-span-2">
-                Full name
+                {t("prof.fullName")}
                 <input
                   className={field}
                   autoComplete="name"
                   maxLength={100}
                   value={displayName}
                   onChange={(event) => setDisplayName(event.target.value)}
-                  placeholder="Enter your full name"
+                  placeholder={t("prof.fullNamePlaceholder")}
                   required
                 />
               </label>
               <label className="text-sm font-semibold text-t-ink sm:col-span-2">
-                City
+                {t("common.city")}
                 <input
                   className={field}
                   autoComplete="address-level2"
@@ -125,26 +132,26 @@ export function ProfilePage() {
                 />
               </label>
               <label className="text-sm font-semibold text-t-ink sm:col-span-2">
-                How you trade
+                {t("prof.howTrade")}
                 <select
                   className={field}
                   value={role}
                   onChange={(event) => setRole(event.target.value as AccountUser["role"])}
                 >
-                  <option value="buyer">Buyer</option>
-                  <option value="seller">Seller</option>
-                  <option value="both">Buyer and seller</option>
+                  <option value="buyer">{t("common.buyer")}</option>
+                  <option value="seller">{t("common.seller")}</option>
+                  <option value="both">{t("common.both")}</option>
                 </select>
               </label>
 
               {(validationMessage || mutation.error) && (
                 <p className="sm:col-span-2 text-sm font-medium text-red-700" role="alert">
-                  {validationMessage || mutation.error?.message}
+                  {tx(validationMessage || mutation.error?.message || "")}
                 </p>
               )}
               {mutation.isSuccess && (
                 <p className="sm:col-span-2 text-sm font-medium text-t-success" role="status">
-                  Your profile has been saved.
+                  {t("prof.saved")}
                 </p>
               )}
 
@@ -154,7 +161,7 @@ export function ProfilePage() {
                 className="ank-btn inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-t-primary px-4 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-50 sm:col-span-2 sm:justify-self-start"
               >
                 <Save className="h-4 w-4" aria-hidden />
-                {mutation.isPending ? "Saving…" : "Save profile"}
+                {mutation.isPending ? t("common.saving") : t("prof.save")}
               </button>
             </form>
           </DashPanel>
@@ -162,16 +169,16 @@ export function ProfilePage() {
           <KycPanel />
         </div>
 
-        <DashPanel title="Account">
+        <DashPanel title={t("dash.account")}>
           <div className="space-y-4">
             <div className="flex items-start gap-3">
               <CircleUserRound className="mt-0.5 h-5 w-5 shrink-0 text-t-primary" aria-hidden />
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">
-                  Trading role
+                  {t("prof.tradingRole")}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-t-ink">
-                  {user ? roleLabels[user.role] : "—"}
+                  {user ? t(roleLabels[user.role]) : "—"}
                 </p>
               </div>
             </div>
@@ -183,21 +190,21 @@ export function ProfilePage() {
               )}
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">
-                  Verification
+                  {t("prof.verification")}
                 </p>
                 <p className="mt-1 text-sm font-semibold text-t-ink">
                   {user?.verification_tier === "business" && user.verified
-                    ? "Verified business"
+                    ? t("kyc.verifiedBusiness")
                     : user?.verification_tier === "individual" && user.verified
-                      ? "Verified individual"
-                      : "Registered user"}
+                      ? t("kyc.verifiedIndividual")
+                      : t("kyc.registeredUser")}
                 </p>
               </div>
             </div>
             <div className="flex items-start gap-3">
               <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-t-primary" aria-hidden />
               <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">City</p>
+                <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">{t("common.city")}</p>
                 <p className="mt-1 text-sm font-semibold text-t-ink">{user?.city || "—"}</p>
               </div>
             </div>
@@ -206,7 +213,7 @@ export function ProfilePage() {
                 <CircleUserRound className="mt-0.5 h-5 w-5 shrink-0 text-t-primary" aria-hidden />
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">
-                    Trading as
+                    {t("prof.tradingAs")}
                   </p>
                   <p className="mt-1 text-sm font-semibold text-t-ink">{user.business_name}</p>
                 </div>
@@ -214,8 +221,7 @@ export function ProfilePage() {
             )}
             <div className="border-t border-t-border pt-4">
               <p className="text-xs leading-relaxed text-t-muted">
-                Phone verification is {user?.phone_verified ? "complete" : "pending"}. Registered
-                users can prepare listings; verified traders can publish and negotiate.
+                {user?.phone_verified ? t("prof.phoneComplete") : t("prof.phonePending")}
               </p>
             </div>
           </div>

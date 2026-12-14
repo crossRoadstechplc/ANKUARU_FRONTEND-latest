@@ -12,23 +12,26 @@ import {
 import { useSession } from "@/features/auth/hooks/use-session";
 import { DashPanel } from "@/features/dashboard/components/dash-shell";
 import { queryKeys } from "@/shared/api/query-keys";
+import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
+import { formatDate } from "@/shared/i18n/translate";
 
 const field =
   "mt-1 w-full rounded-xl border border-t-border bg-t-surface px-3 py-2.5 text-sm outline-none transition focus:border-t-primary focus:ring-2 focus:ring-t-primary/15";
 
 export function KycPanel() {
+  const { t, tx } = useLanguage();
   const { user } = useSession();
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: queryKeys.me.kyc, queryFn: fetchMyKycApplication });
   const application = query.data;
   const [identityMethod, setIdentityMethod] =
     useState<IndividualKycInput["identity_method"]>("Fayda");
-  const [message, setMessage] = useState("");
+  const [message, setMessage] = useState<MessageKey | "">("");
   const mutation = useMutation({
     mutationFn: submitKycApplication,
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: queryKeys.me.kyc });
-      setMessage("Your verification request was submitted for review.");
+      setMessage("kyc.submitted");
     },
   });
 
@@ -59,9 +62,9 @@ export function KycPanel() {
 
   if (query.isPending) {
     return (
-      <DashPanel title="Identity and business verification">
+      <DashPanel title={t("kyc.title")}>
         <p className="flex items-center gap-2 text-sm text-t-muted">
-          <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> Loading verification status…
+          <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> {t("kyc.loading")}
         </p>
       </DashPanel>
     );
@@ -74,7 +77,7 @@ export function KycPanel() {
   const canApply = canApplyIndividual || businessUpgrade;
 
   return (
-    <DashPanel title="Identity and business verification">
+    <DashPanel title={t("kyc.title")}>
       <div className="mb-4 flex items-start gap-3 rounded-xl border border-t-border bg-t-bg/50 p-4">
         {verified ? (
           <BadgeCheck className="mt-0.5 h-5 w-5 shrink-0 text-t-success" aria-hidden />
@@ -84,42 +87,42 @@ export function KycPanel() {
         <div>
           <p className="text-sm font-semibold text-t-ink">
             {tier === "business" && verified
-              ? "Verified business"
+              ? t("kyc.verifiedBusiness")
               : tier === "individual" && verified
-                ? "Verified individual"
-                : "Registered user"}
+                ? t("kyc.verifiedIndividual")
+                : t("kyc.registeredUser")}
           </p>
           <p className="mt-1 text-xs leading-5 text-t-muted">
             {verified
-              ? "Verified traders can publish offers, post buy requests, and negotiate."
-              : "Registered users can save offers and prepare listing drafts. Verify your identity to publish offers, post buy requests, and negotiate."}
+              ? t("kyc.verifiedText")
+              : t("kyc.registeredText")}
           </p>
         </div>
       </div>
 
       {query.error && (
         <p role="alert" className="mb-3 text-sm text-red-700">
-          {query.error.message}
+          {tx(query.error.message)}
         </p>
       )}
       {message && (
         <p role="status" className="mb-3 text-sm text-t-success">
-          {message}
+          {message && t(message)}
         </p>
       )}
       {application?.status === "Pending" && (
         <div className="rounded-xl border border-t-primary/20 bg-t-primary/5 p-4">
-          <p className="text-sm font-semibold text-t-ink">Verification is waiting for review</p>
+          <p className="text-sm font-semibold text-t-ink">{t("kyc.pendingTitle")}</p>
           <p className="mt-1 text-sm text-t-muted">{application.document_summary}</p>
           <p className="mt-2 text-xs text-t-muted">
-            Submitted {new Date(application.created_at).toLocaleDateString()}
+            {t("mc.submittedOn", { date: formatDate(application.created_at) })}
           </p>
         </div>
       )}
 
       {tier === "business" && verified && !application?.status?.includes("Pending") && (
         <p className="rounded-xl border border-t-success/20 bg-t-success/5 p-4 text-sm text-t-success">
-          Your account is approved to trade under a verified business profile.
+          {t("kyc.businessApproved")}
         </p>
       )}
 
@@ -128,50 +131,48 @@ export function KycPanel() {
           {businessUpgrade ? (
             <>
               <p className="text-sm text-t-muted">
-                Your individual identity is verified. Add your company details to request business
-                trading access.
+                {t("kyc.businessIntro")}
               </p>
               <label className="text-sm font-semibold">
-                Business name
+                {t("kyc.businessName")}
                 <input className={field} name="business_name" required maxLength={200} />
               </label>
               <label className="text-sm font-semibold">
-                Registration or trade license number
+                {t("kyc.license")}
                 <input className={field} name="registration_license" required maxLength={120} />
               </label>
               <label className="text-sm font-semibold">
-                TIN
+                {t("kyc.tin")}
                 <input className={field} name="tin" required maxLength={80} />
               </label>
               <label className="text-sm font-semibold">
-                Representative’s authority
+                {t("kyc.authority")}
                 <textarea
                   className={`${field} min-h-20`}
                   name="representative_authority"
                   required
                   maxLength={1000}
-                  placeholder="Describe the representative’s role and authority to act for this business."
+                  placeholder={t("kyc.authorityPlaceholder")}
                 />
               </label>
               <label className="text-sm font-semibold">
-                Registration, license, and authority document references
+                {t("kyc.documents")}
                 <textarea
                   className={`${field} min-h-20`}
                   name="documents_reference"
                   required
                   maxLength={1000}
-                  placeholder="Provide the secure review references for the required business documents."
+                  placeholder={t("kyc.documentsPlaceholder")}
                 />
               </label>
             </>
           ) : (
             <>
               <p className="text-sm text-t-muted">
-                Submit an identity reference for Fayda or a supported ID review. The KYC team will
-                review your request.
+                {t("kyc.individualIntro")}
               </p>
               <label className="text-sm font-semibold">
-                Verification method
+                {t("kyc.method")}
                 <select
                   className={field}
                   value={identityMethod}
@@ -179,30 +180,30 @@ export function KycPanel() {
                     setIdentityMethod(event.target.value as IndividualKycInput["identity_method"])
                   }
                 >
-                  <option>Fayda</option>
-                  <option>Supported ID review</option>
+                  <option value="Fayda">{t("kyc.method.Fayda")}</option>
+                  <option value="Supported ID review">{t("kyc.method.Supported ID review")}</option>
                 </select>
               </label>
               <label className="text-sm font-semibold">
-                Fayda or ID review reference
+                {t("kyc.reference")}
                 <input
                   className={field}
                   name="identity_reference"
                   required
                   minLength={3}
                   maxLength={160}
-                  placeholder="Enter a verification reference, not a password or PIN."
+                  placeholder={t("kyc.referencePlaceholder")}
                 />
               </label>
               <label className="text-sm font-semibold">
-                Additional information <span className="font-normal text-t-muted">(optional)</span>
+                {t("kyc.additional")} <span className="font-normal text-t-muted">{t("kyc.optional")}</span>
                 <textarea className={`${field} min-h-20`} name="notes" maxLength={1000} />
               </label>
             </>
           )}
           {mutation.error && (
             <p role="alert" className="text-sm text-red-700">
-              {mutation.error.message}
+              {tx(mutation.error.message)}
             </p>
           )}
           <button
@@ -211,11 +212,11 @@ export function KycPanel() {
             className="ank-btn inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-t-primary px-4 text-sm font-semibold text-white disabled:opacity-50"
           >
             {mutation.isPending && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />}
-            {businessUpgrade ? "Submit business verification" : "Submit identity verification"}
+            {businessUpgrade ? t("kyc.submitBusiness") : t("kyc.submitIdentity")}
           </button>
           {!user?.phone_verified && (
             <p className="text-xs text-t-muted">
-              Verify your phone number before requesting KYC review.
+              {t("kyc.verifyPhoneFirst")}
             </p>
           )}
         </form>

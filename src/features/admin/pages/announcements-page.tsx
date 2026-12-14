@@ -29,6 +29,7 @@ import { TableRowsSkeleton } from "@/features/dashboard/components/skeletons/das
 import { formatDashDate } from "@/features/dashboard/data/dashboard";
 import { EmptyHint } from "@/features/marketplace/components/empty-state";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber } from "@/shared/i18n/translate";
 
 const AUDIENCES: { id: AnnouncementAudience; label: string }[] = [
   { id: "all", label: "All traders" },
@@ -80,7 +81,7 @@ export function AnnouncementsPage() {
       />
       {sent && (
         <p className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
-          &ldquo;{sent.title}&rdquo; was sent to {sent.recipients.toLocaleString()} trader
+          &ldquo;{sent.title}&rdquo; was sent to {formatNumber(sent.recipients)} trader
           {sent.recipients === 1 ? "" : "s"}.
         </p>
       )}
@@ -143,9 +144,9 @@ export function AnnouncementsPage() {
                         {audienceLabel(item.audience)}
                       </span>
                     </td>
-                    <td className="text-right tabular-nums">{item.recipients.toLocaleString()}</td>
+                    <td className="text-right tabular-nums">{formatNumber(item.recipients)}</td>
                     <td className="whitespace-nowrap text-right tabular-nums">
-                      {item.read_count.toLocaleString()}
+                      {formatNumber(item.read_count)}
                       <span className="ml-1 text-xs text-t-muted">({readShare(item)})</span>
                     </td>
                     <td className="whitespace-nowrap text-t-muted">
@@ -174,7 +175,7 @@ export function AnnouncementsPage() {
         {total > 0 && (
           <div className="admin-table-bar flex flex-wrap items-center justify-end gap-x-4 gap-y-2 border-t border-t-border px-4 py-3 text-sm text-t-ink">
             <p className="tabular-nums text-t-ink/80">
-              {first}–{last} of {total.toLocaleString()} announcements
+              {first}–{last} of {formatNumber(total)} announcements
             </p>
             <nav aria-label="Pagination" className="flex items-center gap-1">
               <button
@@ -278,13 +279,13 @@ export function AnnouncementsPage() {
               <div>
                 <dt className="text-xs text-t-muted">Sent to</dt>
                 <dd className="font-semibold tabular-nums">
-                  {viewing.recipients.toLocaleString()}
+                  {formatNumber(viewing.recipients)}
                 </dd>
               </div>
               <div>
                 <dt className="text-xs text-t-muted">Read by</dt>
                 <dd className="font-semibold tabular-nums">
-                  {viewing.read_count.toLocaleString()} ({readShare(viewing)})
+                  {formatNumber(viewing.read_count)} ({readShare(viewing)})
                 </dd>
               </div>
             </dl>

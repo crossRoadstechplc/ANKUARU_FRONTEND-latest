@@ -2,7 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, MapPin, Search, X } from "lucide-react";
 import { useState } from "react";
 
-import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
+import { CATEGORIES, localName } from "@/features/marketplace/data/commodity-taxonomy";
 import {
   useListedCategories,
   useListingSearch,
@@ -12,6 +12,7 @@ import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { Dialog, DialogContent, DialogTitle } from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
 import { CategoryGlyph } from "@/features/marketplace/components/category-icon";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const MAX_RESULTS = 6;
 
@@ -26,6 +27,7 @@ export function SearchDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState("");
   const navigate = useNavigate();
   const term = query.trim();
@@ -48,7 +50,7 @@ export function SearchDialog({
   return (
     <Dialog open={open} onOpenChange={(next) => (next ? onOpenChange(true) : close())}>
       <DialogContent className="theme-digital top-[10%] w-[calc(100%-2rem)] max-w-xl translate-y-0 gap-0 overflow-hidden rounded-3xl border-t-border bg-t-surface p-0 text-t-ink [&>button:last-child]:hidden">
-        <DialogTitle className="sr-only">Search the market</DialogTitle>
+        <DialogTitle className="sr-only">{t("search.dialogTitle")}</DialogTitle>
         <form
           onSubmit={(e) => {
             e.preventDefault();
@@ -65,13 +67,13 @@ export function SearchDialog({
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search coffee, sesame, Guji, a trader…"
-            aria-label="Search listings"
+            placeholder={t("search.dialogPlaceholder")}
+            aria-label={t("search.listings")}
             className="h-16 w-full bg-transparent pl-14 pr-14 text-lg outline-none placeholder:text-t-muted [&::-webkit-search-cancel-button]:appearance-none"
           />
           <button
             type="button"
-            aria-label="Close search"
+            aria-label={t("search.close")}
             onClick={close}
             className="absolute right-4 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-t-muted hover:bg-t-soft hover:text-t-ink"
           >
@@ -83,7 +85,7 @@ export function SearchDialog({
           {!term ? (
             <div className="p-2">
               <p className="text-xs font-semibold uppercase tracking-wide text-t-muted">
-                Browse by category
+                {t("search.byCategory")}
               </p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {categories.map((c) => (
@@ -95,17 +97,17 @@ export function SearchDialog({
                     className="inline-flex items-center gap-2 rounded-full border border-t-border px-3 py-1.5 text-sm hover:border-t-primary hover:bg-t-soft"
                   >
                     <CategoryGlyph id={c.id} tinted className="text-base" />
-                    {c.name}
+                    {localName(c)}
                   </Link>
                 ))}
                 {listed && categories.length === 0 && (
-                  <p className="text-sm text-t-muted">No listings yet.</p>
+                  <p className="text-sm text-t-muted">{t("search.noListings")}</p>
                 )}
               </div>
             </div>
           ) : results.length === 0 ? (
             <p className="px-3 py-10 text-center text-sm text-t-muted">
-              {isPending ? "Searching…" : `No listings match “${term}”. Try another word.`}
+              {isPending ? t("search.searching") : t("search.noMatch", { term })}
             </p>
           ) : (
             <>
@@ -125,7 +127,7 @@ export function SearchDialog({
                         </span>
                         <span className="flex items-center gap-1 truncate text-xs text-t-muted">
                           <MapPin className="h-3 w-3 shrink-0" aria-hidden />
-                          {post.region ? regionLabel(post.region) : "Ethiopia"} · {post.displayName}
+                          {post.region ? regionLabel(post.region) : t("card.ethiopia")} · {post.displayName}
                         </span>
                       </span>
                       <span
@@ -136,7 +138,7 @@ export function SearchDialog({
                             : "bg-t-cta/10 text-t-cta",
                         )}
                       >
-                        {post.intent === "sell" ? "For sale" : "Wanted"}
+                        {t(post.intent === "sell" ? "offer.forSale" : "offer.wanted")}
                       </span>
                     </Link>
                   </li>
@@ -147,15 +149,14 @@ export function SearchDialog({
                 onClick={seeAll}
                 className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-t-primary px-4 py-3 text-sm font-semibold text-white hover:bg-t-primary/90"
               >
-                See all results for “{term}”
+                {t("search.seeAllFor", { term })}
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </button>
             </>
           )}
         </div>
         <p className="hidden border-t border-t-border px-5 py-2.5 text-xs text-t-muted sm:block">
-          Press <kbd className="rounded border border-t-border px-1">Enter</kbd> to see all results
-          · <kbd className="rounded border border-t-border px-1">Esc</kbd> to close
+          {t("search.pressEnter")}
         </p>
       </DialogContent>
     </Dialog>

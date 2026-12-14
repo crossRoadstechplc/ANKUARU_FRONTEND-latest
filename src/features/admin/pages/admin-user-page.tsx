@@ -11,21 +11,24 @@ import { TRADER_ROLE_LABELS } from "@/features/admin/lib/roles";
 import { FormAlert } from "@/features/auth/components/form-alert";
 import { queryKeys } from "@/shared/api/query-keys";
 import { Skeleton } from "@/shared/components/ui/skeleton";
+import { dateFormat } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const route = getRouteApi("/admin/users/$userId");
 
-const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium" });
-const moment = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const day = dateFormat({ dateStyle: "medium" });
+const moment = dateFormat({ dateStyle: "medium", timeStyle: "short" });
 const date = (value: string | null, format = day) => (value ? format.format(new Date(value)) : "—");
 
 const TIER_LABELS = {
-  registered: "Registered",
-  individual: "Verified individual",
-  business: "Verified business",
+  registered: "adm.registered",
+  individual: "kyc.verifiedIndividual",
+  business: "kyc.verifiedBusiness",
 } as const;
 
 /** One trader in one place, for support questions and claim disputes. */
 export function AdminUserPage() {
+  const { t } = useLanguage();
   const { userId } = route.useParams();
   const overview = useQuery({
     queryKey: queryKeys.admin.userOverview(userId),
@@ -41,13 +44,13 @@ export function AdminUserPage() {
         <ArrowLeft className="h-4 w-4" aria-hidden /> Users
       </Link>
       {overview.isPending ? (
-        <div className="grid gap-4 lg:grid-cols-2" role="status" aria-label="Loading user">
+        <div className="grid gap-4 lg:grid-cols-2" role="status" aria-label={t("adm.loadingUser")}>
           {Array.from({ length: 4 }, (_, i) => (
             <Skeleton key={i} className="h-48 rounded-xl" />
           ))}
         </div>
       ) : overview.error ? (
-        <FormAlert message={`This user could not be loaded: ${overview.error.message}`} />
+        <FormAlert message={t("adm.userFailed", { error: overview.error.message })} />
       ) : (
         <UserOverview data={overview.data} />
       )}
@@ -56,6 +59,7 @@ export function AdminUserPage() {
 }
 
 function UserOverview({ data }: { data: AdminUserOverview }) {
+  const { t } = useLanguage();
   const { profile, legacy, listings, inquiries } = data;
   return (
     <>
@@ -64,7 +68,7 @@ function UserOverview({ data }: { data: AdminUserOverview }) {
           <h1 className="flex flex-wrap items-center gap-2 text-2xl font-semibold text-t-ink">
             {profile.display_name}
             {profile.verified && (
-              <BadgeCheck className="h-5 w-5 text-t-success" aria-label="Verified" />
+              <BadgeCheck className="h-5 w-5 text-t-success" aria-label={t("common.verified")} />
             )}
           </h1>
           {profile.business_name && profile.business_name !== profile.display_name && (
@@ -75,7 +79,7 @@ function UserOverview({ data }: { data: AdminUserOverview }) {
             <StaffRoleBadge role={profile.account_role} />
             {!profile.has_account && (
               <span className="rounded border border-amber-200 bg-amber-50 px-2 py-px text-xs leading-5 text-amber-800">
-                Imported profile · not claimed
+                {t("adm.importedProfileNotClaimed")}
               </span>
             )}
           </div>
@@ -83,27 +87,27 @@ function UserOverview({ data }: { data: AdminUserOverview }) {
       </header>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Account">
+        <Card title={t("dash.nav.account")}>
           <Facts
             rows={[
-              ["Email", profile.email ?? (profile.has_account ? "None (Telegram sign-in)" : "—")],
+              ["Email", profile.email ?? (profile.has_account ? t("adm.noneTelegramSignIn") : "—")],
               [
                 "Phone",
                 profile.phone
-                  ? `${profile.phone}${profile.phone_verified ? " · verified" : " · not verified"}`
+                  ? `${profile.phone}${profile.phone_verified ? t("adm.verified") : t("adm.notVerified")}`
                   : "—",
               ],
               ["City", profile.city ?? "—"],
               ["Trades as", TRADER_ROLE_LABELS[profile.role]],
-              ["Verification", TIER_LABELS[profile.verification_tier]],
+              ["Verification", t(TIER_LABELS[profile.verification_tier])],
               ["Joined", date(profile.account_created_at ?? profile.created_at)],
               ["Last sign-in", date(profile.last_sign_in_at, moment)],
               [
                 "Signs in with",
                 !profile.has_account
-                  ? "No account yet"
+                  ? t("adm.noAccountYet")
                   : [
-                      profile.email && "Email and password",
+                      profile.email && t("adm.emailAndPassword"),
                       profile.has_telegram &&
                         `Telegram${profile.telegram_username ? ` (@${profile.telegram_username})` : ""}`,
                     ]
@@ -114,36 +118,36 @@ function UserOverview({ data }: { data: AdminUserOverview }) {
           />
         </Card>
 
-        <Card title="Imported profile">
+        <Card title={t("adm.importedProfile")}>
           {legacy ? (
             <Facts
               rows={[
                 ["Legacy ID", legacy.source_id],
                 ["Imported", date(legacy.imported_at)],
-                ["Claimed", legacy.claimed_at ? date(legacy.claimed_at, moment) : "Not yet"],
+                ["Claimed", legacy.claimed_at ? date(legacy.claimed_at, moment) : t("adm.notYet")],
                 [
                   "Claim phone",
                   legacy.claim_blocked || !legacy.claim_phone
-                    ? "Blocked (no usable phone)"
+                    ? t("adm.blockedNoUsablePhone")
                     : legacy.claim_phone,
                 ],
               ]}
             />
           ) : (
-            <Empty>Registered directly, not imported from the old site.</Empty>
+            <Empty>{t("adm.registeredDirectlyNotImportedFrom")}</Empty>
           )}
         </Card>
 
-        <Card title="Listings" count={`${listings.active} active · ${listings.total} total`}>
+        <Card title={t("tab.listings")} count={t("adm.activeTotal", { active: listings.active, total: listings.total })}>
           {listings.recent.length === 0 ? (
-            <Empty>No listings yet.</Empty>
+            <Empty>{t("search.noListings")}</Empty>
           ) : (
             <Rows>
               {listings.recent.map((listing) => (
                 <Row
                   key={listing.id}
                   main={`${listing.product}`}
-                  sub={`${listing.reference} · ${listing.intent === "sell" ? "Sell offer" : "Buy request"} · ${date(listing.created_at)}`}
+                  sub={`${listing.reference} · ${listing.intent === "sell" ? t("dash.sellOffer") : t("dash.buyRequest")} · ${date(listing.created_at)}`}
                   end={<StatusDot status={listing.status} />}
                 />
               ))}
@@ -151,15 +155,15 @@ function UserOverview({ data }: { data: AdminUserOverview }) {
           )}
         </Card>
 
-        <Card title="Inquiries" count={`${inquiries.received} received · ${inquiries.sent} sent`}>
+        <Card title={t("dash.nav.inquiries")} count={t("adm.receivedSent", { received: inquiries.received, sent: inquiries.sent })}>
           {inquiries.recent.length === 0 ? (
-            <Empty>No inquiries yet.</Empty>
+            <Empty>{t("inq.noneYetText")}</Empty>
           ) : (
             <Rows>
               {inquiries.recent.map((inquiry) => (
                 <Row
                   key={inquiry.id}
-                  main={`${inquiry.received ? "From" : "To"} ${inquiry.counterpart_name ?? "a trader"}`}
+                  main={`${inquiry.received ? t("common.from") : t("common.to")} ${inquiry.counterpart_name ?? t("adm.aTrader")}`}
                   sub={`${inquiry.listing_product} · ${inquiry.listing_reference} · ${date(inquiry.created_at)}`}
                   end={<StatusDot status={inquiry.status} />}
                 />
@@ -168,18 +172,18 @@ function UserOverview({ data }: { data: AdminUserOverview }) {
           )}
         </Card>
 
-        <Card title="KYC history">
+        <Card title={t("adm.kycHistory")}>
           {data.verification_requests.length === 0 ? (
-            <Empty>No verification requests.</Empty>
+            <Empty>{t("adm.noVerificationRequests")}</Empty>
           ) : (
             <Rows>
               {data.verification_requests.map((request) => (
                 <Row
                   key={request.id}
                   main={
-                    request.type === "business" ? "Business verification" : "Identity verification"
+                    request.type === "business" ? t("adm.businessVerification") : t("adm.identityVerification")
                   }
-                  sub={`Submitted ${date(request.created_at)}${request.reviewed_at ? ` · reviewed ${date(request.reviewed_at)}` : ""}`}
+                  sub={t("adm.submittedReviewed", { date: date(request.created_at), reviewed: request.reviewed_at ? t("adm.reviewedOn", { date: date(request.reviewed_at) }) : "" })}
                   end={<StatusDot status={request.status} />}
                 />
               ))}
@@ -187,16 +191,16 @@ function UserOverview({ data }: { data: AdminUserOverview }) {
           )}
         </Card>
 
-        <Card title="Staff actions">
+        <Card title={t("adm.staffActions")}>
           {data.staff_actions.length === 0 ? (
-            <Empty>No staff have changed this account.</Empty>
+            <Empty>{t("adm.noStaffHaveChangedThis")}</Empty>
           ) : (
             <Rows>
               {data.staff_actions.map((action) => (
                 <Row
                   key={action.id}
                   main={actionLabel(action.action)}
-                  sub={`${action.actor_name ?? "Unknown staff member"} · ${date(action.created_at, moment)}`}
+                  sub={`${action.actor_name ?? t("adm.unknownStaffMember")} · ${date(action.created_at, moment)}`}
                 />
               ))}
             </Rows>
@@ -208,10 +212,11 @@ function UserOverview({ data }: { data: AdminUserOverview }) {
 }
 
 function Card({ title, count, children }: { title: string; count?: string; children: ReactNode }) {
+  const { tx } = useLanguage();
   return (
     <section className="rounded-xl border border-t-border bg-t-surface">
       <div className="flex items-center justify-between gap-3 border-b border-t-border px-4 py-3">
-        <h2 className="text-[15px] font-semibold text-t-ink">{title}</h2>
+        <h2 className="text-[15px] font-semibold text-t-ink">{tx(title)}</h2>
         {count && <span className="text-xs text-t-muted">{count}</span>}
       </div>
       <div className="px-4 py-3">{children}</div>
@@ -220,11 +225,12 @@ function Card({ title, count, children }: { title: string; count?: string; child
 }
 
 function Facts({ rows }: { rows: [string, ReactNode][] }) {
+  const { tx } = useLanguage();
   return (
     <dl className="grid grid-cols-[minmax(0,9rem)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
       {rows.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt className="text-t-muted">{label}</dt>
+          <dt className="text-t-muted">{tx(label)}</dt>
           <dd className="min-w-0 break-words text-t-ink">{value}</dd>
         </div>
       ))}

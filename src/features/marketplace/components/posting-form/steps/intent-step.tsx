@@ -5,10 +5,11 @@ import type { PostIntent } from "@/features/marketplace/types/commodity";
 import { cn } from "@/shared/lib/utils";
 
 import { StepHeader } from "../form-field";
+import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
 
-const COPY: Record<PostIntent, { title: string }> = {
-  buy: { title: "Buy request" },
-  sell: { title: "Sell offer" },
+const COPY: Record<PostIntent, { title: MessageKey }> = {
+  buy: { title: "card.buyRequest" },
+  sell: { title: "card.sellOffer" },
 };
 
 export function IntentStep({
@@ -20,12 +21,13 @@ export function IntentStep({
   onChoose: (intent: PostIntent) => void;
   allowedIntents: readonly PostIntent[];
 }) {
+  const { language, t } = useLanguage();
   const options = POST_INTENTS.filter((option) => allowedIntents.includes(option.id));
 
   return (
     <div>
-      <StepHeader title="What would you like to post?" />
-      <div role="radiogroup" aria-label="Listing type" className="grid gap-3 sm:grid-cols-2">
+      <StepHeader title={t("post.whatToPost")} />
+      <div role="radiogroup" aria-label={t("post.listingType")} className="grid gap-3 sm:grid-cols-2">
         {options.map((opt) => {
           const active = intent === opt.id;
           const Icon = opt.id === "buy" ? ShoppingBag : Store;
@@ -57,8 +59,10 @@ export function IntentStep({
                 <Icon className="h-5 w-5" aria-hidden />
               </span>
               <span>
-                <span className="block font-semibold text-t-ink">{COPY[opt.id].title}</span>
-                <span className="mt-1 block text-xs text-t-muted/80">{opt.nameAm}</span>
+                <span className="block font-semibold text-t-ink">{t(COPY[opt.id].title)}</span>
+                {language === "en" && (
+                  <span className="mt-1 block text-xs text-t-muted/80">{opt.nameAm}</span>
+                )}
               </span>
             </button>
           );

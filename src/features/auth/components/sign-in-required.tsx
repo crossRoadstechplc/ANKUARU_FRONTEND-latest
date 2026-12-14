@@ -4,13 +4,15 @@ import { useEffect, useRef } from "react";
 
 import { readSession } from "@/features/auth/lib/session";
 import { openSignIn, useSignInModal } from "@/features/auth/stores/sign-in-modal-store";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * Stands in for a page that needs a signed-in trader: it opens the sign-in modal
  * right here, and the page shows itself once the visitor has signed in. Closing
  * the modal instead goes back to the previous page.
  */
-export function SignInRequired({ message = "Sign in to see this page." }: { message?: string }) {
+export function SignInRequired({ message }: { message?: string }) {
+  const { t } = useLanguage();
   const router = useRouter();
   const open = useSignInModal((state) => state.open);
   const opened = useRef(false);
@@ -39,20 +41,20 @@ export function SignInRequired({ message = "Sign in to see this page." }: { mess
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-t-primary/10 text-t-primary">
           <LockKeyhole className="h-6 w-6" aria-hidden />
         </span>
-        <p className="mt-4 font-semibold">{message}</p>
+        <p className="mt-4 font-semibold">{message ?? t("auth.signInToSee")}</p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
             type="button"
             onClick={() => (readSession() ? void router.invalidate() : openSignIn())}
             className="ank-btn inline-flex min-h-11 items-center rounded-xl bg-t-primary px-5 text-sm font-semibold text-white"
           >
-            Sign in
+            {t("common.signIn")}
           </button>
           <Link
             to="/"
             className="ank-btn inline-flex min-h-11 items-center rounded-xl border border-t-border px-5 text-sm font-semibold"
           >
-            Back to home
+            {t("auth.backHome")}
           </Link>
         </div>
       </div>

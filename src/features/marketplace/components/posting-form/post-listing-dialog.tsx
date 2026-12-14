@@ -11,6 +11,7 @@ import {
 } from "@/shared/components/ui/dialog";
 
 import { PostingForm } from "./posting-form";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * "Post a listing" in a modal over the current page. Anyone can fill it in;
@@ -18,6 +19,7 @@ import { PostingForm } from "./posting-form";
  * account as a draft. Mounted once at the app root; opened with `openPostListing()`.
  */
 export function PostListingDialog() {
+  const { t } = useLanguage();
   const { open, intent, hide } = usePostListingModal();
   const signedIn = useSignedIn();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
@@ -33,12 +35,12 @@ export function PostListingDialog() {
       <DialogContent className="theme-digital flex h-dvh max-h-dvh w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-t-border bg-t-surface p-0 font-sans text-t-ink sm:h-auto sm:max-h-[min(860px,calc(100dvh-3rem))] sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:rounded-2xl">
         <div className="shrink-0 px-5 pb-4 pr-12 pt-5 sm:px-7 sm:pt-6">
           <DialogTitle className="font-display text-xl font-bold text-t-ink">
-            Post a listing
+            {t("post.dialogTitle")}
           </DialogTitle>
           <DialogDescription className="mt-1 text-sm leading-6 text-t-muted">
             {signedIn
-              ? "Tell traders what you need or have. Your progress is saved as you go."
-              : "No account needed yet: fill it in, and sign in when you post. Your progress is saved as you go."}
+              ? t("post.dialogSignedIn")
+              : t("post.dialogGuest")}
           </DialogDescription>
         </div>
         {/* A fresh form (on the saved draft) each time the modal opens. */}

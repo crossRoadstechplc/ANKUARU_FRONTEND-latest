@@ -9,6 +9,7 @@ import {
 } from "../components/contact-details";
 import { ContactForm } from "../components/contact-form";
 import type { ContactTopic } from "../data/topics";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * Contact us, top to bottom: a header with one-tap call / email / WhatsApp; the
@@ -17,6 +18,7 @@ import type { ContactTopic } from "../data/topics";
  * shared/data/contact.ts; a detail not filled in yet reads "Coming soon".
  */
 export function ContactPage({ topic }: { topic?: ContactTopic | undefined }) {
+  const { t } = useLanguage();
   return (
     <MarketplaceShell>
       <main id="main-content" className="pb-20">
@@ -26,7 +28,7 @@ export function ContactPage({ topic }: { topic?: ContactTopic | undefined }) {
 
         <section
           id="enquiry-form"
-          aria-label="Send a message"
+          aria-label={t("contact.sendMessage")}
           className="page-container mt-10 scroll-mt-24"
         >
           <div className="flex flex-col gap-6 lg:flex-row lg:items-stretch">

@@ -1,4 +1,5 @@
 import type { BankForexDay } from "@/features/marketplace/api/forex.api";
+import { numberFormat } from "@/shared/i18n/translate";
 
 export type Side = "buying" | "selling";
 export type RatePoint = { date: string; buying: number | null; selling: number | null };
@@ -61,7 +62,7 @@ export function sideStats(series: RatePoint[], side: Side) {
   };
 }
 
-const percent = new Intl.NumberFormat("en", {
+const percent = numberFormat({
   style: "percent",
   minimumFractionDigits: 2,
   maximumFractionDigits: 2,

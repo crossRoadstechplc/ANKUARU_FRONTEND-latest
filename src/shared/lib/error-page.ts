@@ -1,9 +1,33 @@
+import { LANGUAGE_IDS, type Language } from "@/shared/i18n/core";
+import { translateIn } from "@/shared/i18n/translate";
+
+const KEYS = ["errorPage.title", "errorPage.text", "common.retry", "errorPage.goHome"] as const;
+
+/** The page's text in every language, picked in the browser from the visitor's saved choice. */
+function texts() {
+  return Object.fromEntries(
+    LANGUAGE_IDS.map((language: Language) => [
+      language,
+      KEYS.map((key) => translateIn(language, key)),
+    ]),
+  );
+}
+
+const escape = (text: string) =>
+  text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
+/**
+ * A plain page for when the app itself cannot render. It is shown in English first;
+ * a small script switches it to the language the visitor chose (kept in local storage).
+ */
 export function renderErrorPage(): string {
+  const [title, text, retry, home] = KEYS.map((key) => escape(translateIn("en", key)));
+  const all = JSON.stringify(texts()).replace(/</g, "\\u003c");
   return `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>This page didn't load</title>
+    <title>${title}</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
       body { font: 15px/1.5 system-ui, -apple-system, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
@@ -18,13 +42,29 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <div class="card">
-      <h1>This page didn't load</h1>
-      <p>Something went wrong on our end. You can try refreshing or head back home.</p>
+      <h1 data-i="0">${title}</h1>
+      <p data-i="1">${text}</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">Try again</button>
-        <a class="secondary" href="/">Go home</a>
+        <button class="primary" data-i="2" onclick="location.reload()">${retry}</button>
+        <a class="secondary" data-i="3" href="/">${home}</a>
       </div>
     </div>
+    <script>
+      (function () {
+        try {
+          var saved = JSON.parse(localStorage.getItem("ankuaru-preferences") || "null");
+          var language = saved && saved.state && saved.state.language;
+          var all = ${all};
+          var words = all[language];
+          if (!words || language === "en") return;
+          document.documentElement.lang = language;
+          document.title = words[0];
+          document.querySelectorAll("[data-i]").forEach(function (node) {
+            node.textContent = words[Number(node.getAttribute("data-i"))];
+          });
+        } catch (e) {}
+      })();
+    </script>
   </body>
 </html>`;
 }

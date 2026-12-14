@@ -34,14 +34,16 @@ import { FallbackImage } from "@/shared/components/ui/fallback-image";
 import { googleCalendarUrl } from "@/shared/lib/calendar";
 import { locationLabel, mapsDirectionsUrl, mapsEmbedUrl, mapsLink } from "@/shared/lib/maps";
 import { cn } from "@/shared/lib/utils";
+import { dateFormat } from "@/shared/i18n/translate";
+import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
 
 const AMHARIC = /[\u1200-\u137F]/;
-const dayDate = new Intl.DateTimeFormat("en-GB", {
+const dayDate = dateFormat({
   day: "numeric",
   month: "short",
   year: "numeric",
 });
-const shortTime = new Intl.DateTimeFormat("en", { timeStyle: "short" });
+const shortTime = dateFormat({ timeStyle: "short" }, "en");
 
 function validDate(value: string | null | undefined): Date | null {
   if (!value) return null;
@@ -63,7 +65,7 @@ function eventDates(item: NewsItem): string | null {
 
 type Fact = {
   icon: LucideIcon;
-  label: string;
+  label: MessageKey;
   value: string | null;
   /** Makes the value a link (a map, a calendar entry). */
   href?: string | null;
@@ -122,17 +124,17 @@ export function PublishedContentDetailPage({
   item: NewsItem;
   kind: "tender" | "event";
 }) {
+  const { t } = useLanguage();
   const isTender = kind === "tender";
-  const label = isTender ? "Tender" : "Event";
-  const noun = label.toLowerCase();
+  const noun = kind;
   const listPath = isTender ? "/tenders" : "/events";
   const status = isTender ? tenderStatus(item.deadlineAt) : eventStatus(item.startsAt, item.endsAt);
   const closed = status?.tone === "closed";
   const contentLinks = collectContentLinks(item.linkUrl, item.body || item.summary, item.contact);
   const overviewText = contentText(item.body || item.summary);
   const contactText = contentText(item.contact);
-  const webActionLabel = closed ? "View details" : isTender ? "Apply now" : "Register now";
-  const ask = isTender ? "Contact issuer" : "Contact organizer";
+  const webActionLabel = t(closed ? "cd.viewDetails" : isTender ? "cd.applyNow" : "cd.registerNow");
+  const ask = t(isTender ? "cd.contactIssuer" : "cd.contactOrganizer");
 
   // Amharic headline first with the English one under it, when both exist.
   const amharic = item.titleAm?.trim() || (AMHARIC.test(item.title) ? item.title : "");
@@ -143,15 +145,15 @@ export function PublishedContentDetailPage({
   const location = item.location?.trim() || null;
   const locationFact: Fact = {
     icon: MapPin,
-    label: isTender ? "Location" : "Venue",
+    label: isTender ? "cd.location" : "cd.venue",
     value: location ? locationLabel(location) : null,
     href: location ? mapsLink(location) : null,
-    hint: "Open in Google Maps",
+    hint: t("content.openInMaps"),
   };
   const calendarUrl = isTender
     ? deadline
       ? googleCalendarUrl({
-          title: `Tender deadline: ${item.title}`,
+          title: t("content.tenderDeadline", { title: item.title }),
           start: deadline,
           details: `${item.summary}\n\n${typeof window === "undefined" ? "" : window.location.href}`,
           location,
@@ -168,28 +170,30 @@ export function PublishedContentDetailPage({
       : null;
   const facts: Fact[] = isTender
     ? [
-        { icon: Building2, label: "Issuer", value: item.source },
+        { icon: Building2, label: "cd.issuer", value: item.source },
         locationFact,
         {
           icon: CalendarClock,
-          label: "Closing date",
+          label: "cd.closingDate",
           value: deadline
             ? `${dayDate.format(deadline)}, ${shortTime.format(deadline)}`
-            : "Not specified",
+            : t("content.notSpecified"),
           href: closed ? null : calendarUrl,
-          hint: "Add the deadline to Google Calendar",
+          hint: t("cd.addDeadline"),
         },
-        ...(item.quantity ? [{ icon: Package, label: "Quantity", value: item.quantity }] : []),
+        ...(item.quantity
+          ? [{ icon: Package, label: "common.quantity" as MessageKey, value: item.quantity }]
+          : []),
       ]
     : [
-        { icon: Building2, label: "Organizer", value: item.source },
+        { icon: Building2, label: "cd.organizer", value: item.source },
         locationFact,
         {
           icon: CalendarDays,
-          label: "Date & time",
-          value: eventDates(item) || "To be announced",
+          label: "cd.dateTime",
+          value: eventDates(item) || t("cd.toBeAnnounced"),
           href: closed ? null : calendarUrl,
-          hint: "Add to Google Calendar",
+          hint: t("content.addToCalendar"),
         },
       ];
   const mapUrl = location ? mapsEmbedUrl(location) : null;
@@ -216,22 +220,22 @@ export function PublishedContentDetailPage({
   return (
     <MarketplaceShell breadcrumbs={false}>
       <main id="main-content" className="page-container pb-16 pt-5 sm:pt-7">
-        <nav aria-label="Breadcrumb" className="text-sm text-t-muted">
+        <nav aria-label={t("crumb.label")} className="text-sm text-t-muted">
           <ol className="flex flex-wrap items-center gap-2">
             <li>
               <Link to="/" className="hover:text-t-primary">
-                Home
+                {t("nav.home")}
               </Link>
             </li>
             <li aria-hidden>/</li>
             <li>
               <Link to={listPath} className="hover:text-t-primary">
-                {label}s
+                {t(isTender ? "nav.tenders" : "nav.events")}
               </Link>
             </li>
             <li aria-hidden>/</li>
             <li aria-current="page" className="text-t-ink/80">
-              {label} details
+              {t(isTender ? "cd.tenderDetails" : "cd.eventDetails")}
             </li>
           </ol>
         </nav>
@@ -250,17 +254,24 @@ export function PublishedContentDetailPage({
               </p>
             )}
             <p className="mt-4 text-sm leading-6 text-t-muted">
-              Published by {item.source} ·{" "}
+              {t("cd.publishedBy", { source: item.source })} ·{" "}
               <time dateTime={item.publishedAt}>{formatNewsDate(item.publishedAt)}</time>
             </p>
-            <nav aria-label="On this page" className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
+            <nav aria-label={t("cd.onThisPage")} className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm">
               {[
-                ...(overviewText ? [["#overview", "Overview"]] : []),
+                ...(overviewText ? [["#overview", t("cd.overview")]] : []),
                 ...(contactText
-                  ? [["#participation-details", isTender ? "How to apply" : "Registration"]]
+                  ? [
+                      [
+                        "#participation-details",
+                        t(isTender ? "content.howToApply" : "cd.registration"),
+                      ],
+                    ]
                   : []),
-                ...(contentLinks.length ? [[`#${noun}-links`, "Documents & links"]] : []),
-                ...(location ? [["#location", isTender ? "Location" : "Venue & map"]] : []),
+                ...(contentLinks.length ? [[`#${noun}-links`, t("cd.docsLinks")]] : []),
+                ...(location
+                  ? [["#location", t(isTender ? "cd.location" : "cd.venueMap")]]
+                  : []),
               ].map(([href, text]) => (
                 <a
                   key={href}
@@ -282,13 +293,13 @@ export function PublishedContentDetailPage({
                   .map(({ label: factLabel, value, href, hint }) => (
                     <div key={factLabel} className="flex flex-wrap items-baseline gap-x-2">
                       <dt className="text-t-muted">
-                        {factLabel}
+                        {t(factLabel)}
                         <span aria-hidden>:</span>
                       </dt>
                       <dd
                         className={cn(
                           "min-w-0 break-words text-t-ink",
-                          factLabel === "Closing date" && "text-red-600",
+                          factLabel === "cd.closingDate" && "text-red-600",
                         )}
                       >
                         {value && href ? (
@@ -318,8 +329,8 @@ export function PublishedContentDetailPage({
                 >
                   <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
                   {isTender
-                    ? `This tender closed on ${formatContentDate(item.deadlineAt)}. Applications are no longer accepted.`
-                    : "This event has ended."}
+                    ? t("cd.tenderClosedOn", { date: formatContentDate(item.deadlineAt) })
+                    : t("cd.eventEnded")}
                 </p>
               )}
 
@@ -336,7 +347,7 @@ export function PublishedContentDetailPage({
 
               {overviewText && (
                 <section id="overview" className="mt-8 scroll-mt-24">
-                  <h2 className="text-lg font-semibold text-t-ink sm:text-xl">About this {noun}</h2>
+                  <h2 className="text-lg font-semibold text-t-ink sm:text-xl">{t(isTender ? "cd.aboutTender" : "cd.aboutEvent")}</h2>
                   <div
                     lang={amharic ? "am" : undefined}
                     className="mt-4 max-w-prose space-y-4 text-[15px] leading-7 text-t-ink/85 sm:text-base"
@@ -352,7 +363,7 @@ export function PublishedContentDetailPage({
                   className="mt-8 scroll-mt-24 rounded-2xl border border-t-border bg-t-surface p-5 sm:p-6"
                 >
                   <h2 className="text-lg font-semibold text-t-ink sm:text-xl">
-                    {isTender ? "How to apply" : "Registration & participation"}
+                    {t(isTender ? "content.howToApply" : "cd.registrationParticipation")}
                   </h2>
                   <div className="mt-3 break-words text-[15px] leading-7 text-t-muted sm:text-base">
                     <ContentDescription text={contactText} webActionLabel={webActionLabel} />
@@ -367,7 +378,7 @@ export function PublishedContentDetailPage({
                   aria-labelledby="location-heading"
                 >
                   <h2 id="location-heading" className="text-lg font-semibold text-t-ink sm:text-xl">
-                    {isTender ? "Location" : "Venue and map"}
+                    {t(isTender ? "cd.location" : "cd.venueAndMap")}
                   </h2>
                   <p className="mt-2 flex items-start gap-2 text-base text-t-muted">
                     <MapPin className="mt-1 h-4 w-4 shrink-0 text-t-primary" aria-hidden />
@@ -375,7 +386,7 @@ export function PublishedContentDetailPage({
                   </p>
                   {mapUrl && (
                     <iframe
-                      title={`Map: ${locationLabel(location)}`}
+                      title={t("cd.map", { place: locationLabel(location) })}
                       src={mapUrl}
                       loading="lazy"
                       referrerPolicy="no-referrer-when-downgrade"
@@ -390,7 +401,7 @@ export function PublishedContentDetailPage({
                       className="inline-flex min-h-10 items-center gap-2 rounded-full border border-t-primary px-4 text-sm font-semibold text-t-primary transition-colors hover:bg-t-primary/5"
                     >
                       <MapPin className="h-4 w-4" aria-hidden />
-                      Open in Google Maps
+                      {t("content.openInMaps")}
                     </a>
                     <a
                       href={mapsDirectionsUrl(location)}
@@ -399,7 +410,7 @@ export function PublishedContentDetailPage({
                       className="inline-flex min-h-10 items-center gap-2 rounded-full border border-t-border px-4 text-sm font-semibold text-t-ink transition-colors hover:border-t-primary hover:text-t-primary"
                     >
                       <Navigation className="h-4 w-4" aria-hidden />
-                      Get directions
+                      {t("cd.directions")}
                     </a>
                   </div>
                 </section>
@@ -410,7 +421,7 @@ export function PublishedContentDetailPage({
             <aside className="min-w-0 lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1">
               <section className="rounded-2xl border border-t-border bg-t-surface p-5 shadow-sm sm:p-6">
                 <h2 className="text-lg font-semibold text-t-ink">
-                  {isTender ? "Tender actions" : "Event actions"}
+                  {t(isTender ? "cd.tenderActions" : "cd.eventActions")}
                 </h2>
                 {contentLinks.length === 0 && contactText && (
                   <a
@@ -426,7 +437,7 @@ export function PublishedContentDetailPage({
                     id={`${noun}-links`}
                     className="mt-5 scroll-mt-24 border-t border-t-border pt-5"
                   >
-                    <h3 className="mb-3 text-sm font-semibold text-t-ink">Documents & links</h3>
+                    <h3 className="mb-3 text-sm font-semibold text-t-ink">{t("cd.docsLinks")}</h3>
                     <div className="space-y-2">
                       {contentLinks.map((link) => (
                         <ContentLinkCard
@@ -441,7 +452,7 @@ export function PublishedContentDetailPage({
 
                 <div className="mt-5 border-t border-t-border pt-5">
                   <p className="text-xs font-semibold uppercase tracking-wider text-t-muted">
-                    {label} contact
+                    {t(isTender ? "cd.tenderContact" : "cd.eventContact")}
                   </p>
                   <div className="mt-3 flex items-center gap-3">
                     <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-t-primary/10 text-t-primary">
@@ -464,7 +475,7 @@ export function PublishedContentDetailPage({
                       className={outlineButton}
                     >
                       <CalendarPlus className="h-4 w-4" aria-hidden />
-                      {isTender ? "Remind me of the deadline" : "Add to Google Calendar"}
+                      {t(isTender ? "cd.remindDeadline" : "content.addToCalendar")}
                     </a>
                   )}
                   {!isTender && !closed && item.startsAt && (
@@ -474,13 +485,13 @@ export function PublishedContentDetailPage({
                       className={outlineButton}
                     >
                       <CalendarDays className="h-4 w-4" aria-hidden />
-                      Download calendar file (.ics)
+                      {t("cd.downloadIcs")}
                     </button>
                   )}
                   {location && (
                     <a href="#location" className={outlineButton}>
                       <MapPin className="h-4 w-4" aria-hidden />
-                      {isTender ? "See location" : "See venue on map"}
+                      {t(isTender ? "cd.seeLocation" : "cd.seeVenue")}
                     </a>
                   )}
                   <button type="button" onClick={() => void share()} className={outlineButton}>
@@ -489,18 +500,18 @@ export function PublishedContentDetailPage({
                     ) : (
                       <Share2 className="h-4 w-4" aria-hidden />
                     )}
-                    <span aria-live="polite">{copied ? "Link copied" : `Share ${noun}`}</span>
+                    <span aria-live="polite">{t(copied ? "cd.linkCopied" : isTender ? "cd.shareTender" : "cd.shareEvent")}</span>
                   </button>
                 </div>
               </section>
 
               <dl className="mt-5 space-y-1 px-2 text-sm text-t-muted">
                 <div className="flex gap-1.5">
-                  <dt>Sector:</dt>
+                  <dt>{t("cd.sector")}</dt>
                   <dd>{item.category}</dd>
                 </div>
                 <div className="flex gap-1.5">
-                  <dt>Published:</dt>
+                  <dt>{t("cd.published")}</dt>
                   <dd>{formatNewsDate(item.publishedAt)}</dd>
                 </div>
               </dl>

@@ -1,7 +1,14 @@
 import { DEMO_DATA_ENABLED } from "@/shared/lib/demo-mode";
 import { demoMarketInsights, demoNewsItems } from "@/shared/data/demo";
+import { dateFormat, isMessageKey, translate } from "@/shared/i18n/translate";
 
 export type NewsCategory = "Market" | "Origins" | "Platform" | "Export" | "Policy";
+
+/** A news topic in the interface language (unknown topics from the API show as sent). */
+export function newsCategoryLabel(category: string): string {
+  const key = `news.cat.${category}`;
+  return isMessageKey(key) ? translate(key) : category;
+}
 
 export type NewsItem = {
   id: string;
@@ -50,7 +57,7 @@ export const newsCategories: Array<NewsCategory | "All"> = [
 
 export function formatNewsDate(iso: string): string {
   try {
-    return new Intl.DateTimeFormat("en-GB", {
+    return dateFormat({
       day: "2-digit",
       month: "short",
       year: "numeric",

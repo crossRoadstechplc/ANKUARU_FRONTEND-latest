@@ -1,4 +1,4 @@
-import { API_BASE_URL, apiError } from "@/shared/api/client";
+import { API_BASE_URL, apiError, apiFetch } from "@/shared/api/client";
 import {
   authHeaders,
   clearSession,
@@ -21,7 +21,7 @@ export type PhoneOtpResponse = {
 };
 
 async function startSession(path: string, body: object, fallback: string) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/${path}`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/auth/${path}`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
@@ -52,7 +52,7 @@ export function pinSignIn(phone: string, pin: string) {
  * code: the first time, or after too many wrong PINs). `phone` comes back normalised.
  */
 export async function fetchPhoneSignInMethod(phone: string) {
-  const response = await fetch(`${API_BASE_URL}/api/auth/phone-method`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/auth/phone-method`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ phone }),
@@ -75,7 +75,7 @@ export async function setPin(pin: string) {
 }
 
 export async function requestPhoneOtp(phone: string): Promise<PhoneOtpResponse> {
-  const response = await fetch(`${API_BASE_URL}/api/auth/phone-otp`, {
+  const response = await apiFetch(`${API_BASE_URL}/api/auth/phone-otp`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({ phone }),
@@ -142,7 +142,7 @@ export async function refreshAccount() {
 export async function authorizedFetch(path: string, init: RequestInit = {}) {
   const session = readSession();
   const headers = { ...authHeaders(), ...(init.headers as Record<string, string> | undefined) };
-  const response = await fetch(`${API_BASE_URL}${path}`, { ...init, headers });
+  const response = await apiFetch(`${API_BASE_URL}${path}`, { ...init, headers });
   if (response.status === 401 && session && (await sessionRejected(path, session.token))) {
     // Another sign-in may have replaced it meanwhile; only clear the one that failed.
     if (readSession()?.token === session.token) clearSession();
@@ -154,7 +154,7 @@ export async function authorizedFetch(path: string, init: RequestInit = {}) {
 async function sessionRejected(path: string, token: string) {
   if (path === "/api/auth/me") return true;
   try {
-    const check = await fetch(`${API_BASE_URL}/api/auth/me`, {
+    const check = await apiFetch(`${API_BASE_URL}/api/auth/me`, {
       headers: { authorization: `Bearer ${token}` },
     });
     return check.status === 401;

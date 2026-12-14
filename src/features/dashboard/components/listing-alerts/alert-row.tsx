@@ -8,8 +8,10 @@ import {
 } from "@/features/dashboard/hooks/use-listing-alerts";
 import { describe } from "@/features/dashboard/lib/listing-alert-options";
 import { cn } from "@/shared/lib/utils";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 export function AlertRow({ alert }: { alert: ListingAlert }) {
+  const { t, tx } = useLanguage();
   const save = useSaveListingAlert();
   const remove = useDeleteListingAlert();
   const { id, created_at: _created, updated_at: _updated, ...input } = alert;
@@ -19,7 +21,7 @@ export function AlertRow({ alert }: { alert: ListingAlert }) {
       <div className="min-w-0 flex-1">
         <p className={cn("text-sm font-semibold", !alert.enabled && "text-t-muted")}>
           {alert.name}
-          {!alert.enabled && <span className="ml-2 text-xs font-normal">(paused)</span>}
+          {!alert.enabled && <span className="ml-2 text-xs font-normal">{t("al.paused")}</span>}
         </p>
         <div className="mt-2 flex flex-wrap gap-1.5">
           {describe(alert).map((part) => (
@@ -33,7 +35,7 @@ export function AlertRow({ alert }: { alert: ListingAlert }) {
         </div>
         {save.error || remove.error ? (
           <p role="alert" className="mt-2 text-xs text-red-600">
-            {(save.error ?? remove.error)?.message}
+            {tx((save.error ?? remove.error)?.message ?? "")}
           </p>
         ) : null}
       </div>
@@ -49,18 +51,18 @@ export function AlertRow({ alert }: { alert: ListingAlert }) {
             }
             className="h-4 w-4 accent-[var(--t-primary)]"
           />
-          On
+          {t("al.on")}
         </label>
         <Link to="/dashboard/alerts/$alertId" params={{ alertId: id }} className={wsButton.default}>
-          <Pencil className="h-3.5 w-3.5" aria-hidden /> Edit
+          <Pencil className="h-3.5 w-3.5" aria-hidden /> {t("common.edit")}
         </Link>
         <button
           type="button"
           className={wsButton.default}
-          aria-label={`Delete ${alert.name}`}
+          aria-label={t("al.deleteNamed", { name: alert.name })}
           disabled={remove.isPending}
           onClick={() => {
-            if (window.confirm(`Delete the alert "${alert.name}"?`)) remove.mutate(id);
+            if (window.confirm(t("al.deleteConfirm", { name: alert.name }))) remove.mutate(id);
           }}
         >
           <Trash2 className="h-3.5 w-3.5" aria-hidden />

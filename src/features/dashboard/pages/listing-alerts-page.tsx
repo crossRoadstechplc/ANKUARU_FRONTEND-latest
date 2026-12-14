@@ -9,9 +9,11 @@ import { PageHeader } from "@/features/dashboard/components/ui/workspace";
 import { wsButton } from "@/features/dashboard/components/ui/workspace-styles";
 import { useListingAlerts } from "@/features/dashboard/hooks/use-listing-alerts";
 import { useNotifications } from "@/features/dashboard/hooks/use-notifications";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 /** Saved listing searches: a notification arrives whenever a matching listing goes live. */
 export function ListingAlertsPage() {
+  const { t, tx } = useLanguage();
   const { alerts, isPending, error } = useListingAlerts();
   const notifications = useNotifications();
   const hasMatches = notifications.data.some((item) => item.kind === "listing_alert");
@@ -25,11 +27,11 @@ export function ListingAlertsPage() {
   return (
     <>
       <PageHeader
-        title="Listing alerts"
+        title={t("dash.nav.alerts")}
         extra={
           firstAlert ? undefined : (
             <Link to="/dashboard/alerts/new" className={wsButton.primary}>
-              <Plus className="h-4 w-4" aria-hidden /> New alert
+              <Plus className="h-4 w-4" aria-hidden /> {t("al.newAlert")}
             </Link>
           )
         }
@@ -39,22 +41,22 @@ export function ListingAlertsPage() {
         {firstAlert ? (
           <AlertForm key={formKey} alert={null} onDone={() => setFormKey((key) => key + 1)} />
         ) : (
-          <DashPanel title="Your alerts">
+          <DashPanel title={t("al.yourAlerts")}>
             {error ? (
               <p role="alert" className="text-sm text-red-600">
-                {error.message}
+                {tx(error.message)}
               </p>
             ) : isPending ? (
-              <p className="text-sm text-t-muted">Loading…</p>
+              <p className="text-sm text-t-muted">{t("common.loading")}</p>
             ) : alerts.length === 0 ? (
               <div className="py-8 text-center">
                 <BellRing className="mx-auto h-8 w-8 text-t-muted" aria-hidden />
-                <p className="mt-3 text-sm font-semibold">No alerts right now</p>
+                <p className="mt-3 text-sm font-semibold">{t("al.noneNow")}</p>
                 <p className="mt-1 text-sm text-t-muted">
-                  Your earlier matches stay under Recent matches.
+                  {t("al.earlierMatches")}
                 </p>
                 <Link to="/dashboard/alerts/new" className={`${wsButton.primary} mt-4 inline-flex`}>
-                  <Plus className="h-4 w-4" aria-hidden /> New alert
+                  <Plus className="h-4 w-4" aria-hidden /> {t("al.newAlert")}
                 </Link>
               </div>
             ) : (
@@ -74,22 +76,23 @@ export function ListingAlertsPage() {
 
 /** Creates an alert, or edits the one named by `alertId`, on its own page. */
 export function ListingAlertFormPage({ alertId }: { alertId?: string }) {
+  const { t, tx } = useLanguage();
   const navigate = useNavigate();
   const { alerts, isPending, error } = useListingAlerts();
   const alert = alertId ? alerts.find((item) => item.id === alertId) : null;
-  const back = { to: "/dashboard/alerts", label: "Listing alerts" };
+  const back = { to: "/dashboard/alerts", label: t("dash.nav.alerts") };
   const done = () => void navigate({ to: "/dashboard/alerts" });
 
   if (alertId && !alert) {
     return (
       <>
-        <PageHeader title="Edit alert" back={back} />
-        <DashPanel title="Alert details" className="mx-auto w-full max-w-4xl">
+        <PageHeader title={t("al.editAlert")} back={back} />
+        <DashPanel title={t("al.details")} className="mx-auto w-full max-w-4xl">
           {isPending ? (
-            <p className="text-sm text-t-muted">Loading…</p>
+            <p className="text-sm text-t-muted">{t("common.loading")}</p>
           ) : (
             <p role="alert" className="text-sm text-red-600">
-              {error?.message ?? "This alert no longer exists."}
+              {error ? tx(error.message) : t("al.gone")}
             </p>
           )}
         </DashPanel>
@@ -98,7 +101,7 @@ export function ListingAlertFormPage({ alertId }: { alertId?: string }) {
   }
   return (
     <>
-      <PageHeader title={alert ? alert.name : "New alert"} back={back} />
+      <PageHeader title={alert ? alert.name : t("al.newAlert")} back={back} />
       <AlertForm key={alert?.id ?? "new"} alert={alert ?? null} onDone={done} />
     </>
   );

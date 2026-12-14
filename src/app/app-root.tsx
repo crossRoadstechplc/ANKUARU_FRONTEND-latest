@@ -8,6 +8,8 @@ import { useTraderCacheReset } from "@/features/auth/hooks/use-trader-cache-rese
 import { PostListingDialog } from "@/features/marketplace/components/posting-form/post-listing-dialog";
 import { RouteLoadingModal, usePageLoaderDismiss } from "@/shared/components/layout/page-loader";
 import { SampleDataNotice } from "@/shared/components/layout/sample-data-notice";
+import { useDocumentLanguage } from "@/shared/i18n/use-language";
+import { useTranslatedTitle } from "@/shared/i18n/use-translated-title";
 import { clearDemoData } from "@/shared/lib/clear-demo-data";
 
 const root = getRouteApi("__root__");
@@ -24,6 +26,9 @@ export function AppRoot() {
     void refreshAccount();
   }, []);
   useTraderCacheReset(queryClient);
+  // <html lang> follows the interface language on every page, admin included.
+  useDocumentLanguage();
+  useTranslatedTitle();
 
   return (
     <QueryClientProvider client={queryClient}>

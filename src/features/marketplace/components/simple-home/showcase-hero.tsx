@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { heroSlides } from "@/features/marketplace/data/hero-slides";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
+import type { MessageKey } from "@/shared/i18n/use-language";
 
 /** The hero moves on to the next slide every 8 seconds, long enough to read it. */
 const SLIDE_MS = 8000;
@@ -13,10 +14,10 @@ const heroClassName =
 
 type Slide = {
   id: string;
-  headline: string;
-  /** The words of the headline shown in the accent colour. */
-  highlight?: string | undefined;
-  text: string;
+  headline: MessageKey;
+  /** The words of the headline shown in the accent colour (part of the translated headline). */
+  highlight: MessageKey;
+  text: MessageKey;
 };
 
 /**
@@ -47,9 +48,9 @@ const HERO_BG_IMAGES = [
 /** The hero introduces ANKUARU; news has its own section and page. */
 const slides: Slide[] = heroSlides.map((s) => ({
   id: s.id,
-  headline: s.headline,
-  highlight: s.highlight,
-  text: s.subheadline,
+  headline: `hero.slide.${s.id}.headline` as MessageKey,
+  highlight: `hero.slide.${s.id}.highlight` as MessageKey,
+  text: `hero.slide.${s.id}.text` as MessageKey,
 }));
 
 function useReducedMotion() {
@@ -118,7 +119,7 @@ export function ShowcaseHero() {
     <section
       ref={heroRef}
       aria-roledescription="carousel"
-      aria-label="Highlights"
+      aria-label={t("hero.highlights")}
       className={cn(heroClassName, count > 1 && "touch-pan-y touch-pinch-zoom")}
       onPointerDown={(e) => {
         if (e.button !== 0 || !e.isPrimary || count < 2) return;
@@ -220,14 +221,14 @@ export function ShowcaseHero() {
                   key={slide.id}
                   aria-hidden={!active}
                   aria-roledescription="slide"
-                  aria-label={`${index + 1} of ${count}`}
+                  aria-label={t("hero.slideN", { n: index + 1, count })}
                   className={cn(
                     "transition-opacity duration-[1500ms] ease-in-out [grid-area:1/1]",
                     active ? "z-10 opacity-100" : "pointer-events-none opacity-0",
                   )}
                 >
                   <Heading className={cn(headline, reveal(active, reduced), "delay-200")}>
-                    <Highlighted text={slide.headline} highlight={slide.highlight} />
+                    <Highlighted text={t(slide.headline)} highlight={t(slide.highlight)} />
                   </Heading>
                   <p
                     className={cn(
@@ -236,7 +237,7 @@ export function ShowcaseHero() {
                       "delay-300",
                     )}
                   >
-                    {slide.text}
+                    {t(slide.text)}
                   </p>
                   <div
                     className={cn(
@@ -269,7 +270,11 @@ export function ShowcaseHero() {
 
       {/* Quiet while the slides move by themselves; speaks up for changes the visitor makes. */}
       <p className="sr-only" aria-live={running ? "off" : "polite"}>
-        Slide {current + 1} of {count}: {slides[current]?.headline}
+        {t("hero.slideOf", {
+          n: current + 1,
+          count,
+          headline: t(slides[current]?.headline ?? "hero.slide.welcome.headline"),
+        })}
       </p>
       {/* Scroll on: sits on the hero's bottom edge, just above the next section. */}
       <div className="absolute inset-x-0 bottom-2 z-20 flex justify-center sm:bottom-5">

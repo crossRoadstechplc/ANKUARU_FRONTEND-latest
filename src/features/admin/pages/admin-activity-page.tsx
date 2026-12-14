@@ -19,6 +19,8 @@ import { FormAlert } from "@/features/auth/components/form-alert";
 import { actionLabel } from "@/features/admin/lib/activity-labels";
 import { queryKeys } from "@/shared/api/query-keys";
 import { cn } from "@/shared/lib/utils";
+import { dateFormat, translate } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const AREAS: { value: ActivityArea | "all"; label: string }[] = [
   { value: "all", label: "All areas" },
@@ -43,7 +45,7 @@ const TARGET_NAMES: Record<string, string> = {
   role: "Role",
 };
 
-const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" });
+const when = dateFormat({ dateStyle: "medium", timeStyle: "short" });
 
 const column = createColumnHelper<ActivityEvent>();
 const columns = [
@@ -60,7 +62,7 @@ const columns = [
     header: "Who",
     cell: ({ row: { original: event } }) => (
       <AvatarCell
-        name={event.actor_name ?? "Unknown staff member"}
+        name={event.actor_name ?? translate("adm.unknownStaffMember")}
         sub={event.actor_email ?? event.actor_id}
       />
     ),
@@ -88,6 +90,7 @@ const columns = [
 
 /** The audit trail: every staff action, newest first, filterable by area. */
 export function AdminActivityPage() {
+  const { t } = useLanguage();
   const [area, setArea] = useState<ActivityArea | "all">("all");
   const activity = useInfiniteQuery({
     queryKey: queryKeys.admin.activity({ area }),
@@ -99,7 +102,7 @@ export function AdminActivityPage() {
 
   return (
     <>
-      <AdminPageHeader title="Activity log" />
+      <AdminPageHeader title={t("ptitle.activityLog")} />
       {activity.error && (
         <div className="mb-4">
           <FormAlert message={`The activity log could not be loaded: ${activity.error.message}`} />
@@ -107,14 +110,14 @@ export function AdminActivityPage() {
       )}
       <AdminDataTable
         ariaLabel="Staff activity"
-        title="Activity"
+        title={t("dash.nav.activity")}
         itemNoun="actions"
         columns={columns}
         data={events}
         getRowId={(event) => event.id}
         loading={activity.isPending}
         onRefresh={() => void activity.refetch()}
-        emptyMessage="No staff activity recorded yet."
+        emptyMessage={t("adm.noStaffActivityRecordedYet")}
         search={{
           placeholder: "Search staff or what they changed",
           text: (event) =>
@@ -122,7 +125,7 @@ export function AdminActivityPage() {
         }}
         filters={
           <select
-            aria-label="Area"
+            aria-label={t("forex.chartArea")}
             value={area}
             onChange={(event) => setArea(event.target.value as ActivityArea | "all")}
             className={toolbarSelectClass}
@@ -146,7 +149,7 @@ export function AdminActivityPage() {
             {activity.isFetchingNextPage && (
               <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
             )}
-            Load older activity
+            {t("adm.loadOlderActivity")}
           </button>
         </div>
       )}

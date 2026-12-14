@@ -20,6 +20,10 @@ import {
 } from "@/features/marketplace/data/commodity-taxonomy";
 import type { CategoryId } from "@/features/marketplace/types/commodity";
 import { queryKeys } from "@/shared/api/query-keys";
+import { localName } from "@/features/marketplace/data/commodity-taxonomy";
+import { translate } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { statusLabel } from "@/features/dashboard/components/ui/workspace";
 
 const NO_INQUIRIES: InquiryWithContext[] = [];
 const NO_LISTINGS: ListingRecord[] = [];
@@ -61,12 +65,14 @@ export function productName(
 ) {
   if (listing.product_name) return listing.product_name;
   const products = getProductsForCategory(listing.category as CategoryId);
-  return products.find((p) => p.id === listing.product)?.name ?? listing.product;
+  const product = products.find((p) => p.id === listing.product);
+  return product ? localName(product) : listing.product;
 }
 
 /** The signed-in trader's listings in every status, with received inquiry counts. */
 export function useMyListingRows() {
   const signedIn = useSession().status === "signed-in";
+  const { language } = useLanguage();
   const listings = useQuery({
     queryKey: queryKeys.me.listings,
     queryFn: fetchMyListings,
@@ -79,13 +85,15 @@ export function useMyListingRows() {
       reference: listing.reference,
       intent: listing.intent,
       product: productName(listing),
-      quantity: listing.quantity ?? "N/A",
+      quantity: listing.quantity ?? translate("market.na"),
       status: listing.status as UserIoiRow["status"],
       inquiries: listing.inquiries_count ?? 0,
       views: listing.views ?? 0,
       postedAt: listing.created_at,
     }));
-  }, [listings.data]);
+    // Product names follow the interface language.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [listings.data, language]);
 
   return {
     rows,
@@ -112,16 +120,14 @@ export function useTraderKpis(userId: string | undefined) {
 
 /** An inquiry's product id as a name, falling back to what was stored. */
 export function inquiryProduct(inquiry: Pick<InquiryWithContext, "listing_product">) {
-  return (
-    ALL_PRODUCTS.find((product) => product.id === inquiry.listing_product)?.name ??
-    inquiry.listing_product
-  );
+  const product = ALL_PRODUCTS.find((item) => item.id === inquiry.listing_product);
+  return product ? localName(product) : inquiry.listing_product;
 }
 
 /** The other party's name, from the signed-in trader's side of the inquiry. */
 export function counterpartName(inquiry: InquiryWithContext, userId: string | undefined) {
   const incoming = inquiry.seller_id === userId;
-  return (incoming ? inquiry.buyer_name : inquiry.seller_name) ?? "ANKUARU trader";
+  return (incoming ? inquiry.buyer_name : inquiry.seller_name) ?? translate("desk.trader");
 }
 
 /**
@@ -133,13 +139,17 @@ export function useTraderActivity(): { items: DashActivity[]; isPending: boolean
   const { rows, isPending } = useMyListingRows();
   const { inquiries, isPending: inquiriesPending } = useMyInquiries();
   const interactions = useTraderInteractions();
+  const { language } = useLanguage();
 
   const items = useMemo(() => {
     const posted: DashActivity[] = rows.map((row) => ({
       id: `post-${row.id}`,
       kind: "post",
-      title: `You posted ${row.reference}`,
-      detail: `${row.intent === "buy" ? "Buying" : "Selling"} ${row.product} · ${row.status}`,
+      title: translate("desk.youPosted", { reference: row.reference }),
+      detail: translate(row.intent === "buy" ? "desk.buyingProduct" : "desk.sellingProduct", {
+        product: row.product,
+        status: statusLabel(row.status),
+      }),
       at: row.postedAt,
       intent: row.intent,
     }));
@@ -152,15 +162,16 @@ export function useTraderActivity(): { items: DashActivity[]; isPending: boolean
       return {
         id: `inquiry-${inquiry.id}`,
         kind: incoming ? "inquiry" : "reply",
-        title: incoming ? `${name} sent you an inquiry` : `You contacted ${name}`,
-        detail: subject || "Listing",
+        title: translate(incoming ? "desk.sentYouInquiry" : "desk.youContacted", { name }),
+        detail: subject || translate("desk.listing"),
         at: inquiry.created_at,
       };
     });
     return [...posted, ...messages, ...interactions.items].sort(
       (a, b) => new Date(b.at).getTime() - new Date(a.at).getTime(),
     );
-  }, [rows, inquiries, interactions.items, user?.id]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [rows, inquiries, interactions.items, user?.id, language]);
 
   return { items, isPending: isPending || inquiriesPending || interactions.isPending };
 }

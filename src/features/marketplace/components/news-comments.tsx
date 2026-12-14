@@ -12,6 +12,8 @@ import { useSession } from "@/features/auth/hooks/use-session";
 import { queryKeys } from "@/shared/api/query-keys";
 import { Switch } from "@/shared/components/ui/switch";
 import { cn } from "@/shared/lib/utils";
+import { dateFormat } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const MAX_LENGTH = 2000;
 const GUEST_NAME_KEY = "ankuaru-comment-name";
@@ -33,7 +35,7 @@ function saveGuestName(name: string) {
   }
 }
 
-const when = new Intl.DateTimeFormat("en-GB", {
+const when = dateFormat({
   day: "numeric",
   month: "short",
   year: "numeric",
@@ -47,6 +49,7 @@ const when = new Intl.DateTimeFormat("en-GB", {
  * anonymously. Readers can remove their own comments.
  */
 export function NewsComments({ postId }: { postId: string }) {
+  const { t } = useLanguage();
   const queryClient = useQueryClient();
   const { status, user } = useSession();
   const signedIn = status === "signed-in";
@@ -91,7 +94,7 @@ export function NewsComments({ postId }: { postId: string }) {
   const fieldId = useId();
   const anonId = useId();
   const list = comments.data ?? [];
-  const displayName = signedIn ? user?.display_name || "Member" : guestName.trim();
+  const displayName = signedIn ? user?.display_name || t("comments.member") : guestName.trim();
   const canPost =
     body.trim().length >= 2 && (!needsName || guestName.trim().length >= 2) && !post.isPending;
   const nameId = useId();
@@ -103,35 +106,35 @@ export function NewsComments({ postId }: { postId: string }) {
         className="flex items-center gap-2 font-display text-xl font-bold text-t-ink sm:text-2xl"
       >
         <MessageSquare className="h-5 w-5 text-t-primary" aria-hidden />
-        Comments
+        {t("comments.title")}
         {list.length > 0 && (
           <span className="text-base font-medium text-t-muted">({list.length})</span>
         )}
       </h2>
 
       {status !== "unknown" && (
-        <form onSubmit={submit} className="mt-5" aria-label="Add a comment">
+        <form onSubmit={submit} className="mt-5" aria-label={t("comments.add")}>
           <div className="overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-sm transition focus-within:border-t-primary/60 focus-within:ring-4 focus-within:ring-t-primary/10">
             <div className="flex items-center gap-3 px-4 pt-4 sm:px-5">
               <Avatar name={anonymous ? "" : displayName} anonymous={anonymous} />
               {signedIn || anonymous ? (
                 <p className="min-w-0 truncate text-sm text-t-muted">
-                  Commenting as{" "}
+                  {t("comments.commentingAs")}
                   <span className="font-semibold text-t-ink">
-                    {anonymous ? "Anonymous" : displayName}
+                    {anonymous ? t("common.anonymous") : displayName}
                   </span>
                 </p>
               ) : (
                 <>
                   <label htmlFor={nameId} className="sr-only">
-                    Your name
+                    {t("comments.yourName")}
                   </label>
                   <input
                     id={nameId}
                     value={guestName}
                     onChange={(event) => setGuestName(event.target.value.slice(0, 60))}
                     autoComplete="name"
-                    placeholder="Your name"
+                    placeholder={t("comments.yourName")}
                     className="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm font-semibold text-t-ink outline-none placeholder:font-normal placeholder:text-t-muted"
                   />
                 </>
@@ -139,14 +142,14 @@ export function NewsComments({ postId }: { postId: string }) {
             </div>
 
             <label htmlFor={fieldId} className="sr-only">
-              Comment
+              {t("comments.comment")}
             </label>
             <textarea
               id={fieldId}
               value={body}
               onChange={(event) => setBody(event.target.value.slice(0, MAX_LENGTH))}
               rows={3}
-              placeholder="Share your perspective on this story…"
+              placeholder={t("comments.placeholder")}
               className="block w-full resize-none border-0 bg-transparent px-4 py-3 text-[15px] leading-6 text-t-ink outline-none placeholder:text-t-muted sm:px-5"
             />
 
@@ -168,7 +171,7 @@ export function NewsComments({ postId }: { postId: string }) {
                 className="flex cursor-pointer items-center gap-2 text-sm text-t-muted"
               >
                 <Switch id={anonId} checked={anonymous} onCheckedChange={setAnonymous} />
-                Hide my name
+                {t("comments.hideName")}
               </label>
               <div className="flex items-center gap-3">
                 {body.length > MAX_LENGTH - 200 && (
@@ -182,7 +185,7 @@ export function NewsComments({ postId }: { postId: string }) {
                   className="inline-flex min-h-9 items-center gap-2 rounded-full bg-t-primary px-5 text-sm font-semibold text-white transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   {post.isPending && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
-                  {post.isPending ? "Posting…" : "Post"}
+                  {t(post.isPending ? "comments.posting" : "comments.post")}
                 </button>
               </div>
             </div>
@@ -198,13 +201,13 @@ export function NewsComments({ postId }: { postId: string }) {
 
       <div className="mt-6">
         {comments.isPending ? (
-          <p className="text-sm text-t-muted">Loading comments…</p>
+          <p className="text-sm text-t-muted">{t("comments.loading")}</p>
         ) : comments.error ? (
           <p role="alert" className="text-sm text-t-muted">
-            Comments could not be loaded right now.
+            {t("comments.failed")}
           </p>
         ) : list.length === 0 ? (
-          <p className="text-sm text-t-muted">No comments yet. Be the first to share your view.</p>
+          <p className="text-sm text-t-muted">{t("comments.none")}</p>
         ) : (
           <ul className="divide-y divide-t-border">
             {list.map((comment) => (
@@ -213,7 +216,7 @@ export function NewsComments({ postId }: { postId: string }) {
                 comment={comment}
                 deleting={remove.isPending && remove.variables === comment.id}
                 onDelete={() => {
-                  if (window.confirm("Delete this comment?")) remove.mutate(comment.id);
+                  if (window.confirm(t("comments.confirmDelete"))) remove.mutate(comment.id);
                 }}
               />
             ))}
@@ -238,6 +241,7 @@ function CommentItem({
   deleting: boolean;
   onDelete: () => void;
 }) {
+  const { t } = useLanguage();
   const created = new Date(comment.created_at);
   return (
     <li className={cn("flex gap-3 py-5 first:pt-0", deleting && "opacity-50")}>
@@ -262,14 +266,14 @@ function CommentItem({
               comment.anonymous ? "italic text-t-muted" : "text-t-ink",
             )}
           >
-            {comment.author}
+            {comment.anonymous ? t("common.anonymous") : comment.author}
           </span>
           {comment.guest && !comment.anonymous && (
-            <span className="text-[11px] font-medium text-t-muted">Guest</span>
+            <span className="text-[11px] font-medium text-t-muted">{t("comments.guest")}</span>
           )}
           {comment.mine && (
             <span className="rounded-full bg-t-soft px-2 py-0.5 text-[11px] font-medium text-t-primary">
-              You
+              {t("comments.you")}
             </span>
           )}
           <time dateTime={comment.created_at} className="text-xs text-t-muted">
@@ -280,11 +284,11 @@ function CommentItem({
               type="button"
               onClick={onDelete}
               disabled={deleting}
-              aria-label="Delete your comment"
+              aria-label={t("comments.deleteYours")}
               className="ml-auto inline-flex items-center gap-1 text-xs text-t-muted transition-colors hover:text-red-600"
             >
               <Trash2 className="h-3.5 w-3.5" aria-hidden />
-              Delete
+              {t("common.delete")}
             </button>
           )}
         </div>

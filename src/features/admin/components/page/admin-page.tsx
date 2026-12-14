@@ -6,6 +6,9 @@ import { btnIcon } from "@/features/admin/components/page/buttons";
 import { currentNav } from "@/features/admin/components/shell/admin-nav";
 import { Skeleton } from "@/shared/components/ui/skeleton";
 import { cn } from "@/shared/lib/utils";
+import { formatNumber } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
+import { translateTitle } from "@/shared/i18n/use-translated-title";
 
 /**
  * The content header: the page title, description and actions. The breadcrumb
@@ -26,6 +29,7 @@ export function AdminPageHeader({
   description?: ReactNode;
   actions?: ReactNode;
 }) {
+  const { language, tx } = useLanguage();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
   const page = currentNav(pathname);
   const heading = headingOverride ?? page?.item.label ?? title.split(" · ").at(-1) ?? title;
@@ -34,11 +38,11 @@ export function AdminPageHeader({
       <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <h1 className="flex items-center gap-2.5 font-display text-2xl font-semibold tracking-tight text-t-ink">
-            <span className="sr-only">{title !== heading ? `${title}: ` : ""}</span>
-            {heading}
+            <span className="sr-only">{title !== heading ? `${translateTitle(title, language)}: ` : ""}</span>
+            {tx(heading)}
             {count !== undefined && (
               <span className="rounded-full bg-t-primary/10 px-2.5 py-0.5 text-sm font-semibold tabular-nums text-t-primary">
-                {count.toLocaleString()}
+                {formatNumber(count)}
               </span>
             )}
           </h1>
@@ -110,6 +114,7 @@ export function AdminCard({
  * the backdrop behind a maximized card. Escape restores a maximized card.
  */
 export function useCardTools(title: string) {
+  const { t, tx } = useLanguage();
   const [collapsed, setCollapsed] = useState(false);
   const [maximized, setMaximized] = useState(false);
   useEffect(() => {
@@ -142,8 +147,8 @@ export function useCardTools(title: string) {
             type="button"
             onClick={() => setCollapsed((value) => !value)}
             aria-expanded={!collapsed}
-            aria-label={collapsed ? `Expand ${title}` : `Collapse ${title}`}
-            title={collapsed ? "Expand" : "Collapse"}
+            aria-label={t(collapsed ? "adm.expandNamed" : "adm.collapseNamed", { name: tx(title) })}
+            title={collapsed ? t("adm.expand") : t("adm.collapse")}
             className={tool}
           >
             {collapsed ? (
@@ -160,8 +165,8 @@ export function useCardTools(title: string) {
             setCollapsed(false);
           }}
           aria-pressed={maximized}
-          aria-label={maximized ? `Restore ${title}` : `Maximize ${title}`}
-          title={maximized ? "Restore (Esc)" : "Maximize"}
+          aria-label={t(maximized ? "adm.restoreNamed" : "adm.maximizeNamed", { name: tx(title) })}
+          title={maximized ? t("adm.restoreEsc") : t("adm.maximize")}
           className={tool}
         >
           {maximized ? (
@@ -190,10 +195,11 @@ export function StatCard({
   hint?: string;
   link?: { to: string; search?: Record<string, string> };
 }) {
+  const { t, tx } = useLanguage();
   const body = (
     <div className="px-4 py-3">
       <p className="flex items-center justify-between gap-2 text-[13px] text-t-muted">
-        <span className="truncate">{label}</span>
+        <span className="truncate">{tx(label)}</span>
         {link && (
           <ArrowUpRight
             className="h-3.5 w-3.5 shrink-0 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
@@ -205,10 +211,10 @@ export function StatCard({
         <Skeleton className="mt-1 h-7 w-14" />
       ) : (
         <p className="mt-0.5 font-display text-xl font-bold tabular-nums leading-7 tracking-tight text-t-ink">
-          {value.toLocaleString()}
+          {typeof value === "number" ? formatNumber(value) : value}
         </p>
       )}
-      <p className="mt-0.5 truncate text-xs text-t-muted">{hint ?? "Current total"}</p>
+      <p className="mt-0.5 truncate text-xs text-t-muted">{hint ?? t("adm.currentTotal")}</p>
     </div>
   );
 
@@ -241,6 +247,7 @@ const STATUS_TONES: Record<string, string> = {
 
 /** A listing or account status, colored consistently across the console. */
 export function StatusBadge({ status }: { status: string }) {
+  const { tx } = useLanguage();
   return (
     <span
       className={cn(
@@ -249,7 +256,7 @@ export function StatusBadge({ status }: { status: string }) {
       )}
     >
       <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden />
-      {status}
+      {tx(status)}
     </span>
   );
 }

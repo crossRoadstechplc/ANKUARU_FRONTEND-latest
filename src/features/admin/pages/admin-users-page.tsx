@@ -13,6 +13,8 @@ import { downloadCsv } from "@/features/admin/components/tables/table-utils";
 import { STAFF_ROLE_LABELS, TRADER_ROLE_LABELS, isStaffRole } from "@/features/admin/lib/roles";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { FormAlert } from "@/features/auth/components/form-alert";
+import { formatNumber } from "@/shared/i18n/translate";
+import { useLanguage } from "@/shared/i18n/use-language";
 
 const route = getRouteApi("/admin/users/");
 const unclaimedRoute = getRouteApi("/admin/users/unclaimed");
@@ -54,6 +56,7 @@ function UsersListPage({
   setFilters: (next: AdminUserFilters) => void;
   unclaimedOnly?: boolean;
 }) {
+  const { t } = useLanguage();
   const { user: me } = useSession();
   const canManageStaff = useAdminAccess().can("staff.manage");
   const list = useAdminUsers(filters);
@@ -83,13 +86,13 @@ function UsersListPage({
   return (
     <>
       <AdminPageHeader
-        title={unclaimedOnly ? "Unclaimed profiles" : "Users"}
+        title={unclaimedOnly ? t("ptitle.unclaimed") : t("ptitle.users")}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            <CreateTraderDialog onCreated={(name) => setNotice(`${name}'s account is ready.`)} />
+            <CreateTraderDialog onCreated={(name) => setNotice(t("adm.accountReady", { name }))} />
             {canManageStaff && (
               <AddStaffDialog
-                onAdded={(name, role) => setNotice(`${name} is now a ${STAFF_ROLE_LABELS[role]}.`)}
+                onAdded={(name, role) => setNotice(t("adm.isNowRole", { name, role: STAFF_ROLE_LABELS[role] }))}
               />
             )}
           </div>
@@ -112,7 +115,7 @@ function UsersListPage({
           <FormAlert
             message={
               list.users.length
-                ? `More users and profiles could not be loaded: ${list.error.message}`
+                ? t("adm.moreUsersFailed", { error: list.error.message })
                 : list.error.message
             }
           />
@@ -121,31 +124,31 @@ function UsersListPage({
             onClick={() => void list.refetch()}
             className="h-9 rounded-lg border border-t-border px-3 text-sm font-medium hover:bg-t-bg"
           >
-            Try again
+            {t("common.retry")}
           </button>
         </div>
       )}
       {list.isPending && (
         <span role="status" className="sr-only">
-          Loading users
+          {t("adm.loadingUsers")}
         </span>
       )}
 
       {unclaimedOnly && !list.isPending && !list.isError && (
-        <div className="mb-4 grid gap-3 sm:grid-cols-2" aria-label="Unclaimed profile totals">
+        <div className="mb-4 grid gap-3 sm:grid-cols-2" aria-label={t("adm.unclaimedProfileTotals")}>
           <div className="rounded-xl border border-t-border bg-t-surface p-4">
-            <p className="text-sm text-t-muted">Unclaimed profiles</p>
+            <p className="text-sm text-t-muted">{t("ptitle.unclaimed")}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums text-t-ink">
-              {(list.totalCount ?? list.users.length).toLocaleString()}
+              {formatNumber(list.totalCount ?? list.users.length)}
             </p>
           </div>
           <div className="rounded-xl border border-t-border bg-t-surface p-4">
-            <p className="text-sm text-t-muted">Visible listings</p>
+            <p className="text-sm text-t-muted">{t("adm.visibleListings")}</p>
             <p className="mt-1 text-2xl font-semibold tabular-nums text-t-ink">
-              {(
+              {formatNumber(
                 list.totalListings ??
-                list.users.reduce((sum, user) => sum + user.active_listings, 0)
-              ).toLocaleString()}
+                  list.users.reduce((sum, user) => sum + user.active_listings, 0),
+              )}
             </p>
           </div>
         </div>
@@ -180,10 +183,10 @@ function UsersListPage({
             users.map((user) => [
               user.display_name,
               user.email ?? "",
-              isStaffRole(user.account_role) ? STAFF_ROLE_LABELS[user.account_role] : "Trader",
+              isStaffRole(user.account_role) ? STAFF_ROLE_LABELS[user.account_role] : t("dash.brandTitle"),
               TRADER_ROLE_LABELS[user.role],
               user.status,
-              user.verified ? "Yes" : "No",
+              user.verified ? t("common.yes") : t("common.no"),
               user.active_listings,
               user.created_at.slice(0, 10),
             ]),
@@ -192,19 +195,19 @@ function UsersListPage({
         emptyMessage={
           unclaimedOnly
             ? filters.q || filters.status
-              ? "No unclaimed profiles match these filters. Try another name or clear the filters."
-              : "No unclaimed profiles."
+              ? t("adm.noUnclaimedProfilesMatchThese")
+              : t("adm.noUnclaimedProfiles")
             : filters.q || filters.account_role || filters.status
-              ? "No accounts match these filters. Try another name or email, or clear the filters."
-              : "No user accounts yet."
+              ? t("adm.noAccountsMatchTheseFilters")
+              : t("adm.noUserAccountsYet")
         }
       />
       {(pageIndex > 0 || canGoNext) && !list.isPending && (
         <nav
-          aria-label={unclaimedOnly ? "Unclaimed profiles pagination" : "Users pagination"}
+          aria-label={unclaimedOnly ? t("adm.unclaimedProfilesPagination") : t("adm.usersPagination")}
           className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-t-ink/80"
         >
-          <span className="tabular-nums">Page {pageIndex + 1}</span>
+          <span className="tabular-nums">{t("adm.page")} {pageIndex + 1}</span>
           <div className="flex items-center gap-2">
             <button
               type="button"
@@ -212,7 +215,7 @@ function UsersListPage({
               disabled={pageIndex === 0 || list.isFetchingNextPage}
               className="h-8 rounded-md border border-t-border bg-t-surface px-3 text-sm text-t-ink hover:border-t-primary/60 hover:text-t-primary disabled:opacity-50"
             >
-              Previous
+              {t("common.previous")}
             </button>
             <button
               type="button"
@@ -220,7 +223,7 @@ function UsersListPage({
               disabled={!canGoNext || list.isFetchingNextPage}
               className="h-8 rounded-md border border-t-border bg-t-surface px-3 text-sm text-t-ink hover:border-t-primary/60 hover:text-t-primary disabled:opacity-50"
             >
-              {list.isFetchingNextPage ? "Loading…" : "Next"}
+              {list.isFetchingNextPage ? t("common.loading") : t("common.next")}
             </button>
           </div>
         </nav>
