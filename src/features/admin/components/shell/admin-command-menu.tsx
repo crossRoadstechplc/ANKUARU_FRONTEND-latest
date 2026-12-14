@@ -110,7 +110,9 @@ export function AdminCommandMenu({
                 >
                   <Clock className="mr-2 h-4 w-4" aria-hidden />
                   {tx(item.label)}
-                  <span className="ml-auto pl-3 text-xs text-muted-foreground">{tx(group.label)}</span>
+                  <span className="ml-auto pl-3 text-xs text-muted-foreground">
+                    {tx(group.label)}
+                  </span>
                 </CommandItem>
               ))}
             </CommandGroup>

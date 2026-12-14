@@ -7,7 +7,6 @@ import {
   Mail,
   Menu,
   Moon,
-  PanelLeft,
   Search,
   ShieldCheck,
   Store,
@@ -38,13 +37,11 @@ const iconButton =
 export function AdminTopbar({
   user,
   onOpenMenu,
-  onToggleSidebar,
   onOpenSearch,
   onSignOut,
 }: {
   user: AccountUser | null;
   onOpenMenu: () => void;
-  onToggleSidebar: () => void;
   onOpenSearch: () => void;
   onSignOut: () => void;
 }) {
@@ -68,14 +65,6 @@ export function AdminTopbar({
         onClick={onOpenMenu}
       >
         <Menu className="h-[18px] w-[18px]" />
-      </button>
-      <button
-        type="button"
-        className={`${iconButton} hidden md:grid`}
-        aria-label={t("adm.toggleSidebar")}
-        onClick={onToggleSidebar}
-      >
-        <PanelLeft className="h-[18px] w-[18px]" />
       </button>
       <Breadcrumb />
 

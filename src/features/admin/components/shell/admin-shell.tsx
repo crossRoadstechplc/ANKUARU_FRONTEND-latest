@@ -1,11 +1,8 @@
 import { useState, type ReactNode } from "react";
 
-import { useAdminUiStore } from "@/features/admin/stores/admin-ui-store";
 import type { AccountUser } from "@/features/auth/lib/session";
 import { Sheet, SheetContent, SheetTitle } from "@/shared/components/ui/sheet";
 import { TooltipProvider } from "@/shared/components/ui/tooltip";
-import { useHydrated } from "@/shared/lib/persisted-store";
-import { cn } from "@/shared/lib/utils";
 
 import { AdminCommandMenu } from "./admin-command-menu";
 import { AdminSidebar } from "./admin-sidebar";
@@ -23,28 +20,19 @@ export function AdminShell({
   children: ReactNode;
 }) {
   const { t } = useLanguage();
-  useHydrated(useAdminUiStore);
-  const collapsed = useAdminUiStore((state) => state.sidebarCollapsed);
-  const toggleSidebar = useAdminUiStore((state) => state.toggleSidebar);
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
 
   return (
     <TooltipProvider delayDuration={200}>
       <div className="theme-digital admin-console flex min-h-dvh bg-t-bg font-sans text-t-ink antialiased">
-        <aside
-          className={cn(
-            "sticky top-0 hidden h-dvh shrink-0 transition-[width] duration-200 md:block",
-            // The icon rail alone, or the rail and the current area's pages.
-            // Tablets get the rail only; the page menu joins it from laptop width.
-            collapsed ? "w-16" : "w-16 lg:w-64",
-          )}
-        >
-          <AdminSidebar collapsed={collapsed} docked />
+        {/* The icon rail; an area's pages open in a panel over the page when clicked. */}
+        <aside className="sticky top-0 z-40 hidden h-dvh w-14 shrink-0 md:block">
+          <AdminSidebar docked />
         </aside>
 
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
-          <SheetContent side="left" className="theme-digital admin-console w-64 border-0 p-0">
+          <SheetContent side="left" className="theme-digital admin-console w-[17rem] border-0 p-0">
             <SheetTitle className="sr-only">{t("adm.adminNavigation")}</SheetTitle>
             <AdminSidebar onNavigate={() => setMenuOpen(false)} />
           </SheetContent>
@@ -54,7 +42,6 @@ export function AdminShell({
           <AdminTopbar
             user={user}
             onOpenMenu={() => setMenuOpen(true)}
-            onToggleSidebar={toggleSidebar}
             onOpenSearch={() => setSearchOpen(true)}
             onSignOut={onSignOut}
           />
