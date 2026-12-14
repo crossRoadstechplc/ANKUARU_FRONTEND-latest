@@ -52,6 +52,8 @@ export type ListingRecord = {
   price_amount: number | null;
   price_currency: string;
   available_from: string | null;
+  /** The last day the listing shows on the market; null never expires. */
+  expires_at?: string | null;
   description: string | null;
   image_url: string | null;
   region: string | null;
@@ -79,6 +81,7 @@ export type CreateListingInput = Pick<ListingRecord, "intent" | "category" | "pr
   price_amount?: number | null;
   price_currency?: string;
   available_from?: string;
+  expires_at?: string;
   description?: string;
   image_url?: string;
   region?: string;

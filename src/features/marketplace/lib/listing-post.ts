@@ -55,7 +55,9 @@ export function listingToPost(listing: ListingRecord): MarketPost | null {
   const category = CATEGORIES.find((c) => c.id === listing.category);
   if (!category) return null;
   const categoryId: CategoryId = category.id;
-  const wanted = listing.product.trim().toLowerCase();
+  // Older imports name the product "Export Coffee / ኤክስፖርት ቡና": English, then Amharic.
+  const [english = listing.product, amharic] = listing.product.split(" / ").map((part) => part.trim());
+  const wanted = english.toLowerCase();
   const product = getProductsForCategory(categoryId).find(
     (p) => p.id === wanted || p.name.toLowerCase() === wanted,
   );
@@ -66,7 +68,7 @@ export function listingToPost(listing: ListingRecord): MarketPost | null {
     intent: listing.intent,
     categoryId,
     productId: product?.id ?? listing.product,
-    productName: listing.product_name ?? product?.name ?? listing.product,
+    productName: listing.product_name?.split(" / ")[0]?.trim() || product?.name || english,
     priceAmount: listing.price_amount,
     priceCurrency: listing.price_currency,
     publisherType: listing.intent === "buy" ? "buyer" : "seller",
@@ -78,6 +80,7 @@ export function listingToPost(listing: ListingRecord): MarketPost | null {
     ...quantityParts(listing.quantity),
   };
   if (product?.nameAm) post.productNameAm = product.nameAm;
+  else if (amharic) post.productNameAm = amharic;
   if (listing.quantity) post.quantity = listing.quantity;
   if (listing.available_from) post.availableFrom = listing.available_from;
   if (listing.description) post.description = listing.description;

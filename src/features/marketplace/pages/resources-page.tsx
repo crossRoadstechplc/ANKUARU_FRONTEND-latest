@@ -4,8 +4,9 @@ import {
   ArrowUpRight,
   BookOpen,
   CalendarRange,
+  ChevronLeft,
   ChevronRight,
-  Download,
+  FileText,
   FileBarChart,
   type LucideIcon,
   PlayCircle,
@@ -32,12 +33,6 @@ import { MarketplaceShell } from "@/features/marketplace/components/shell/market
 import { CATEGORIES } from "@/features/marketplace/data/commodity-taxonomy";
 import { formatNewsDate } from "@/features/marketplace/data/news";
 import { queryKeys } from "@/shared/api/query-keys";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-} from "@/shared/components/ui/dialog";
 import { cn } from "@/shared/lib/utils";
 import { translate } from "@/shared/i18n/translate";
 import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
@@ -464,7 +459,10 @@ function ResourceFiltersPanel({
   );
 }
 
-/** The download (or watch / open) button, shared by the card and its details modal. */
+/**
+ * The resource's action: a request for access, since nothing downloads without
+ * an admin's approval; once approved, a button that opens it.
+ */
 function ResourceAction({
   resource,
   size = "sm",
@@ -473,22 +471,17 @@ function ResourceAction({
   size?: "sm" | "lg";
 }) {
   const { t } = useLanguage();
-  if (resource.locked) return <RequestAccessButton resource={resource} size={size} />;
-  if (!resource.link) return null;
+  if (resource.locked || !resource.link) {
+    return resource.locked ? <RequestAccessButton resource={resource} size={size} /> : null;
+  }
   const kind = fileKind(resource.link, resource.type);
-  const action =
-    resource.type === "Video"
-      ? t("res.watchVideo")
-      : kind
-        ? t("res.download", { kind: t(kind) })
-        : t("res.openResource");
-  const ActionIcon = resource.type === "Video" ? PlayCircle : kind ? Download : ArrowUpRight;
+  const action = resource.type === "Video" ? t("res.watchVideo") : t("res.openResource");
+  const ActionIcon = resource.type === "Video" ? PlayCircle : kind ? FileText : ArrowUpRight;
   return (
     <a
       href={resource.link}
       target="_blank"
       rel="noopener noreferrer"
-      // Only this button downloads; the rest of the card opens the details.
       onClick={(event) => event.stopPropagation()}
       className={cn(
         "relative z-10 inline-flex shrink-0 items-center gap-1.5 rounded-full font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-t-primary",
@@ -503,109 +496,251 @@ function ResourceAction({
   );
 }
 
-/**
- * One resource, laid out like an event / tender card. Clicking the card shows its
- * details in a modal; only the Download button downloads the file.
- */
-function ResourceCard({ resource }: { resource: PublicResource }) {
-  const { t } = useLanguage();
-  const [open, setOpen] = useState(false);
+/** The period and commodity line shown under a resource's title. */
+function resourceMeta(resource: Resource) {
   const period = periodOf(resource);
-  const TypeIcon = TYPE_ICON[resource.type];
-  const summary = cleanText(resource.summary) || cleanText(resource.body);
-  const body = cleanText(resource.body);
-  const meta = [
-    period ? t("res.weekOf", { period }) : "",
+  return [
+    period ? translate("res.weekOf", { period }) : "",
     resource.category_id !== "all" ? categoryName(resource.category_id) : "",
   ].filter(Boolean);
+}
+
+/** One resource, laid out like an event / tender card; it opens the resource's own page. */
+function ResourceCard({ resource }: { resource: PublicResource }) {
+  const { t } = useLanguage();
+  const TypeIcon = TYPE_ICON[resource.type];
+  const summary = cleanText(resource.summary) || cleanText(resource.body);
+  const meta = resourceMeta(resource);
 
   return (
-    <>
-      <article className="group @container relative flex h-full flex-col rounded-2xl border border-t-border/70 bg-t-surface p-4 transition-[border-color,box-shadow] duration-200 focus-within:border-t-primary/40 hover:border-t-primary/40 hover:shadow-md sm:p-5">
-        <div className="flex flex-1 items-start gap-4 @lg:gap-5">
+    <article className="group @container relative flex h-full flex-col rounded-2xl border border-t-border/70 bg-t-surface p-4 transition-[border-color,box-shadow] duration-200 focus-within:border-t-primary/40 hover:border-t-primary/40 hover:shadow-md sm:p-5">
+      <div className="flex flex-1 items-start gap-4 @lg:gap-5">
+        <div
+          className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-t-border bg-t-soft text-t-primary @lg:size-14"
+          aria-hidden
+        >
+          <TypeIcon className="size-5" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <h2 className="line-clamp-2 break-words font-display text-base font-semibold leading-snug tracking-tight text-t-ink transition-colors group-hover:text-t-primary @lg:text-lg">
+            {/* The title link stretches over the whole card, so any click opens the details. */}
+            <Link
+              to="/resources/$resourceId"
+              params={{ resourceId: resource.id }}
+              title={resource.title}
+              className="outline-none after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-t-primary"
+            >
+              {resource.title}
+            </Link>
+          </h2>
+
+          <ResourceProvider resource={resource} />
+
+          {meta.length > 0 && (
+            <p className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-t-primary">
+              <CalendarRange className="size-4 shrink-0" aria-hidden />
+              <span className="truncate">{meta.join(" · ")}</span>
+            </p>
+          )}
+
+          {summary && (
+            <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-t-muted">{summary}</p>
+          )}
+        </div>
+      </div>
+
+      <div className="mt-4 flex items-center justify-between gap-4 border-t border-t-border/50 pt-3">
+        <span className="text-xs text-t-muted">
+          <time dateTime={resource.created_at}>
+            {t("res.posted", { date: formatNewsDate(resource.created_at) })}
+          </time>
+        </span>
+        <span className="relative z-10 inline-flex items-center gap-1 text-xs font-semibold text-t-primary @lg:text-sm">
+          {t("res.viewDetails")}
+          <ChevronRight className="size-4" aria-hidden />
+        </span>
+      </div>
+    </article>
+  );
+}
+
+/** One resource in full: what it is, who provides it, and how to get it. */
+export function ResourceDetailPage({ resourceId }: { resourceId: string }) {
+  const { t } = useLanguage();
+  const { user } = useSession();
+  const query = useQuery({
+    queryKey: queryKeys.content.resourcesFor(user?.id ?? null),
+    queryFn: fetchPublicResources,
+    staleTime: 60_000,
+  });
+  const resource = query.data?.find((item) => item.id === resourceId);
+
+  return (
+    <MarketplaceShell breadcrumbs={false}>
+      <main id="main-content" className="pb-20">
+        <div className="page-container pt-6">
+          <nav aria-label={t("crumb.label")} className="flex items-center gap-1 text-sm text-t-muted">
+            <Link to="/" className="hover:text-t-primary">
+              {t("nav.home")}
+            </Link>
+            <ChevronRight className="h-4 w-4" aria-hidden />
+            <Link to="/resources" className="hover:text-t-primary">
+              {t("nav.resources")}
+            </Link>
+            {resource && (
+              <>
+                <ChevronRight className="h-4 w-4" aria-hidden />
+                <span aria-current="page" className="truncate text-t-ink">
+                  {resource.title}
+                </span>
+              </>
+            )}
+          </nav>
+        </div>
+
+        <div className="page-container pt-4">
+          {query.isPending ? (
+            <div role="status" aria-label={t("res.loading")} className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+              <div className="h-80 animate-pulse rounded-2xl border border-t-border/70 bg-t-surface" />
+              <div className="h-48 animate-pulse rounded-2xl border border-t-border/70 bg-t-surface" />
+            </div>
+          ) : query.error ? (
+            <p role="alert" className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
+              {t("res.failed")}{" "}
+              <button type="button" onClick={() => void query.refetch()} className="font-semibold underline">
+                {t("common.retry")}
+              </button>
+            </p>
+          ) : !resource ? (
+            <EmptyHint
+              icon={FileBarChart}
+              title={t("res.notFound")}
+              description={t("res.notFoundHint")}
+              action={
+                <Link
+                  to="/resources"
+                  className="rounded-full border border-t-border px-5 py-2 text-sm font-semibold text-t-ink hover:border-t-primary hover:text-t-primary"
+                >
+                  {t("res.backToResources")}
+                </Link>
+              }
+            />
+          ) : (
+            <ResourceDetail resource={resource} />
+          )}
+        </div>
+      </main>
+    </MarketplaceShell>
+  );
+}
+
+function ResourceDetail({ resource }: { resource: PublicResource }) {
+  const { t } = useLanguage();
+  const TypeIcon = TYPE_ICON[resource.type];
+  const summary = cleanText(resource.summary);
+  const body = cleanText(resource.body);
+  const meta = resourceMeta(resource);
+  const kind = resource.link ? fileKind(resource.link, resource.type) : "";
+  const period = periodOf(resource);
+  const details = [
+    [t("common.type"), t(TYPES.find((type) => type.id === resource.type)?.label ?? "res.allTypes")],
+    [t("res.commodity"), categoryName(resource.category_id)],
+    [t("res.period"), period],
+    [t("res.provider"), resource.provider],
+    [t("res.format"), kind ? t(kind) : null],
+  ].filter((row): row is [string, string] => Boolean(row[1]));
+
+  return (
+    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start">
+      <article className="min-w-0 rounded-2xl border border-t-border/70 bg-t-surface p-5 sm:p-7">
+        <div className="flex items-start gap-4">
           <div
-            className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-t-border bg-t-soft text-t-primary @lg:size-14"
+            className="flex size-14 shrink-0 items-center justify-center rounded-xl border border-t-border bg-t-soft text-t-primary"
             aria-hidden
           >
-            <TypeIcon className="size-5" />
+            <TypeIcon className="size-6" />
           </div>
           <div className="min-w-0 flex-1">
-            <h2 className="line-clamp-2 break-words font-display text-base font-semibold leading-snug tracking-tight text-t-ink transition-colors group-hover:text-t-primary @lg:text-lg">
-              {/* The title button stretches over the whole card, so any click opens the details. */}
-              <button
-                type="button"
-                onClick={() => setOpen(true)}
-                aria-haspopup="dialog"
-                title={resource.title}
-                className="text-left outline-none after:absolute after:inset-0 after:rounded-2xl after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-offset-4 focus-visible:after:outline-t-primary"
-              >
-                {resource.title}
-              </button>
-            </h2>
-
-            <ResourceProvider resource={resource} />
-
-            {meta.length > 0 && (
-              <p className="mt-1.5 flex items-center gap-1.5 text-sm font-medium text-t-primary">
-                <CalendarRange className="size-4 shrink-0" aria-hidden />
-                <span className="truncate">{meta.join(" · ")}</span>
-              </p>
-            )}
-
-            {summary && (
-              <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-t-muted">{summary}</p>
-            )}
-          </div>
-        </div>
-
-        <div className="mt-4 flex items-center justify-between gap-4 border-t border-t-border/50 pt-3">
-          <span className="text-xs text-t-muted">
-            <time dateTime={resource.created_at}>
-              {t("res.posted", { date: formatNewsDate(resource.created_at) })}
-            </time>
-          </span>
-          <ResourceAction resource={resource} />
-        </div>
-      </article>
-
-      <Dialog open={open} onOpenChange={setOpen}>
-        <DialogContent className="theme-digital max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-xl overflow-y-auto rounded-2xl border-t-border bg-t-surface p-6 text-t-ink sm:p-7">
-          <div className="pr-6">
-            <DialogTitle className="font-display text-xl font-bold leading-snug text-t-ink">
+            <h1 className="break-words font-display text-2xl font-bold leading-tight text-t-ink sm:text-3xl">
               {resource.title}
-            </DialogTitle>
-            <DialogDescription className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-t-muted">
+            </h1>
+            <ResourceProvider resource={resource} />
+            <p className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-t-muted">
               {meta.length > 0 && (
                 <span className="inline-flex items-center gap-1.5 font-medium text-t-primary">
                   <CalendarRange className="size-4" aria-hidden />
                   {meta.join(" · ")}
                 </span>
               )}
-              <span>
-                <time dateTime={resource.created_at}>
-                  {t("res.posted", { date: formatNewsDate(resource.created_at) })}
-                </time>
-              </span>
-            </DialogDescription>
+              <time dateTime={resource.created_at}>
+                {t("res.posted", { date: formatNewsDate(resource.created_at) })}
+              </time>
+            </p>
           </div>
-          <ResourceProvider resource={resource} />
-          {(body || summary) && (
-            <p className="whitespace-pre-line text-sm leading-relaxed text-t-ink">
-              {body || summary}
-            </p>
-          )}
-          {resource.locked && (
-            <p className="rounded-xl bg-t-soft px-4 py-3 text-sm text-t-muted">
-              {resource.access_status === "Rejected"
-                ? t("res.declined")
-                : t("res.approvedOnly")}
-            </p>
-          )}
-          <div className="flex justify-end border-t border-t-border/60 pt-4">
+        </div>
+
+        {(summary || body) && (
+          <section aria-labelledby="resource-about" className="mt-6 border-t border-t-border/60 pt-5">
+            <h2 id="resource-about" className="font-display text-base font-bold text-t-ink">
+              {t("res.about")}
+            </h2>
+            {summary && (
+              <p className="mt-2 text-[15px] font-medium leading-relaxed text-t-ink">{summary}</p>
+            )}
+            {body && body !== summary && (
+              <p className="mt-3 whitespace-pre-line text-sm leading-relaxed text-t-ink/90">{body}</p>
+            )}
+          </section>
+        )}
+      </article>
+
+      <aside className="space-y-4 lg:sticky lg:top-24">
+        <section
+          aria-labelledby="resource-access"
+          className="rounded-2xl border border-t-border/70 bg-t-surface p-5"
+        >
+          <h2 id="resource-access" className="font-display text-base font-bold text-t-ink">
+            {t("res.getIt")}
+          </h2>
+          <p className="mt-2 text-sm text-t-muted">
+            {!resource.locked
+              ? t("res.approvedText")
+              : resource.access_status === "Pending"
+                ? t("res.pendingText")
+                : resource.access_status === "Rejected"
+                  ? t("res.declined")
+                  : t("res.onRequest")}
+          </p>
+          <div className="mt-4">
             <ResourceAction resource={resource} size="lg" />
           </div>
-        </DialogContent>
-      </Dialog>
-    </>
+        </section>
+
+        <section
+          aria-labelledby="resource-details"
+          className="rounded-2xl border border-t-border/70 bg-t-surface p-5"
+        >
+          <h2 id="resource-details" className="font-display text-base font-bold text-t-ink">
+            {t("res.details")}
+          </h2>
+          <dl className="mt-3 space-y-2 text-sm">
+            {details.map(([label, value]) => (
+              <div key={label} className="flex justify-between gap-4">
+                <dt className="text-t-muted">{label}</dt>
+                <dd className="text-right font-medium text-t-ink">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+
+        <Link
+          to="/resources"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-t-primary hover:underline"
+        >
+          <ChevronLeft className="size-4" aria-hidden />
+          {t("res.backToResources")}
+        </Link>
+      </aside>
+    </div>
   );
 }

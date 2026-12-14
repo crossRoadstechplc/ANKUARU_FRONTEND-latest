@@ -133,19 +133,14 @@ export function getProduct(categoryId: CategoryId, productId: string): ProductDe
   return ALL_PRODUCTS.find((p) => p.categoryId === categoryId && p.id === productId);
 }
 
-/** "Coffee / ቡና": English with the Amharic name beside it. */
-export function bilingual(name: string, nameAm?: string): string {
-  return nameAm ? `${name} / ${nameAm}` : name;
-}
-
 /**
- * A taxonomy name in the interface language. English keeps the bilingual
- * "Coffee / ቡና" form; Amharic shows the Amharic name; Afaan Oromoo and Tigrinya show
- * their translation, or the English name for products only the catalog knows.
+ * A taxonomy name in the interface language only: English shows the English
+ * name, Amharic the Amharic name; Afaan Oromoo and Tigrinya use the
+ * translation when there is one, else the English name.
  */
 export function localName(label: { name: string; nameAm?: string | null | undefined; key?: MessageKey | undefined }): string {
   const language = currentLanguage();
-  if (language === "en") return bilingual(label.name, label.nameAm ?? undefined);
+  if (language === "en") return label.name;
   if (label.key) return translate(label.key);
   if (language === "am" && label.nameAm) return label.nameAm;
   return label.name;

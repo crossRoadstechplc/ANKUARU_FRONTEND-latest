@@ -63,10 +63,17 @@ export function useTraderDashboard(days: RangeDays) {
 export function productName(
   listing: Pick<ListingRecord, "category" | "product"> & { product_name?: string | null },
 ) {
-  if (listing.product_name) return listing.product_name;
+  // Older imports name the product "Export Coffee / ኤክስፖርት ቡና"; match on the English part.
+  const [english = listing.product, amharic] = listing.product.split(" / ").map((part) => part.trim());
+  const name = listing.product_name?.split(" / ")[0]?.trim();
   const products = getProductsForCategory(listing.category as CategoryId);
-  const product = products.find((p) => p.id === listing.product);
-  return product ? localName(product) : listing.product;
+  const product = products.find(
+    (p) =>
+      p.id === listing.product ||
+      p.name.toLowerCase() === (name ?? english).toLowerCase(),
+  );
+  if (product) return localName(product);
+  return localName({ name: name || english, nameAm: amharic });
 }
 
 /** The signed-in trader's listings in every status, with received inquiry counts. */
@@ -165,6 +172,7 @@ export function useTraderActivity(): { items: DashActivity[]; isPending: boolean
         title: translate(incoming ? "desk.sentYouInquiry" : "desk.youContacted", { name }),
         detail: subject || translate("desk.listing"),
         at: inquiry.created_at,
+        onMyListing: incoming,
       };
     });
     return [...posted, ...messages, ...interactions.items].sort(

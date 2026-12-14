@@ -680,6 +680,12 @@ export const errors = defineMessages({
     "Qabeenyi hin argamne.",
     "ሓበሬታ ኣይተረኽበን።",
   ],
+  "api.sign_in_to_name": [
+    "Sign in to comment under your name, or post anonymously.",
+    "በስምዎ አስተያየት ለመስጠት ይግቡ፣ ወይም ስም ሳይገልጹ ይለጥፉ።",
+    "Maqaa keetiin yaada kennuuf seeni, ykn maqaa malee maxxansi.",
+    "ብስምኩም ርእይቶ ንምሃብ እተዉ፣ ወይ ብዘይ ስም ለጥፉ።",
+  ],
   "api.resource_open": [
     "This resource is open to everyone; no request is needed.",
     "ይህ መረጃ ለሁሉም ክፍት ነው፤ ጥያቄ አያስፈልግም።",

@@ -37,6 +37,8 @@ export type ListingDraft = {
   priceAmount: string;
   priceOnRequest: boolean;
   availableFrom: string;
+  /** The last day the post shows on the market ("2026-12-31"), chosen by the trader. */
+  expiresAt: string;
   description: string;
   imageUrl: string;
   /**
@@ -111,6 +113,7 @@ export const EMPTY_LISTING_DRAFT: ListingDraft = {
   priceAmount: "",
   priceOnRequest: false,
   availableFrom: "",
+  expiresAt: "",
   description: "",
   imageUrl: "",
   extraProducts: [],
@@ -122,6 +125,21 @@ function isCalendarDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+/** Today on the trader's calendar as "2026-11-19". */
+export function todayKey(now = new Date()) {
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+}
+
+/** The furthest ahead a post may expire; matches the API. */
+export const MAX_EXPIRY_DAYS = 365;
+
+/** The last day a post may be set to expire. */
+export function latestExpiryKey(now = new Date()) {
+  const date = new Date(now);
+  date.setDate(date.getDate() + MAX_EXPIRY_DAYS);
+  return todayKey(date);
 }
 
 function isWebLink(value: string) {
@@ -164,6 +182,13 @@ export const listingDraftSchema = z.object({
   availableFrom: z
     .string()
     .refine((value) => value === "" || isCalendarDate(value), "validation.dateInvalid"),
+  expiresAt: z
+    .string()
+    .default("")
+    .refine((value) => value !== "", "validation.expiryRequired")
+    .refine((value) => isCalendarDate(value), "validation.dateInvalid")
+    .refine((value) => value >= todayKey(), "validation.expiryPast")
+    .refine((value) => value <= latestExpiryKey(), "validation.expiryTooFar"),
   description: optionalText(),
   imageUrl: z
     .string()
@@ -179,7 +204,7 @@ export const listingDraftSchema = z.object({
 export const LISTING_STEP_FIELDS: (keyof ListingDraft)[][] = [
   ["intent"],
   ["categoryId", "productId", "quantity", "quantityUnit"],
-  ["priceAmount", "availableFrom", "description"],
+  ["priceAmount", "availableFrom", "expiresAt", "description"],
   ["imageUrl"],
 ];
 
@@ -252,6 +277,7 @@ export function toCreateListingInput(draft: ListingDraft): CreateListingInput {
   if (isCoffee && valid.process) input.process = valid.process;
   if (isCoffee && valid.transaction) input.transaction_type = valid.transaction;
   if (valid.availableFrom) input.available_from = valid.availableFrom;
+  input.expires_at = valid.expiresAt;
   if (valid.description) input.description = valid.description;
   if (valid.imageUrl) input.image_url = valid.imageUrl;
   return input;

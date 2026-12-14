@@ -53,6 +53,7 @@ import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
 import { Route as ExploreOffersRouteImport } from './routes/explore.offers'
 import { Route as ForexBankRouteImport } from './routes/forex_.$bank'
 import { Route as NewsNewsIdRouteImport } from './routes/news_.$newsId'
+import { Route as ResourcesResourceIdRouteImport } from './routes/resources_.$resourceId'
 import { Route as TendersTenderIdRouteImport } from './routes/tenders_.$tenderId'
 import { Route as AdminAnalyticsIndexRouteImport } from './routes/admin.analytics.index'
 import { Route as AdminAnalyticsSectionRouteImport } from './routes/admin.analytics.$section'
@@ -307,6 +308,11 @@ const NewsNewsIdRoute = NewsNewsIdRouteImport.update({
   path: '/news/$newsId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ResourcesResourceIdRoute = ResourcesResourceIdRouteImport.update({
+  id: '/resources_/$resourceId',
+  path: '/resources/$resourceId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TendersTenderIdRoute = TendersTenderIdRouteImport.update({
   id: '/tenders_/$tenderId',
   path: '/tenders/$tenderId',
@@ -519,6 +525,7 @@ export interface FileRoutesByFullPath {
   '/explore/offers': typeof ExploreOffersRouteWithChildren
   '/forex/$bank': typeof ForexBankRoute
   '/news/$newsId': typeof NewsNewsIdRoute
+  '/resources/$resourceId': typeof ResourcesResourceIdRoute
   '/tenders/$tenderId': typeof TendersTenderIdRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -595,6 +602,7 @@ export interface FileRoutesByTo {
   '/events/$eventId': typeof EventsEventIdRoute
   '/forex/$bank': typeof ForexBankRoute
   '/news/$newsId': typeof NewsNewsIdRoute
+  '/resources/$resourceId': typeof ResourcesResourceIdRoute
   '/tenders/$tenderId': typeof TendersTenderIdRoute
   '/admin': typeof AdminIndexRoute
   '/dashboard': typeof DashboardIndexRoute
@@ -675,6 +683,7 @@ export interface FileRoutesById {
   '/explore/offers': typeof ExploreOffersRouteWithChildren
   '/forex_/$bank': typeof ForexBankRoute
   '/news_/$newsId': typeof NewsNewsIdRoute
+  '/resources_/$resourceId': typeof ResourcesResourceIdRoute
   '/tenders_/$tenderId': typeof TendersTenderIdRoute
   '/admin/': typeof AdminIndexRoute
   '/dashboard/': typeof DashboardIndexRoute
@@ -756,6 +765,7 @@ export interface FileRouteTypes {
     | '/explore/offers'
     | '/forex/$bank'
     | '/news/$newsId'
+    | '/resources/$resourceId'
     | '/tenders/$tenderId'
     | '/admin/'
     | '/dashboard/'
@@ -832,6 +842,7 @@ export interface FileRouteTypes {
     | '/events/$eventId'
     | '/forex/$bank'
     | '/news/$newsId'
+    | '/resources/$resourceId'
     | '/tenders/$tenderId'
     | '/admin'
     | '/dashboard'
@@ -911,6 +922,7 @@ export interface FileRouteTypes {
     | '/explore/offers'
     | '/forex_/$bank'
     | '/news_/$newsId'
+    | '/resources_/$resourceId'
     | '/tenders_/$tenderId'
     | '/admin/'
     | '/dashboard/'
@@ -968,6 +980,7 @@ export interface RootRouteChildren {
   EventsEventIdRoute: typeof EventsEventIdRoute
   ForexBankRoute: typeof ForexBankRoute
   NewsNewsIdRoute: typeof NewsNewsIdRoute
+  ResourcesResourceIdRoute: typeof ResourcesResourceIdRoute
   TendersTenderIdRoute: typeof TendersTenderIdRoute
 }
 
@@ -1279,6 +1292,13 @@ declare module '@tanstack/react-router' {
       path: '/news/$newsId'
       fullPath: '/news/$newsId'
       preLoaderRoute: typeof NewsNewsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/resources_/$resourceId': {
+      id: '/resources_/$resourceId'
+      path: '/resources/$resourceId'
+      fullPath: '/resources/$resourceId'
+      preLoaderRoute: typeof ResourcesResourceIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tenders_/$tenderId': {
@@ -1686,6 +1706,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsEventIdRoute: EventsEventIdRoute,
   ForexBankRoute: ForexBankRoute,
   NewsNewsIdRoute: NewsNewsIdRoute,
+  ResourcesResourceIdRoute: ResourcesResourceIdRoute,
   TendersTenderIdRoute: TendersTenderIdRoute,
 }
 export const routeTree = rootRouteImport

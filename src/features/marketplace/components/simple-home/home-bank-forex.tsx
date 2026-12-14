@@ -265,6 +265,12 @@ export function HomeBankForex() {
                 <time dateTime={snapshot.effective_at}>
                   {snapshotDate.format(new Date(snapshot.effective_at))}
                 </time>
+                {snapshot.source ? (
+                  <>
+                    {" · "}
+                    {t("forex.source", { source: snapshot.source })}
+                  </>
+                ) : null}
               </>
             )}
           </p>

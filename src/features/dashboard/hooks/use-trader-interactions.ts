@@ -21,7 +21,8 @@ const readable = (value: string) =>
 
 /**
  * Interactions around the trader's own listings and requests, as timeline
- * entries: inquiry status changes, alert matches and resource access requests.
+ * entries: inquiry status changes, alert matches, views of their listings and
+ * resource access requests.
  */
 export function useTraderInteractions(): { items: DashActivity[]; isPending: boolean } {
   const interactions = useQuery({
@@ -47,6 +48,7 @@ export function useTraderInteractions(): { items: DashActivity[]; isPending: boo
         title: translate("act.markedInquiry", { who, status: statusLabel(event.to_status) }),
         detail: `${event.listing_reference} · ${valueLabel(readable(event.product))}${translate(event.incoming ? "act.received" : "act.sent")}`,
         at: event.created_at,
+        onMyListing: event.incoming && !event.by_me,
       };
     });
     const matches: DashActivity[] = (data?.alert_matches ?? []).map((match) => ({
@@ -57,6 +59,22 @@ export function useTraderInteractions(): { items: DashActivity[]; isPending: boo
       }),
       detail: `${valueLabel(readable(match.product))}${match.listing_status === "Closing Soon" ? translate("act.whenClosing") : ""}`,
       at: match.last_at,
+      onMyListing: true,
+    }));
+    const views: DashActivity[] = (data?.listing_views ?? []).map((entry) => ({
+      id: `listing-views-${entry.listing_id}-${entry.day}`,
+      kind: "view",
+      title: translatePluralIn(currentLanguage(), "act.viewed", entry.views, {
+        reference: entry.listing_reference,
+      }),
+      detail: `${valueLabel(readable(entry.product))}${
+        entry.traders > 0
+          ? ` · ${translatePluralIn(currentLanguage(), "act.byTraders", entry.traders)}`
+          : ""
+      }`,
+      at: entry.last_at,
+      intent: entry.intent,
+      onMyListing: true,
     }));
     const access: DashActivity[] = (accessRequests ?? []).map((request) => ({
       id: `resource-access-${request.id}`,
@@ -70,7 +88,7 @@ export function useTraderInteractions(): { items: DashActivity[]; isPending: boo
       detail: request.decision_note ?? request.resource_provider ?? translate("act.resources"),
       at: request.updated_at,
     }));
-    return [...updates, ...matches, ...access];
+    return [...updates, ...matches, ...views, ...access];
     // Wording follows the interface language.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [data, accessRequests, language]);

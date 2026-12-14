@@ -415,7 +415,7 @@ export function ResourcesPage() {
           </Field>
           <Field
             label="Access"
-            hint="Restricted: traders see the summary and must request access to open it."
+            hint="Every file needs an approved request. Restricted also hides the description until then."
           >
             {(id, hint) => (
               <select
@@ -425,8 +425,8 @@ export function ResourcesPage() {
                 onChange={(e) => set("access", e.target.value as Resource["access"])}
                 className={inputClass}
               >
-                <option value="open">Open to everyone</option>
-                <option value="restricted">Restricted, on request</option>
+                <option value="open">Description public, file on request</option>
+                <option value="restricted">Restricted: description and file on request</option>
               </select>
             )}
           </Field>

@@ -4,6 +4,7 @@ import { useEffect, useId, useState, type ReactNode } from "react";
 import { wsButton, wsInput } from "@/features/dashboard/components/ui/workspace-styles";
 import { productName } from "@/features/dashboard/hooks/use-trader-desk";
 import { updateMyListing, type ListingRecord } from "@/features/marketplace/api/marketplace.api";
+import { latestExpiryKey, todayKey } from "@/features/marketplace/schemas/listing.schema";
 import {
   COFFEE_GRADES,
   COFFEE_PROCESSES,
@@ -26,6 +27,7 @@ type Values = {
   price_amount: string;
   price_currency: string;
   available_from: string;
+  expires_at: string;
   region: string;
   grade: string;
   process: string;
@@ -39,6 +41,7 @@ const valuesOf = (listing: ListingRecord): Values => ({
   price_amount: listing.price_amount == null ? "" : String(listing.price_amount),
   price_currency: listing.price_currency || "USD",
   available_from: listing.available_from ?? "",
+  expires_at: listing.expires_at ?? "",
   region: listing.region ?? "",
   grade: listing.grade ?? "",
   process: listing.process ?? "",
@@ -91,6 +94,7 @@ export function EditListingDialog({
         price_amount: price === "" ? null : Number(price),
         price_currency: values.price_currency,
         available_from: values.available_from,
+        expires_at: values.expires_at,
         region: values.region,
         grade: values.grade,
         process: values.process,
@@ -162,6 +166,19 @@ export function EditListingDialog({
                   type="date"
                   value={values.available_from}
                   onChange={(event) => set("available_from")(event.target.value)}
+                  className={wsInput}
+                />
+              )}
+            </Field>
+            <Field label={t("post.expiresAt")}>
+              {(id) => (
+                <input
+                  id={id}
+                  type="date"
+                  min={todayKey()}
+                  max={latestExpiryKey()}
+                  value={values.expires_at}
+                  onChange={(event) => set("expires_at")(event.target.value)}
                   className={wsInput}
                 />
               )}

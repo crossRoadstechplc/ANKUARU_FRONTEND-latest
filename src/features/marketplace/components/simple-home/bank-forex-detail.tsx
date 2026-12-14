@@ -229,7 +229,7 @@ function BankPreview({
   return (
     <div className="space-y-5">
       <section aria-label={t("forex.latestRates")} className={cn(CARD, "space-y-4")}>
-        <BankHeader bank={bank} publishedAt={snapshot?.effective_at} />
+        <BankHeader bank={bank} publishedAt={snapshot?.effective_at} source={snapshot?.source} />
         <div className="lg:hidden">
           <BankSwitcher bank={bank} rates={snapshot?.rates} />
         </div>
@@ -274,22 +274,30 @@ const TILE = "rounded-2xl bg-t-bg/70 ring-1 ring-inset ring-t-border/70";
 function BankHeader({
   bank,
   publishedAt,
+  source,
   children,
 }: {
   bank: string;
   publishedAt: string | undefined;
+  /** Who published the rates, e.g. "Ankuaru". */
+  source?: string | undefined;
   /** The date filter, on the right. */
   children?: React.ReactNode;
 }) {
+  const { t } = useLanguage();
   return (
     <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
       <BankLogo bank={bank} className="h-9 w-9" />
       <div className="min-w-0 flex-1">
         <h1 className="truncate font-display text-lg font-bold text-t-ink sm:text-xl">{bank}</h1>
-        {publishedAt ? (
-          <time dateTime={publishedAt} className="block text-xs text-t-muted">
-            {addisTime.format(new Date(publishedAt))}
-          </time>
+        {publishedAt || source ? (
+          <p className="text-xs text-t-muted">
+            {publishedAt ? (
+              <time dateTime={publishedAt}>{addisTime.format(new Date(publishedAt))}</time>
+            ) : null}
+            {publishedAt && source ? " · " : null}
+            {source ? t("forex.source", { source }) : null}
+          </p>
         ) : null}
       </div>
       {children}
@@ -708,7 +716,11 @@ function BankHistory({
     <div className="space-y-5">
       {/* Who and when, and the quote at a glance. */}
       <section aria-label={t("forex.latestRates")} className={cn(CARD, "space-y-4")}>
-        <BankHeader bank={bank} publishedAt={viewSnapshot?.effective_at}>
+        <BankHeader
+          bank={bank}
+          publishedAt={viewSnapshot?.effective_at}
+          source={viewSnapshot?.source}
+        >
           <DateFilter
             value={view.date}
             first={days[0]!.date}
@@ -1182,11 +1194,13 @@ function rankBanks(day: BankForexDay, side: Side): Ranked[] {
   );
 }
 
-const birr = numberFormat({ minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const money = numberFormat({ minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
  * Turns an amount into the other currency at this bank's rate, and says when
- * another bank would give a better deal that day.
+ * another bank would give a better deal that day. "From USD" changes dollars
+ * into birr at the bank's buying rate; "To USD" changes birr into dollars at
+ * its selling rate.
  */
 function Converter({
   bank,
@@ -1197,19 +1211,31 @@ function Converter({
   today: Point;
   day: BankForexDay | undefined;
 }) {
-  /** "sell": you have dollars and get birr (the bank's buying rate). "buy": you need dollars. */
-  const [mode, setMode] = useState<"sell" | "buy">("sell");
+  const [mode, setMode] = useState<"from" | "to">("from");
   const { t } = useLanguage();
   const [amount, setAmount] = useState("100");
-  const side: Side = mode === "sell" ? "buying" : "selling";
+  const side: Side = mode === "from" ? "buying" : "selling";
   const rate = today[side];
-  const dollars = Number(amount.replace(/,/g, ""));
-  const valid = amount.trim() !== "" && Number.isFinite(dollars) && dollars > 0;
-  const result = valid && rate !== null ? dollars * rate : null;
+  const value = Number(amount.replace(/,/g, ""));
+  const valid = amount.trim() !== "" && Number.isFinite(value) && value > 0;
+  /** What the amount comes to at `at` ETB per USD. */
+  const convert = (at: number) => (mode === "from" ? value * at : value / at);
+  const result = valid && rate !== null && rate > 0 ? convert(rate) : null;
   const best = day ? rankBanks(day, side)[0] : undefined;
   const better =
     best && rate !== null && best.bank !== bank && best.value !== rate ? best : undefined;
-  const gain = better && valid && rate !== null ? Math.abs(better.value - rate) * dollars : null;
+  const gain =
+    better && valid && rate !== null && rate > 0 && better.value > 0
+      ? Math.abs(convert(better.value) - convert(rate))
+      : null;
+  const [inputCurrency, outputCurrency] = mode === "from" ? ["USD", "ETB"] : ["ETB", "USD"];
+
+  const switchMode = (next: "from" | "to") => {
+    if (next === mode) return;
+    // Carry the amount over: show what was the result as the new input.
+    if (result !== null) setAmount(String(Math.round(result * 100) / 100));
+    setMode(next);
+  };
 
   return (
     <section aria-labelledby="forex-convert-heading" className={cn(CARD, "min-w-0")}>
@@ -1224,15 +1250,15 @@ function Converter({
         >
           {(
             [
-              ["sell", "forex.haveUsd"],
-              ["buy", "forex.needUsd"],
+              ["from", "forex.fromUsd"],
+              ["to", "forex.toUsd"],
             ] as const
           ).map(([option, label]) => (
             <button
               key={option}
               type="button"
               aria-pressed={mode === option}
-              onClick={() => setMode(option)}
+              onClick={() => switchMode(option)}
               className={cn(
                 "h-7 rounded-lg px-2.5 text-xs font-semibold transition-colors",
                 mode === option
@@ -1248,24 +1274,33 @@ function Converter({
 
       <div className="mt-2 flex items-center gap-2">
         <label className="flex h-10 w-32 shrink-0 items-center rounded-xl border border-t-border bg-t-surface px-3 text-sm font-semibold focus-within:border-t-primary focus-within:ring-4 focus-within:ring-t-primary/10">
-          <span className="sr-only">{t("forex.amountUsd")}</span>
+          <span className="sr-only">
+            {t(mode === "from" ? "forex.amountUsd" : "forex.amountEtb")}
+          </span>
           <input
             inputMode="decimal"
             value={amount}
             onChange={(event) => setAmount(event.target.value)}
             className="w-full min-w-0 bg-transparent tabular-nums text-t-ink outline-none"
           />
-          <span className="pl-1 text-xs text-t-muted">USD</span>
+          <span className="pl-1 text-xs text-t-muted">{inputCurrency}</span>
         </label>
         <ArrowRight className="h-4 w-4 shrink-0 text-t-muted" aria-hidden />
         <output
           aria-live="polite"
           className="min-w-0 truncate font-display text-base font-bold tabular-nums text-t-ink"
         >
-          {result === null ? "—" : birr.format(result)}{" "}
-          <span className="text-xs font-semibold text-t-muted">ETB</span>
+          {result === null
+            ? "—"
+            : money.format(result)}{" "}
+          <span className="text-xs font-semibold text-t-muted">{outputCurrency}</span>
         </output>
       </div>
+      {rate !== null && (
+        <p className="mt-1 text-[11px] text-t-muted tabular-nums">
+          1 USD = {formatRate(rate)} ETB
+        </p>
+      )}
 
       {better ? (
         <p className="mt-2 text-xs text-t-muted">
@@ -1278,13 +1313,13 @@ function Converter({
           </Link>{" "}
           {gain !== null ? (
             <span className="font-semibold text-emerald-700">
-              {t(mode === "sell" ? "forex.paysMore" : "forex.chargesLess", {
-                amount: birr.format(gain),
-              })}
+              {mode === "from"
+                ? t("forex.paysMore", { amount: money.format(gain) })
+                : t("forex.givesMore", { amount: money.format(gain) })}
             </span>
           ) : (
             <>
-              {mode === "sell" ? t("forex.pays") : t("forex.charges")} {formatRate(better.value)}
+              {mode === "from" ? t("forex.pays") : t("forex.charges")} {formatRate(better.value)}
             </>
           )}
         </p>

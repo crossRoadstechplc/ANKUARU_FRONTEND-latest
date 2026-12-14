@@ -3,7 +3,7 @@ import { Search, X } from "lucide-react";
 import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 
 import { CATEGORIES, COFFEE_REGIONS } from "@/features/marketplace/data/commodity-taxonomy";
-import { bilingual } from "@/features/marketplace/data/commodity-taxonomy";
+import { localName } from "@/features/marketplace/data/commodity-taxonomy";
 import { usePreferencesStore } from "@/features/marketplace/stores/preferences-store";
 import { useHydrated } from "@/shared/lib/persisted-store";
 import { cn } from "@/shared/lib/utils";
@@ -62,7 +62,7 @@ export function MarketplaceSearch({
     if (!q) return [];
     const cats = CATEGORIES.filter(
       (c) => c.name.toLowerCase().includes(q) || c.nameAm?.includes(value.trim()),
-    ).map((c) => ({ type: "Category", label: bilingual(c.name, c.nameAm), value: c.name }));
+    ).map((c) => ({ type: "Category", label: localName(c), value: c.name }));
     const regions = COFFEE_REGIONS.filter((r) => r.name.toLowerCase().includes(q)).map((r) => ({
       type: "Region",
       label: r.name,

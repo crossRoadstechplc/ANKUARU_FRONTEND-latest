@@ -38,12 +38,7 @@ export function ReviewStep({ draft, setField, error }: StepProps) {
   return (
     <div className="space-y-5">
       <StepHeader title={t("post.reviewSubmit")} />
-      <FormSection
-        title={t("post.photo")}
-        description={
-          items.length > 1 ? t("post.photoAll", { count: items.length }) : t("post.optional")
-        }
-      >
+      <FormSection title={t("post.photo")}>
         <PhotoField
           value={draft.imageUrl}
           invalid={Boolean(error && draft.imageUrl)}
@@ -99,6 +94,7 @@ function DraftSummary({ draft, showIntent }: { draft: ListingDraft; showIntent: 
     t("post.quantity"),
     displayOrNA(formatQuantity(draft.quantity, draft.quantityUnit)),
   ]);
+  rows.push([t("post.expiresAt"), draft.expiresAt || notSet]);
 
   return (
     <dl className="divide-y divide-t-border text-sm">

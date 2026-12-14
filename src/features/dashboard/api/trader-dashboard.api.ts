@@ -50,6 +50,19 @@ export type TraderInteractions = {
     traders: number;
     last_at: string;
   }[];
+  /** Views of the trader's listings, per listing and day (missing on older API versions). */
+  listing_views?: {
+    listing_id: string;
+    listing_reference: string;
+    product: string;
+    intent: "buy" | "sell";
+    /** Addis Ababa date, "2026-11-19". */
+    day: string;
+    views: number;
+    /** How many of the viewers were signed-in traders. */
+    traders: number;
+    last_at: string;
+  }[];
 };
 
 export async function fetchTraderInteractions(): Promise<TraderInteractions> {

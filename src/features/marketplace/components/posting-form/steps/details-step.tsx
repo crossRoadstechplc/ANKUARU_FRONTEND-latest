@@ -3,7 +3,9 @@ import { useId } from "react";
 import { getProductsForCategory, localName } from "@/features/marketplace/data/commodity-taxonomy";
 import { translate } from "@/shared/i18n/translate";
 import {
+  latestExpiryKey,
   listingErrorProduct,
+  todayKey,
   type ProductLine,
 } from "@/features/marketplace/schemas/listing.schema";
 
@@ -38,10 +40,7 @@ export function DetailsStep({ draft, setField, setProductField, error }: StepPro
   return (
     <div className="space-y-5">
       <StepHeader title={t("post.pricingTerms")} />
-      <FormSection
-        title={t("post.price")}
-        description={t(multiple ? "post.priceEach" : "post.priceOne")}
-      >
+      <FormSection title={t("post.price")}>
         {multiple ? (
           <div className="space-y-3">
             {lines.map(({ line, change }, index) => (
@@ -78,9 +77,24 @@ export function DetailsStep({ draft, setField, setProductField, error }: StepPro
           />
         </FormField>
         <FormField
+          label={t("post.expiresAt")}
+          hint={t(multiple ? "post.appliesAll" : "post.required")}
+          className="sm:max-w-xs"
+        >
+          <input
+            type="date"
+            required
+            min={todayKey()}
+            max={latestExpiryKey()}
+            value={draft.expiresAt}
+            onChange={(e) => setField("expiresAt", e.target.value)}
+            aria-invalid={Boolean(error && !draft.expiresAt) || undefined}
+            className={fieldClass}
+          />
+        </FormField>
+        <FormField
           label={t("post.description")}
           hint={t(multiple ? "post.appliesAll" : "post.optional")}
-          help={t("post.descriptionHelp")}
         >
           <textarea
             value={draft.description}

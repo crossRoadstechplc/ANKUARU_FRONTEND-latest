@@ -555,6 +555,7 @@ function ListingDrawer({
         ["common.price", price],
         ["common.views", row ? formatNumber(row.views) : null],
         ["ml.availableFrom", listing.available_from],
+        ["post.expiresAt", listing.expires_at],
         ["common.region", listing.region],
         ["ml.grade", listing.grade],
         ["ml.process", listing.process],

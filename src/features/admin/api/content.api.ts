@@ -274,7 +274,7 @@ export type AccessStatus = "Pending" | "Approved" | "Rejected";
 export type PublicResource = Resource & {
   /** Where the trader's access request stands, if they made one. */
   access_status: AccessStatus | null;
-  /** Restricted and not yet approved: the body and link are withheld. */
+  /** Not yet approved for this trader: the link (and, if restricted, the body) is withheld. */
   locked: boolean;
 };
 

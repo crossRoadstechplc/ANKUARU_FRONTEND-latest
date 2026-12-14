@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { EyeOff, Loader2, MessageSquare, Trash2, UserRound } from "lucide-react";
-import { useEffect, useId, useState, type FormEvent } from "react";
+import { useId, useState, type FormEvent } from "react";
 
 import {
   deleteNewsComment,
@@ -9,6 +9,7 @@ import {
   type NewsComment,
 } from "@/features/admin/api/content.api";
 import { useSession } from "@/features/auth/hooks/use-session";
+import { openSignIn } from "@/features/auth/stores/sign-in-modal-store";
 import { queryKeys } from "@/shared/api/query-keys";
 import { Switch } from "@/shared/components/ui/switch";
 import { cn } from "@/shared/lib/utils";
@@ -16,25 +17,6 @@ import { dateFormat } from "@/shared/i18n/translate";
 import { useLanguage } from "@/shared/i18n/use-language";
 
 const MAX_LENGTH = 2000;
-const GUEST_NAME_KEY = "ankuaru-comment-name";
-
-/** The name a guest last commented under, so they need not type it again. */
-function savedGuestName() {
-  try {
-    return localStorage.getItem(GUEST_NAME_KEY) ?? "";
-  } catch {
-    return "";
-  }
-}
-
-function saveGuestName(name: string) {
-  try {
-    localStorage.setItem(GUEST_NAME_KEY, name);
-  } catch {
-    // Blocked storage: the name is simply not remembered.
-  }
-}
-
 const when = dateFormat({
   day: "numeric",
   month: "short",
@@ -45,8 +27,9 @@ const when = dateFormat({
 
 /**
  * Readers' comments under a story. Anyone can read and post them: signed-in
- * readers under their account name, guests under a name they give, and either
- * anonymously. Readers can remove their own comments.
+ * readers under their account name or anonymously; visitors who are not signed
+ * in only anonymously (trying to give a name asks them to sign in). Readers
+ * can remove their own comments.
  */
 export function NewsComments({ postId }: { postId: string }) {
   const { t } = useLanguage();
@@ -61,21 +44,18 @@ export function NewsComments({ postId }: { postId: string }) {
   const refresh = () => queryClient.invalidateQueries({ queryKey: key });
 
   const [body, setBody] = useState("");
-  const [anonymous, setAnonymous] = useState(false);
-  // Read after mount: browser storage does not exist during the server render.
-  const [guestName, setGuestName] = useState("");
+  const [hideName, setHideName] = useState(false);
+  // Guests always comment anonymously; a name needs an account.
+  const anonymous = !signedIn || hideName;
   const [website, setWebsite] = useState("");
-  useEffect(() => setGuestName(savedGuestName()), []);
-  const needsName = !signedIn && !anonymous;
   const post = useMutation({
     mutationFn: () =>
       postNewsComment(postId, {
         body: body.trim(),
         anonymous,
-        ...(signedIn ? {} : { name: guestName.trim(), website }),
+        ...(signedIn ? {} : { website }),
       }),
     onSuccess: () => {
-      if (needsName) saveGuestName(guestName.trim());
       setBody("");
       void refresh();
     },
@@ -94,9 +74,8 @@ export function NewsComments({ postId }: { postId: string }) {
   const fieldId = useId();
   const anonId = useId();
   const list = comments.data ?? [];
-  const displayName = signedIn ? user?.display_name || t("comments.member") : guestName.trim();
-  const canPost =
-    body.trim().length >= 2 && (!needsName || guestName.trim().length >= 2) && !post.isPending;
+  const displayName = signedIn ? user?.display_name || t("comments.member") : "";
+  const canPost = body.trim().length >= 2 && !post.isPending;
   const nameId = useId();
 
   return (
@@ -117,7 +96,7 @@ export function NewsComments({ postId }: { postId: string }) {
           <div className="overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-sm transition focus-within:border-t-primary/60 focus-within:ring-4 focus-within:ring-t-primary/10">
             <div className="flex items-center gap-3 px-4 pt-4 sm:px-5">
               <Avatar name={anonymous ? "" : displayName} anonymous={anonymous} />
-              {signedIn || anonymous ? (
+              {signedIn ? (
                 <p className="min-w-0 truncate text-sm text-t-muted">
                   {t("comments.commentingAs")}
                   <span className="font-semibold text-t-ink">
@@ -129,13 +108,18 @@ export function NewsComments({ postId }: { postId: string }) {
                   <label htmlFor={nameId} className="sr-only">
                     {t("comments.yourName")}
                   </label>
+                  {/* Guests post anonymously; reaching for the name field asks them to sign in. */}
                   <input
                     id={nameId}
-                    value={guestName}
-                    onChange={(event) => setGuestName(event.target.value.slice(0, 60))}
-                    autoComplete="name"
-                    placeholder={t("comments.yourName")}
-                    className="min-w-0 flex-1 border-0 bg-transparent p-0 text-sm font-semibold text-t-ink outline-none placeholder:font-normal placeholder:text-t-muted"
+                    value=""
+                    readOnly
+                    onFocus={(event) => {
+                      event.currentTarget.blur();
+                      openSignIn(null);
+                    }}
+                    onClick={() => openSignIn(null)}
+                    placeholder={t("comments.signInForName")}
+                    className="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-t-ink outline-none placeholder:font-normal placeholder:text-t-muted"
                   />
                 </>
               )}
@@ -166,13 +150,20 @@ export function NewsComments({ postId }: { postId: string }) {
             )}
 
             <div className="flex items-center justify-between gap-3 border-t border-t-border bg-t-bg/60 px-4 py-2.5 sm:px-5">
-              <label
-                htmlFor={anonId}
-                className="flex cursor-pointer items-center gap-2 text-sm text-t-muted"
-              >
-                <Switch id={anonId} checked={anonymous} onCheckedChange={setAnonymous} />
-                {t("comments.hideName")}
-              </label>
+              {signedIn ? (
+                <label
+                  htmlFor={anonId}
+                  className="flex cursor-pointer items-center gap-2 text-sm text-t-muted"
+                >
+                  <Switch id={anonId} checked={hideName} onCheckedChange={setHideName} />
+                  {t("comments.hideName")}
+                </label>
+              ) : (
+                <p className="flex items-center gap-1.5 text-sm text-t-muted">
+                  <EyeOff className="h-4 w-4 shrink-0" aria-hidden />
+                  {t("comments.guestAnonymous")}
+                </p>
+              )}
               <div className="flex items-center gap-3">
                 {body.length > MAX_LENGTH - 200 && (
                   <span className="text-xs tabular-nums text-t-muted" aria-live="polite">

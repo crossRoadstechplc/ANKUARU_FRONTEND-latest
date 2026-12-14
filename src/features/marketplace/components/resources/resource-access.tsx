@@ -27,13 +27,13 @@ const pill = (size: "sm" | "lg") =>
 /** "Restricted" with who provides it, under a resource's title. */
 export function ResourceProvider({ resource }: { resource: PublicResource }) {
   const { t } = useLanguage();
-  if (!resource.provider && resource.access !== "restricted") return null;
+  if (!resource.provider && resource.access !== "restricted" && resource.locked) return null;
   return (
     <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-t-muted">
       {resource.provider && (
         <span>{t("res.providedBy", { provider: resource.provider })}</span>
       )}
-      {resource.access === "restricted" && (
+      {(resource.access === "restricted" || !resource.locked) && (
         <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 font-medium text-amber-800">
           <Lock className="size-3" aria-hidden />
           {t(resource.locked ? "res.restricted" : "res.accessGranted")}
@@ -44,8 +44,8 @@ export function ResourceProvider({ resource }: { resource: PublicResource }) {
 }
 
 /**
- * In place of the download button on a locked resource: sign in, ask for access,
- * or show that the request is waiting for an admin.
+ * In place of a download on any resource not yet approved for the trader: sign
+ * in, ask for access, or show that the request is waiting for an admin.
  */
 export function RequestAccessButton({
   resource,
@@ -62,7 +62,7 @@ export function RequestAccessButton({
     return (
       <Link
         to="/login"
-        search={{ next: "/resources" }}
+        search={{ next: `/resources/${resource.id}` }}
         onClick={(event) => event.stopPropagation()}
         className={cn(
           pill(size),

@@ -19,7 +19,13 @@ export type BankForex = {
 };
 
 /** One calendar day's rates (Addis Ababa date, "2026-11-19"). */
-export type BankForexDay = { date: string; effective_at: string; rates: BankForexRate[] };
+export type BankForexDay = {
+  date: string;
+  effective_at: string;
+  /** Who published the day's rates (missing on older API versions). */
+  source?: string;
+  rates: BankForexRate[];
+};
 
 /**
  * Bank rates come only from our API, which copies them from the legacy site in the

@@ -21,7 +21,7 @@ export function IntentStep({
   onChoose: (intent: PostIntent) => void;
   allowedIntents: readonly PostIntent[];
 }) {
-  const { language, t } = useLanguage();
+  const { t } = useLanguage();
   const options = POST_INTENTS.filter((option) => allowedIntents.includes(option.id));
 
   return (
@@ -60,9 +60,6 @@ export function IntentStep({
               </span>
               <span>
                 <span className="block font-semibold text-t-ink">{t(COPY[opt.id].title)}</span>
-                {language === "en" && (
-                  <span className="mt-1 block text-xs text-t-muted/80">{opt.nameAm}</span>
-                )}
               </span>
             </button>
           );

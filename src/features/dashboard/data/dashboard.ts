@@ -26,6 +26,8 @@ export type DashActivity = {
   detail: string;
   at: string;
   intent?: PostIntent;
+  /** Someone else interacted with one of the trader's own listings. */
+  onMyListing?: boolean;
 };
 
 export type UserIoiRow = {
