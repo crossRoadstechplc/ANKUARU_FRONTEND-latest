@@ -14,6 +14,7 @@ export const dashboardMeta = {
   announcements: { title: "Announcements", private: true },
   myTenders: { title: "My tenders", private: true },
   myEvents: { title: "My events", private: true },
+  myResources: { title: "My resources", private: true },
   activity: { title: "Activity", private: true },
   profile: { title: "Business profile", private: true },
   settings: { title: "Settings", private: true },

@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, useNavigate } from "@tanstack/react-router";
+
+import { SignInLink } from "@/features/auth/components/sign-in-link";
 import {
   ArrowRight,
   CalendarDays,
@@ -618,12 +620,9 @@ function BankSidebar({
               <p className="text-xs font-semibold text-t-ink">
                 {t("forex.signInAllBanks", { count: shown.length })}
               </p>
-              <Link
-                to="/login"
-                className="inline-flex h-9 items-center rounded-xl bg-t-primary px-4 text-sm font-bold text-white shadow-sm hover:bg-t-primary/90"
-              >
+              <SignInLink className="inline-flex h-9 items-center rounded-xl bg-t-primary px-4 text-sm font-bold text-white shadow-sm hover:bg-t-primary/90">
                 {t("common.signIn")}
-              </Link>
+              </SignInLink>
             </div>
           )}
         </div>

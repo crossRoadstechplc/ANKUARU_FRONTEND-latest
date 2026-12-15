@@ -27,7 +27,7 @@ export function AdminShell({
     <TooltipProvider delayDuration={200}>
       <div className="theme-digital admin-console flex min-h-dvh bg-t-bg font-sans text-t-ink antialiased">
         {/* The icon rail; an area's pages open in a panel over the page when clicked. */}
-        <aside className="sticky top-0 z-40 hidden h-dvh w-14 shrink-0 md:block">
+        <aside className="sticky top-0 z-40 hidden h-dvh w-56 shrink-0 md:block">
           <AdminSidebar docked />
         </aside>
 

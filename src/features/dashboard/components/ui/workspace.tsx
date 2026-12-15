@@ -124,6 +124,9 @@ const STATUS_TONE: Record<string, TagTone> = {
   New: "blue",
   Responded: "purple",
   Resolved: "green",
+  Approved: "green",
+  Pending: "gold",
+  Revoked: "red",
 };
 
 /** A status in the reader's language; unknown statuses pass through. */

@@ -3,6 +3,7 @@ import {
   Bell,
   ClipboardCheck,
   Handshake,
+  KeyRound,
   LogOut,
   Mail,
   Menu,
@@ -214,6 +215,12 @@ function Notifications() {
       icon: Handshake,
       count: badges.inquiries,
       label: t("adm.inquiriesWaitingForReview"),
+    },
+    can("content.manage") && {
+      to: "/admin/content/resources/requests",
+      icon: KeyRound,
+      count: badges.resources,
+      label: t("adm.resourceRequestsWaiting"),
     },
     can("users.manage") && {
       to: "/admin/messages",

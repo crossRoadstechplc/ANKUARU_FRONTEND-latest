@@ -1,9 +1,13 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Link } from "@tanstack/react-router";
-import { Clock3, KeyRound, Lock } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { Clock3, KeyRound, Lock, Mail } from "lucide-react";
+import { useEffect, useState, type FormEvent } from "react";
 
-import { requestResourceAccess, type PublicResource } from "@/features/admin/api/content.api";
+import {
+  fetchMyResourceEmail,
+  requestResourceAccess,
+  type PublicResource,
+} from "@/features/admin/api/content.api";
+import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { queryKeys } from "@/shared/api/query-keys";
 import {
@@ -17,6 +21,7 @@ import { useLanguage } from "@/shared/i18n/use-language";
 
 const MIN_REASON = 10;
 const MAX_REASON = 500;
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 const pill = (size: "sm" | "lg") =>
   cn(
@@ -60,9 +65,8 @@ export function RequestAccessButton({
 
   if (status !== "signed-in") {
     return (
-      <Link
-        to="/login"
-        search={{ next: `/resources/${resource.id}` }}
+      // Signs in in the pop-up and stays on this page, which then reloads.
+      <SignInLink
         onClick={(event) => event.stopPropagation()}
         className={cn(
           pill(size),
@@ -71,7 +75,7 @@ export function RequestAccessButton({
       >
         <Lock className="size-4 shrink-0" aria-hidden />
         {t("res.signInToRequest")}
-      </Link>
+      </SignInLink>
     );
   }
   if (resource.access_status === "Pending") {
@@ -112,19 +116,40 @@ function RequestAccessDialog({
   const { t } = useLanguage();
   const queryClient = useQueryClient();
   const [reason, setReason] = useState("");
+  // Approved resources are emailed: the address on file, or one the trader adds here.
+  const known = useQuery({
+    queryKey: queryKeys.me.resourceEmail,
+    queryFn: fetchMyResourceEmail,
+    enabled: open,
+    staleTime: 60_000,
+  });
+  const knownEmail = known.data?.email ?? "";
+  const [email, setEmail] = useState("");
+  useEffect(() => {
+    if (open) setEmail(knownEmail);
+  }, [open, knownEmail]);
   const send = useMutation({
-    mutationFn: () => requestResourceAccess(resource.id, reason.trim()),
+    mutationFn: () => {
+      const value = email.trim().toLowerCase();
+      return requestResourceAccess(
+        resource.id,
+        reason.trim(),
+        value !== knownEmail ? value : undefined,
+      );
+    },
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.content.publicResources });
       void queryClient.invalidateQueries({ queryKey: queryKeys.me.resourceRequests });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.me.resourceEmail });
       onOpenChange(false);
       setReason("");
     },
   });
   const tooShort = reason.trim().length < MIN_REASON;
+  const emailValid = EMAIL_PATTERN.test(email.trim());
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    if (!tooShort) send.mutate();
+    if (!tooShort && emailValid) send.mutate();
   };
 
   return (
@@ -158,6 +183,30 @@ function RequestAccessDialog({
               min: MIN_REASON,
             })}
           </p>
+          <div className="space-y-1.5">
+            <label className="block text-sm font-medium" htmlFor={`email-${resource.id}`}>
+              {t("res.emailLabel")}
+            </label>
+            {!known.isPending && !knownEmail && (
+              <p className="flex items-start gap-1.5 rounded-lg bg-t-soft px-3 py-2 text-xs text-t-ink">
+                <Mail className="mt-0.5 size-3.5 shrink-0 text-t-primary" aria-hidden />
+                {t("res.emailNeeded")}
+              </p>
+            )}
+            <input
+              id={`email-${resource.id}`}
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              required
+              value={email}
+              onChange={(event) => setEmail(event.target.value)}
+              placeholder="name@example.com"
+              aria-invalid={email.trim() !== "" && !emailValid}
+              className="h-10 w-full rounded-xl border border-t-border bg-t-bg px-3 text-sm outline-none focus:border-t-primary"
+            />
+            <p className="text-xs text-t-muted">{t("res.emailHint")}</p>
+          </div>
           {send.error && (
             <p role="alert" className="text-sm text-red-600">
               {send.error.message}
@@ -173,7 +222,7 @@ function RequestAccessDialog({
             </button>
             <button
               type="submit"
-              disabled={tooShort || send.isPending}
+              disabled={tooShort || !emailValid || send.isPending}
               className="h-10 rounded-lg bg-t-primary px-4 text-sm font-semibold text-white disabled:opacity-50"
             >
               {send.isPending ? t("common.sending") : t("res.sendRequest")}

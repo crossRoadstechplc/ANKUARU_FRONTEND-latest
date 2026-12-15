@@ -44,6 +44,7 @@ export const admin = defineMessages({
   "adm.listingsWaitingForApproval": ["Listings waiting for approval", "ፈቃድ የሚጠብቁ ዝርዝሮች", "Tarreewwan raggaasisa eegan", "ፍቓድ ዝጽበዩ ዝርዝራት"],
   "adm.offersWaitingForReview": ["Offers waiting for review", "ግምገማ የሚጠብቁ ቅናሾች", "Dhiyeessiiwwan gamaaggama eegan", "ገምጋም ዝጽበዩ ቅናሻት"],
   "adm.inquiriesWaitingForReview": ["Inquiries waiting for review", "ግምገማ የሚጠብቁ ጥያቄዎች", "Gaaffiiwwan gamaaggama eegan", "ገምጋም ዝጽበዩ ሕቶታት"],
+  "adm.resourceRequestsWaiting": ["Resource access requests waiting", "በመጠባበቅ ላይ ያሉ የሰነድ ፈቃድ ጥያቄዎች", "Gaaffiiwwan hayyama qabeenyaa eegaa jiran", "ዝጽበዩ ሕቶታት ፍቓድ ሰነድ"],
   "adm.newContactMessages": ["New contact messages", "አዲስ የመገኛ መልእክቶች", "Ergaawwan quunnamtii haaraa", "ሓደስቲ መልእኽትታት ርክብ"],
   "adm.noNotifications": ["No notifications", "ምንም ማሳወቂያ የለም", "Beeksisni hin jiru", "መፍለጢ የለን"],
   "adm.allCaughtUp": ["All caught up", "ሁሉም ታይቷል", "Hundi ilaalameera", "ኩሉ ተራእዩ"],

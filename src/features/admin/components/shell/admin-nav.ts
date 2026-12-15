@@ -34,7 +34,7 @@ export type AdminNavItem = {
   badge?: NavBadge;
 };
 
-export type NavBadge = "kyc" | "approvals" | "offers" | "inquiries" | "messages";
+export type NavBadge = "kyc" | "approvals" | "offers" | "inquiries" | "messages" | "resources";
 
 export type AdminNavGroup = {
   label: string;
@@ -246,6 +246,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       {
         label: "Access requests",
         to: "/admin/content/resources/requests",
+        badge: "resources",
         permission: "content.manage",
       },
       {

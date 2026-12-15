@@ -1,9 +1,10 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Check, ChevronLeft, ChevronRight, Loader2, RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import {
   createListing,
+  fetchMyListings,
   type CreateListingInput,
   type ListingRecord,
 } from "@/features/marketplace/api/marketplace.api";
@@ -12,7 +13,9 @@ import { openSignIn } from "@/features/auth/stores/sign-in-modal-store";
 import {
   LISTING_STEP_FIELDS,
   LISTING_STEPS,
+  endsSoon,
   listingDraftError,
+  OPEN_LISTING_STATUSES,
   toCreateListingInputs,
 } from "@/features/marketplace/schemas/listing.schema";
 import { useListingDraftStore } from "@/features/marketplace/stores/listing-draft-store";
@@ -21,6 +24,7 @@ import { queryKeys } from "@/shared/api/query-keys";
 import { useHydrated } from "@/shared/lib/persisted-store";
 import { cn } from "@/shared/lib/utils";
 
+import { ActiveListingsCheck } from "./active-listings-check";
 import { PublishedNotice } from "./published-notice";
 import { DetailsStep } from "./steps/details-step";
 import { IntentStep } from "./steps/intent-step";
@@ -88,8 +92,16 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
   useHydrated(useListingDraftStore);
   const hydrated = useListingDraftStore((state) => state.hydrated);
   const draft = useListingDraftStore((state) => state.draft);
-  const { setField, setProductField, addProduct, removeProduct, preferIntent, reset, dropPosted } =
-    useListingDraftStore.getState();
+  const {
+    setField,
+    setProductField,
+    addProduct,
+    addGrade,
+    removeProduct,
+    preferIntent,
+    reset,
+    dropPosted,
+  } = useListingDraftStore.getState();
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
   const [published, setPublished] = useState<ListingRecord[] | null>(null);
@@ -101,6 +113,26 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
   const canPublish = Boolean(user?.verified && user.phone_verified);
   const savedHint = useDraftSavedHint(draft, hydrated);
   const queryClient = useQueryClient();
+
+  // Before a new listing, the trader confirms their open listings that end
+  // soon are still available, or closes them. The list is taken once, so a listing closed in
+  // the check stays in view, marked closed.
+  const myListings = useQuery({
+    queryKey: queryKeys.me.listings,
+    queryFn: fetchMyListings,
+    enabled: Boolean(user),
+  });
+  const [openListings, setOpenListings] = useState<ListingRecord[] | null>(null);
+  const [listingsChecked, setListingsChecked] = useState(false);
+  useEffect(() => {
+    if (openListings || !myListings.data) return;
+    setOpenListings(
+      // Only open listings whose deadline is close are asked about.
+      myListings.data.filter(
+        (listing) => OPEN_LISTING_STATUSES.includes(listing.status) && endsSoon(listing.expires_at),
+      ),
+    );
+  }, [myListings.data, openListings]);
 
   // Signed in after pressing Post as a guest: save it to the account as a draft.
   // Runs before the intent check below, which would otherwise quietly switch a
@@ -205,6 +237,30 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
     );
   }
 
+  // A failed load never blocks posting; a guest posting after sign-in is not stopped either.
+  const checking = Boolean(user) && !listingsChecked && !awaitingSignIn && !myListings.isError;
+  if (checking && (myListings.isPending || openListings === null)) {
+    return (
+      <div className="flex min-h-40 items-center justify-center text-t-muted" role="status">
+        <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+        <span className="sr-only">{t("common.loading")}</span>
+      </div>
+    );
+  }
+  if (checking && openListings && openListings.length > 0) {
+    return (
+      <div
+        className={cn(
+          modal
+            ? "min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-7"
+            : "rounded-xl border border-t-border bg-t-surface p-5 sm:p-7",
+        )}
+      >
+        <ActiveListingsCheck listings={openListings} onContinue={() => setListingsChecked(true)} />
+      </div>
+    );
+  }
+
   const clearError = () => setError("");
   const stepProps = {
     draft,
@@ -215,6 +271,10 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
     }) as typeof setProductField,
     addProduct: () => {
       addProduct();
+      clearError();
+    },
+    addGrade: (index: number) => {
+      addGrade(index);
       clearError();
     },
     removeProduct: (index: number) => {

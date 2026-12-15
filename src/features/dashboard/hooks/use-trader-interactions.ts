@@ -82,9 +82,16 @@ export function useTraderInteractions(): { items: DashActivity[]; isPending: boo
       title:
         request.status === "Pending"
           ? translate("act.requestedAccess", { title: request.resource_title })
-          : translate(request.status === "Approved" ? "act.accessGranted" : "act.accessDeclined", {
-              title: request.resource_title,
-            }),
+          : translate(
+              request.status === "Approved"
+                ? "act.accessGranted"
+                : request.status === "Revoked"
+                  ? "act.accessRevoked"
+                  : "act.accessDeclined",
+              {
+                title: request.resource_title,
+              },
+            ),
       detail: request.decision_note ?? request.resource_provider ?? translate("act.resources"),
       at: request.updated_at,
     }));

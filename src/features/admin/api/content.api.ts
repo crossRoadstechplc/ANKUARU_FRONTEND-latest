@@ -268,7 +268,7 @@ export type Resource = {
 
 export type ResourceInput = Omit<Resource, "id" | "created_at" | "updated_at">;
 
-export type AccessStatus = "Pending" | "Approved" | "Rejected";
+export type AccessStatus = "Pending" | "Approved" | "Rejected" | "Revoked";
 
 /** A resource as the signed-in trader (or a visitor) may see it. */
 export type PublicResource = Resource & {
@@ -285,17 +285,21 @@ export async function fetchPublicResources(): Promise<PublicResource[]> {
   return (await response.json()) as PublicResource[];
 }
 
-/** Asks the admins for access to a restricted resource. */
+/**
+ * Asks the admins for access to a restricted resource. `email` is where the
+ * resource is sent once approved; required when the account has none on file.
+ */
 export async function requestResourceAccess(
   id: string,
   reason: string,
+  email?: string,
 ): Promise<{ id: string; status: AccessStatus }> {
   const response = await authorizedFetch(
     `/api/content/resources/${encodeURIComponent(id)}/access-requests`,
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ reason }),
+      body: JSON.stringify(email ? { reason, email } : { reason }),
     },
   );
   if (!response.ok) throw await apiError(response, "Unable to send the request");
@@ -312,21 +316,42 @@ export type ResourceAccessRequest = {
   status: AccessStatus;
   decision_note: string | null;
   decided_at: string | null;
+  /** Where the resource is emailed once approved. */
+  delivery_email: string | null;
+  /** When the approval email went out; null while unsent. */
+  emailed_at: string | null;
   created_at: string;
   updated_at: string;
 };
 
 export type StaffAccessRequest = ResourceAccessRequest & {
+  /** Why the last email attempt failed, if it did. */
+  email_error: string | null;
   account_id: string;
   requester_name: string | null;
   requester_verified: boolean;
 };
 
+/** A trader's own request, with what they need to open an approved resource. */
+export type MyResourceRequest = ResourceAccessRequest & {
+  resource_type: ResourceType;
+  resource_summary: string;
+  /** The resource's file or page; empty until the request is approved. */
+  resource_link: string;
+};
+
 /** The signed-in trader's own access requests, latest change first. */
-export async function fetchMyResourceRequests(): Promise<ResourceAccessRequest[]> {
+export async function fetchMyResourceRequests(): Promise<MyResourceRequest[]> {
   const response = await authorizedFetch("/api/content/my-resource-requests");
   if (!response.ok) throw await apiError(response, "Unable to load your access requests");
-  return (await response.json()) as ResourceAccessRequest[];
+  return (await response.json()) as MyResourceRequest[];
+}
+
+/** Where the signed-in trader's approved resources are emailed, if known. */
+export async function fetchMyResourceEmail(): Promise<{ email: string | null }> {
+  const response = await authorizedFetch("/api/content/my-resource-email");
+  if (!response.ok) throw await apiError(response, "Unable to load your email");
+  return (await response.json()) as { email: string | null };
 }
 
 /** Access requests in one status, for staff: pending ones oldest first. */
@@ -340,9 +365,31 @@ export const decideResourceRequest = (
   decision: "approve" | "reject",
   note: string | null,
 ) =>
-  adminRequest<{ id: string; status: AccessStatus }>(
+  adminRequest<AccessEmailOutcome>(
     `/api/content/admin/resource-requests/${encodeURIComponent(id)}/decision`,
     { method: "POST", body: JSON.stringify({ decision, note }) },
+  );
+
+/** A decision or resend, with whether the resource was emailed. */
+export type AccessEmailOutcome = {
+  id: string;
+  status: AccessStatus;
+  emailed: boolean;
+  email_error: string | null;
+};
+
+/** Emails an approved request's resource again, optionally to a corrected address. */
+export const resendResourceEmail = (id: string, email: string | null) =>
+  adminRequest<AccessEmailOutcome>(
+    `/api/content/admin/resource-requests/${encodeURIComponent(id)}/resend`,
+    { method: "POST", body: JSON.stringify({ email }) },
+  );
+
+/** Takes back approved access; the trader is told, with the note if given. */
+export const revokeResourceAccess = (id: string, note: string | null) =>
+  adminRequest<{ id: string; status: AccessStatus }>(
+    `/api/content/admin/resource-requests/${encodeURIComponent(id)}/revoke`,
+    { method: "POST", body: JSON.stringify({ note }) },
   );
 
 export const fetchAdminResources = () => adminRequest<Resource[]>("/api/content/admin/resources");

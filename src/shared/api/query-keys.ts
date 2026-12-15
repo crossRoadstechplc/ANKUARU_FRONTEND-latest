@@ -86,6 +86,7 @@ export const queryKeys = {
     notifications: ["me", "notifications"] as const,
     announcements: ["me", "announcements"] as const,
     resourceRequests: ["me", "resource-requests"] as const,
+    resourceEmail: ["me", "resource-email"] as const,
     interactions: ["me", "interactions"] as const,
   },
 };

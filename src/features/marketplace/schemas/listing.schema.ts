@@ -121,6 +121,30 @@ export const EMPTY_LISTING_DRAFT: ListingDraft = {
 
 export const LISTING_STEPS = ["Type", "Product", "Details", "Review"] as const;
 
+/** How close a listing's deadline must be for the trader to be asked if it is still available. */
+export const ENDING_SOON_DAYS = 7;
+
+/** Whole days from today until `date` ("2026-12-20"): 0 is today, negative has passed. */
+export function daysUntil(date: string, now = new Date()) {
+  return Math.round(
+    (Date.parse(`${date}T00:00:00Z`) - Date.parse(`${todayKey(now)}T00:00:00Z`)) / 86_400_000,
+  );
+}
+
+/** Whether an open listing's deadline is today or within ENDING_SOON_DAYS. */
+export function endsSoon(expiresAt: string | null | undefined, now = new Date()) {
+  if (!expiresAt) return false;
+  const days = daysUntil(expiresAt, now);
+  return days >= 0 && days <= ENDING_SOON_DAYS;
+}
+
+/** Listings a trader still has out: live on the market or waiting for review. */
+export const OPEN_LISTING_STATUSES: readonly string[] = [
+  "Active",
+  "Closing Soon",
+  "Pending Review",
+];
+
 function isCalendarDate(value: string) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
@@ -250,6 +274,32 @@ export function listingDraftError(draft: ListingDraft, fields?: (keyof ListingDr
     return items.length > 1 && lineFields.has(field)
       ? messageRef("validation.productProblem", { index: index + 1, problem: issue.message })
       : issue.message;
+  }
+  if (!fields || fields.includes("productId")) return duplicateProductError(items);
+  return null;
+}
+
+/** The details that tell two products of one post apart, e.g. two grades of one coffee. */
+const IDENTITY_FIELDS = [
+  "categoryId",
+  "productId",
+  "grade",
+  "region",
+  "process",
+  "transaction",
+] as const;
+
+/** A problem when two products of the post are the same, so it is not listed twice. */
+function duplicateProductError(items: ListingDraft[]) {
+  const seen = new Map<string, number>();
+  for (const [index, item] of items.entries()) {
+    if (!item.productId) continue;
+    const key = IDENTITY_FIELDS.map((field) => item[field]).join("|");
+    const first = seen.get(key);
+    if (first !== undefined) {
+      return messageRef("validation.duplicateProduct", { first: first + 1, second: index + 1 });
+    }
+    seen.set(key, index);
   }
   return null;
 }

@@ -1,5 +1,5 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, X } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 
 import { useAdminAccess } from "@/features/admin/hooks/use-admin-access";
@@ -13,11 +13,13 @@ import { useLanguage } from "@/shared/i18n/use-language";
 import { formatNumber } from "@/shared/i18n/translate";
 
 /**
- * The admin navigation: a slim rail with one icon per area the admin's role
- * allows. Clicking an area opens its pages in a panel beside the rail, over
- * the page; picking a page, clicking outside or pressing Escape closes it.
- * An area with a single page opens that page directly. In the mobile menu
- * (`docked` off) the panel stays open beside the rail.
+ * The admin navigation: a rail with one entry per area the admin's role
+ * allows. Docked beside the page the rail stays open, each area named, and
+ * hovering (or clicking) an area opens its pages in a panel beside it, over
+ * the page; leaving the sidebar, picking a page, clicking outside or pressing
+ * Escape closes it. An area with a single page opens that page directly. In
+ * the mobile menu (`docked` off) the rail shows icons and the panel stays
+ * open beside it.
  */
 export function AdminSidebar({
   docked = false,
@@ -68,50 +70,88 @@ export function AdminSidebar({
   const toggle = (group: AdminNavGroup) =>
     setOpenLabel((label) => (docked && label === group.label ? null : group.label));
 
+  // Docked, hovering an area opens its pages; leaving the sidebar closes them
+  // after a moment, so the pointer can cross the gap to the panel.
+  const closeTimer = useRef<number | undefined>(undefined);
+  const cancelClose = () => window.clearTimeout(closeTimer.current);
+  const hoverOpen = (group: AdminNavGroup | null) => {
+    if (!docked) return;
+    cancelClose();
+    setOpenLabel(group && group.items.length > 1 ? group.label : null);
+  };
+  const hoverLeave = () => {
+    if (!docked) return;
+    cancelClose();
+    closeTimer.current = window.setTimeout(() => setOpenLabel(null), 250);
+  };
+  useEffect(() => cancelClose, []);
+
   return (
-    <div ref={rootRef} className="admin-sidebar relative flex h-full text-[var(--as-text)]">
-      {/* The rail: one icon per area. */}
-      <div className="flex w-14 shrink-0 flex-col items-center bg-[var(--as-rail)] py-3">
+    <div
+      ref={rootRef}
+      onMouseEnter={cancelClose}
+      onMouseLeave={hoverLeave}
+      className="admin-sidebar relative flex h-full text-[var(--as-text)]"
+    >
+      {/* The rail: one entry per area, named when docked. */}
+      <div
+        className={cn(
+          "flex shrink-0 flex-col bg-[var(--as-rail)] py-3",
+          docked ? "w-56 px-2.5" : "w-14 items-center",
+        )}
+      >
         <Link
           to="/admin"
           onClick={onNavigate}
           aria-label={t("adm.ankuaruAdminConsoleDashboard")}
-          className="mb-3 grid h-10 w-10 place-items-center"
+          className={cn("mb-3 flex h-10 items-center", docked ? "px-2" : "w-10 justify-center")}
         >
-          <BrandMark onDark withName={false} className="text-[19px]" />
+          <BrandMark onDark withName={docked} className="text-[19px]" />
         </Link>
         <nav
           aria-label={t("adm.adminAreas")}
           className="admin-sidebar-scroll w-full flex-1 overflow-y-auto"
         >
-          <ul className="flex flex-col items-center gap-1.5">
+          <ul className={cn("flex flex-col gap-1.5", !docked && "items-center")}>
             {nav.map((group) => (
-              <li key={group.label}>
+              <li key={group.label} onMouseEnter={() => hoverOpen(group)}>
                 <RailIcon
                   group={group}
+                  expanded={docked}
                   active={group === current}
                   open={group === shown}
                   panelId={panelId}
                   count={groupCount(group)}
-                  onToggle={() => toggle(group)}
+                  onToggle={() => (docked ? hoverOpen(group) : toggle(group))}
                   onNavigate={onNavigate}
                 />
               </li>
             ))}
           </ul>
         </nav>
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <Link
-              to="/"
-              aria-label={t("adm.backToTheMarketplace")}
-              className="mt-2 grid h-10 w-10 place-items-center rounded-xl text-[var(--as-label)] transition-colors hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]"
-            >
-              <ArrowLeft className="h-[18px] w-[18px]" aria-hidden />
-            </Link>
-          </TooltipTrigger>
-          <TooltipContent side="right">{t("offer.marketplace")}</TooltipContent>
-        </Tooltip>
+        {docked ? (
+          <Link
+            to="/"
+            onMouseEnter={() => hoverOpen(null)}
+            className="mt-2 flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-[var(--as-label)] transition-colors hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]"
+          >
+            <ArrowLeft className="h-[18px] w-[18px] shrink-0" aria-hidden />
+            <span className="truncate">{t("adm.backToTheMarketplace")}</span>
+          </Link>
+        ) : (
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Link
+                to="/"
+                aria-label={t("adm.backToTheMarketplace")}
+                className="mt-2 grid h-10 w-10 place-items-center rounded-xl text-[var(--as-label)] transition-colors hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]"
+              >
+                <ArrowLeft className="h-[18px] w-[18px]" aria-hidden />
+              </Link>
+            </TooltipTrigger>
+            <TooltipContent side="right">{t("offer.marketplace")}</TooltipContent>
+          </Tooltip>
+        )}
       </div>
 
       {/* The chosen area's pages. */}
@@ -123,7 +163,7 @@ export function AdminSidebar({
           className={cn(
             "flex min-w-0 items-center px-2.5",
             docked
-              ? "pointer-events-none absolute inset-y-0 left-14 z-40 w-60 animate-in fade-in slide-in-from-left-2 duration-150"
+              ? "pointer-events-none absolute inset-y-0 left-56 z-40 w-60 animate-in fade-in slide-in-from-left-2 duration-150"
               : "flex-1",
           )}
         >
@@ -170,11 +210,13 @@ export function AdminSidebar({
 }
 
 /**
- * An area's icon. With several pages it opens the area's panel; with one it
- * goes straight to that page. A dot shows when work is waiting.
+ * An area's entry: its icon, and its name when `expanded`. With several pages
+ * it opens the area's panel; with one it goes straight to that page. A dot (or,
+ * expanded, a count) shows when work is waiting.
  */
 function RailIcon({
   group,
+  expanded,
   active,
   open,
   panelId,
@@ -183,6 +225,7 @@ function RailIcon({
   onNavigate,
 }: {
   group: AdminNavGroup;
+  expanded: boolean;
   active: boolean;
   open: boolean;
   panelId: string;
@@ -196,14 +239,27 @@ function RailIcon({
     count > 0
       ? t("adm.groupWaiting", { group: tx(group.label), count: formatNumber(count) })
       : tx(group.label);
+  const single = group.items.length === 1 ? group.items[0] : undefined;
   const className = cn(
-    "relative grid h-10 w-10 place-items-center rounded-xl transition-colors",
+    "relative rounded-xl transition-colors",
+    expanded
+      ? "flex h-10 w-full items-center gap-3 px-3 text-left text-sm font-medium"
+      : "grid h-10 w-10 place-items-center",
     active || open
       ? "bg-[var(--as-active)] text-[var(--as-active-fg)]"
       : "text-[var(--as-label)] hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]",
     active && "shadow-[inset_3px_0_0_var(--as-indicator)]",
   );
-  const content = (
+  const content = expanded ? (
+    <>
+      <Icon className="h-5 w-5 shrink-0" aria-hidden />
+      <span className="flex-1 truncate">{tx(group.label)}</span>
+      {count > 0 && <CountBadge count={count} />}
+      {!single && count === 0 && (
+        <ChevronRight className="h-4 w-4 shrink-0 opacity-60" aria-hidden />
+      )}
+    </>
+  ) : (
     <>
       <Icon className="h-5 w-5" aria-hidden />
       {count > 0 && (
@@ -214,34 +270,34 @@ function RailIcon({
       )}
     </>
   );
-  const single = group.items.length === 1 ? group.items[0] : undefined;
+  const control = single ? (
+    <Link
+      to={single.to}
+      onClick={onNavigate}
+      aria-label={label}
+      aria-current={active ? "true" : undefined}
+      className={className}
+    >
+      {content}
+    </Link>
+  ) : (
+    <button
+      type="button"
+      onClick={onToggle}
+      aria-label={label}
+      aria-expanded={open}
+      aria-controls={open ? panelId : undefined}
+      aria-current={active ? "true" : undefined}
+      className={className}
+    >
+      {content}
+    </button>
+  );
+  // Named entries need no tooltip.
+  if (expanded) return control;
   return (
     <Tooltip>
-      <TooltipTrigger asChild>
-        {single ? (
-          <Link
-            to={single.to}
-            onClick={onNavigate}
-            aria-label={label}
-            aria-current={active ? "true" : undefined}
-            className={className}
-          >
-            {content}
-          </Link>
-        ) : (
-          <button
-            type="button"
-            onClick={onToggle}
-            aria-label={label}
-            aria-expanded={open}
-            aria-controls={open ? panelId : undefined}
-            aria-current={active ? "true" : undefined}
-            className={className}
-          >
-            {content}
-          </button>
-        )}
-      </TooltipTrigger>
+      <TooltipTrigger asChild>{control}</TooltipTrigger>
       <TooltipContent side="right">
         {tx(group.label)}
         {count > 0 && ` · ${t("adm.waitingCount", { count: formatNumber(count) })}`}

@@ -21,6 +21,11 @@ type ListingDraftState = Hydratable & {
   setField: <K extends keyof ListingDraft>(key: K, value: ListingDraft[K]) => void;
   /** Adds an empty product to a multi-product listing (up to MAX_PRODUCTS in all). */
   addProduct: () => void;
+  /**
+   * Adds another grade of a product: a copy of product `index` (0 is the first,
+   * then the added ones) with its grade, quantity and price left to fill in.
+   */
+  addGrade: (index: number) => void;
   /** Sets one field of an added product (`index` into `extraProducts`). */
   setProductField: <K extends keyof ProductLine>(
     index: number,
@@ -69,6 +74,25 @@ export const useListingDraftStore = registerPersistedStore(
                   },
                 },
           ),
+        addGrade: (index) =>
+          set(({ draft }) => {
+            const source: ProductLine | undefined =
+              index === 0 ? draft : draft.extraProducts[index - 1];
+            if (!source || draft.extraProducts.length + 1 >= MAX_PRODUCTS) return {};
+            const copy: ProductLine = {
+              ...EMPTY_PRODUCT_LINE,
+              categoryId: source.categoryId,
+              productId: source.productId,
+              region: source.region,
+              process: source.process,
+              transaction: source.transaction,
+              quantityUnit: source.quantityUnit,
+            };
+            const extras = [...draft.extraProducts];
+            // Right after the product it copies, so grades of one product sit together.
+            extras.splice(index, 0, copy);
+            return { draft: { ...draft, extraProducts: extras } };
+          }),
         setProductField: (index, key, value) =>
           set(({ draft }) => ({
             draft: {

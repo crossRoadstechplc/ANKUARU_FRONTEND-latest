@@ -10,7 +10,7 @@ import {
   localName,
 } from "@/features/marketplace/data/commodity-taxonomy";
 import { unitLabel } from "@/features/marketplace/lib/commodity-labels";
-import { CheckCircle2, ChevronUp, Pencil, Plus, Trash2 } from "lucide-react";
+import { CheckCircle2, ChevronUp, Copy, Pencil, Plus, Trash2 } from "lucide-react";
 
 import {
   listingErrorProduct,
@@ -28,13 +28,15 @@ import { useLanguage } from "@/shared/i18n/use-language";
 
 /**
  * The products being posted: one card each, with "Add another product" for a
- * multi-product listing. Each product becomes its own listing.
+ * multi-product listing, and "Add another grade" to post the same product in
+ * several grades. Each product becomes its own listing.
  */
 export function ProductStep({
   draft,
   setField,
   setProductField,
   addProduct,
+  addGrade,
   removeProduct,
   error,
 }: StepProps) {
@@ -61,6 +63,14 @@ export function ProductStep({
     // Fold every finished product so the new one gets the room.
     setCollapsed([...lines.map(isComplete), false]);
     addProduct();
+  };
+
+  const copyGrade = (index: number) => {
+    // Fold the finished products; the new grade opens right after its product.
+    const next = lines.map(isComplete);
+    next.splice(index + 1, 0, false);
+    setCollapsed(next);
+    addGrade?.(index);
   };
 
   const remove = (extraIndex: number) => {
@@ -91,6 +101,16 @@ export function ProductStep({
             onRemove={first ? undefined : () => remove(index - 1)}
           >
             <ProductFields line={line} onChange={change} error={lineError} />
+            {addGrade && line.categoryId === "coffee" && line.productId && total < MAX_PRODUCTS && (
+              <button
+                type="button"
+                onClick={() => copyGrade(index)}
+                className="mt-4 inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-t-border px-3 text-xs font-semibold text-t-ink transition hover:border-t-primary hover:bg-t-primary/5 hover:text-t-primary"
+              >
+                <Copy className="h-3.5 w-3.5" aria-hidden />
+                {t("post.addGrade")}
+              </button>
+            )}
           </ProductCard>
         );
       })}

@@ -129,7 +129,7 @@ export function TraderTopbar({
                 <Link
                   to={
                     item.kind === "resource_access"
-                      ? "/resources"
+                      ? "/dashboard/my-resources"
                       : item.kind === "announcement"
                         ? "/dashboard/announcements"
                         : item.kind === "listing_viewed"

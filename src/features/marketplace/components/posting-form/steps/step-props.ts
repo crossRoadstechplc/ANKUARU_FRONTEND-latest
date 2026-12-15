@@ -10,6 +10,8 @@ export type StepProps = {
     value: ProductLine[K],
   ) => void;
   addProduct: () => void;
+  /** Adds another grade of product `index` (0 is the first product). */
+  addGrade?: (index: number) => void;
   removeProduct: (index: number) => void;
   /** The current step's problem, so its fields can be marked invalid. */
   error: string;
