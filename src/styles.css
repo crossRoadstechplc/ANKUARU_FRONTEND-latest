@@ -219,20 +219,21 @@
 }
 /*
  * Trader workspace: an Ant Design-style console (neutral grey page, white
- * cards, hairline borders) with orange as the primary accent.
+ * cards, hairline borders) with ember red-orange as the primary accent.
  */
 .theme-digital.trader-console {
   /* The workspace keeps Plus Jakarta Sans even if the site font changes. */
   font-family: "Plus Jakarta Sans", "Noto Sans Ethiopic", sans-serif;
   --t-ink: oklch(0.21 0 0);
   --t-muted: oklch(0.52 0 0);
-  --t-primary: oklch(0.65 0.19 45);
-  --t-cta: oklch(0.65 0.19 45);
+  /* Ember red-orange, matching the spx Cafe accent. */
+  --t-primary: #d7371d;
+  --t-cta: #d7371d;
   --t-success: oklch(0.45 0.16 145);
   --t-bg: oklch(1 0 0);
   --t-surface: oklch(1 0 0);
-  --t-soft: oklch(0.955 0.035 48);
-  --t-deep: oklch(0.35 0.09 42);
+  --t-soft: #fbe8e2;
+  --t-deep: #7a2413;
   --t-border: oklch(0.93 0 0);
   --t-chart-2: oklch(0.62 0.13 245);
   --t-chart-3: oklch(0.7 0.15 65);
@@ -242,11 +243,11 @@
   --t-ink: oklch(0.93 0 0);
   --t-muted: oklch(0.68 0 0);
   --t-surface: oklch(0.235 0 0);
-  --t-primary: oklch(0.65 0.19 45);
-  --t-cta: oklch(0.65 0.19 45);
+  --t-primary: #f3562e;
+  --t-cta: #f3562e;
   --t-bg: oklch(0.17 0 0);
-  --t-soft: oklch(0.3 0.045 42);
-  --t-deep: oklch(0.28 0.07 42);
+  --t-soft: #3a1e16;
+  --t-deep: #4a1a0f;
   --t-border: oklch(0.31 0 0);
   --t-chart-2: oklch(0.72 0.12 245);
   --t-chart-3: oklch(0.78 0.14 65);
