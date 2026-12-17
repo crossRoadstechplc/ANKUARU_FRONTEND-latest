@@ -182,7 +182,7 @@ function FeaturedStory({ item }: { item: NewsItem }) {
     <article
       id={item.id}
       aria-labelledby={`${item.id}-title`}
-      className="group mt-6 grid scroll-mt-24 overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-[var(--ank-elev)] md:grid-cols-[1.15fr_1fr]"
+      className="group relative mt-6 grid scroll-mt-24 overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-[var(--ank-elev)] md:grid-cols-[1.15fr_1fr]"
     >
       <StoryImage item={item} className="aspect-[16/10] md:aspect-auto md:min-h-80" />
       <div className="flex flex-col justify-center p-6 sm:p-8">
@@ -211,7 +211,7 @@ function StoryCard({ item }: { item: NewsItem }) {
     <article
       id={item.id}
       aria-labelledby={`${item.id}-title`}
-      className="group flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-[var(--ank-elev)] transition-shadow duration-300 hover:shadow-[var(--ank-elev-hover)]"
+      className="group relative flex scroll-mt-24 flex-col overflow-hidden rounded-2xl border border-t-border bg-t-surface shadow-[var(--ank-elev)] transition-shadow duration-300 hover:shadow-[var(--ank-elev-hover)]"
     >
       <StoryImage item={item} className="aspect-[16/9]" />
       <div className="flex flex-1 flex-col p-5 sm:p-6">
@@ -254,7 +254,10 @@ function StoryMeta({ item }: { item: NewsItem }) {
   );
 }
 
-/** Every story has its own page, open to everyone. */
+/**
+ * Every story has its own page, open to everyone. The link covers its whole
+ * card (a stretched link), so a click anywhere on the card opens the story.
+ */
 function ReadLink({ item, className }: { item: NewsItem; className?: string }) {
   const { t } = useLanguage();
   return (
@@ -262,7 +265,7 @@ function ReadLink({ item, className }: { item: NewsItem; className?: string }) {
       <Link
         to="/news/$newsId"
         params={{ newsId: item.id }}
-        className="group/read inline-flex items-center gap-1 text-base font-semibold text-t-primary hover:underline"
+        className="group/read inline-flex items-center gap-1 text-base font-semibold text-t-primary after:absolute after:inset-0 after:rounded-2xl after:content-[''] hover:underline focus-visible:outline-none focus-visible:after:outline focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-t-primary group-hover:underline"
       >
         {t("news.readStory")}
         <ArrowUpRight

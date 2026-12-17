@@ -202,7 +202,7 @@ export function ShowcaseHero() {
         <div className="absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-t-deep/70 via-t-deep/45 to-transparent sm:block" />
       </div>
 
-      <div className="page-container relative z-10 flex flex-col justify-center pb-24 pt-[101px] sm:pb-28 sm:pt-[117px]">
+      <div className="page-container relative z-10 flex flex-col justify-end pb-24 pt-[101px] sm:pb-28 sm:pt-[117px]">
         <div className="max-w-2xl md:max-w-[52%] lg:max-w-[50%] 2xl:max-w-[46rem]">
           {/* The slides, stacked in one grid cell so the tallest sets the height. */}
           <div
@@ -250,7 +250,7 @@ export function ShowcaseHero() {
                     <Link
                       to="/explore/offers"
                       tabIndex={active ? undefined : -1}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
                     >
                       {t("nav.market")}
                     </Link>
@@ -258,7 +258,7 @@ export function ShowcaseHero() {
                       type="button"
                       onClick={() => openPostListing()}
                       tabIndex={active ? undefined : -1}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
                     >
                       {t("nav.post")}
                     </button>
