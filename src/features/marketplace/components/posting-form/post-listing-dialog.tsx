@@ -32,7 +32,7 @@ export function PostListingDialog() {
   return (
     <Dialog open={open} onOpenChange={(value) => !value && hide()}>
       {/* Full screen on phones; a tall card on larger screens. Only the step scrolls. */}
-      <DialogContent className="theme-digital flex h-dvh max-h-dvh w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-t-border bg-t-surface p-0 font-sans text-t-ink sm:h-auto sm:max-h-[min(860px,calc(100dvh-3rem))] sm:w-[calc(100%-2rem)] sm:max-w-2xl sm:rounded-2xl">
+      <DialogContent className="theme-digital flex h-dvh max-h-dvh w-full max-w-none flex-col gap-0 overflow-hidden rounded-none border-t-border bg-t-surface p-0 font-sans text-t-ink sm:h-auto sm:max-h-[min(860px,calc(100dvh-3rem))] sm:w-[calc(100%-2rem)] sm:max-w-3xl lg:max-w-4xl sm:rounded-2xl">
         <div className="shrink-0 px-5 pb-4 pr-12 pt-5 sm:px-7 sm:pt-6">
           <DialogTitle className="font-display text-xl font-bold text-t-ink">
             {t("post.dialogTitle")}
