@@ -41,6 +41,7 @@ export const validation = defineMessages({
   "validation.imageLink": ["Use a full image link starting with https://.", "በ https:// የሚጀምር ሙሉ የምስል ሊንክ ይጠቀሙ።", "Liinkii suuraa guutuu https:// jalqabu fayyadami.", "ብ https:// ዝጅምር ምሉእ ሊንክ ስእሊ ተጠቐሙ።"],
   "validation.linkInvalid": ["Use a full link starting with https://.", "በ https:// የሚጀምር ሙሉ ሊንክ ይጠቀሙ።", "Liinkii guutuu https:// jalqabu fayyadami.", "ብ https:// ዝጅምር ምሉእ ሊንክ ተጠቐሙ።"],
   "validation.duplicateProduct": ["Products {first} and {second} are the same. Choose a different grade or detail, or remove one.", "ምርት {first} እና {second} አንድ ናቸው። ሌላ ደረጃ ወይም ዝርዝር ይምረጡ፣ ወይም አንዱን ያስወግዱ።", "Oomishni {first} fi {second} tokkuma. Sadarkaa ykn bal'ina biraa filadhu, ykn tokko haqi.", "ፍርያት {first} ን {second} ን ሓደ እዮም። ካልእ ደረጃ ወይ ዝርዝር ምረጹ፣ ወይ ሓደ ኣልግሱ።"],
+  "validation.gradeRequired": ["Choose a grade: this coffee is posted more than once.", "ደረጃ ይምረጡ፤ ይህ ቡና ከአንድ ጊዜ በላይ ተለጥፏል።", "Sadarkaa filadhu: bunni kun si'a tokkoo ol maxxanfameera.", "ደረጃ ምረጹ፤ እዚ ቡን ካብ ሓደ ግዜ ንላዕሊ ተለጢፉ ኣሎ።"],
   "validation.productProblem": ["Product {index}: {problem}", "ምርት {index}፦ {problem}", "Oomisha {index}: {problem}", "ፍርያት {index}፦ {problem}"],
   "validation.numberInvalid": ["Enter a number.", "ቁጥር ያስገቡ።", "Lakkoofsa galchi.", "ቁጽሪ ኣእትዉ።"],
   "validation.reasonRequired": ["Give a reason of 3 to 500 characters.", "ከ3 እስከ 500 ፊደላት ያለው ምክንያት ይስጡ።", "Sababa qubee 3 hanga 500 qabu kenni.", "ካብ 3 ክሳብ 500 ፊደላት ዘለዎ ምኽንያት ሃቡ።"],

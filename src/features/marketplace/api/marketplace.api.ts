@@ -351,7 +351,8 @@ export async function fetchBrowsePage(query: string): Promise<BrowseResponse> {
 
 /** The ids of the listings that carry the "New" ribbon. */
 export async function fetchNewListingIds(): Promise<string[]> {
-  const response = await apiFetch(`${API_BASE_URL}/api/listings/new-ids`);
+  // Always ask the server: the browser's copy may predate a listing just posted.
+  const response = await apiFetch(`${API_BASE_URL}/api/listings/new-ids`, { cache: "no-cache" });
   if (!response.ok) throw await apiError(response, "Unable to load new listings");
   return ((await response.json()) as { ids: string[] }).ids;
 }

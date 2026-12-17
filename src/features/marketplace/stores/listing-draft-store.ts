@@ -23,7 +23,7 @@ type ListingDraftState = Hydratable & {
   addProduct: () => void;
   /**
    * Adds another grade of a product: a copy of product `index` (0 is the first,
-   * then the added ones) with its grade, quantity and price left to fill in.
+   * then the added ones) with its grade, quantity, price and description left to fill in.
    */
   addGrade: (index: number) => void;
   /** Sets one field of an added product (`index` into `extraProducts`). */
@@ -89,7 +89,7 @@ export const useListingDraftStore = registerPersistedStore(
               quantityUnit: source.quantityUnit,
               availableFrom: source.availableFrom,
               expiresAt: source.expiresAt,
-              description: source.description,
+              // Each product's description is its own: the new grade starts empty.
             };
             const extras = [...draft.extraProducts];
             // Right after the product it copies, so grades of one product sit together.

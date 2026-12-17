@@ -90,10 +90,7 @@ function DraftSummary({ draft, showIntent }: { draft: ListingDraft; showIntent: 
       [t("post.transaction"), draft.transaction ? transactionLabel(draft.transaction) : na],
     );
   }
-  rows.push([
-    t("post.quantity"),
-    displayOrNA(formatQuantity(draft.quantity, draft.quantityUnit)),
-  ]);
+  rows.push([t("post.quantity"), displayOrNA(formatQuantity(draft.quantity, draft.quantityUnit))]);
   rows.push([t("post.expiresAt"), draft.expiresAt || notSet]);
 
   return (
@@ -120,14 +117,17 @@ function DraftSummary({ draft, showIntent }: { draft: ListingDraft; showIntent: 
  * Upload a photo (resized in the browser first), or paste a link to one.
  * Uploading needs an account; guests are asked to sign in.
  */
-function PhotoField({
+export function PhotoField({
   value,
   invalid,
   onChange,
+  fallback,
 }: {
   value: string;
   invalid: boolean;
   onChange: (url: string) => void;
+  /** The stock picture the market shows while there is no photo; previewed until one is added. */
+  fallback?: string;
 }) {
   const { t, tx } = useLanguage();
   const { user } = useSession();
@@ -178,83 +178,105 @@ function PhotoField({
         }}
       />
       {hasPhoto ? (
-        <div className="flex items-center gap-4 rounded-lg border border-t-border p-3">
-          <img
-            src={url}
-            alt={t("post.listingPhoto")}
-            className="size-20 shrink-0 rounded-md object-cover"
-            onError={() => setBroken(true)}
-          />
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-medium text-t-ink">{t("post.photoAdded")}</p>
-            <p className="truncate text-xs text-t-muted">{url.split("/").pop()}</p>
+        <div className="overflow-hidden rounded-lg border border-t-border">
+          {/* A large preview, as buyers will see it on the listing. */}
+          <div className="relative aspect-video w-full bg-t-bg">
+            <img
+              src={url}
+              alt={t("post.listingPhoto")}
+              className="absolute inset-0 h-full w-full object-cover"
+              onError={() => setBroken(true)}
+            />
+            {upload.isPending && (
+              <div className="absolute inset-0 grid place-items-center bg-black/40">
+                <Loader2 className="h-6 w-6 animate-spin text-white" aria-hidden />
+              </div>
+            )}
           </div>
-          <div className="flex shrink-0 gap-2">
-            <button
-              type="button"
-              onClick={choose}
-              disabled={upload.isPending}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-t-border px-3 text-sm font-medium text-t-ink transition hover:bg-t-bg disabled:opacity-60"
-            >
-              {upload.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
-              ) : (
-                <RefreshCw className="h-4 w-4" aria-hidden />
-              )}
-              {t("post.replace")}
-            </button>
-            <button
-              type="button"
-              onClick={() => onChange("")}
-              aria-label={t("post.removePhoto")}
-              className="inline-flex size-9 items-center justify-center rounded-lg border border-t-border text-t-muted transition hover:bg-red-50 hover:text-red-700"
-            >
-              <Trash2 className="h-4 w-4" aria-hidden />
-            </button>
+          <div className="flex items-center gap-3 p-3">
+            <div className="min-w-0 flex-1">
+              <p className="text-sm font-medium text-t-ink">{t("post.photoAdded")}</p>
+              <p className="truncate text-xs text-t-muted">{url.split("/").pop()}</p>
+            </div>
+            <div className="flex shrink-0 gap-2">
+              <button
+                type="button"
+                onClick={choose}
+                disabled={upload.isPending}
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-t-border px-3 text-sm font-medium text-t-ink transition hover:bg-t-bg disabled:opacity-60"
+              >
+                {upload.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden />
+                ) : (
+                  <RefreshCw className="h-4 w-4" aria-hidden />
+                )}
+                {t("post.replace")}
+              </button>
+              <button
+                type="button"
+                onClick={() => onChange("")}
+                aria-label={t("post.removePhoto")}
+                className="inline-flex size-9 items-center justify-center rounded-lg border border-t-border text-t-muted transition hover:bg-red-50 hover:text-red-700"
+              >
+                <Trash2 className="h-4 w-4" aria-hidden />
+              </button>
+            </div>
           </div>
         </div>
       ) : (
-        <button
-          type="button"
-          onClick={choose}
-          disabled={upload.isPending}
-          onDragOver={(event) => {
-            event.preventDefault();
-            setDragging(true);
-          }}
-          onDragLeave={() => setDragging(false)}
-          onDrop={(event) => {
-            event.preventDefault();
-            setDragging(false);
-            take(event.dataTransfer.files[0]);
-          }}
-          className={cn(
-            "flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition disabled:cursor-wait",
-            dragging
-              ? "border-t-primary bg-t-primary/5"
-              : "border-t-border hover:border-t-primary/60 hover:bg-t-bg",
+        <>
+          {fallback && (
+            <div className="overflow-hidden rounded-lg border border-t-border">
+              <div className="relative aspect-video w-full bg-t-bg">
+                <img
+                  src={fallback}
+                  alt=""
+                  className="absolute inset-0 h-full w-full object-cover opacity-80"
+                />
+              </div>
+              <p className="px-3 py-2 text-xs text-t-muted">{t("post.defaultPhoto")}</p>
+            </div>
           )}
-        >
-          {upload.isPending ? (
-            <>
-              <Loader2 className="h-6 w-6 animate-spin text-t-primary" aria-hidden />
-              <span className="text-sm font-medium text-t-ink">{t("post.uploading")}</span>
-            </>
-          ) : (
-            <>
-              <span className="grid size-10 place-items-center rounded-full bg-t-primary/10 text-t-primary">
-                <ImagePlus className="h-5 w-5" aria-hidden />
-              </span>
-              <span className="text-sm font-medium text-t-ink">
-                <span className="text-t-primary">{t("post.uploadPhoto")}</span>
-                {t("post.orDrag")}
-              </span>
-              <span className="text-xs text-t-muted">
-                {t("post.photoFormats")}
-              </span>
-            </>
-          )}
-        </button>
+          <button
+            type="button"
+            onClick={choose}
+            disabled={upload.isPending}
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              take(event.dataTransfer.files[0]);
+            }}
+            className={cn(
+              "flex w-full flex-col items-center justify-center gap-2 rounded-lg border-2 border-dashed px-4 py-8 text-center transition disabled:cursor-wait",
+              dragging
+                ? "border-t-primary bg-t-primary/5"
+                : "border-t-border hover:border-t-primary/60 hover:bg-t-bg",
+            )}
+          >
+            {upload.isPending ? (
+              <>
+                <Loader2 className="h-6 w-6 animate-spin text-t-primary" aria-hidden />
+                <span className="text-sm font-medium text-t-ink">{t("post.uploading")}</span>
+              </>
+            ) : (
+              <>
+                <span className="grid size-10 place-items-center rounded-full bg-t-primary/10 text-t-primary">
+                  <ImagePlus className="h-5 w-5" aria-hidden />
+                </span>
+                <span className="text-sm font-medium text-t-ink">
+                  <span className="text-t-primary">{t("post.uploadPhoto")}</span>
+                  {t("post.orDrag")}
+                </span>
+                <span className="text-xs text-t-muted">{t("post.photoFormats")}</span>
+              </>
+            )}
+          </button>
+        </>
       )}
 
       {problem && (

@@ -4,6 +4,7 @@ import { BadgeCheck, Bookmark, BookmarkCheck, Clock3, MapPin, Package } from "lu
 import { useState } from "react";
 
 import { PriceLock } from "@/features/marketplace/components/simple-home/price-lock";
+import { useIsNewListing } from "@/features/marketplace/hooks/use-market-posts";
 import { maskPrice, useShowPrices } from "@/features/marketplace/hooks/use-show-prices";
 import { listingFallback } from "@/features/marketplace/lib/fallback-images";
 import {
@@ -55,6 +56,7 @@ export function ListingRowCard({
   const fallback = listingFallback(post);
   const photo = own ?? (fallback && !failed.includes(fallback) ? fallback : undefined);
   const ended = post.status === "Expired" || post.status === "Closed";
+  const fresh = useIsNewListing(post.id) && !ended;
   const specs = [
     post.grade ? gradeDisplay(post.grade) : null,
     post.process ? processLabel(post.process) : null,
@@ -99,6 +101,11 @@ export function ListingRowCard({
               <span className="rounded-full bg-t-soft px-2.5 py-0.5 font-semibold text-t-primary">
                 {categoryLabel(post.categoryId)}
               </span>
+              {fresh && (
+                <span className="rounded-full bg-t-primary px-2.5 py-0.5 font-bold uppercase tracking-wide text-white">
+                  {t("latest.new")}
+                </span>
+              )}
             </div>
             <h3 className="mt-2 line-clamp-1 pr-20 font-display text-lg font-bold text-t-ink sm:text-xl">
               {post.productName}

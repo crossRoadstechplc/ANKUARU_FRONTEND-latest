@@ -289,7 +289,32 @@ export function listingDraftError(draft: ListingDraft, fields?: (keyof ListingDr
       ? messageRef("validation.productProblem", { index: index + 1, problem: issue.message })
       : issue.message;
   }
-  if (!fields || fields.includes("productId")) return duplicateProductError(items);
+  if (!fields || fields.includes("productId")) {
+    return missingGradeError(items) ?? duplicateProductError(items);
+  }
+  return null;
+}
+
+/**
+ * A problem when the same coffee is posted more than once (e.g. through "Add
+ * more grade") and one of them has no grade: the grade is what tells them apart.
+ */
+function missingGradeError(items: ListingDraft[]) {
+  const counts = new Map<string, number>();
+  const keyOf = (item: ListingDraft) => `${item.categoryId}|${item.productId}`;
+  for (const item of items) {
+    if (item.categoryId !== "coffee" || !item.productId) continue;
+    counts.set(keyOf(item), (counts.get(keyOf(item)) ?? 0) + 1);
+  }
+  for (const [index, item] of items.entries()) {
+    if (item.categoryId !== "coffee" || !item.productId || item.grade) continue;
+    if ((counts.get(keyOf(item)) ?? 0) > 1) {
+      return messageRef("validation.productProblem", {
+        index: index + 1,
+        problem: "validation.gradeRequired",
+      });
+    }
+  }
   return null;
 }
 

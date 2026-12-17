@@ -3,7 +3,6 @@ import { Link } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
 
 import { signOut } from "@/features/auth/api/auth.api";
-import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { useSignedIn } from "@/features/auth/hooks/use-session";
 import {
   Sheet,
@@ -51,16 +50,6 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               {t(link.label)}
             </Link>
           ))}
-          <button
-            type="button"
-            onClick={() => {
-              onOpenChange(false);
-              openPostListing();
-            }}
-            className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-primary hover:bg-t-bg"
-          >
-            + {t("nav.post")}
-          </button>
         </nav>
         <div className="mt-6 border-t border-t-border pt-6">
           {signedIn ? (

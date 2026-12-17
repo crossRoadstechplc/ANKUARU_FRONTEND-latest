@@ -342,6 +342,7 @@ export const market = defineMessages({
   "post.priceOnRequest": ["Price on request", "ዋጋ በጥያቄ", "Gatii gaaffiin", "ዋጋ ብሕቶ"],
   "post.buyersWillAsk": ["Buyers will ask you for a price", "ገዢዎች ዋጋ ይጠይቁዎታል", "Bitattoonni gatii si gaafatu", "ዓደግቲ ዋጋ ክሓቱኹም እዮም"],
   "post.reviewSubmit": ["Review and submit", "ይገምግሙ እና ያስገቡ", "Sakatta'iitii galchi", "ርአዩን ኣቕርቡን"],
+  "post.defaultPhoto": ["Default photo shown on the market. Upload your own to replace it.", "በገበያው ላይ የሚታየው ነባሪ ፎቶ። በራስዎ ፎቶ ለመተካት ይስቀሉ።", "Suuraa durtii gabaa irratti mul'atu. Kan kee itti bakka buusuuf olkaa'i.", "ኣብ ዕዳጋ ዝርአ ነባሪ ስእሊ። ብናትኩም ንምትካእ ስቐሉ።"],
   "post.photo": ["Product photo", "የምርት ፎቶ", "Suuraa oomishaa", "ስእሊ ፍርያት"],
   "post.photoAll": ["Optional · used for all {count} products", "አማራጭ · ለሁሉም {count} ምርቶች ያገለግላል", "Dirqama miti · oomishaalee {count} hundaaf fayyada", "ኣማራጺ · ንኹሎም {count} ፍርያት የገልግል"],
   "post.summary": ["Summary", "ማጠቃለያ", "Cuunfaa", "ጽማቕ"],

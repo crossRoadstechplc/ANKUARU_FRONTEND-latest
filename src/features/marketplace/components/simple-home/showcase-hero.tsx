@@ -3,6 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { heroSlides } from "@/features/marketplace/data/hero-slides";
+import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 import type { MessageKey } from "@/shared/i18n/use-language";
@@ -246,19 +247,20 @@ export function ShowcaseHero() {
                       "delay-500",
                     )}
                   >
-                    <Link
-                      to="/about"
+                    <button
+                      type="button"
+                      onClick={() => openPostListing()}
                       tabIndex={active ? undefined : -1}
                       className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
                     >
-                      {t("hero.aboutUs")}
-                    </Link>
+                      {t("nav.post")}
+                    </button>
                     <Link
-                      to="/contact"
+                      to="/explore/offers"
                       tabIndex={active ? undefined : -1}
                       className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
                     >
-                      {t("hero.contactUs")}
+                      {t("nav.market")}
                     </Link>
                   </div>
                 </div>

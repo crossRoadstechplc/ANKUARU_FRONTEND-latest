@@ -306,6 +306,7 @@ function ProductFields({
             <OptionSelect
               label={t("post.grade")}
               value={draft.grade}
+              invalid={!draft.grade && error.includes("validation.gradeRequired")}
               options={COFFEE_GRADES.map((g) => ({ id: g, label: g }))}
               onChange={(value) => setField("grade", value as ListingDraft["grade"])}
             />
@@ -379,16 +380,23 @@ function OptionSelect({
   value,
   options,
   onChange,
+  invalid = false,
 }: {
   label: string;
   value: string;
   options: { id: string; label: string }[];
   onChange: (value: string) => void;
+  invalid?: boolean;
 }) {
   const { t } = useLanguage();
   return (
     <FormField label={label}>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={fieldClass}>
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        aria-invalid={invalid || undefined}
+        className={fieldClass}
+      >
         <option value="">{t("post.notSpecified")}</option>
         {options.map((option) => (
           <option key={option.id} value={option.id}>

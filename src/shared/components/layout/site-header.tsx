@@ -1,17 +1,8 @@
 import { SignInLink } from "@/features/auth/components/sign-in-link";
 import { Link, useRouterState } from "@tanstack/react-router";
-import {
-  ArrowRight,
-  ChevronDown,
-  LayoutDashboard,
-  LogOut,
-  Menu,
-  Plus,
-  User,
-} from "lucide-react";
+import { ArrowRight, ChevronDown, LayoutDashboard, LogOut, Menu, Plus, User } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
-import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { LanguageMenu } from "@/shared/components/layout/language-menu";
 import { MobileNav } from "@/shared/components/layout/mobile-nav";
 import { BrandLogo, type BrandSection } from "@/shared/components/layout/brand-logo";
@@ -27,6 +18,7 @@ import { signOut } from "@/features/auth/api/auth.api";
 import { useSession } from "@/features/auth/hooks/use-session";
 import { useMarketplaceTheme } from "@/features/marketplace/hooks/use-marketplace-theme";
 import { SearchDialog } from "@/features/marketplace/components/search/search-dialog";
+import { openPostListing } from "@/features/marketplace/stores/post-listing-modal-store";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { cn } from "@/shared/lib/utils";
 
@@ -256,22 +248,21 @@ export function SiteHeader({
               className={cn(large ? "h-10" : "h-9", roundButtonClass)}
               contentClassName="theme-digital border-t-border/70 bg-t-surface [&_[aria-current]]:text-t-primary"
             />
-            {/* Opens the posting modal for everyone; guests sign in only when they post. */}
-            <button
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => openPostListing()}
-              className={cn(
-                "ank-btn hidden items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-sm font-semibold sm:inline-flex",
-                large ? "h-10" : "h-9",
-                overHero
-                  ? "bg-white text-t-deep hover:bg-white/90"
-                  : "bg-t-primary text-white hover:bg-t-primary/90",
-              )}
-            >
-              <Plus className="h-4 w-4" aria-hidden />
-              {t("nav.post")}
-            </button>
+            {/* In the marketplace only: opens the posting modal; guests sign in only when they post. */}
+            {marketActive && (
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                onClick={() => openPostListing()}
+                className={cn(
+                  "ank-btn hidden items-center gap-1.5 whitespace-nowrap rounded-full bg-t-primary px-4 text-sm font-semibold text-white hover:bg-t-primary/90 sm:inline-flex",
+                  large ? "h-10" : "h-9",
+                )}
+              >
+                <Plus className="h-4 w-4" aria-hidden />
+                {t("nav.post")}
+              </button>
+            )}
             {signedIn ? (
               <DropdownMenu>
                 <DropdownMenuTrigger

@@ -5,11 +5,17 @@ import { wsButton, wsInput } from "@/features/dashboard/components/ui/workspace-
 import { productName } from "@/features/dashboard/hooks/use-trader-desk";
 import { updateMyListing, type ListingRecord } from "@/features/marketplace/api/marketplace.api";
 import { latestExpiryKey, todayKey } from "@/features/marketplace/schemas/listing.schema";
+import { PhotoField } from "@/features/marketplace/components/posting-form/steps/review-step";
+import { listingFallback } from "@/features/marketplace/lib/fallback-images";
+import type { CategoryId } from "@/features/marketplace/types/commodity";
+import { useSession } from "@/features/auth/hooks/use-session";
 import {
+  CATEGORIES,
   COFFEE_GRADES,
   COFFEE_PROCESSES,
   COFFEE_REGIONS,
   COFFEE_TRANSACTIONS,
+  getProductsForCategory,
   localName,
 } from "@/features/marketplace/data/commodity-taxonomy";
 import {
@@ -23,6 +29,9 @@ import { queryKeys } from "@/shared/api/query-keys";
 import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
 
 type Values = {
+  intent: "buy" | "sell";
+  category: string;
+  product: string;
   quantity: string;
   price_amount: string;
   price_currency: string;
@@ -37,6 +46,9 @@ type Values = {
 };
 
 const valuesOf = (listing: ListingRecord): Values => ({
+  intent: listing.intent,
+  category: listing.category,
+  product: listing.product,
   quantity: listing.quantity ?? "",
   price_amount: listing.price_amount == null ? "" : String(listing.price_amount),
   price_currency: listing.price_currency || "USD",
@@ -57,7 +69,7 @@ function saveEffect(status: string): MessageKey {
   return "edl.effectReview";
 }
 
-/** Edits a listing's terms and details; the commodity and buy/sell side stay fixed. */
+/** Edits everything on a listing: side, commodity, terms, details and photo. */
 export function EditListingDialog({
   listing,
   open,
@@ -73,7 +85,17 @@ export function EditListingDialog({
   const [values, setValues] = useState<Values>(() => valuesOf(listing));
   const [problem, setProblem] = useState<MessageKey | "">("");
   const queryClient = useQueryClient();
-  const coffee = listing.category === "coffee";
+  const coffee = values.category === "coffee";
+  const role = useSession().user?.role;
+  // Only the sides the account's role allows, plus the listing's own.
+  const sides = (["buy", "sell"] as const).filter(
+    (side) =>
+      side === listing.intent ||
+      !role ||
+      role === "both" ||
+      (side === "buy" ? role === "buyer" : role === "seller"),
+  );
+  const products = values.category ? getProductsForCategory(values.category as CategoryId) : [];
 
   // Start from the saved listing each time the dialog opens.
   useEffect(() => {
@@ -87,9 +109,9 @@ export function EditListingDialog({
     mutationFn: () => {
       const price = values.price_amount.trim();
       return updateMyListing(listing.id, {
-        intent: listing.intent,
-        category: listing.category,
-        product: listing.product,
+        intent: values.intent,
+        category: values.category,
+        product: values.product,
         quantity: values.quantity,
         price_amount: price === "" ? null : Number(price),
         price_currency: values.price_currency,
@@ -117,7 +139,28 @@ export function EditListingDialog({
     setProblem("");
   };
 
+  /** A new category clears the product and the coffee-only details; a one-product category picks it. */
+  const setCategory = (category: string) => {
+    const options = category ? getProductsForCategory(category as CategoryId) : [];
+    setValues((current) => ({
+      ...current,
+      category,
+      product: options.length === 1 ? (options[0]?.id ?? "") : "",
+      ...(category === "coffee" ? {} : { grade: "", process: "", transaction_type: "" }),
+      ...(category !== current.category ? { region: "" } : {}),
+    }));
+    setProblem("");
+  };
+
   const submit = () => {
+    if (!values.category) {
+      setProblem("validation.chooseCategory");
+      return;
+    }
+    if (!values.product) {
+      setProblem("validation.chooseProduct");
+      return;
+    }
     const price = values.price_amount.trim();
     if (price !== "" && (!Number.isFinite(Number(price)) || Number(price) < 0)) {
       setProblem("edl.priceInvalid");
@@ -132,11 +175,12 @@ export function EditListingDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="theme-digital trader-console flex max-h-[90dvh] max-w-lg flex-col gap-0 border-t-border bg-t-surface p-0 text-t-ink">
+      <DialogContent className="theme-digital trader-console flex max-h-[90dvh] max-w-2xl flex-col gap-0 border-t-border bg-t-surface p-0 text-t-ink">
         <DialogHeader className="shrink-0 border-b border-t-border p-5 pr-12 text-left">
           <DialogTitle>{t("edl.title", { name: productName(listing) })}</DialogTitle>
           <DialogDescription className="text-t-muted">
-            {listing.reference} · {listing.intent === "buy" ? t("dash.buyRequest") : t("dash.sellOffer")}.{" "}
+            {listing.reference} ·{" "}
+            {values.intent === "buy" ? t("dash.buyRequest") : t("dash.sellOffer")}.{" "}
             {t(saveEffect(listing.status))}
           </DialogDescription>
         </DialogHeader>
@@ -149,6 +193,65 @@ export function EditListingDialog({
           }}
         >
           <div className="grid min-h-0 flex-1 gap-4 overflow-y-auto p-5 sm:grid-cols-2">
+            <Field label={t("post.intent")}>
+              {(id) => (
+                <select
+                  id={id}
+                  value={values.intent}
+                  onChange={(event) => set("intent")(event.target.value)}
+                  className={wsInput}
+                >
+                  {sides.map((side) => (
+                    <option key={side} value={side}>
+                      {side === "buy" ? t("dash.buyRequest") : t("dash.sellOffer")}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            <Field label={t("post.category")}>
+              {(id) => (
+                <select
+                  id={id}
+                  value={values.category}
+                  onChange={(event) => setCategory(event.target.value)}
+                  className={wsInput}
+                >
+                  {/* Keep a stored category the list no longer offers. */}
+                  {!CATEGORIES.some((c) => c.id === values.category) && (
+                    <option value={values.category}>
+                      {values.category || t("post.selectCategory")}
+                    </option>
+                  )}
+                  {CATEGORIES.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {localName(c)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            <Field label={t("post.product")}>
+              {(id) => (
+                <select
+                  id={id}
+                  value={values.product}
+                  onChange={(event) => set("product")(event.target.value)}
+                  className={wsInput}
+                >
+                  <option value="">{t("post.selectProduct")}</option>
+                  {/* A retired product stays on the listing until another is picked. */}
+                  {values.product && !products.some((p) => p.id === values.product) && (
+                    <option value={values.product}>{productName(listing)}</option>
+                  )}
+                  {products.map((p) => (
+                    <option key={p.id} value={p.id}>
+                      {localName(p)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
             <Field label={t("common.quantity")} hint={t("edl.quantityHint")}>
               {(id) => (
                 <input
@@ -248,17 +351,17 @@ export function EditListingDialog({
               </Field>
             )}
             <div className="sm:col-span-2">
-              <Field label={t("edl.photoLink")} hint={t("edl.photoHint")}>
-                {(id) => (
-                  <input
-                    id={id}
-                    type="url"
-                    value={values.image_url}
-                    onChange={(event) => set("image_url")(event.target.value)}
-                    className={wsInput}
-                  />
-                )}
-              </Field>
+              <p className="mb-1.5 block text-sm font-medium">{t("post.photo")}</p>
+              <PhotoField
+                value={values.image_url}
+                invalid={problem === "edl.photoInvalid"}
+                onChange={set("image_url")}
+                fallback={listingFallback({
+                  id: listing.id,
+                  categoryId: values.category,
+                  productId: values.product,
+                })}
+              />
             </div>
             <div className="sm:col-span-2">
               <Field label={t("common.description")}>
