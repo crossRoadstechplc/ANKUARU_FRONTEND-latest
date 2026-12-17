@@ -247,21 +247,21 @@ export function ShowcaseHero() {
                       "delay-500",
                     )}
                   >
+                    <Link
+                      to="/explore/offers"
+                      tabIndex={active ? undefined : -1}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
+                    >
+                      {t("nav.market")}
+                    </Link>
                     <button
                       type="button"
                       onClick={() => openPostListing()}
                       tabIndex={active ? undefined : -1}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
                     >
                       {t("nav.post")}
                     </button>
-                    <Link
-                      to="/explore/offers"
-                      tabIndex={active ? undefined : -1}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
-                    >
-                      {t("nav.market")}
-                    </Link>
                   </div>
                 </div>
               );
