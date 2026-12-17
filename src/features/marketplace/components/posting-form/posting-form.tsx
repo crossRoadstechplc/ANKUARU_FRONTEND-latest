@@ -26,7 +26,6 @@ import { cn } from "@/shared/lib/utils";
 
 import { ActiveListingsCheck } from "./active-listings-check";
 import { PublishedNotice } from "./published-notice";
-import { DetailsStep } from "./steps/details-step";
 import { IntentStep } from "./steps/intent-step";
 import { ProductStep } from "./steps/product-step";
 import { ReviewStep } from "./steps/review-step";
@@ -81,7 +80,7 @@ const BUY_INTENT: readonly PostIntent[] = ["buy"];
 const SELL_INTENT: readonly PostIntent[] = ["sell"];
 
 /**
- * Four steps: intent, product, details, review; the draft survives reloads.
+ * Three steps: intent, product (with price and availability), review; the draft survives reloads.
  * Guests can fill in every step; posting asks them to sign in, and the listing
  * is then saved to their new session's account as a draft.
  */
@@ -417,8 +416,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
           />
         )}
         {step === 1 && <ProductStep {...stepProps} />}
-        {step === 2 && <DetailsStep {...stepProps} />}
-        {step === 3 && <ReviewStep {...stepProps} />}
+        {step === 2 && <ReviewStep {...stepProps} />}
       </div>
 
       <div

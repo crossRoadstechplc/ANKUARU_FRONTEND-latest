@@ -87,6 +87,9 @@ export const useListingDraftStore = registerPersistedStore(
               process: source.process,
               transaction: source.transaction,
               quantityUnit: source.quantityUnit,
+              availableFrom: source.availableFrom,
+              expiresAt: source.expiresAt,
+              description: source.description,
             };
             const extras = [...draft.extraProducts];
             // Right after the product it copies, so grades of one product sit together.

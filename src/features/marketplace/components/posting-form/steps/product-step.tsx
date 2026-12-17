@@ -22,7 +22,7 @@ import {
 
 import { fieldClass, FormField, FormSection, StepHeader } from "../form-field";
 import type { LineChange, StepProps } from "./step-props";
-import { productName } from "./details-step";
+import { productName, ProductTerms } from "./product-terms";
 import { formatNumber } from "@/shared/i18n/translate";
 import { useLanguage } from "@/shared/i18n/use-language";
 
@@ -250,7 +250,7 @@ function ProductCard({
   );
 }
 
-/** Category, product, coffee details and quantity of one product. */
+/** Category, product, coffee details, quantity, price, availability and description of one product. */
 function ProductFields({
   line: draft,
   onChange: setField,
@@ -358,6 +358,17 @@ function ProductFields({
             </select>
           </div>
         </FormField>
+      </FormSection>
+      <ProductTerms line={draft} onChange={setField} error={error} />
+      <FormSection title={t("post.description")}>
+        <textarea
+          value={draft.description}
+          onChange={(e) => setField("description", e.target.value)}
+          rows={4}
+          aria-label={t("post.description")}
+          placeholder={t("post.descriptionPlaceholder")}
+          className={`${fieldClass} min-h-[7rem] resize-y leading-6`}
+        />
       </FormSection>
     </div>
   );

@@ -44,7 +44,7 @@ export type ListingDraft = {
   /**
    * More products posted with this one (a multi-product listing). The fields
    * above are the first product; each line here becomes its own listing sharing
-   * the side, availability, description and photo.
+   * the side and photo; each has its own price, availability and description.
    */
   extraProducts: ProductLine[];
 };
@@ -61,6 +61,9 @@ export const PRODUCT_LINE_FIELDS = [
   "quantityUnit",
   "priceAmount",
   "priceOnRequest",
+  "availableFrom",
+  "expiresAt",
+  "description",
 ] as const satisfies readonly (keyof ListingDraft)[];
 
 export type ProductLine = Pick<ListingDraft, (typeof PRODUCT_LINE_FIELDS)[number]>;
@@ -79,6 +82,9 @@ export const EMPTY_PRODUCT_LINE: ProductLine = {
   quantityUnit: "Quintal",
   priceAmount: "",
   priceOnRequest: false,
+  availableFrom: "",
+  expiresAt: "",
+  description: "",
 };
 
 /** A product line with a new category: its product and coffee details start over. */
@@ -119,7 +125,7 @@ export const EMPTY_LISTING_DRAFT: ListingDraft = {
   extraProducts: [],
 };
 
-export const LISTING_STEPS = ["Type", "Product", "Details", "Review"] as const;
+export const LISTING_STEPS = ["Type", "Product", "Review"] as const;
 
 /** How close a listing's deadline must be for the trader to be asked if it is still available. */
 export const ENDING_SOON_DAYS = 7;
@@ -227,8 +233,16 @@ export const listingDraftSchema = z.object({
 /** The fields each step checks before moving on. */
 export const LISTING_STEP_FIELDS: (keyof ListingDraft)[][] = [
   ["intent"],
-  ["categoryId", "productId", "quantity", "quantityUnit"],
-  ["priceAmount", "availableFrom", "expiresAt", "description"],
+  [
+    "categoryId",
+    "productId",
+    "quantity",
+    "quantityUnit",
+    "priceAmount",
+    "availableFrom",
+    "expiresAt",
+    "description",
+  ],
   ["imageUrl"],
 ];
 
