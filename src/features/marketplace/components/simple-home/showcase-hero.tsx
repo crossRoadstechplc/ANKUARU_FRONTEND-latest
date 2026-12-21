@@ -305,7 +305,7 @@ const reveal = (active: boolean, reduced: boolean) =>
       );
 
 const headline =
-  "line-clamp-3 max-w-2xl text-balance font-display font-extrabold leading-[1.14] tracking-[-0.02em] sm:leading-[1.1] [text-shadow:0_2px_20px_rgba(0,0,0,0.5)] text-[clamp(30px,8vw,38px)] sm:text-[clamp(2.5rem,5.6vw,3rem)] lg:text-[clamp(2.8rem,min(3.9vw,7dvh),4rem)]";
+  "line-clamp-3 max-w-2xl text-balance font-display font-extrabold capitalize leading-[1.14] tracking-[-0.02em] sm:leading-[1.1] [text-shadow:0_2px_20px_rgba(0,0,0,0.5)] text-[clamp(30px,8vw,38px)] sm:text-[clamp(2.5rem,5.6vw,3rem)] lg:text-[clamp(2.8rem,min(3.9vw,7dvh),4rem)]";
 
 /** The headline with its key words in the accent colour. */
 function Highlighted({ text, highlight }: { text: string; highlight?: string | undefined }) {
