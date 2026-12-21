@@ -83,40 +83,46 @@ export function MarketBrowser() {
   return (
     <section
       id="market"
-      className="page-container scroll-mt-20 pt-8 sm:pt-10"
+      className="page-container scroll-mt-20"
       aria-label={t("market.latestListings")}
     >
-      <div
-        role="tablist"
-        aria-label={t("tab.listings")}
-        className="mx-auto flex w-fit rounded-full border border-t-border bg-t-surface p-1 shadow-sm"
-      >
-        {TABS.map(({ intent: value, labelKey, icon: Icon }) => {
-          const selected = value === intent;
-          return (
-            <button
-              key={value}
-              type="button"
-              role="tab"
-              aria-selected={selected}
-              onClick={() => setIntent(value)}
-              className={cn(
-                "ank-btn inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-colors sm:px-6 sm:text-base",
-                selected
-                  ? value === "sell"
-                    ? "bg-t-primary text-white"
-                    : "bg-t-cta text-white"
-                  : "text-t-muted hover:text-t-ink",
-              )}
-            >
-              <Icon className="h-4 w-4" aria-hidden />
-              {t(labelKey)}
-            </button>
-          );
-        })}
+      {/*
+        Buy or sell, centred: with the hero at 80% of the screen, this fills the
+        rest of the first view, so the choice is there without scrolling.
+      */}
+      <div className="flex justify-center pb-6 pt-4 sm:pt-5">
+        <div
+          role="tablist"
+          aria-label={t("tab.listings")}
+          className="ank-toggle-glow flex w-fit rounded-full p-1"
+        >
+          {TABS.map(({ intent: value, labelKey, icon: Icon }) => {
+            const selected = value === intent;
+            return (
+              <button
+                key={value}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setIntent(value)}
+                className={cn(
+                  "ank-btn inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-[15px] font-semibold transition-colors sm:px-6 sm:text-base",
+                  selected
+                    ? value === "sell"
+                      ? "bg-t-primary text-white"
+                      : "bg-t-cta text-white"
+                    : "text-t-muted hover:text-t-ink",
+                )}
+              >
+                <Icon className="h-4 w-4" aria-hidden />
+                {t(labelKey)}
+              </button>
+            );
+          })}
+        </div>
       </div>
 
-      <div className="mt-6" role="tabpanel">
+      <div role="tabpanel">
         {isPending ? (
           <HomeListingsSkeleton />
         ) : latest.length === 0 ? (

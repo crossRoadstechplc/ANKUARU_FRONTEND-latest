@@ -1123,3 +1123,52 @@
     animation-duration: 4s;
   }
 }
+
+/*
+  The Buy/Sell toggle under the hero: a plain grey border with an orange
+  band of light running round it, a soft orange glow that breathes, and the
+  toggle's small dark drop shadow, so the hero's arrow points at something.
+  Reduced motion keeps it still.
+*/
+@keyframes ank-toggle-glow {
+  0%,
+  100% {
+    box-shadow:
+      0 1px 3px 0 rgb(0 0 0 / 0.1),
+      0 1px 2px -1px rgb(0 0 0 / 0.1),
+      0 0 8px 1px color-mix(in oklch, var(--t-cta) 28%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 1px 3px 0 rgb(0 0 0 / 0.1),
+      0 1px 2px -1px rgb(0 0 0 / 0.1),
+      0 0 15px 2px color-mix(in oklch, var(--t-cta) 40%, transparent);
+  }
+}
+.ank-toggle-glow {
+  border: 2px solid transparent;
+  background:
+    linear-gradient(var(--t-surface), var(--t-surface)) padding-box,
+    conic-gradient(
+        from var(--ank-new-angle),
+        var(--t-border) 0deg,
+        var(--t-border) 230deg,
+        #fdba74 270deg,
+        #f97316 300deg,
+        #fdba74 330deg,
+        var(--t-border) 360deg
+      )
+      border-box;
+  animation:
+    ank-new-spin 4.5s linear infinite,
+    ank-toggle-glow 2.4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ank-toggle-glow {
+    animation: none;
+    box-shadow:
+      0 1px 3px 0 rgb(0 0 0 / 0.1),
+      0 1px 2px -1px rgb(0 0 0 / 0.1),
+      0 0 12px 1px color-mix(in oklch, var(--t-cta) 34%, transparent);
+  }
+}
