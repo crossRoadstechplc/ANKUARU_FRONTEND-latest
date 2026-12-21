@@ -220,6 +220,7 @@ export function BrandMark({
   title,
   accent = "text-[#008139]",
   className = "text-[16px]",
+  titleClassName,
 }: {
   onDark?: boolean;
   withName?: boolean;
@@ -227,6 +228,8 @@ export function BrandMark({
   /** The colour of the small ANKUARU under the title, e.g. "text-[#a55b00]". */
   accent?: string;
   className?: string;
+  /** Sizes the title alone, e.g. "text-[15px]" for a long one, leaving the emblem as it is. */
+  titleClassName?: string;
 }) {
   if (!withName) {
     return (
@@ -254,6 +257,7 @@ export function BrandMark({
           className={cn(
             "whitespace-nowrap font-display font-extrabold leading-none tracking-[-0.015em]",
             onDark ? "text-white" : "text-[#12432e]",
+            titleClassName,
           )}
         >
           {title}

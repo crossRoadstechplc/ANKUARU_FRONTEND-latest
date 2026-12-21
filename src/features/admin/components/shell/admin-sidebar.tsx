@@ -1,9 +1,10 @@
 import { Link, useRouterState } from "@tanstack/react-router";
-import { ArrowLeft, ChevronDown } from "lucide-react";
-import { useEffect, useId, useState } from "react";
+import { ArrowLeft, ChevronDown, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useId, useState } from "react";
 
 import { useAdminAccess } from "@/features/admin/hooks/use-admin-access";
 import { useNavBadges } from "@/features/admin/hooks/use-nav-badges";
+import { STAFF_ROLE_LABELS } from "@/features/admin/lib/roles";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/shared/components/ui/tooltip";
 import { BrandMark } from "@/shared/components/layout/brand-logo";
 import { cn } from "@/shared/lib/utils";
@@ -13,158 +14,161 @@ import { useLanguage } from "@/shared/i18n/use-language";
 import { formatNumber } from "@/shared/i18n/translate";
 
 /**
- * The admin navigation: a rail with one entry per area the admin's role
- * allows. Docked beside the page the rail stays open, each area named, and
- * clicking an area drops its pages down beneath it; clicking again folds them
- * away. Every area starts closed. An area with a single page opens that
- * page directly. In the mobile menu (`docked` off) the rail shows icons and
- * the chosen area's pages show in a panel beside it.
+ * The admin navigation: one entry per area the admin's role allows, each
+ * named, and clicking an area drops its pages down beneath it; clicking again
+ * folds them away. Every area starts closed. An area with a single page opens
+ * that page directly. Docked beside the page, a button beside the logo folds
+ * the sidebar down to its icons; clicking an area with several pages then
+ * unfolds it with that area open. The mobile menu (`docked` off) shows the
+ * same named list, never folded.
  */
 export function AdminSidebar({
   docked = false,
+  collapsed = false,
+  onToggleCollapsed,
   onNavigate,
 }: {
-  /** Docked beside the page: areas drop their pages down beneath them. */
+  /** Docked beside the page, rather than in the mobile menu. */
   docked?: boolean;
+  /** Docked and folded down to icons. */
+  collapsed?: boolean;
+  /** Docked: folds or unfolds the sidebar; shows the button that does it. */
+  onToggleCollapsed?: () => void;
   onNavigate?: () => void;
 }) {
-  const { t, tx } = useLanguage();
+  const { t } = useLanguage();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
-  const nav = visibleNav(useAdminAccess().permissions).filter((group) => !group.hidden);
+  const access = useAdminAccess();
+  const nav = visibleNav(access.permissions).filter((group) => !group.hidden);
+  // Beside the logo, like the trader dashboard: the staff member's role, then ANKUARU.
+  const roleLabel = access.role ? STAFF_ROLE_LABELS[access.role] : t("adm.staff");
   const badges = useNavBadges();
   const countOf = (item: AdminNavItem) => (item.badge ? badges[item.badge] : 0);
   const groupCount = (group: AdminNavGroup) =>
     group.items.reduce((sum, item) => sum + countOf(item), 0);
-  const panelId = useId();
+  const listPrefix = useId();
+  // Areas named, their pages dropping down beneath them: always in the mobile menu.
+  const named = !(docked && collapsed);
 
   // The area holding the open page; the first one (the dashboard) otherwise.
   const current =
     nav.find((group) => group.items.some((item) => isActive(item, pathname))) ?? nav[0];
-  // Mobile menu: the area whose pages the panel shows (the current one until another is picked).
-  const [openLabel, setOpenLabel] = useState<string | null>(null);
-  const shown = docked ? undefined : (nav.find((group) => group.label === openLabel) ?? current);
-  useEffect(() => setOpenLabel(null), [pathname]);
 
-  // Docked: the areas dropped open. Every area starts closed on each visit.
+  // The areas dropped open. Every area starts closed on each visit.
   const [openSections, setOpenSections] = useState<string[]>([]);
   const toggleSection = (label: string) =>
     setOpenSections((open) =>
       open.includes(label) ? open.filter((item) => item !== label) : [...open, label],
     );
 
+  const collapseButton = docked && onToggleCollapsed && (
+    <CollapseButton collapsed={collapsed} onToggle={onToggleCollapsed} />
+  );
+
   return (
-    <div className="admin-sidebar relative flex h-full text-[var(--as-text)]">
-      {/* The rail: one entry per area, named when docked. */}
+    <div
+      className={cn(
+        "admin-sidebar flex h-full flex-col bg-[var(--as-rail)] py-3 text-[var(--as-text)]",
+        named ? "w-full px-2.5" : "w-14 items-center",
+      )}
+    >
+      {/* The logo, with the fold button beside it (or under it, folded). */}
       <div
         className={cn(
-          "flex shrink-0 flex-col bg-[var(--as-rail)] py-3",
-          docked ? "w-56 px-2.5" : "w-14 items-center",
+          "mb-3 flex items-center",
+          named ? "justify-between gap-2" : "flex-col gap-1.5",
         )}
       >
         <Link
           to="/admin"
           onClick={onNavigate}
           aria-label={t("adm.ankuaruAdminConsoleDashboard")}
-          className={cn("mb-3 flex h-10 items-center", docked ? "px-2" : "w-10 justify-center")}
+          className={cn("flex h-10 min-w-0 items-center", named ? "px-2" : "w-10 justify-center")}
         >
-          <BrandMark onDark withName={docked} className="text-[19px]" />
+          {named ? (
+            <BrandMark
+              onDark
+              title={roleLabel}
+              titleClassName="text-[15px]"
+              className="text-[19px]"
+            />
+          ) : (
+            <BrandMark onDark withName={false} className="text-[19px]" />
+          )}
         </Link>
-        <nav
-          aria-label={t("adm.adminAreas")}
-          className="admin-sidebar-scroll w-full flex-1 overflow-y-auto"
-        >
-          <ul className={cn("flex flex-col gap-1.5", !docked && "items-center")}>
-            {nav.map((group) => {
-              const dropped = docked && openSections.includes(group.label);
-              const listId = `${panelId}-${group.label.replace(/\W+/g, "-")}`;
-              return (
-                <li key={group.label}>
-                  <RailIcon
-                    group={group}
-                    expanded={docked}
-                    active={group === current}
-                    open={docked ? dropped : group === shown}
-                    panelId={docked ? listId : panelId}
-                    count={groupCount(group)}
-                    onToggle={() =>
-                      docked ? toggleSection(group.label) : setOpenLabel(group.label)
-                    }
-                    onNavigate={onNavigate}
-                  />
-                  {dropped && group.items.length > 1 && (
-                    <ul
-                      id={listId}
-                      className="mt-1 ml-[1.375rem] space-y-0.5 border-l border-[var(--as-hover)] pl-2 animate-in fade-in slide-in-from-top-1 duration-150"
-                    >
-                      {group.items.map((item) => (
-                        <li key={item.to}>
-                          <Entry
-                            item={item}
-                            onRail
-                            active={isActive(item, pathname)}
-                            count={countOf(item)}
-                            onNavigate={() => onNavigate?.()}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-        {docked ? (
-          <Link
-            to="/"
-            className="mt-2 flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-[var(--as-label)] transition-colors hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]"
-          >
-            <ArrowLeft className="h-[18px] w-[18px] shrink-0" aria-hidden />
-            <span className="truncate">{t("adm.backToTheMarketplace")}</span>
-          </Link>
-        ) : (
-          <Tooltip>
-            <TooltipTrigger asChild>
-              <Link
-                to="/"
-                aria-label={t("adm.backToTheMarketplace")}
-                className="mt-2 grid h-10 w-10 place-items-center rounded-xl text-[var(--as-label)] transition-colors hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]"
-              >
-                <ArrowLeft className="h-[18px] w-[18px]" aria-hidden />
-              </Link>
-            </TooltipTrigger>
-            <TooltipContent side="right">{t("offer.marketplace")}</TooltipContent>
-          </Tooltip>
-        )}
+        {collapseButton}
       </div>
-
-      {/* Mobile menu: the chosen area's pages, beside the rail. */}
-      {shown && (
-        <div id={panelId} className="flex min-w-0 flex-1 items-center px-2.5">
-          <nav
-            aria-label={tx(shown.label)}
-            className="admin-sidebar-scroll pointer-events-auto relative flex max-h-[calc(100%-1.5rem)] w-full flex-col overflow-y-auto rounded-2xl border border-t-border/70 bg-t-surface p-1.5 shadow-[0_12px_32px_-12px_rgb(15_36_23/0.35)]"
-          >
-            <div className="mb-1.5 flex items-center gap-2 border-b border-t-border/70 px-2 pb-2.5 pt-2">
-              <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-t-primary text-white">
-                <shown.icon className="h-3.5 w-3.5" aria-hidden />
-              </span>
-              <p className="flex-1 truncate text-sm font-semibold text-t-ink">{tx(shown.label)}</p>
-            </div>
-            <ul className="space-y-0.5">
-              {shown.items.map((item) => (
-                <li key={item.to}>
-                  <Entry
-                    item={item}
-                    active={isActive(item, pathname)}
-                    count={countOf(item)}
-                    onNavigate={() => onNavigate?.()}
-                  />
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
+      <nav
+        aria-label={t("adm.adminAreas")}
+        className="admin-sidebar-scroll w-full flex-1 overflow-y-auto"
+      >
+        <ul className={cn("flex flex-col gap-1.5", !named && "items-center")}>
+          {nav.map((group) => {
+            const dropped = named && openSections.includes(group.label);
+            const listId = `${listPrefix}-${group.label.replace(/\W+/g, "-")}`;
+            return (
+              <li key={group.label}>
+                <RailIcon
+                  group={group}
+                  expanded={named}
+                  active={group === current}
+                  open={dropped}
+                  panelId={listId}
+                  count={groupCount(group)}
+                  onToggle={() => {
+                    if (named) return toggleSection(group.label);
+                    // Folded: unfold with this area's pages showing.
+                    setOpenSections((open) =>
+                      open.includes(group.label) ? open : [...open, group.label],
+                    );
+                    onToggleCollapsed?.();
+                  }}
+                  onNavigate={onNavigate}
+                />
+                {dropped && group.items.length > 1 && (
+                  <ul
+                    id={listId}
+                    className="mt-1 ml-[1.375rem] space-y-0.5 border-l border-[var(--as-hover)] pl-2 animate-in fade-in slide-in-from-top-1 duration-150"
+                  >
+                    {group.items.map((item) => (
+                      <li key={item.to}>
+                        <Entry
+                          item={item}
+                          active={isActive(item, pathname)}
+                          count={countOf(item)}
+                          onNavigate={() => onNavigate?.()}
+                        />
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      {named ? (
+        <Link
+          to="/"
+          onClick={onNavigate}
+          className="mt-2 flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium text-[var(--as-label)] transition-colors hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]"
+        >
+          <ArrowLeft className="h-[18px] w-[18px] shrink-0" aria-hidden />
+          <span className="truncate">{t("adm.backToTheMarketplace")}</span>
+        </Link>
+      ) : (
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <Link
+              to="/"
+              aria-label={t("adm.backToTheMarketplace")}
+              className="mt-2 grid h-10 w-10 place-items-center rounded-xl text-[var(--as-label)] transition-colors hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]"
+            >
+              <ArrowLeft className="h-[18px] w-[18px]" aria-hidden />
+            </Link>
+          </TooltipTrigger>
+          <TooltipContent side="right">{t("offer.marketplace")}</TooltipContent>
+        </Tooltip>
       )}
     </div>
   );
@@ -172,8 +176,7 @@ export function AdminSidebar({
 
 /**
  * An area's entry: its icon, and its name when `expanded`. With several pages
- * it drops them down (expanded) or opens the area's panel; with one it goes
- * straight to that page. A dot (or,
+ * it drops them down; with one it goes straight to that page. A dot (or,
  * expanded, a count) shows when work is waiting.
  */
 function RailIcon({
@@ -275,14 +278,11 @@ function Entry({
   item,
   active,
   count,
-  onRail = false,
   onNavigate,
 }: {
   item: AdminNavItem;
   active: boolean;
   count: number;
-  /** Dropped down on the dark rail rather than in the light panel. */
-  onRail?: boolean;
   onNavigate: () => void;
 }) {
   const { t, tx } = useLanguage();
@@ -294,14 +294,10 @@ function Entry({
       title={tx(item.label)}
       className={cn(
         "group relative flex items-center gap-2.5 rounded-xl px-2.5 text-sm transition-colors",
-        onRail ? "min-h-9" : "min-h-10",
-        onRail
-          ? active
-            ? "bg-[var(--as-active)] font-semibold text-[var(--as-active-fg)]"
-            : "text-[var(--as-label)] hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]"
-          : active
-            ? "bg-t-primary/10 font-semibold text-t-primary"
-            : "text-t-ink/80 hover:bg-t-primary/[0.05] hover:text-t-ink",
+        "min-h-9",
+        active
+          ? "bg-[var(--as-active)] font-semibold text-[var(--as-active-fg)]"
+          : "text-[var(--as-label)] hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]",
       )}
     >
       {/* A dot that fills in for the open page, a quick "you are here". */}
@@ -309,13 +305,7 @@ function Entry({
         aria-hidden
         className={cn(
           "h-1.5 w-1.5 shrink-0 rounded-full transition-colors",
-          onRail
-            ? active
-              ? "bg-[var(--as-indicator)]"
-              : "bg-current opacity-40 group-hover:opacity-70"
-            : active
-              ? "bg-t-primary ring-4 ring-t-primary/15"
-              : "bg-t-border group-hover:bg-t-primary/50",
+          active ? "bg-[var(--as-indicator)]" : "bg-current opacity-40 group-hover:opacity-70",
         )}
       />
       <span className="flex-1 truncate">{tx(item.label)}</span>
@@ -341,5 +331,28 @@ function CountBadge({ count }: { count: number }) {
     >
       {count > 99 ? "99+" : count}
     </span>
+  );
+}
+
+/** Docked: folds the sidebar down to its icons, or unfolds it. */
+function CollapseButton({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
+  const { t } = useLanguage();
+  const label = collapsed ? t("dash.expandSidebar") : t("dash.collapseSidebar");
+  const Icon = collapsed ? PanelLeftOpen : PanelLeftClose;
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-label={label}
+          aria-expanded={!collapsed}
+          className="grid h-9 w-9 shrink-0 place-items-center rounded-xl text-[var(--as-label)] transition-colors hover:bg-[var(--as-hover)] hover:text-[var(--as-fg)]"
+        >
+          <Icon className="h-[18px] w-[18px]" aria-hidden />
+        </button>
+      </TooltipTrigger>
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
   );
 }
