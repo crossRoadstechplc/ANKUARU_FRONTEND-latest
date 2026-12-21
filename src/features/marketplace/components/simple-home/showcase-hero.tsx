@@ -11,7 +11,7 @@ import type { MessageKey } from "@/shared/i18n/use-language";
 /** The hero moves on to the next slide every 8 seconds, long enough to read it. */
 const SLIDE_MS = 8000;
 const heroClassName =
-  "relative isolate -mt-[69px] grid min-h-[max(100dvh,560px)] overflow-hidden bg-t-deep text-white";
+  "relative isolate -mt-[69px] grid min-h-[max(80dvh,560px)] overflow-hidden bg-t-deep text-white";
 
 type Slide = {
   id: string;
@@ -202,7 +202,7 @@ export function ShowcaseHero() {
         <div className="absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-t-deep/70 via-t-deep/45 to-transparent sm:block" />
       </div>
 
-      <div className="page-container relative z-10 flex flex-col justify-end pb-24 pt-[101px] sm:pb-28 sm:pt-[117px]">
+      <div className="page-container relative z-10 flex flex-col justify-center pb-20 pt-[101px] sm:pb-24 sm:pt-[117px]">
         <div className="max-w-2xl md:max-w-[52%] lg:max-w-[50%] 2xl:max-w-[46rem]">
           {/* The slides, stacked in one grid cell so the tallest sets the height. */}
           <div
@@ -233,7 +233,7 @@ export function ShowcaseHero() {
                   </Heading>
                   <p
                     className={cn(
-                      "mt-3 line-clamp-3 max-w-xl text-[15px] leading-[1.6] text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)] sm:mt-4 sm:text-lg sm:leading-[1.6] lg:mt-5 lg:max-w-2xl lg:text-[clamp(1.125rem,min(1.4vw,2.6dvh),1.4rem)]",
+                      "mt-3 line-clamp-3 max-w-xl text-base leading-[1.6] text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)] sm:mt-3.5 sm:text-[17px] sm:leading-[1.6] lg:mt-4 lg:max-w-2xl lg:text-[clamp(1.0625rem,min(1.3vw,2.4dvh),1.25rem)]",
                       reveal(active, reduced),
                       "delay-300",
                     )}
@@ -242,7 +242,7 @@ export function ShowcaseHero() {
                   </p>
                   <div
                     className={cn(
-                      "mt-6 flex flex-wrap items-center gap-3 sm:mt-7 lg:mt-8 lg:gap-4",
+                      "mt-6 grid grid-cols-2 gap-3 sm:mt-6 sm:flex sm:flex-wrap sm:items-center lg:mt-7 lg:gap-4",
                       reveal(active, reduced),
                       "delay-500",
                     )}
@@ -250,7 +250,7 @@ export function ShowcaseHero() {
                     <Link
                       to="/explore/offers"
                       tabIndex={active ? undefined : -1}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full text-center border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-12 lg:px-7 lg:text-base"
                     >
                       {t("nav.market")}
                     </Link>
@@ -258,7 +258,7 @@ export function ShowcaseHero() {
                       type="button"
                       onClick={() => openPostListing()}
                       tabIndex={active ? undefined : -1}
-                      className="inline-flex min-h-11 items-center gap-2 rounded-full bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-14 lg:px-8 lg:text-lg"
+                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full text-center bg-t-money px-5 text-sm font-semibold text-t-deep shadow-lg transition hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-12 lg:px-7 lg:text-base"
                     >
                       {t("nav.post")}
                     </button>
@@ -305,7 +305,7 @@ const reveal = (active: boolean, reduced: boolean) =>
       );
 
 const headline =
-  "line-clamp-3 max-w-2xl text-balance font-display font-extrabold leading-[1.14] tracking-[-0.02em] sm:leading-[1.1] [text-shadow:0_2px_20px_rgba(0,0,0,0.5)] text-[clamp(30px,8.5vw,40px)] sm:text-[clamp(2.6rem,6vw,3.2rem)] lg:text-[clamp(3rem,min(4.2vw,7.5dvh),4.25rem)]";
+  "line-clamp-3 max-w-2xl text-balance font-display font-extrabold leading-[1.14] tracking-[-0.02em] sm:leading-[1.1] [text-shadow:0_2px_20px_rgba(0,0,0,0.5)] text-[clamp(30px,8vw,38px)] sm:text-[clamp(2.5rem,5.6vw,3rem)] lg:text-[clamp(2.8rem,min(3.9vw,7dvh),4rem)]";
 
 /** The headline with its key words in the accent colour. */
 function Highlighted({ text, highlight }: { text: string; highlight?: string | undefined }) {
