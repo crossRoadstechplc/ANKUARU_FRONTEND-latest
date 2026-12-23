@@ -10,8 +10,12 @@ import type { MessageKey } from "@/shared/i18n/use-language";
 
 /** The hero moves on to the next slide every 8 seconds, long enough to read it. */
 const SLIDE_MS = 8000;
+// The hero is 80% of the screen's height and the Buy/Sell strip under it the
+// other 20%. Phones keep a 560px floor so the text fits; from tablet width up
+// it is exactly 80%, and on short laptop screens (760px tall or less) the
+// spacing and headline shrink so the text still fits inside it.
 const heroClassName =
-  "relative isolate -mt-[69px] grid min-h-[max(80dvh,560px)] overflow-hidden bg-t-deep text-white";
+  "relative isolate -mt-[69px] grid min-h-[max(80dvh,560px)] overflow-hidden md:min-h-[80dvh] bg-t-deep text-white";
 
 type Slide = {
   id: string;
@@ -202,7 +206,7 @@ export function ShowcaseHero() {
         <div className="absolute inset-y-0 left-0 hidden w-[62%] bg-gradient-to-r from-t-deep/70 via-t-deep/45 to-transparent sm:block" />
       </div>
 
-      <div className="page-container relative z-10 flex flex-col justify-center pb-20 pt-[101px] sm:pb-24 sm:pt-[117px]">
+      <div className="page-container relative z-10 flex flex-col justify-center pb-20 pt-[101px] sm:pb-24 sm:pt-[117px] md:[@media(max-height:760px)]:pb-16 md:[@media(max-height:760px)]:pt-[89px]">
         <div className="max-w-2xl md:max-w-[52%] lg:max-w-[50%] 2xl:max-w-[46rem]">
           {/* The slides, stacked in one grid cell so the tallest sets the height. */}
           <div
@@ -233,7 +237,7 @@ export function ShowcaseHero() {
                   </Heading>
                   <p
                     className={cn(
-                      "mt-3 line-clamp-3 max-w-xl text-base leading-[1.6] text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)] sm:mt-3.5 sm:text-[17px] sm:leading-[1.6] lg:mt-4 lg:max-w-2xl lg:text-[clamp(1.0625rem,min(1.3vw,2.4dvh),1.25rem)]",
+                      "mt-3 line-clamp-3 max-w-xl text-base leading-[1.6] text-white/95 [text-shadow:0_1px_10px_rgba(0,0,0,0.45)] sm:mt-3.5 sm:text-[17px] sm:leading-[1.6] lg:mt-4 lg:max-w-2xl lg:text-[clamp(1.0625rem,min(1.3vw,2.4dvh),1.25rem)] md:[@media(max-height:760px)]:line-clamp-2 md:[@media(max-height:760px)]:text-base",
                       reveal(active, reduced),
                       "delay-300",
                     )}
@@ -242,7 +246,7 @@ export function ShowcaseHero() {
                   </p>
                   <div
                     className={cn(
-                      "mt-6 grid grid-cols-2 gap-3 sm:mt-6 sm:flex sm:flex-wrap sm:items-center lg:mt-7 lg:gap-4",
+                      "mt-6 grid grid-cols-2 gap-3 sm:mt-6 sm:flex sm:flex-wrap sm:items-center lg:mt-7 lg:gap-4 md:[@media(max-height:760px)]:mt-5",
                       reveal(active, reduced),
                       "delay-500",
                     )}
@@ -250,7 +254,7 @@ export function ShowcaseHero() {
                     <Link
                       to="/explore/offers"
                       tabIndex={active ? undefined : -1}
-                      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full text-center border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-12 lg:px-7 lg:text-base"
+                      className="inline-flex min-h-12 items-center capitalize justify-center gap-2 rounded-full text-center border border-white/60 bg-white/10 px-5 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:min-h-12 sm:px-6 sm:text-base lg:min-h-12 lg:px-7 lg:text-base"
                     >
                       {t("nav.market")}
                     </Link>
@@ -305,7 +309,7 @@ const reveal = (active: boolean, reduced: boolean) =>
       );
 
 const headline =
-  "line-clamp-3 max-w-2xl text-balance font-display font-extrabold capitalize leading-[1.14] tracking-[-0.02em] sm:leading-[1.1] [text-shadow:0_2px_20px_rgba(0,0,0,0.5)] text-[clamp(30px,8vw,38px)] sm:text-[clamp(2.5rem,5.6vw,3rem)] lg:text-[clamp(2.8rem,min(3.9vw,7dvh),4rem)]";
+  "line-clamp-3 max-w-2xl text-balance font-display font-extrabold capitalize leading-[1.14] tracking-[-0.02em] sm:leading-[1.1] [text-shadow:0_2px_20px_rgba(0,0,0,0.5)] text-[clamp(30px,8vw,38px)] sm:text-[clamp(2.5rem,5.6vw,3rem)] lg:text-[clamp(2.8rem,min(3.9vw,7dvh),4rem)] md:[@media(max-height:760px)]:text-[clamp(2rem,6dvh,2.75rem)]";
 
 /** The headline with its key words in the accent colour. */
 function Highlighted({ text, highlight }: { text: string; highlight?: string | undefined }) {

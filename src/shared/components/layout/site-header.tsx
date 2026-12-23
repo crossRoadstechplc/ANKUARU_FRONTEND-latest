@@ -114,7 +114,7 @@ export function SiteHeader({
   );
   const navLinkClass = (active = false) =>
     cn(
-      "inline-flex items-center whitespace-nowrap px-3 text-sm font-medium transition-colors xl:px-4",
+      "inline-flex items-center whitespace-nowrap px-3 text-sm font-medium capitalize transition-colors xl:px-4",
       marketplace ? "h-[68px] border-b-2" : cn("ank-btn rounded-full", large ? "py-2" : "py-1.5"),
       marketplace
         ? active
@@ -226,10 +226,12 @@ export function SiteHeader({
                           className="absolute inset-y-2.5 left-0 w-[3px] rounded-full bg-t-primary opacity-0 transition-opacity group-data-[highlighted]/item:opacity-100"
                         />
                         <span className="grid min-w-0 flex-1 gap-0.5">
-                          <span className="text-sm font-semibold text-t-ink group-data-[highlighted]/item:text-t-primary">
+                          <span className="text-sm font-semibold capitalize text-t-ink group-data-[highlighted]/item:text-t-primary">
                             {t(label)}
                           </span>
-                          <span className="text-xs leading-4 text-t-muted">{t(text)}</span>
+                          <span className="text-xs capitalize leading-4 text-t-muted">
+                            {t(text)}
+                          </span>
                         </span>
                         <ArrowRight
                           aria-hidden
@@ -270,25 +272,27 @@ export function SiteHeader({
                   aria-label={t("header.myAccount")}
                 >
                   {accountIcon}
-                  <span className="hidden whitespace-nowrap sm:inline">{t("header.account")}</span>
+                  <span className="hidden whitespace-nowrap capitalize sm:inline">
+                    {t("header.account")}
+                  </span>
                   <ChevronDown className="hidden h-4 w-4 sm:block" aria-hidden />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="theme-digital w-52">
                   <DropdownMenuLabel className="truncate text-xs font-medium text-t-muted">
                     {t("header.signedInAs", { name: user?.display_name ?? "" })}
                   </DropdownMenuLabel>
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem asChild className="capitalize">
                     <Link to="/dashboard/iois">
                       <LayoutDashboard className="h-4 w-4" aria-hidden /> {t("header.dashboard")}
                     </Link>
                   </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
+                  <DropdownMenuItem asChild className="capitalize">
                     <Link to="/dashboard/profile">
                       <User className="h-4 w-4" aria-hidden /> {t("header.profile")}
                     </Link>
                   </DropdownMenuItem>
                   <DropdownMenuSeparator />
-                  <DropdownMenuItem onSelect={() => void signOut()}>
+                  <DropdownMenuItem onSelect={() => void signOut()} className="capitalize">
                     <LogOut className="h-4 w-4" aria-hidden /> {t("header.signOut")}
                   </DropdownMenuItem>
                 </DropdownMenuContent>
@@ -299,7 +303,9 @@ export function SiteHeader({
                 aria-label={t("header.signIn")}
               >
                 {accountIcon}
-                <span className="hidden whitespace-nowrap sm:inline">{t("header.signIn")}</span>
+                <span className="hidden whitespace-nowrap capitalize sm:inline">
+                  {t("header.signIn")}
+                </span>
               </SignInLink>
             )}
             <button

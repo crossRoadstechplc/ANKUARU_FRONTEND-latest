@@ -134,7 +134,8 @@ function CardFacts({ item, kind }: { item: NewsItem; kind: "tender" | "event" })
   const calendar =
     upcoming && date
       ? googleCalendarUrl({
-          title: kind === "tender" ? t("content.tenderDeadline", { title: item.title }) : item.title,
+          title:
+            kind === "tender" ? t("content.tenderDeadline", { title: item.title }) : item.title,
           start: date,
           end: kind === "event" && item.endsAt ? new Date(item.endsAt) : null,
           location,
@@ -434,7 +435,7 @@ function SeeAllLink({ to, label }: { to: "/news" | "/tenders" | "/events"; label
     <div className="mt-6 text-center">
       <Link
         to={to}
-        className="inline-flex items-center gap-0.5 text-sm font-medium text-t-muted transition-colors hover:text-t-primary"
+        className="inline-flex items-center gap-0.5 text-sm font-medium capitalize text-t-muted transition-colors hover:text-t-primary"
       >
         {label ?? t("home.seeAll")}
         <ChevronRight className="h-4 w-4" aria-hidden />

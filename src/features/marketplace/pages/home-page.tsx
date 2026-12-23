@@ -14,7 +14,7 @@ import { ShowcaseHero } from "@/features/marketplace/components/simple-home/show
 export function HomePage() {
   // overflow-x-clip: nothing may push the page sideways on phones (and sticky still works).
   return (
-    <div className="theme-digital min-h-dvh overflow-x-clip bg-t-bg font-sans text-t-ink antialiased">
+    <div className="theme-digital landing-caps min-h-dvh overflow-x-clip bg-t-bg font-sans text-t-ink antialiased">
       <SiteHeader onDark />
       <main id="main-content">
         <ShowcaseHero />

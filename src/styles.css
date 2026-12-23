@@ -1172,3 +1172,12 @@
       0 0 12px 1px color-mix(in oklch, var(--t-cta) 34%, transparent);
   }
 }
+
+/*
+  The landing page: every word of a heading, tab and button label starts with
+  a capital, like the hero headline. Descriptions and other sentences stay as
+  written. Scripts without capitals (Amharic, Tigrinya) are unchanged.
+*/
+.landing-caps :is(h1, h2, h3, h4, [role="tab"], button, .ank-caps) {
+  text-transform: capitalize;
+}

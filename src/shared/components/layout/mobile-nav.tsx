@@ -45,7 +45,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               key={link.label}
               to={link.to}
               onClick={() => onOpenChange(false)}
-              className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold text-t-ink hover:bg-t-bg"
+              className="ank-btn rounded-xl px-3 py-3.5 text-left text-sm font-semibold capitalize text-t-ink hover:bg-t-bg"
             >
               {t(link.label)}
             </Link>
@@ -57,7 +57,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
               <Link
                 to="/dashboard"
                 onClick={() => onOpenChange(false)}
-                className="ank-btn flex min-h-12 items-center justify-center rounded-xl bg-t-primary px-4 text-sm font-bold text-white"
+                className="ank-btn flex min-h-12 items-center justify-center rounded-xl bg-t-primary px-4 text-sm font-bold capitalize text-white"
               >
                 {t("mobileNav.dashboard")}
               </Link>
@@ -67,7 +67,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
                   void signOut();
                   onOpenChange(false);
                 }}
-                className="ank-btn flex min-h-12 items-center justify-center gap-2 rounded-xl border border-t-border px-4 text-sm font-semibold"
+                className="ank-btn flex min-h-12 items-center justify-center gap-2 rounded-xl border border-t-border px-4 text-sm font-semibold capitalize"
               >
                 <LogOut className="h-4 w-4" aria-hidden /> {t("header.signOut")}
               </button>
@@ -75,7 +75,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
           ) : (
             <SignInLink
               onClick={() => onOpenChange(false)}
-              className="ank-btn flex min-h-12 items-center justify-center rounded-xl bg-t-primary px-4 text-sm font-bold text-white"
+              className="ank-btn flex min-h-12 items-center justify-center rounded-xl bg-t-primary px-4 text-sm font-bold capitalize text-white"
             >
               {t("header.signIn")}
             </SignInLink>

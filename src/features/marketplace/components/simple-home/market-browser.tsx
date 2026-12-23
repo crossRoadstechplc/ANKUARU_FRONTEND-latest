@@ -87,10 +87,12 @@ export function MarketBrowser() {
       aria-label={t("market.latestListings")}
     >
       {/*
-        Buy or sell, centred: with the hero at 80% of the screen, this fills the
-        rest of the first view, so the choice is there without scrolling.
+        Buy or sell: with the hero at 80% of the screen, this strip takes the
+        other 20%, so the first view is the hero and the choice, and the cards
+        start below it on every screen. The buttons sit near its top, under the
+        hero's arrow.
       */}
-      <div className="flex justify-center pb-6 pt-4 sm:pt-5">
+      <div className="flex min-h-[20dvh] items-start justify-center pb-6 pt-4 sm:pt-5">
         <div
           role="tablist"
           aria-label={t("tab.listings")}
@@ -163,7 +165,7 @@ export function MarketBrowser() {
         <Link
           to="/explore/offers"
           search={{ intent }}
-          className="inline-flex items-center gap-0.5 text-sm font-medium text-t-muted transition-colors hover:text-t-primary"
+          className="inline-flex items-center gap-0.5 text-sm font-medium capitalize text-t-muted transition-colors hover:text-t-primary"
         >
           {t("market.seeAllListings")}
           <ChevronRight className="h-4 w-4" aria-hidden />
