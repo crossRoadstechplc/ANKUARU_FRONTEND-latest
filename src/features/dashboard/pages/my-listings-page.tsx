@@ -56,6 +56,7 @@ import {
   AlertDialogTitle,
 } from "@/shared/components/ui/alert-dialog";
 import { EmptyHint, emptyHintActionClass } from "@/features/marketplace/components/empty-state";
+import { reportListingsSaved } from "@/features/marketplace/lib/listing-analytics";
 import type { PostIntent } from "@/features/marketplace/types/commodity";
 import {
   Sheet,
@@ -89,7 +90,9 @@ export function MyListingsPage() {
   const queryClient = useQueryClient();
   const publishMutation = useMutation({
     mutationFn: publishMyListing,
-    onSuccess: async () => {
+    onSuccess: async (listing) => {
+      // A draft (often a guest's, or saved before verification) sent live or to review.
+      reportListingsSaved([listing], "my_listings");
       await queryClient.invalidateQueries({ queryKey: queryKeys.me.listings });
       await queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboardAll });
       await queryClient.invalidateQueries({ queryKey: queryKeys.listings.all });

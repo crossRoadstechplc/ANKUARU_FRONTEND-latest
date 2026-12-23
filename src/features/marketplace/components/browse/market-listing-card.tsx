@@ -51,7 +51,7 @@ export function MarketListingCard({
   post: MarketPost;
   showPrices: boolean;
   saved?: boolean;
-  onToggleSave?: (id: string) => void;
+  onToggleSave?: (id: string, categoryId?: string) => void;
 }) {
   const [failed, setFailed] = useState<string[]>([]);
   const { locked } = useShowPrices();
@@ -236,7 +236,7 @@ export function MarketListingCard({
           type="button"
           aria-pressed={saved}
           aria-label={saved ? `Remove ${name} from saved` : `Save ${name}`}
-          onClick={() => onToggleSave(post.id)}
+          onClick={() => onToggleSave(post.id, post.categoryId)}
           className={cn(
             "absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full shadow-sm backdrop-blur transition-transform hover:scale-105 active:scale-95",
             saved ? "bg-t-primary text-white" : "bg-white/90 text-t-ink hover:bg-white",

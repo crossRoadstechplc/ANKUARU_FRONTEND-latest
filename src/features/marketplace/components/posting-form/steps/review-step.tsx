@@ -142,7 +142,7 @@ function PhotoField({
   const choose = () => {
     if (!user) {
       setProblem("Sign in to upload a photo. Your listing is kept.");
-      openSignIn(null);
+      openSignIn("post_listing", null);
       return;
     }
     inputRef.current?.click();

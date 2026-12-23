@@ -247,7 +247,7 @@ function BankPreview({
         <p className="text-sm text-t-muted">Sign in to view this bank’s full rate history.</p>
         <button
           type="button"
-          onClick={() => openSignIn()}
+          onClick={() => openSignIn("forex_history")}
           className="inline-flex min-h-11 items-center rounded-xl bg-t-primary px-5 text-sm font-semibold text-white hover:bg-t-primary/90"
         >
           Sign in to view history

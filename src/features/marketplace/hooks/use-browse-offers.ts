@@ -19,6 +19,7 @@ import type {
   OfferSort,
 } from "@/features/marketplace/types/commodity";
 import { queryKeys } from "@/shared/api/query-keys";
+import { token, track } from "@/shared/lib/analytics";
 
 /** Listings per page: four rows of three on wide screens (and divides into 2 and 4 columns). */
 export const BROWSE_PAGE_SIZE = 12;
@@ -96,7 +97,18 @@ export function useBrowseOffers() {
   };
 
   /** New filters start again from the first page, in the same order. */
-  const setFilters = (next: OfferSearch) => updateSearch({ ...next, sort, page: 1 });
+  const setFilters = (next: OfferSearch) => {
+    // The choices only (side, commodity, product, region, verified): never search text,
+    // quantities or prices. Sorting and paging are not filters and are not reported.
+    track("filter_listings", {
+      listing_intent: token(next.intent, "all"),
+      item_category: token(next.category, "all"),
+      product: token(next.product, "all"),
+      region: token(next.region, "all"),
+      verified_only: next.verified === "yes",
+    });
+    updateSearch({ ...next, sort, page: 1 });
+  };
   const reset = () =>
     setFilters({ ...DEFAULT_OFFER_SEARCH, intent: filters.intent ?? "all", sort });
   const removeFilter = (key: keyof OfferSearch) => setFilters(withoutFilter(filters, key));

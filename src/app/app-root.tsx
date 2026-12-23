@@ -10,6 +10,8 @@ import { RouteLoadingModal, usePageLoaderDismiss } from "@/shared/components/lay
 import { SampleDataNotice } from "@/shared/components/layout/sample-data-notice";
 import { clearDemoData } from "@/shared/lib/clear-demo-data";
 
+import { useAnalytics } from "./use-analytics";
+
 const root = getRouteApi("__root__");
 
 /** App-wide providers and effects around every page. */
@@ -24,6 +26,8 @@ export function AppRoot() {
     void refreshAccount();
   }, []);
   useTraderCacheReset(queryClient);
+  // Page views and the account's role for Google Analytics (off unless configured).
+  useAnalytics();
 
   return (
     <QueryClientProvider client={queryClient}>

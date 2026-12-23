@@ -15,9 +15,11 @@ import {
   listingDraftError,
   toCreateListingInputs,
 } from "@/features/marketplace/schemas/listing.schema";
+import { reportListingsSaved } from "@/features/marketplace/lib/listing-analytics";
 import { useListingDraftStore } from "@/features/marketplace/stores/listing-draft-store";
 import type { PostIntent } from "@/features/marketplace/types/commodity";
 import { queryKeys } from "@/shared/api/query-keys";
+import { token, track } from "@/shared/lib/analytics";
 import { useHydrated } from "@/shared/lib/persisted-store";
 import { cn } from "@/shared/lib/utils";
 
@@ -86,7 +88,10 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
   const [published, setPublished] = useState<ListingRecord[] | null>(null);
   // A guest pressed Post: save the listing as a draft once they have signed in.
   const [awaitingSignIn, setAwaitingSignIn] = useState(false);
-  const user = useSession().user;
+  const { status: sessionStatus, user } = useSession();
+  /** The post in flight began as a guest's draft (saved as a draft after signing in). */
+  const guestStarted = useRef(false);
+  const started = useRef(false);
   const allowedIntents =
     user?.role === "buyer" ? BUY_INTENT : user?.role === "seller" ? SELL_INTENT : ALL_INTENTS;
   const canPublish = Boolean(user?.verified && user.phone_verified);
@@ -107,6 +112,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
       setStep(0);
       return;
     }
+    guestStarted.current = true;
     publish.mutate(toCreateListingInputs(current).map((input) => ({ ...input, draft: true })));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once per sign-in
   }, [awaitingSignIn, user, hydrated]);
@@ -136,6 +142,8 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
   const publish = useMutation({
     mutationFn: postAll,
     onSuccess: (listings) => {
+      reportListingsSaved(listings, "posting_form", guestStarted.current);
+      guestStarted.current = false;
       reset();
       refreshListings();
       const [first] = listings;
@@ -145,9 +153,12 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
     onError: (failure) => {
       // Keep only the products that did not go through, so none is posted twice.
       if (failure instanceof PartialPostError && failure.posted.length > 0) {
+        // Only the products the API accepted are reported.
+        reportListingsSaved(failure.posted, "posting_form", guestStarted.current);
         dropPosted(failure.posted.length);
         refreshListings();
       }
+      guestStarted.current = false;
       setError(failure.message || "Unable to publish your listing.");
     },
   });
@@ -156,6 +167,18 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
     setField(key, value);
     setError("");
   };
+
+  // Once per opening of the form (the modal mounts a fresh form each time), after the
+  // session is known so `signed_in` is right; the ref survives StrictMode's re-run.
+  useEffect(() => {
+    if (started.current || sessionStatus === "unknown") return;
+    started.current = true;
+    track("post_listing_start", { entry: layout, signed_in: sessionStatus === "signed-in" });
+  }, [sessionStatus, layout]);
+
+  /** Reports reaching step `to` (0-based) of LISTING_STEPS. */
+  const reportStep = (to: number) =>
+    track("post_listing_step", { step_number: to + 1, step_name: token(LISTING_STEPS[to]) });
 
   // Buy or sell must be picked by hand on the first step, even when a saved
   // draft, the posting page or the account role already filled it in.
@@ -166,7 +189,10 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
     if (continueDisabled) return;
     const problem = listingDraftError(draft, LISTING_STEP_FIELDS[step]);
     setError(problem ?? "");
-    if (!problem) setStep((s) => Math.min(s + 1, LISTING_STEPS.length - 1));
+    if (problem) return;
+    const to = Math.min(step + 1, LISTING_STEPS.length - 1);
+    if (to !== step) reportStep(to);
+    setStep((s) => Math.min(s + 1, LISTING_STEPS.length - 1));
   };
 
   const submit = () => {
@@ -176,7 +202,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
     if (!user) {
       // Guests sign in here; the draft is kept and saved once they have.
       setAwaitingSignIn(true);
-      openSignIn(null);
+      openSignIn("post_listing", null);
       return;
     }
     publish.mutate(toCreateListingInputs(draft));
@@ -344,6 +370,7 @@ export function PostingForm({ initialIntent, onSubmitted, layout = "page" }: Pos
             onChoose={(intent) => {
               update("intent", intent);
               setIntentChosen(true);
+              reportStep(1);
               window.setTimeout(() => setStep(1), 220);
             }}
           />

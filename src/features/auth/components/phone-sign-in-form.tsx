@@ -18,6 +18,7 @@ import type { AccountUser } from "@/features/auth/lib/session";
 import { phonePattern, sixDigitPattern } from "@/features/auth/schemas/auth.schema";
 import { isStaffRole } from "@/features/admin/lib/roles";
 import { ApiRequestError } from "@/shared/api/client";
+import { track, type AnalyticsEvents } from "@/shared/lib/analytics";
 
 import { AuthField } from "./auth-field";
 import { FormAlert } from "./form-alert";
@@ -33,6 +34,25 @@ type Step = "phone" | "pin" | "code" | "set-pin";
 
 const errorMessage = (error: unknown, fallback: string) =>
   error instanceof Error ? error.message : fallback;
+
+/**
+ * An API failure's HTTP status, or "network" when the request got no answer (fetch
+ * throws a TypeError). Other errors, such as a staff account turned away here, are
+ * not sign-in failures and are not reported.
+ */
+const errorCode = (error: unknown) =>
+  error instanceof ApiRequestError
+    ? String(error.status)
+    : error instanceof TypeError
+      ? "network"
+      : null;
+
+const ANALYTICS_STEP: Record<Step, AnalyticsEvents["sign_in_error"]["step"]> = {
+  phone: "phone",
+  pin: "pin",
+  code: "code",
+  "set-pin": "set_pin",
+};
 
 /**
  * Trader sign-in. A number verifies with an SMS code once (which also creates
@@ -80,6 +100,9 @@ export function PhoneSignInForm({
     try {
       await work();
     } catch (error) {
+      // The step and HTTP status only: never the number, code, PIN or message.
+      const code = errorCode(error);
+      if (code) track("sign_in_error", { step: ANALYTICS_STEP[step], error_code: code });
       setFailure(errorMessage(error, fallback));
     } finally {
       setBusy(false);
@@ -95,10 +118,17 @@ export function PhoneSignInForm({
     setStep("code");
   };
 
-  const finish = async (user: AccountUser) => {
+  const finish = async (
+    user: AccountUser,
+    method: AnalyticsEvents["login"]["method"],
+    pinSetup: AnalyticsEvents["login"]["pin_setup"] = "none",
+  ) => {
     await onSignedIn(user);
     // Next time on this device, the PIN alone is enough. Staff never use trader PINs.
     if (!isStaffRole(user.account_role) && verifiedPhone) rememberPhone(verifiedPhone);
+    // Signed in for good (onSignedIn throws for staff). The API does not say whether the
+    // account is new, so this is never reported as a sign-up.
+    if (!isStaffRole(user.account_role)) track("login", { method, pin_setup: pinSetup });
   };
 
   const submitPhone = () => {
@@ -126,10 +156,11 @@ export function PhoneSignInForm({
     }
     void run(async () => {
       try {
-        await finish(await pinSignIn(verifiedPhone, pin));
+        await finish(await pinSignIn(verifiedPhone, pin), "pin");
       } catch (error) {
         // Too many wrong PINs: only an SMS code works now, and it leads to a new PIN.
         if (error instanceof ApiRequestError && error.status === 423) {
+          track("sign_in_error", { step: "pin", error_code: "423" });
           setResetting(true);
           await sendCode(
             verifiedPhone,
@@ -152,7 +183,7 @@ export function PhoneSignInForm({
       const user = await phoneSignIn(verifiedPhone, code.trim());
       // Staff do not use trader PINs; the page turns them away.
       if (isStaffRole(user.account_role) || (user.has_pin && !resetting)) {
-        await finish(user);
+        await finish(user, "sms_code");
         return;
       }
       setSignedInUser(user);
@@ -174,7 +205,7 @@ export function PhoneSignInForm({
     }
     void run(async () => {
       const user = await setPin(newPin);
-      await finish({ ...signedInUser, ...user });
+      await finish({ ...signedInUser, ...user }, "sms_code", resetting ? "reset" : "first");
     }, "Unable to save your PIN.");
   };
 
