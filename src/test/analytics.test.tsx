@@ -18,8 +18,12 @@ import { InquiryDialog } from "@/features/marketplace/components/offer-detail/in
 import { reportListingsSaved } from "@/features/marketplace/lib/listing-analytics";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { ApiRequestError } from "@/shared/api/client";
+import { AnalyticsConsentBanner } from "@/shared/components/layout/analytics-consent";
+import { SiteFooter } from "@/shared/components/layout/site-footer";
 import {
+  analyticsAvailable,
   contentGroup,
+  hasAnalyticsChoice,
   hostnameOf,
   identifyAnalyticsUser,
   isExcludedPath,
@@ -32,6 +36,7 @@ import {
   trackOncePerPage,
   trackPageView,
 } from "@/shared/lib/analytics";
+import { useConsentPrompt } from "@/shared/lib/consent-prompt";
 
 import { QueryWrapper } from "./query";
 
@@ -60,6 +65,9 @@ beforeEach(() => {
   delete testWindow.dataLayer;
   delete testWindow.gtag;
   gtagScripts().forEach((script) => script.remove());
+  // Independent of any local .env files: each test turns on what it needs.
+  vi.stubEnv("VITE_GA_MEASUREMENT_ID", "");
+  vi.stubEnv("VITE_GA_CONSENT_DEFAULT", "");
   vi.stubEnv("VITE_GA_DEBUG", "false");
   vi.stubEnv("VITE_GA_HOSTNAMES", "");
   goTo("/");
@@ -69,6 +77,8 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.restoreAllMocks();
   useSignInModal.setState({ open: false, next: null });
+  useConsentPrompt.setState({ available: false, open: false });
+  document.cookie = "_ga=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/";
 });
 
 describe("analytics switches", () => {
@@ -115,6 +125,36 @@ describe("analytics switches", () => {
 
     expect(events("page_view")).toHaveLength(1);
     expect(commands()).toContainEqual(["consent", "update", { analytics_storage: "denied" }]);
+  });
+
+  it("switches off gtag.js and removes its cookies when consent is withdrawn", () => {
+    enable();
+    trackPageView("/", "Home");
+    document.cookie = "_ga=GA1.1.123.456; path=/";
+    document.cookie = "_ga_TEST123=GS1.1.789; path=/";
+    const before = commands().length;
+
+    setAnalyticsConsent("denied");
+    track("kyc_submitted", { verification_type: "individual" });
+
+    const flags = window as unknown as Record<string, unknown>;
+    expect(flags["ga-disable-G-TEST123"]).toBe(true);
+    expect(document.cookie).not.toMatch(/_ga/);
+    expect(commands().slice(before)).toEqual([
+      ["consent", "update", { analytics_storage: "denied" }],
+    ]);
+
+    setAnalyticsConsent("granted");
+    expect(flags["ga-disable-G-TEST123"]).toBe(false);
+  });
+
+  it("knows whether the visitor has chosen and whether analytics runs here", () => {
+    expect(analyticsAvailable()).toBe(false);
+    enable({ consent: "denied" });
+    expect(analyticsAvailable()).toBe(true);
+    expect(hasAnalyticsChoice()).toBe(false);
+    setAnalyticsConsent("denied");
+    expect(hasAnalyticsChoice()).toBe(true);
   });
 
   it("only measures the hostnames it is configured for", () => {
@@ -512,5 +552,127 @@ describe("useAnalytics with the router", () => {
     await act(async () => {});
 
     expect(events("page_view")).toHaveLength(1);
+  });
+});
+
+describe("analytics consent banner", () => {
+  function renderSite(path = "/") {
+    const rootRoute = createRootRoute({
+      component: function Root() {
+        useAnalytics();
+        return (
+          <>
+            <Outlet />
+            <AnalyticsConsentBanner />
+          </>
+        );
+      },
+    });
+    const home = createRoute({ getParentRoute: () => rootRoute, path: "/", component: SiteFooter });
+    const news = createRoute({
+      getParentRoute: () => rootRoute,
+      path: "/news",
+      component: SiteFooter,
+    });
+    const admin = createRoute({
+      getParentRoute: () => rootRoute,
+      path: "/admin",
+      component: () => null,
+    });
+    const router = createRouter({
+      routeTree: rootRoute.addChildren([home, news, admin]),
+      history: createMemoryHistory({ initialEntries: [path] }),
+    });
+    goTo(path);
+    return { router, ...render(<RouterProvider router={router} />) };
+  }
+
+  /** A new page load: the module and the banner start over; localStorage and env stay. */
+  function refresh() {
+    resetAnalyticsForTests();
+    delete testWindow.dataLayer;
+    delete testWindow.gtag;
+    gtagScripts().forEach((script) => script.remove());
+    useConsentPrompt.setState({ available: false, open: false });
+  }
+
+  const banner = () => screen.queryByRole("region", { name: "Cookie consent" });
+
+  it("asks first, loads nothing until Accept, and remembers the choice after a refresh", async () => {
+    enable({ consent: "denied" });
+    const { unmount } = renderSite();
+
+    expect(await screen.findByRole("region", { name: "Cookie consent" })).toBeTruthy();
+    expect(gtagScripts()).toHaveLength(0);
+    expect(testWindow.dataLayer).toBeUndefined();
+
+    fireEvent.click(screen.getByRole("button", { name: "Accept" }));
+
+    expect(localStorage.getItem("ankuaru-analytics-consent")).toBe("granted");
+    expect(banner()).toBeNull();
+    expect(gtagScripts()).toHaveLength(1);
+    await waitFor(() => expect(events("page_view")).toHaveLength(1));
+
+    unmount();
+    refresh();
+    renderSite();
+    await waitFor(() => expect(events("page_view")).toHaveLength(1));
+    expect(banner()).toBeNull();
+  });
+
+  it("keeps analytics off after Decline, also after a refresh", async () => {
+    enable({ consent: "denied" });
+    const { unmount } = renderSite();
+    fireEvent.click(await screen.findByRole("button", { name: "Decline" }));
+
+    expect(localStorage.getItem("ankuaru-analytics-consent")).toBe("denied");
+    expect(banner()).toBeNull();
+
+    unmount();
+    refresh();
+    renderSite();
+    await screen.findByRole("button", { name: "Cookie settings" });
+
+    expect(banner()).toBeNull();
+    expect(gtagScripts()).toHaveLength(0);
+    expect(testWindow.dataLayer).toBeUndefined();
+  });
+
+  it("lets visitors withdraw from the footer, which stops further collection", async () => {
+    enable({ consent: "denied" });
+    localStorage.setItem("ankuaru-analytics-consent", "granted");
+    const { router } = renderSite();
+    await waitFor(() => expect(events("page_view")).toHaveLength(1));
+    expect(banner()).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cookie settings" }));
+    expect(screen.getByText("Currently: analytics allowed.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Decline" }));
+
+    expect(localStorage.getItem("ankuaru-analytics-consent")).toBe("denied");
+    const before = commands().length;
+    goTo("/news");
+    await act(() => router.navigate({ to: "/news" }));
+    track("kyc_submitted", { verification_type: "individual" });
+
+    expect(await screen.findByRole("button", { name: "Cookie settings" })).toBeTruthy();
+    expect(commands()).toHaveLength(before);
+    expect(events("page_view")).toHaveLength(1);
+  });
+
+  it("does not ask, or offer settings, where analytics does not run", async () => {
+    renderSite();
+    await act(async () => {});
+
+    expect(banner()).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cookie settings" })).toBeNull();
+  });
+
+  it("does not ask on staff pages", async () => {
+    enable({ consent: "denied" });
+    renderSite("/admin");
+    await act(async () => {});
+
+    expect(banner()).toBeNull();
   });
 });
