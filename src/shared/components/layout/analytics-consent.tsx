@@ -1,4 +1,5 @@
 import { useRouterState } from "@tanstack/react-router";
+import { Cookie } from "lucide-react";
 import { useEffect } from "react";
 
 import {
@@ -9,6 +10,7 @@ import {
   setAnalyticsConsent,
   type ConsentChoice,
 } from "@/shared/lib/analytics";
+import { useLanguage } from "@/shared/i18n/use-language";
 import { useConsentPrompt } from "@/shared/lib/consent-prompt";
 
 /**
@@ -18,6 +20,7 @@ import { useConsentPrompt } from "@/shared/lib/consent-prompt";
  */
 export function AnalyticsConsentBanner() {
   const { available, open } = useConsentPrompt();
+  const { t } = useLanguage();
   const pathname = useRouterState({ select: (state) => state.location.pathname });
 
   // Browser only, after hydration: the server never knows the visitor's choice.
@@ -38,37 +41,45 @@ export function AnalyticsConsentBanner() {
   return (
     <div
       role="region"
-      aria-label="Cookie consent"
-      className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 px-4 md:bottom-4"
+      aria-label={t("consent.region")}
+      className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 px-4 animate-in fade-in slide-in-from-bottom-4 duration-300 md:inset-x-auto md:bottom-5 md:left-5 md:px-0"
     >
-      <div className="theme-digital mx-auto flex max-w-3xl flex-col gap-3 rounded-2xl border border-t-border bg-t-surface/95 p-4 text-t-ink shadow-lg backdrop-blur sm:flex-row sm:items-center">
-        <div className="min-w-0 flex-1 text-xs leading-relaxed text-t-muted">
-          <p className="text-sm font-semibold text-t-ink">Help us improve ANKUARU</p>
-          <p className="mt-1">
-            With your permission we use Google Analytics cookies to see how the site is used. We
-            never share your phone number, PIN, documents or messages. You can change this any time
-            under &ldquo;Cookie settings&rdquo; in the footer.
+      <div className="theme-digital mx-auto w-full max-w-md rounded-2xl border border-t-border/80 bg-t-surface p-4 text-t-ink shadow-[0_18px_44px_-18px_rgba(15,23,42,0.35)] sm:p-5">
+        <div className="flex gap-3.5">
+          <span
+            aria-hidden
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-t-primary/10 text-t-primary"
+          >
+            <Cookie className="h-5 w-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="font-display text-[15px] font-bold leading-snug text-t-ink">
+              {t("consent.title")}
+            </p>
+            <p className="mt-1 text-[13px] leading-relaxed text-t-muted">{t("consent.text")}</p>
             {current && (
-              <span className="mt-1 block font-medium text-t-ink">
-                Currently: analytics {current === "granted" ? "allowed" : "declined"}.
-              </span>
+              <p className="mt-2 text-[13px] font-medium text-t-ink">
+                {t(
+                  current === "granted" ? "consent.currentlyAllowed" : "consent.currentlyDeclined",
+                )}
+              </p>
             )}
-          </p>
+          </div>
         </div>
-        <div className="flex shrink-0 gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => choose("denied")}
-            className="ank-btn inline-flex min-h-9 flex-1 items-center justify-center rounded-xl border border-t-border bg-t-surface px-4 text-xs font-semibold text-t-ink hover:bg-t-bg sm:flex-none"
+            className="ank-btn inline-flex min-h-11 items-center justify-center rounded-full border border-t-border bg-t-surface px-4 text-sm font-semibold text-t-ink transition-colors hover:bg-t-bg"
           >
-            Decline
+            {t("consent.decline")}
           </button>
           <button
             type="button"
             onClick={() => choose("granted")}
-            className="ank-btn inline-flex min-h-9 flex-1 items-center justify-center rounded-xl bg-t-primary px-4 text-xs font-semibold text-white sm:flex-none"
+            className="ank-btn inline-flex min-h-11 items-center justify-center rounded-full bg-t-primary px-4 text-sm font-semibold text-white"
           >
-            Accept
+            {t("consent.accept")}
           </button>
         </div>
       </div>

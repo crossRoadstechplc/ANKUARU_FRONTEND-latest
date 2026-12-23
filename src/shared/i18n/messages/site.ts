@@ -123,6 +123,18 @@ export const site = defineMessages({
   "footer.socialLabel": ["ANKUARU on social media", "አንኳሩ በማኅበራዊ ሚዲያ", "ANKUARU miidiyaa hawaasaa irratti", "ኣንኳሩ ኣብ ማሕበራዊ ሚድያ"],
   "footer.copyright": ["© {year} ANKUARU. All rights reserved.", "© {year} አንኳሩ። መብቱ በሕግ የተጠበቀ ነው።", "© {year} ANKUARU. Mirgi hundi seeraan eegamaadha.", "© {year} ኣንኳሩ። ኩሉ መሰል ብሕጊ ዝተሓለወ እዩ።"],
   "footer.cookieSettings": ["Cookie settings", "የኩኪ ቅንብሮች", "Qindaa'ina kuukii", "ምድላው ኩኪ"],
+  "consent.region": ["Cookie consent", "የኩኪ ፈቃድ", "Hayyama kuukii", "ፍቓድ ኩኪ"],
+  "consent.title": ["Help us improve ANKUARU", "አንኳሩን እንድናሻሽል ያግዙን", "ANKUARU fooyyessuuf nu gargaaraa", "ኣንኳሩ ንምምሕያሽ ሓግዙና"],
+  "consent.text": [
+    "With your permission we use Google Analytics cookies to see how the site is used. We never share your phone number, PIN, documents or messages. You can change this any time under \u201cCookie settings\u201d in the footer.",
+    "በእርስዎ ፈቃድ ድረ-ገጹ እንዴት ጥቅም ላይ እንደሚውል ለማየት የGoogle Analytics ኩኪዎችን እንጠቀማለን። ስልክ ቁጥርዎን፣ ፒንዎን፣ ሰነዶችዎን ወይም መልዕክቶችዎን በጭራሽ አናጋራም። ይህንን በማንኛውም ጊዜ በግርጌው ላይ ባለው \u201cየኩኪ ቅንብሮች\u201d መቀየር ይችላሉ።",
+    "Hayyama keessaniin, marsariitiin akkamitti akka itti fayyadamamu ilaaluuf kuukii Google Analytics ni fayyadamna. Lakkoofsa bilbilaa, PIN, galmee ykn ergaa keessan gonkumaa hin qoodnu. Kana yeroo kamiyyuu jalqaba gadii irratti \u201cQindaa'ina kuukii\u201d jalatti jijjiiruu dandeessu.",
+    "ብፍቓድኩም፡ እቲ መርበብ ሓበሬታ ብኸመይ ከም ዝጥቀመሉ ንምርኣይ ኩኪታት Google Analytics ንጥቀም። ቁጽሪ ተሌፎንኩም፡ PIN፡ ሰነዳትኩም ወይ መልእኽትታትኩም ፈጺምና ኣይነካፍልን። ነዚ ኣብ ዝኾነ ግዜ ኣብ ታሕቲ ኣብ \u201cምድላው ኩኪ\u201d ክትቕይርዎ ትኽእሉ ኢኹም።",
+  ],
+  "consent.currentlyAllowed": ["Currently: analytics allowed.", "አሁን፦ ትንታኔ ተፈቅዷል።", "Amma: xiinxalli hayyamameera.", "ሕጂ፡ ትንተና ተፈቒዱ።"],
+  "consent.currentlyDeclined": ["Currently: analytics declined.", "አሁን፦ ትንታኔ ውድቅ ተደርጓል።", "Amma: xiinxalli didameera.", "ሕጂ፡ ትንተና ተነጺጉ።"],
+  "consent.accept": ["Accept", "ተቀበል", "Fudhadhu", "ተቐበል"],
+  "consent.decline": ["Decline", "አትቀበል", "Didi", "ኣይትቐበል"],
 
   // Breadcrumb segments
   "crumb.auctions": ["Auctions", "ሐራጆች", "Caalbaasiiwwan", "ሓራጃት"],
