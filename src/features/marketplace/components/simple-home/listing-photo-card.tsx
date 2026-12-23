@@ -21,7 +21,7 @@ type CardProps = {
   showPrices: boolean;
   /** Pass both to show the save heart. */
   saved?: boolean;
-  onToggleSave?: (id: string) => void;
+  onToggleSave?: (id: string, categoryId?: string) => void;
   /** `compact` for dense grids next to a filter column. */
   size?: "regular" | "compact";
 };
@@ -149,7 +149,7 @@ export function ListingPhotoCard({
           type="button"
           aria-pressed={saved}
           aria-label={saved ? `Remove ${post.productName} from saved` : `Save ${post.productName}`}
-          onClick={() => onToggleSave(post.id)}
+          onClick={() => onToggleSave(post.id, post.categoryId)}
           className={cn(
             "absolute left-3 top-3 inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-semibold shadow-sm backdrop-blur transition-all hover:scale-105 active:scale-95",
             saved ? "bg-t-primary text-white" : "bg-white/90 text-t-ink hover:bg-white",

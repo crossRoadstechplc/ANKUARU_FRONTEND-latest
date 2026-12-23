@@ -6,6 +6,7 @@ import { createInquiry } from "@/features/marketplace/api/marketplace.api";
 import { inquirySchema, type InquiryValues } from "@/features/marketplace/schemas/inquiry.schema";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 import { queryKeys } from "@/shared/api/query-keys";
+import { token, track } from "@/shared/lib/analytics";
 import {
   Dialog,
   DialogContent,
@@ -38,6 +39,11 @@ export function InquiryDialog({
   const send = useMutation({
     mutationFn: ({ message }: InquiryValues) => createInquiry(post.id, message),
     onSuccess: () => {
+      // The API accepted the inquiry (or quotation): a trade lead. Never the message itself.
+      track("generate_lead", {
+        listing_intent: post.intent,
+        item_category: token(post.categoryId),
+      });
       void queryClient.invalidateQueries({ queryKey: queryKeys.me.inquiries });
       void queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboardAll });
     },

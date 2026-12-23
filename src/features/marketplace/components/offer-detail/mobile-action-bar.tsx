@@ -9,12 +9,15 @@ import { useLanguage } from "@/shared/i18n/use-language";
 /** Save and contact, pinned to the bottom on small screens. */
 export function MobileActionBar({
   postId,
+  categoryId,
   primaryLabel,
   contactHint,
   onContact,
   onContactIntent,
 }: {
   postId: string;
+  /** For analytics when the listing is saved. */
+  categoryId?: string;
   primaryLabel: string;
   /** What the visitor must do before contacting. */
   contactHint?: string | undefined;
@@ -27,7 +30,7 @@ export function MobileActionBar({
   // Saving listings is for signed-in traders.
   const canSave = useSignedIn();
   const saved = savedIds.includes(postId);
-  const onSave = () => toggleSaved(postId);
+  const onSave = () => toggleSaved(postId, categoryId);
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-t-border bg-t-surface/95 px-4 pt-3 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.25)] backdrop-blur md:hidden">
       {contactHint && (

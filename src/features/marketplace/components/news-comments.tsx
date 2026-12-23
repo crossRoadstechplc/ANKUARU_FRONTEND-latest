@@ -115,9 +115,9 @@ export function NewsComments({ postId }: { postId: string }) {
                     readOnly
                     onFocus={(event) => {
                       event.currentTarget.blur();
-                      openSignIn(null);
+                      openSignIn("news_comment", null);
                     }}
-                    onClick={() => openSignIn(null)}
+                    onClick={() => openSignIn("news_comment", null)}
                     placeholder={t("comments.signInForName")}
                     className="min-w-0 flex-1 cursor-pointer border-0 bg-transparent p-0 text-sm font-semibold text-t-ink outline-none placeholder:font-normal placeholder:text-t-muted"
                   />

@@ -152,7 +152,7 @@ export function PhotoField({
   const choose = () => {
     if (!user) {
       setProblem("post.signInToUpload");
-      openSignIn(null);
+      openSignIn("post_listing", null);
       return;
     }
     inputRef.current?.click();

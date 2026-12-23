@@ -14,7 +14,7 @@ import {
   Share2,
   ZoomIn,
 } from "lucide-react";
-import { lazy, Suspense, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 
 import { useSession } from "@/features/auth/hooks/use-session";
 import { ListingPhotoCard } from "@/features/marketplace/components/simple-home/listing-photo-card";
@@ -35,6 +35,7 @@ import {
   transactionLabel,
   unitLabel,
 } from "@/features/marketplace/lib/commodity-labels";
+import { token, track, trackOncePerPage } from "@/shared/lib/analytics";
 import { cn } from "@/shared/lib/utils";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 
@@ -92,19 +93,40 @@ export function OfferDetail({ post }: { post: MarketPost }) {
       ? t("offer.hintVerify")
       : t("offer.hintSignIn");
 
+  // One view per listing page; catalog keys only (product names can be free text).
+  useEffect(() => {
+    trackOncePerPage(post.id, "view_item", {
+      listing_intent: post.intent,
+      item_category: token(post.categoryId),
+      items: [
+        {
+          item_id: post.id,
+          item_name: token(post.productId),
+          item_category: token(post.categoryId),
+          item_category2: token(post.productId),
+          item_variant: post.intent,
+        },
+      ],
+    });
+  }, [post.id, post.intent, post.categoryId, post.productId]);
+
   /** Contacting a trader needs an account; guests sign in and come back here. */
   const contact = () => {
+    const clicked = { listing_intent: post.intent, item_category: token(post.categoryId) };
     if (canContact) {
+      track("contact_click", { ...clicked, outcome: "form" });
       setContactUsed(true);
       setContactOpen(true);
       return;
     }
     if (status === "signed-in") {
+      track("contact_click", { ...clicked, outcome: "needs_verification" });
       setVerificationRequired(true);
       return;
     }
+    track("contact_click", { ...clicked, outcome: "needs_sign_in" });
     // Sign in over this listing and stay on it.
-    openSignIn();
+    openSignIn("contact");
   };
 
   return (
@@ -285,7 +307,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
                 type="button"
                 aria-pressed={saved}
                 aria-label={t(saved ? "offer.removeSaved" : "offer.saveListing")}
-                onClick={() => toggleSaved(post.id)}
+                onClick={() => toggleSaved(post.id, post.categoryId)}
                 className={cn(
                   "hidden min-h-11 items-center justify-center gap-2 rounded-lg border px-4 text-sm font-semibold transition-colors md:inline-flex focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary",
                   saved
@@ -363,6 +385,7 @@ export function OfferDetail({ post }: { post: MarketPost }) {
 
       <MobileActionBar
         postId={post.id}
+        categoryId={post.categoryId}
         primaryLabel={contactLabel}
         contactHint={contactHint}
         onContact={contact}

@@ -124,6 +124,12 @@ in other tabs are followed. Select only the fields a component uses:
 | `useSavedSearchesStore` | Saved marketplace searches                     | `ankuaru-saved-searches` |
 | `usePreferencesStore`   | Price visibility, color theme, recent searches | `ankuaru-preferences`    |
 
+## Analytics
+
+Google Analytics 4 is off unless `VITE_GA_MEASUREMENT_ID` is set, and collects
+only with consent. Business events are typed in `src/shared/lib/analytics.ts`.
+Setup, environments, the event list and GA settings: [`docs/analytics.md`](docs/analytics.md).
+
 ## Scripts
 
 | Command           | Purpose                            |

@@ -25,7 +25,7 @@ export function SignInLink({ next, onClick, ...props }: SignInLinkProps) {
     )
       return;
     event.preventDefault();
-    openSignIn(next ?? null);
+    openSignIn("sign_in_link", next ?? null);
   };
   return <a href={href} onClick={open} {...props} />;
 }

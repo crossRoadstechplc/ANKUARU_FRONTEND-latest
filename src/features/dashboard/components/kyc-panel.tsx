@@ -14,6 +14,7 @@ import { DashPanel } from "@/features/dashboard/components/dash-shell";
 import { queryKeys } from "@/shared/api/query-keys";
 import { useLanguage, type MessageKey } from "@/shared/i18n/use-language";
 import { formatDate } from "@/shared/i18n/translate";
+import { track } from "@/shared/lib/analytics";
 
 const field =
   "mt-1 w-full rounded-xl border border-t-border bg-t-surface px-3 py-2.5 text-sm outline-none transition focus:border-t-primary focus:ring-2 focus:ring-t-primary/15";
@@ -29,7 +30,9 @@ export function KycPanel() {
   const [message, setMessage] = useState<MessageKey | "">("");
   const mutation = useMutation({
     mutationFn: submitKycApplication,
-    onSuccess: async () => {
+    onSuccess: async (application) => {
+      // The type of request only: never the ID, licence, TIN or any other detail.
+      track("kyc_submitted", { verification_type: application.verification_type });
       await queryClient.invalidateQueries({ queryKey: queryKeys.me.kyc });
       setMessage("kyc.submitted");
     },

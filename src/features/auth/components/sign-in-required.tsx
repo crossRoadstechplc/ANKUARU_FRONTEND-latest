@@ -19,7 +19,7 @@ export function SignInRequired({ message }: { message?: string }) {
 
   // Already signed in (the page is reloading after a sign-in): don't ask again.
   useEffect(() => {
-    if (!readSession()) openSignIn();
+    if (!readSession()) openSignIn("gated_page");
   }, []);
 
   // Closing the modal without signing in leaves this locked page: back to where the
@@ -45,7 +45,7 @@ export function SignInRequired({ message }: { message?: string }) {
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <button
             type="button"
-            onClick={() => (readSession() ? void router.invalidate() : openSignIn())}
+            onClick={() => (readSession() ? void router.invalidate() : openSignIn("gated_page"))}
             className="ank-btn inline-flex min-h-11 items-center rounded-xl bg-t-primary px-5 text-sm font-semibold text-white"
           >
             {t("common.signIn")}

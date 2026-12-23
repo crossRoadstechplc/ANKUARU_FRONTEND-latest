@@ -12,6 +12,8 @@ import { useDocumentLanguage } from "@/shared/i18n/use-language";
 import { useTranslatedTitle } from "@/shared/i18n/use-translated-title";
 import { clearDemoData } from "@/shared/lib/clear-demo-data";
 
+import { useAnalytics } from "./use-analytics";
+
 const root = getRouteApi("__root__");
 
 /** App-wide providers and effects around every page. */
@@ -29,6 +31,8 @@ export function AppRoot() {
   // <html lang> follows the interface language on every page, admin included.
   useDocumentLanguage();
   useTranslatedTitle();
+  // Page views and the account's role for Google Analytics (off unless configured).
+  useAnalytics();
 
   return (
     <QueryClientProvider client={queryClient}>
