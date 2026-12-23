@@ -42,10 +42,10 @@ export function AnalyticsConsentBanner() {
     <div
       role="region"
       aria-label={t("consent.region")}
-      className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 px-4 animate-in fade-in slide-in-from-bottom-4 duration-300 md:inset-x-auto md:bottom-5 md:left-5 md:px-0"
+      className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-50 px-4 animate-in fade-in slide-in-from-bottom-4 duration-300 md:bottom-6"
     >
-      <div className="theme-digital mx-auto w-full max-w-md rounded-2xl border border-t-border/80 bg-t-surface p-4 text-t-ink shadow-[0_18px_44px_-18px_rgba(15,23,42,0.35)] sm:p-5">
-        <div className="flex gap-3.5">
+      <div className="theme-digital mx-auto flex w-full max-w-4xl flex-col gap-4 rounded-2xl border border-t-border/80 bg-t-surface p-4 text-t-ink shadow-[0_18px_44px_-18px_rgba(15,23,42,0.35)] sm:p-5 md:flex-row md:items-center md:gap-6 md:px-6">
+        <div className="flex min-w-0 flex-1 gap-3.5">
           <span
             aria-hidden
             className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-t-primary/10 text-t-primary"
@@ -66,18 +66,18 @@ export function AnalyticsConsentBanner() {
             )}
           </div>
         </div>
-        <div className="mt-4 grid grid-cols-2 gap-2.5">
+        <div className="grid shrink-0 grid-cols-2 gap-2.5 md:flex">
           <button
             type="button"
             onClick={() => choose("denied")}
-            className="ank-btn inline-flex min-h-11 items-center justify-center rounded-full border border-t-border bg-t-surface px-4 text-sm font-semibold text-t-ink transition-colors hover:bg-t-bg"
+            className="ank-btn inline-flex min-h-11 items-center justify-center rounded-full border border-t-border bg-t-surface px-6 text-sm font-semibold text-t-ink transition-colors hover:bg-t-bg"
           >
             {t("consent.decline")}
           </button>
           <button
             type="button"
             onClick={() => choose("granted")}
-            className="ank-btn inline-flex min-h-11 items-center justify-center rounded-full bg-t-primary px-4 text-sm font-semibold text-white"
+            className="ank-btn inline-flex min-h-11 items-center justify-center rounded-full bg-t-primary px-6 text-sm font-semibold text-white"
           >
             {t("consent.accept")}
           </button>
