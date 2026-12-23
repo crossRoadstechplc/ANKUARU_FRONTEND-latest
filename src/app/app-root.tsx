@@ -6,6 +6,7 @@ import { refreshAccount } from "@/features/auth/api/auth.api";
 import { SignInModal } from "@/features/auth/components/sign-in-modal";
 import { useTraderCacheReset } from "@/features/auth/hooks/use-trader-cache-reset";
 import { PostListingDialog } from "@/features/marketplace/components/posting-form/post-listing-dialog";
+import { AnalyticsConsentBanner } from "@/shared/components/layout/analytics-consent";
 import { RouteLoadingModal, usePageLoaderDismiss } from "@/shared/components/layout/page-loader";
 import { SampleDataNotice } from "@/shared/components/layout/sample-data-notice";
 import { useDocumentLanguage } from "@/shared/i18n/use-language";
@@ -45,6 +46,8 @@ export function AppRoot() {
       <RouteLoadingModal queryClient={queryClient} />
       {/* Sign-in happens in this modal, over whatever page asked for it. */}
       <SignInModal />
+      {/* Asks once whether Google Analytics may run; "Cookie settings" in the footer reopens it. */}
+      <AnalyticsConsentBanner />
     </QueryClientProvider>
   );
 }

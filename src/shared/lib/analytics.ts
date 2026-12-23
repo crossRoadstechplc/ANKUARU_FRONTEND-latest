@@ -269,9 +269,15 @@ export function analyticsConsent(): ConsentChoice {
   return storedConsent() ?? config().consentDefault;
 }
 
+/** Whether the visitor has chosen yet (the consent banner asks until they have). */
+export function hasAnalyticsChoice(): boolean {
+  return storedConsent() !== null;
+}
+
 /**
  * Records the visitor's choice (for a consent banner or settings switch). Granting
- * starts measuring from the current page; denying stops all collection at once.
+ * starts measuring from the current page; denying stops all collection at once,
+ * including gtag.js's own hits if it was already loaded, and removes its cookies.
  */
 export function setAnalyticsConsent(choice: ConsentChoice) {
   safely(() => {
@@ -280,8 +286,15 @@ export function setAnalyticsConsent(choice: ConsentChoice) {
     } catch {
       // Not stored: the choice still applies to this page.
     }
+    // Google's documented switch: while true, gtag.js sends nothing for this ID.
+    const { measurementId } = config();
+    if (measurementId) {
+      (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] =
+        choice === "denied";
+    }
     if (choice === "denied") {
       if (loaded) gtag("consent", "update", { analytics_storage: "denied" });
+      clearAnalyticsCookies();
       return;
     }
     if (loaded) gtag("consent", "update", { analytics_storage: "granted" });
@@ -292,6 +305,23 @@ export function setAnalyticsConsent(choice: ConsentChoice) {
   });
 }
 
+/** Removes GA's first-party cookies (`_ga`, `_ga_<stream>`) from this host and its parent domains. */
+function clearAnalyticsCookies() {
+  const names = document.cookie
+    .split(";")
+    .map((cookie) => cookie.split("=")[0]?.trim() ?? "")
+    .filter((name) => name === "_ga" || name.startsWith("_ga_"));
+  const labels = window.location.hostname.split(".");
+  const domains = [""];
+  for (let i = 0; i < labels.length - 1; i += 1)
+    domains.push(`; domain=.${labels.slice(i).join(".")}`);
+  for (const name of names) {
+    for (const domain of domains) {
+      document.cookie = `${name}=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/${domain}`;
+    }
+  }
+}
+
 // ---------------------------------------------------------------------------
 // Loading gtag.js
 // ---------------------------------------------------------------------------
@@ -300,19 +330,22 @@ function gtag(...args: unknown[]) {
   (window as AnalyticsWindow).gtag?.(...args);
 }
 
-/** Whether anything may be sent from `pathname` right now. */
-function allowed(pathname: string) {
+/** Whether analytics is set up for this site and address (so consent is worth asking for). */
+export function analyticsAvailable(): boolean {
   if (typeof window === "undefined") return false;
   const { measurementId, hostnames } = config();
   if (!measurementId) return false;
   // A built site reports only from the hostnames it names: without a list it reports
   // nowhere, so localhost previews of a build and Vercel preview URLs never count.
   // The dev server (`npm run dev`) may leave the list empty to test from any address.
-  if (
-    hostnames.length === 0 ? !import.meta.env.DEV : !hostnames.includes(window.location.hostname)
-  ) {
-    return false;
-  }
+  return hostnames.length === 0
+    ? import.meta.env.DEV
+    : hostnames.includes(window.location.hostname);
+}
+
+/** Whether anything may be sent from `pathname` right now. */
+function allowed(pathname: string) {
+  if (!analyticsAvailable()) return false;
   if (user?.staff) return false;
   if (isExcludedPath(pathname)) return false;
   return analyticsConsent() === "granted";

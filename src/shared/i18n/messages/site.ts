@@ -122,6 +122,7 @@ export const site = defineMessages({
   "footer.googlePlaySmall": ["Get it on", "ያግኙት በ", "Irratti argadhu", "ርኸብዎ ኣብ"],
   "footer.socialLabel": ["ANKUARU on social media", "አንኳሩ በማኅበራዊ ሚዲያ", "ANKUARU miidiyaa hawaasaa irratti", "ኣንኳሩ ኣብ ማሕበራዊ ሚድያ"],
   "footer.copyright": ["© {year} ANKUARU. All rights reserved.", "© {year} አንኳሩ። መብቱ በሕግ የተጠበቀ ነው።", "© {year} ANKUARU. Mirgi hundi seeraan eegamaadha.", "© {year} ኣንኳሩ። ኩሉ መሰል ብሕጊ ዝተሓለወ እዩ።"],
+  "footer.cookieSettings": ["Cookie settings", "የኩኪ ቅንብሮች", "Qindaa'ina kuukii", "ምድላው ኩኪ"],
 
   // Breadcrumb segments
   "crumb.auctions": ["Auctions", "ሐራጆች", "Caalbaasiiwwan", "ሓራጃት"],

@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { BrandLogo } from "@/shared/components/layout/brand-logo";
 import { CONTACT } from "@/shared/data/contact";
 import { SOCIAL_NETWORKS } from "@/shared/data/social-networks";
+import { openConsentSettings, useConsentPrompt } from "@/shared/lib/consent-prompt";
 import { cn } from "@/shared/lib/utils";
 import { useLanguage } from "@/shared/i18n/use-language";
 
@@ -26,6 +27,8 @@ const SOCIAL_LINKS = SOCIAL_NETWORKS.filter((network) => network.key !== "tiktok
 
 export function SiteFooter({ containerClassName }: { containerClassName?: string } = {}) {
   const { t } = useLanguage();
+  // Shown once the browser knows analytics runs on this site (never on the server).
+  const consentAvailable = useConsentPrompt((state) => state.available);
   return (
     <footer className="border-t border-white/10 bg-t-deep text-white [--t-primary:#ffffff]">
       <div
@@ -145,6 +148,18 @@ export function SiteFooter({ containerClassName }: { containerClassName?: string
         </div>
         <p className="border-t border-white/10 px-4 py-3 text-center text-[11px] text-white/70">
           {t("footer.copyright", { year: new Date().getFullYear() })}
+          {consentAvailable && (
+            <>
+              {" · "}
+              <button
+                type="button"
+                onClick={openConsentSettings}
+                className="underline underline-offset-2 transition-colors hover:text-white"
+              >
+                {t("footer.cookieSettings")}
+              </button>
+            </>
+          )}
         </p>
       </div>
     </footer>

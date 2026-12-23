@@ -103,23 +103,22 @@ After deploying, check in the browser on the production URL:
 
 ## Consent
 
-There is no consent banner or privacy page yet. Production runs with
-`VITE_GA_CONSENT_DEFAULT=denied`, which loads no Google script and collects nothing,
-until the privacy review approves collection. Do not switch the default to
-`granted` to get data: that would collect without consent.
+Visitors choose in a banner (`src/shared/components/layout/analytics-consent.tsx`,
+mounted in `AppRoot`) with **Accept** and **Decline**. It appears only where
+analytics runs (measurement ID set, hostname listed), never on `/admin`, `/themes`
+or `/trade`, and only until the visitor has chosen. "Cookie settings" in the footer
+(shown only where analytics runs) reopens it to change or withdraw the choice.
 
-Recommended once the review approves: a small first-party banner with **Accept** and
-**Decline** of equal weight, shown only when GA is configured and no choice is saved,
-a short privacy notice page explaining what GA receives, and a footer link
-("Cookie settings") that reopens the banner. No consent-management platform or new
-dependency is needed for one analytics tool. The banner calls:
-
-```ts
-import { setAnalyticsConsent } from "@/shared/lib/analytics";
-setAnalyticsConsent("granted"); // or "denied": stops collection at once
-```
-
-The choice is kept in `localStorage` (`ankuaru-analytics-consent`).
+- **Accept**: `setAnalyticsConsent("granted")` loads gtag.js and counts the current page.
+- **Decline / withdraw**: `setAnalyticsConsent("denied")` stops all further hits at
+  once: the app sends nothing more, gtag.js (if already loaded) is switched off with
+  Google's `window["ga-disable-<ID>"]` flag and told `analytics_storage: denied`, and
+  the `_ga` / `_ga_*` cookies are removed.
+- The choice is kept in `localStorage` (`ankuaru-analytics-consent`), so it survives
+  refreshes in that browser. Clearing site data asks again.
+- Keep `VITE_GA_CONSENT_DEFAULT=denied`: `granted` would collect before anyone chose.
+- Sign-in, posting, inquiries and browsing never depend on the choice: every
+  analytics call is a no-op without consent.
 
 ## What is never sent
 
