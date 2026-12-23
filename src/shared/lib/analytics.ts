@@ -26,7 +26,13 @@
 
 /** What made the sign-in modal open. */
 export type SignInReason =
-  "sign_in_link" | "gated_page" | "contact" | "post_listing" | "forex_history" | "news_comment";
+  | "sign_in_link"
+  | "gated_page"
+  | "contact"
+  | "post_listing"
+  | "forex_history"
+  | "news_comment"
+  | "forex_banks";
 
 type Intent = "buy" | "sell";
 

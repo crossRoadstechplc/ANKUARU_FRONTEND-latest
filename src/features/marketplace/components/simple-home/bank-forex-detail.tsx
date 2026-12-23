@@ -85,45 +85,60 @@ const SIDE_LABEL = { buying: "forex.buying", selling: "forex.selling" } as const
 type Side = "buying" | "selling";
 type Point = { date: string; buying: number | null; selling: number | null };
 
-const shortDate = dateFormat({
-  month: "short",
-  day: "numeric",
-  timeZone: "UTC",
-}, "en-US");
+const shortDate = dateFormat(
+  {
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  },
+  "en-US",
+);
 /** Axis labels when the chart spans more than a year: "Nov 2025". */
-const monthYear = dateFormat({
-  month: "short",
-  year: "numeric",
-  timeZone: "UTC",
-}, "en-US");
-const longDate = dateFormat({
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-}, "en-US");
+const monthYear = dateFormat(
+  {
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  },
+  "en-US",
+);
+const longDate = dateFormat(
+  {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  },
+  "en-US",
+);
 
 const DAY_MS = 86_400_000;
 
 /** The history table's dates: "Nov 20, 2026". */
-const historyDate = dateFormat({
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  timeZone: "UTC",
-}, "en-US");
+const historyDate = dateFormat(
+  {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    timeZone: "UTC",
+  },
+  "en-US",
+);
 
 /** When a snapshot was taken, in Addis Ababa time: "Thu, Nov 19, 2026, 12:16 PM". */
-const addisTime = dateFormat({
-  weekday: "short",
-  month: "short",
-  day: "numeric",
-  year: "numeric",
-  hour: "numeric",
-  minute: "2-digit",
-  timeZone: "Africa/Addis_Ababa",
-}, "en-US");
+const addisTime = dateFormat(
+  {
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "Africa/Addis_Ababa",
+  },
+  "en-US",
+);
 /** "2026-11-19" as a UTC date, so formatting never shifts it by a time zone. */
 const fromKey = (key: string) => new Date(`${key}T00:00:00Z`);
 /** The calendar's (local) date as a "2026-11-19" key. */
@@ -174,7 +189,11 @@ export function BankForexDetail({ bank }: { bank: string }) {
           {!signedIn ? (
             <BankPreview bank={bank} data={latest.data} isPending={latest.isPending} />
           ) : history.isPending ? (
-            <div role="status" aria-label={t("forex.loadingHistory")} className={cn(CARD, "space-y-4")}>
+            <div
+              role="status"
+              aria-label={t("forex.loadingHistory")}
+              className={cn(CARD, "space-y-4")}
+            >
               <div className="h-10 animate-pulse rounded-lg bg-t-soft" />
               <div className="h-16 animate-pulse rounded-lg bg-t-soft" />
               <div className="h-64 animate-pulse rounded-lg bg-t-soft" />
@@ -583,20 +602,26 @@ function BankSidebar({
                     <tr
                       key={rate.bank}
                       aria-current={mine ? "page" : undefined}
+                      // Blurred for visitors: the row asks them to sign in rather than
+                      // opening the bank, whose page would show its rates in full.
+                      aria-hidden={locked || undefined}
+                      onClick={locked ? () => openSignIn("forex_banks") : undefined}
                       className={cn(
                         "border-b border-t-border/70 transition-colors last:border-0",
                         mine ? "bg-t-money/45" : "hover:bg-t-soft/50",
-                        locked && "select-none blur-[6px]",
+                        locked && "cursor-pointer select-none blur-[6px]",
                       )}
                     >
                       <th scope="row" className="px-2 py-1.5 text-left font-medium">
                         <Link
                           to="/forex/$bank"
                           params={{ bank: rate.bank }}
-                          title={rate.bank}
+                          title={locked ? undefined : rate.bank}
+                          tabIndex={locked ? -1 : undefined}
                           className={cn(
                             "flex min-w-0 items-center gap-2 text-t-ink",
                             mine ? "font-semibold" : "hover:text-t-primary",
+                            locked && "pointer-events-none",
                           )}
                         >
                           <BankLogo bank={rate.bank} className="h-6 w-6 shrink-0 text-[9px]" />
@@ -672,9 +697,7 @@ function BankHistory({
     return (
       <div className={CARD}>
         <BankHeader bank={bank} publishedAt={undefined} />
-        <p className="py-10 text-center text-sm text-t-muted">
-          {t("forex.noHistoryYet")}
-        </p>
+        <p className="py-10 text-center text-sm text-t-muted">{t("forex.noHistoryYet")}</p>
       </div>
     );
   }
@@ -1289,16 +1312,12 @@ function Converter({
           aria-live="polite"
           className="min-w-0 truncate font-display text-base font-bold tabular-nums text-t-ink"
         >
-          {result === null
-            ? "—"
-            : money.format(result)}{" "}
+          {result === null ? "—" : money.format(result)}{" "}
           <span className="text-xs font-semibold text-t-muted">{outputCurrency}</span>
         </output>
       </div>
       {rate !== null && (
-        <p className="mt-1 text-[11px] text-t-muted tabular-nums">
-          1 USD = {formatRate(rate)} ETB
-        </p>
+        <p className="mt-1 text-[11px] text-t-muted tabular-nums">1 USD = {formatRate(rate)} ETB</p>
       )}
 
       {better ? (
