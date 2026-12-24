@@ -303,8 +303,8 @@ function ItemDialog({
     const size = unitSize.trim() ? Number(unitSize) : null;
     if (size !== null && !(size > 0)) return setError("The unit size must be a number above 0.");
     if (!/^\d+$/.test(order.trim())) return setError("The order is a whole number.");
-    if (photo.trim() && !/^https?:\/\/\S+$/.test(photo.trim()))
-      return setError("The photo link must start with https://.");
+    if (photo.trim() && !/^(https?:\/\/\S+|\/[A-Za-z0-9][\w./-]*)$/.test(photo.trim()))
+      return setError("The photo link must start with https:// or be a site path like /consumer-prices/teff.webp.");
     const input: ItemInput = {
       name: names.name.trim(),
       name_am: blank(names.name_am),

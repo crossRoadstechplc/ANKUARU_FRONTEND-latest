@@ -168,11 +168,11 @@ export function HomePrices() {
         </div>
 
         {board.isPending ? (
-          <div className="mt-4 flex gap-4 overflow-hidden" aria-hidden>
+          <div className="mt-4 flex gap-3 overflow-hidden" aria-hidden>
             {[0, 1, 2, 3, 4].map((key) => (
               <div
                 key={key}
-                className="h-32 shrink-0 basis-[85%] animate-pulse rounded-2xl bg-t-surface sm:basis-1/2 lg:basis-1/3 xl:basis-1/4"
+                className="h-[5.5rem] shrink-0 basis-[70%] animate-pulse rounded-xl bg-t-surface sm:basis-1/3 lg:basis-1/4 xl:basis-1/5"
               />
             ))}
           </div>
@@ -185,11 +185,11 @@ export function HomePrices() {
             aria-label={active === "popular" ? t("cprice.popular") : t(groupKey(active!))}
             className="mt-4 cursor-grab touch-pan-y active:cursor-grabbing"
           >
-            <CarouselContent className="-ml-4 py-2">
+            <CarouselContent className="-ml-3 py-2">
               {cards.map((item) => (
                 <CarouselItem
                   key={item.id}
-                  className="basis-[85%] pl-4 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4"
+                  className="basis-[70%] pl-3 sm:basis-1/3 lg:basis-1/4 xl:basis-1/5"
                 >
                   <HomeTile item={item} money={money} />
                 </CarouselItem>
@@ -212,27 +212,27 @@ function HomeTile({ item, money }: { item: BoardItem; money: ReturnType<typeof u
     ? t("cprice.since", { date: formatDay(item.previous.observed_on) })
     : "";
   return (
-    <article className="relative flex h-full items-center gap-4 rounded-2xl border border-t-border bg-t-surface p-4 shadow-[var(--ank-elev)] transition-[border-color,box-shadow] duration-300 hover:border-t-primary/40 hover:shadow-[var(--ank-elev-hover)]">
+    <article className="relative flex h-full items-center gap-3 rounded-xl border border-t-border bg-t-surface p-3 shadow-[var(--ank-elev)] transition-[border-color,box-shadow] duration-300 hover:border-t-primary/40 hover:shadow-[var(--ank-elev-hover)]">
       <ItemImage
         src={item.image_url}
         group={item.group_id}
-        className="h-20 w-20 rounded-xl"
-        iconClassName="h-8 w-8"
+        className="h-14 w-14 rounded-lg"
+        iconClassName="h-6 w-6"
       />
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-base font-bold leading-snug text-t-ink">
+        <h3 className="truncate text-sm font-bold leading-snug text-t-ink">
           {/* The whole card opens the item's page; a drag of the carousel does not count as a click. */}
           <Link
             to="/prices/$itemId"
             params={{ itemId: item.id }}
-            className="after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-t-primary"
+            className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-t-primary"
           >
             {localName(item, language)}
           </Link>
         </h3>
-        <p className="truncate text-sm text-t-muted">{t(unitKey(item.unit))}</p>
-        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-lg font-bold tabular-nums leading-none text-t-ink">
+        <p className="truncate text-xs text-t-muted">{t(unitKey(item.unit))}</p>
+        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-base font-bold tabular-nums leading-none text-t-ink">
             {money.format(latest.price)}
           </span>
           <ChangePill change={percentChange(item.previous?.price, latest.price)} since={since} />
