@@ -40,6 +40,7 @@ import { cn } from "@/shared/lib/utils";
 import type { MarketPost } from "@/features/marketplace/types/commodity";
 
 import { MobileActionBar } from "./mobile-action-bar";
+import { useQuotationAction } from "@/features/negotiation/components/listing-quotation-action";
 import {
   Dialog,
   DialogContent,
@@ -92,6 +93,10 @@ export function OfferDetail({ post }: { post: MarketPost }) {
     : status === "signed-in"
       ? t("offer.hintVerify")
       : t("offer.hintSignIn");
+  // On a buy request, a verified trader's button follows their quotation: submit, edit, view, or why not.
+  const quotation = useQuotationAction(post, canContact);
+  const actionLabel = quotation?.label ?? contactLabel;
+  const actionHint = quotation?.hint ?? contactHint;
 
   // One view per listing page; catalog keys only (product names can be free text).
   useEffect(() => {
@@ -285,22 +290,37 @@ export function OfferDetail({ post }: { post: MarketPost }) {
             </button>
           </div>
 
-          {contactHint && (
+          {actionHint && (
             <p className="hidden items-center gap-3 rounded-lg bg-t-bg px-4 py-3 text-sm text-t-muted md:flex">
               <ShieldCheck className="size-5 shrink-0 text-t-primary" aria-hidden />
-              {contactHint}
+              {actionHint}
             </p>
           )}
           <button
             type="button"
-            onClick={contact}
+            onClick={quotation ? quotation.onClick : contact}
+            disabled={quotation?.disabled}
             onPointerEnter={() => void loadInquiryDialog()}
             onFocus={() => void loadInquiryDialog()}
-            className="mt-4 hidden min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-t-primary px-4 py-3 font-semibold text-white md:inline-flex transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary"
+            className="mt-4 hidden min-h-12 w-full items-center justify-center gap-2 rounded-lg bg-t-primary px-4 py-3 font-semibold text-white md:inline-flex transition-[filter] hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-t-primary disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:brightness-100"
           >
             <MessageCircle className="size-5" aria-hidden />
-            {contactLabel}
+            {actionLabel}
           </button>
+          {quotation && (quotation.countText || (quotation.canAsk && !quotation.disabled)) && (
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-sm">
+              {quotation.countText && <span className="text-t-muted">{quotation.countText}</span>}
+              {quotation.canAsk && !quotation.disabled && (
+                <button
+                  type="button"
+                  onClick={contact}
+                  className="ml-auto min-h-11 font-semibold text-t-primary hover:underline"
+                >
+                  {t("quote.action.askQuestion")}
+                </button>
+              )}
+            </div>
+          )}
           <div className={cn("mt-1 grid grid-cols-1 gap-3 md:mt-3", canSave && "md:grid-cols-2")}>
             {canSave && (
               <button
@@ -386,16 +406,18 @@ export function OfferDetail({ post }: { post: MarketPost }) {
       <MobileActionBar
         postId={post.id}
         categoryId={post.categoryId}
-        primaryLabel={contactLabel}
-        contactHint={contactHint}
-        onContact={contact}
+        primaryLabel={actionLabel}
+        contactHint={actionHint}
+        disabled={quotation?.disabled}
+        onContact={quotation ? quotation.onClick : contact}
         onContactIntent={loadInquiryDialog}
       />
+      {quotation?.dialogs}
       {contactUsed && (
         <Suspense fallback={null}>
           <InquiryDialog
             post={post}
-            title={primaryLabel}
+            title={quotation ? t("quote.action.askQuestion") : primaryLabel}
             open={contactOpen}
             onOpenChange={setContactOpen}
           />

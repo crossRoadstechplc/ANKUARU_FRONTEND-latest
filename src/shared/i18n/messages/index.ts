@@ -9,6 +9,8 @@ import { contact } from "./contact";
 import { content } from "./content";
 import { errors } from "./errors";
 import { market } from "./market";
+import { negotiation } from "./negotiation";
+import { prices } from "./prices";
 import { site } from "./site";
 import { validation } from "./validation";
 
@@ -18,6 +20,8 @@ export const catalog = {
   ...auth,
   ...contact,
   ...market,
+  ...negotiation,
+  ...prices,
   ...content,
   ...about,
   ...offer,

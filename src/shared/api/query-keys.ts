@@ -19,6 +19,10 @@ export const queryKeys = {
   catalog: ["catalog"] as const,
   bankForex: ["catalog", "forex", "latest"] as const,
   bankForexHistory: ["catalog", "forex", "history"] as const,
+  /** The public consumer price board for one place, and one item across places. */
+  priceBoard: (location: string) => ["consumer-prices", "board", location] as const,
+  itemPrices: (itemId: string, months: number) =>
+    ["consumer-prices", "item", itemId, months] as const,
   /** Staff view of the catalog, including retired products. */
   staffCatalog: ["catalog", "staff"] as const,
   /** Staff-only catalog extras; under "catalog" so product changes refresh them too. */
@@ -71,6 +75,19 @@ export const queryKeys = {
     contactMessages: (status: string) => ["admin", "contact-messages", status] as const,
     contactMessagesNew: ["admin", "contact-messages", "new-count"] as const,
     announcements: ["admin", "announcements"] as const,
+    /** Quotations, offers or orders across the marketplace. */
+    deals: (kind: string, filters: object) => ["admin", "deals", kind, filters] as const,
+    alerts: (filters: object) => ["admin", "alerts", filters] as const,
+    alertSummary: ["admin", "alerts", "summary"] as const,
+    marketplaceSettings: ["admin", "marketplace-settings"] as const,
+    /** Consumer prices: history pages, the grid's last prices, and the item and place lists. */
+    consumerPrices: ["admin", "consumer-prices"] as const,
+    consumerPriceHistory: (filters: object) =>
+      ["admin", "consumer-prices", "history", filters] as const,
+    consumerPricesLast: (locationId: string) =>
+      ["admin", "consumer-prices", "last", locationId] as const,
+    consumerPriceItems: ["admin", "consumer-prices", "items"] as const,
+    consumerPriceLocations: ["admin", "consumer-prices", "locations"] as const,
   },
   /** The signed-in trader's own data; removed whenever the trader changes. */
   me: {
@@ -80,6 +97,16 @@ export const queryKeys = {
     listings: ["me", "listings"] as const,
     contentSubmissions: ["me", "content-submissions"] as const,
     inquiries: ["me", "inquiries"] as const,
+    /** Messages: kept under the inquiries key so any inquiry refresh reaches them too. */
+    conversations: (box: string, search: string) =>
+      ["me", "inquiries", "box", box, search] as const,
+    unreadMessages: ["me", "inquiries", "unread"] as const,
+    /** Orders made by acceptances, as buyer or seller. */
+    orders: ["me", "orders"] as const,
+    orderList: (role: string, status: string) => ["me", "orders", "list", role, status] as const,
+    order: (id: string) => ["me", "orders", "detail", id] as const,
+    conversation: (id: string) => ["me", "inquiries", "thread", id] as const,
+    conversationMessages: (id: string) => ["me", "inquiries", "thread", id, "messages"] as const,
     kyc: ["me", "kyc"] as const,
     preferences: ["me", "preferences"] as const,
     alerts: ["me", "alerts"] as const,
@@ -88,5 +115,16 @@ export const queryKeys = {
     resourceRequests: ["me", "resource-requests"] as const,
     resourceEmail: ["me", "resource-email"] as const,
     interactions: ["me", "interactions"] as const,
+    /** Quotations the trader sent; also refreshed with the listing quotations below. */
+    quotations: ["me", "quotations"] as const,
+    myQuotations: (status: string | null) => ["me", "quotations", "mine", status] as const,
+    quotationUsage: ["me", "quotations", "usage"] as const,
+    /** A listing's quotations as this trader sees them (their own, or all for the owner). */
+    listingQuotations: (listingId: string) => ["me", "quotations", "listing", listingId] as const,
+    /** The owner's view of every quotation on their buy request, per filter. */
+    requestQuotations: (listingId: string, query?: object) =>
+      query
+        ? (["me", "quotations", "request", listingId, query] as const)
+        : (["me", "quotations", "request", listingId] as const),
   },
 };

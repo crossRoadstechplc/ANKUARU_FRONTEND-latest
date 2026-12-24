@@ -22,6 +22,10 @@ import { unitLabel } from "@/features/marketplace/lib/commodity-labels";
 export const QUANTITY_UNITS = ["Quintal", "MT", "kg", "Bag", "FCL", "Piece"] as const;
 export type QuantityUnit = (typeof QUANTITY_UNITS)[number];
 
+/** Currencies a listing can be priced in; quotations and offers use the listing's, with no conversion. */
+export const PRICE_CURRENCIES = ["ETB", "USD"] as const;
+export type PriceCurrency = (typeof PRICE_CURRENCIES)[number];
+
 /** The posting form's values; selects use "" for "nothing chosen yet". */
 export type ListingDraft = {
   intent: PostIntent | "";
@@ -35,6 +39,8 @@ export type ListingDraft = {
   quantity: string;
   quantityUnit: QuantityUnit;
   priceAmount: string;
+  /** Per unit of `quantityUnit`. */
+  priceCurrency: PriceCurrency;
   priceOnRequest: boolean;
   availableFrom: string;
   /** The last day the post shows on the market ("2026-12-31"), chosen by the trader. */
@@ -60,6 +66,7 @@ export const PRODUCT_LINE_FIELDS = [
   "quantity",
   "quantityUnit",
   "priceAmount",
+  "priceCurrency",
   "priceOnRequest",
   "availableFrom",
   "expiresAt",
@@ -81,6 +88,7 @@ export const EMPTY_PRODUCT_LINE: ProductLine = {
   quantity: "",
   quantityUnit: "Quintal",
   priceAmount: "",
+  priceCurrency: "ETB",
   priceOnRequest: false,
   availableFrom: "",
   expiresAt: "",
@@ -117,6 +125,7 @@ export const EMPTY_LISTING_DRAFT: ListingDraft = {
   quantity: "",
   quantityUnit: "Quintal",
   priceAmount: "",
+  priceCurrency: "ETB",
   priceOnRequest: false,
   availableFrom: "",
   expiresAt: "",
@@ -202,6 +211,7 @@ export const listingDraftSchema = z.object({
     ),
   quantityUnit: z.enum(QUANTITY_UNITS, { message: "validation.chooseUnit" }),
   priceOnRequest: z.boolean(),
+  priceCurrency: z.enum(PRICE_CURRENCIES).default("ETB"),
   priceAmount: z
     .string()
     .trim()
@@ -358,7 +368,7 @@ export function toCreateListingInput(draft: ListingDraft): CreateListingInput {
     product: valid.productId,
     price_amount:
       valid.priceOnRequest || valid.priceAmount === "" ? null : Number(valid.priceAmount),
-    price_currency: "USD",
+    price_currency: valid.priceCurrency,
   };
   if (valid.quantity) input.quantity = formatQuantity(valid.quantity, valid.quantityUnit);
   if (isCoffee && valid.region) input.region = valid.region;

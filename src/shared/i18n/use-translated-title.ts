@@ -9,6 +9,7 @@ const BY_ENGLISH = new Map<string, MessageKey>(
   Object.entries(titles).map(([key, [english]]) => [english, key as MessageKey]),
 );
 const FOREX = / forex rates$/;
+const ITEM_PRICE = / price in Ethiopia$/;
 
 /** One piece of a title ("Users", "Admin", "ANKUARU") in the language, or unchanged. */
 function part(text: string, language: Language): string {
@@ -16,6 +17,9 @@ function part(text: string, language: Language): string {
   if (key) return translateIn(language, key);
   if (FOREX.test(text)) {
     return translateIn(language, "ptitle.forexRates", { bank: text.replace(FOREX, "") });
+  }
+  if (ITEM_PRICE.test(text)) {
+    return translateIn(language, "ptitle.itemPrice", { item: text.replace(ITEM_PRICE, "") });
   }
   return text;
 }

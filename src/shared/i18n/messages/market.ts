@@ -330,6 +330,8 @@ export const market = defineMessages({
   "post.notSpecified": ["Not specified", "አልተገለጸም", "Hin ibsamne", "ኣይተገልጸን"],
   "post.pricingTerms": ["Pricing and terms", "ዋጋ እና ውሎች", "Gatii fi haalota", "ዋጋን ውዕላትን"],
   "post.price": ["Price", "ዋጋ", "Gatii", "ዋጋ"],
+  "post.currency": ["Currency", "ገንዘብ", "Maallaqa", "ባጤራ"],
+  "post.perUnit": ["per {unit}", "በ{unit}", "{unit} tokkoof", "ብ{unit}"],
   "post.priceEach": ["USD per metric tonne, for each product.", "በሜትሪክ ቶን በዶላር፣ ለእያንዳንዱ ምርት።", "USD toonii meetirikii tokkoof, oomisha tokkoon tokkoof.", "ብዶላር ንሓደ ሜትሪክ ቶን፣ ንነፍሲ ወከፍ ፍርያት።"],
   "post.priceOne": ["USD per metric tonne.", "በሜትሪክ ቶን በዶላር።", "USD toonii meetirikii tokkoof.", "ብዶላር ንሓደ ሜትሪክ ቶን።"],
   "post.availabilityNotes": ["Availability and notes", "የሚገኝበት ጊዜ እና ማስታወሻዎች", "Argamuu fi yaadannoo", "ዝርከበሉ እዋንን መዘኻኸርታትን"],

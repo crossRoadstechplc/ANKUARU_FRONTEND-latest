@@ -23,6 +23,7 @@ export type Permission =
   | "content.manage"
   | "users.manage"
   | "catalog.manage"
+  | "prices.manage"
   | "settings.manage"
   | "settings.sensitive"
   | "staff.manage";

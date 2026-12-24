@@ -95,6 +95,9 @@ export function useMyListingRows() {
       quantity: listing.quantity ?? translate("market.na"),
       status: listing.status as UserIoiRow["status"],
       inquiries: listing.inquiries_count ?? 0,
+      quotations: listing.quotation_count ?? 0,
+      newQuotations: listing.new_quotation_count ?? 0,
+      fulfillment: listing.fulfillment ?? "open",
       views: listing.views ?? 0,
       postedAt: listing.created_at,
     }));

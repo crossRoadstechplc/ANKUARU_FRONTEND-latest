@@ -9,13 +9,18 @@ import {
   type NotificationFeed,
 } from "@/features/dashboard/api/notifications.api";
 import { subscribeToRealtime } from "@/features/marketplace/api/marketplace.api";
+import type { ConversationDetail } from "@/features/negotiation/api/conversations.api";
+import {
+  addThreadMessage,
+  refreshConversations,
+} from "@/features/negotiation/hooks/use-conversations";
 import { queryKeys } from "@/shared/api/query-keys";
 
 const EMPTY: NotificationFeed = { data: [], unread_count: 0 };
 
 /**
  * The signed-in trader's notifications, kept live: a pushed listing alert is added
- * at once, and a pushed inquiry refreshes the inquiry list.
+ * at once, and a pushed inquiry or message refreshes the conversation lists.
  */
 export function useNotifications() {
   const signedIn = useSession().status === "signed-in";
@@ -31,7 +36,32 @@ export function useNotifications() {
     return subscribeToRealtime((event) => {
       if (event.event_type === "inquiry.created") {
         void queryClient.invalidateQueries({ queryKey: queryKeys.me.inquiries });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.me.dashboardAll });
         return;
+      }
+      if (event.event_type === "message.created") {
+        // An open thread shows the entry at once; lists and the badge reload.
+        addThreadMessage(queryClient, event.message);
+        void refreshConversations(queryClient);
+        return;
+      }
+      if (event.event_type === "conversation.read") {
+        // The other side read the thread: "Seen" shows under the trader's messages.
+        queryClient.setQueryData<ConversationDetail>(
+          queryKeys.me.conversation(event.inquiry_id),
+          (detail) => (detail ? { ...detail, counterpart_last_read_at: event.read_at } : detail),
+        );
+        return;
+      }
+      // Quotation changes add entries to a conversation without a message event.
+      const thread = event.notification.inquiry_id;
+      if (thread) {
+        void refreshConversations(queryClient);
+        void queryClient.invalidateQueries({
+          queryKey: queryKeys.me.conversationMessages(thread),
+        });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.me.quotations });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.me.orders });
       }
       if (event.notification.kind === "announcement") {
         void queryClient.invalidateQueries({ queryKey: queryKeys.me.announcements });

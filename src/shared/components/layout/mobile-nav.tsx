@@ -39,6 +39,7 @@ export function MobileNav({ open, onOpenChange }: MobileNavProps) {
             { to: "/tenders" as const, label: "nav.tenders" as const },
             { to: "/events" as const, label: "nav.events" as const },
             { to: "/forex" as const, label: "nav.forex" as const },
+            { to: "/prices" as const, label: "nav.prices" as const },
             { to: "/resources" as const, label: "nav.resources" as const },
           ].map((link) => (
             <Link

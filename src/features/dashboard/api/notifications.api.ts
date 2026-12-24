@@ -10,7 +10,8 @@ export type AppNotification = {
     | "resource_access"
     | "lot_dispatched"
     | "lot_discrepancy"
-    | "lot_recall";
+    | "lot_recall"
+    | NegotiationNotificationKind;
   title: string;
   body: string | null;
   listing_id: string | null;
@@ -19,9 +20,33 @@ export type AppNotification = {
   resource_id: string | null;
   /** The announcement an announcement notification copies. */
   announcement_id: string | null;
+  /** The conversation a negotiation notification is about. */
+  inquiry_id?: string | null;
+  order_id?: string | null;
   read_at: string | null;
   created_at: string;
 };
+
+/** Quotation, offer, message and order notices; each points at a conversation. */
+export type NegotiationNotificationKind =
+  | "message_received"
+  | "quotation_received"
+  | "quotation_updated"
+  | "quotation_withdrawn"
+  | "quotation_shortlisted"
+  | "quotation_declined"
+  | "quotation_accepted"
+  | "quotation_expired"
+  | "quotation_unsuccessful"
+  | "offer_received"
+  | "offer_accepted"
+  | "offer_declined"
+  | "offer_withdrawn"
+  | "offer_expired"
+  | "order_created"
+  | "order_updated"
+  | "quotation_expiring"
+  | "quotations_waiting";
 
 export type NotificationFeed = { data: AppNotification[]; unread_count: number };
 

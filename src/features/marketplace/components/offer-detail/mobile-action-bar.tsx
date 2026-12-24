@@ -12,6 +12,7 @@ export function MobileActionBar({
   categoryId,
   primaryLabel,
   contactHint,
+  disabled,
   onContact,
   onContactIntent,
 }: {
@@ -21,6 +22,8 @@ export function MobileActionBar({
   primaryLabel: string;
   /** What the visitor must do before contacting. */
   contactHint?: string | undefined;
+  /** The action is shown but not available, e.g. a reached daily limit. */
+  disabled?: boolean | undefined;
   onContact: () => void;
   /** Called when a contact action is likely, to start loading the form early. */
   onContactIntent: () => void;
@@ -54,9 +57,10 @@ export function MobileActionBar({
         <button
           type="button"
           onClick={onContact}
+          disabled={disabled}
           onPointerEnter={() => void onContactIntent()}
           onFocus={() => void onContactIntent()}
-          className="ank-btn inline-flex h-12 min-w-0 flex-[1.6] items-center justify-center gap-2 rounded-xl bg-t-primary px-3 text-sm font-bold text-white"
+          className="ank-btn inline-flex h-12 min-w-0 flex-[1.6] items-center justify-center gap-2 rounded-xl bg-t-primary px-3 text-sm font-bold text-white disabled:cursor-not-allowed disabled:opacity-60"
         >
           <MessageCircle className="h-4 w-4 shrink-0" aria-hidden />
           <span className="truncate">{primaryLabel}</span>

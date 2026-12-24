@@ -4,12 +4,19 @@ import type { UserPreferences } from "@/features/dashboard/api/preferences.api";
 import { usePreferences, useUpdatePreferences } from "@/features/dashboard/hooks/use-preferences";
 import { LANGUAGES, useLanguage, type MessageKey } from "@/shared/i18n/use-language";
 
-type NotificationKey = "notify_inquiries" | "notify_listing_updates" | "notify_market_news";
+type NotificationKey =
+  | "notify_inquiries"
+  | "notify_listing_updates"
+  | "notify_market_news"
+  | "alert_sms"
+  | "alert_telegram";
 
 const notifications: [NotificationKey, MessageKey, MessageKey][] = [
   ["notify_inquiries", "set.notify.inquiries", "set.notify.inquiriesText"],
   ["notify_listing_updates", "set.notify.updates", "set.notify.updatesText"],
   ["notify_market_news", "set.notify.news", "set.notify.newsText"],
+  ["alert_sms", "set.alert.sms", "set.alert.smsText"],
+  ["alert_telegram", "set.alert.telegram", "set.alert.telegramText"],
 ];
 
 const selectClass =
@@ -47,7 +54,7 @@ export function SettingsPage() {
                   checked={preferences?.[key] ?? false}
                   disabled={disabled}
                   onChange={(event) => save({ [key]: event.target.checked })}
-                  className="h-4 w-4 accent-[var(--t-primary)]"
+                  className="h-4 w-4 shrink-0 accent-[var(--t-primary)]"
                 />
               </label>
             ))}

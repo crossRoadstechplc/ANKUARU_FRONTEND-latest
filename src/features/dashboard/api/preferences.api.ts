@@ -8,6 +8,10 @@ export type UserPreferences = {
   notify_inquiries: boolean;
   notify_listing_updates: boolean;
   notify_market_news: boolean;
+  /** SMS alerts to the verified phone about conversations, quotations and orders. */
+  alert_sms: boolean;
+  /** Telegram alerts from the ANKUARU bot, for accounts that sign in with Telegram. */
+  alert_telegram: boolean;
 };
 
 export async function fetchPreferences(): Promise<UserPreferences> {

@@ -31,6 +31,7 @@ const DISCOVER_LINKS = [
   },
   { to: "/tenders", label: "nav.tenders", text: "nav.tendersText" },
   { to: "/forex", label: "nav.forex", text: "nav.forexText" },
+  { to: "/prices", label: "nav.prices", text: "nav.pricesText" },
   {
     to: "/resources",
     label: "nav.resources",

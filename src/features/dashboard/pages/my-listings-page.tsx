@@ -18,10 +18,14 @@ import {
   Upload,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import { useSession } from "@/features/auth/hooks/use-session";
 import { ListingsTable } from "@/features/dashboard/components/listings-table";
+import {
+  QuotationCountLine,
+  RequestQuotationsCallout,
+} from "@/features/negotiation/components/request-quotation-counts";
 import { TableRowsSkeleton } from "@/features/dashboard/components/skeletons/dashboard-skeletons";
 import {
   IntentTag,
@@ -68,7 +72,7 @@ import {
 import { queryKeys } from "@/shared/api/query-keys";
 import { downloadCsv, toCsv } from "@/shared/lib/csv";
 import { cn } from "@/shared/lib/utils";
-import { formatNumber, translate } from "@/shared/i18n/translate";
+import { formatNumber } from "@/shared/i18n/translate";
 import type { MessageKey } from "@/shared/i18n/use-language";
 import { unitLabel } from "@/features/marketplace/lib/commodity-labels";
 import { useLanguage } from "@/shared/i18n/use-language";
@@ -78,7 +82,8 @@ import type { CategoryId } from "@/features/marketplace/types/commodity";
 const route = getRouteApi("/dashboard/iois");
 
 type StatusGroup = "all" | "live" | "review" | "ended";
-const PAGE_SIZE = 10;
+/** How many listings a page may show; the trader picks one, remembered on this device. */
+const PAGE_SIZES = [10, 20, 50] as const;
 
 const GROUPS: Record<Exclude<StatusGroup, "all">, string[]> = {
   live: ["Active", "Closing Soon"],
@@ -109,6 +114,10 @@ export function MyListingsPage() {
   const navigate = useNavigate({ from: "/dashboard/iois" });
   const view = useTraderUiStore((state) => state.listingsView);
   const setView = useTraderUiStore((state) => state.setListingsView);
+  const savedPerPage = useTraderUiStore((state) => state.listingsPerPage);
+  const setPerPage = useTraderUiStore((state) => state.setListingsPerPage);
+  const pageSize = (PAGE_SIZES as readonly number[]).includes(savedPerPage) ? savedPerPage : 10;
+  const listTop = useRef<HTMLDivElement>(null);
   const [query, setQuery] = useState("");
   const [group, setGroup] = useState<StatusGroup>("all");
   const [intent, setIntent] = useState<"all" | PostIntent>("all");
@@ -145,9 +154,14 @@ export function MyListingsPage() {
 
   const count = (g: StatusGroup) => rows.filter((row) => inGroup(row, g)).length;
   const hasFilters = query.trim() !== "" || group !== "all" || intent !== "all";
-  const pageCount = Math.max(1, Math.ceil(filteredRows.length / PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(filteredRows.length / pageSize));
   const currentPage = Math.min(page, pageCount);
-  const pageRows = filteredRows.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
+  const pageRows = filteredRows.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  // A new page starts at the top of the list, not wherever the last one was scrolled to.
+  const goToPage = (next: number) => {
+    setPage(next);
+    listTop.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+  };
   const clearFilters = () => {
     setQuery("");
     setGroup("all");
@@ -226,15 +240,14 @@ export function MyListingsPage() {
 
       {user && !canPublish && (
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-sky-300/60 bg-sky-50 px-4 py-3 text-sky-900 dark:border-sky-400/30 dark:bg-sky-400/10 dark:text-sky-100">
-          <p className="max-w-2xl text-sm leading-6">
-            {t("ml.draftsNotice")}
-          </p>
+          <p className="max-w-2xl text-sm leading-6">{t("ml.draftsNotice")}</p>
           <Link to="/dashboard/profile" className={wsButton.primary}>
             {t("ml.continueVerification")}
           </Link>
         </div>
       )}
 
+      <div ref={listTop} className="scroll-mt-20" />
       <WsCard flush>
         {rows.length > 0 && (
           <div className="flex flex-col gap-3 border-b border-t-border p-4 xl:flex-row xl:items-center">
@@ -248,9 +261,18 @@ export function MyListingsPage() {
                 }}
                 options={[
                   { value: "all", label: t("ml.group.all", { count: formatNumber(count("all")) }) },
-                  { value: "live", label: t("ml.group.live", { count: formatNumber(count("live")) }) },
-                  { value: "review", label: t("ml.group.review", { count: formatNumber(count("review")) }) },
-                  { value: "ended", label: t("ml.group.ended", { count: formatNumber(count("ended")) }) },
+                  {
+                    value: "live",
+                    label: t("ml.group.live", { count: formatNumber(count("live")) }),
+                  },
+                  {
+                    value: "review",
+                    label: t("ml.group.review", { count: formatNumber(count("review")) }),
+                  },
+                  {
+                    value: "ended",
+                    label: t("ml.group.ended", { count: formatNumber(count("ended")) }),
+                  },
                 ]}
               />
             </div>
@@ -297,7 +319,11 @@ export function MyListingsPage() {
                 value={view}
                 onChange={setView}
                 options={[
-                  { value: "table", label: <span className="sr-only">{t("ml.table")}</span>, icon: List },
+                  {
+                    value: "table",
+                    label: <span className="sr-only">{t("ml.table")}</span>,
+                    icon: List,
+                  },
                   {
                     value: "cards",
                     label: <span className="sr-only">{t("ml.cards")}</span>,
@@ -346,9 +372,7 @@ export function MyListingsPage() {
         ) : filteredRows.length === 0 ? (
           <div className="px-4 py-10 text-center">
             <p className="font-medium text-t-ink">{t("ml.noMatch")}</p>
-            <p className="mt-1 text-sm text-t-muted">
-              {t("ml.noMatchHint")}
-            </p>
+            <p className="mt-1 text-sm text-t-muted">{t("ml.noMatchHint")}</p>
             <button type="button" onClick={clearFilters} className={cn(wsButton.default, "mt-3")}>
               {t("browse.clearFilters")}
             </button>
@@ -363,36 +387,31 @@ export function MyListingsPage() {
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-t-border px-5 py-3 text-xs text-t-muted">
             <span>
               {tp(hasFilters ? "ml.showingFiltered" : "ml.showing", filteredRows.length, {
-                first: formatNumber(filteredRows.length === 0 ? 0 : (currentPage - 1) * PAGE_SIZE + 1),
-                last: formatNumber(Math.min(currentPage * PAGE_SIZE, filteredRows.length)),
+                first: formatNumber(
+                  filteredRows.length === 0 ? 0 : (currentPage - 1) * pageSize + 1,
+                ),
+                last: formatNumber(Math.min(currentPage * pageSize, filteredRows.length)),
               })}
             </span>
             <div className="flex items-center gap-3">
-              {pageCount > 1 && (
-                <nav aria-label={t("ml.pagination")} className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setPage(currentPage - 1)}
-                    disabled={currentPage === 1}
-                    aria-label={t("ml.previousPage")}
-                    className="grid h-8 w-8 place-items-center rounded-md border border-t-border hover:text-t-primary disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <ChevronLeft className="h-4 w-4" aria-hidden />
-                  </button>
-                  <span aria-live="polite">
-                    {t("common.page", { page: formatNumber(currentPage), pages: formatNumber(pageCount) })}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setPage(currentPage + 1)}
-                    disabled={currentPage === pageCount}
-                    aria-label={t("ml.nextPage")}
-                    className="grid h-8 w-8 place-items-center rounded-md border border-t-border hover:text-t-primary disabled:cursor-not-allowed disabled:opacity-50"
-                  >
-                    <ChevronRight className="h-4 w-4" aria-hidden />
-                  </button>
-                </nav>
-              )}
+              <label className="flex items-center gap-1.5">
+                <span>{t("ml.perPage")}</span>
+                <select
+                  value={pageSize}
+                  onChange={(event) => {
+                    setPerPage(Number(event.target.value));
+                    setPage(1);
+                  }}
+                  className="h-8 rounded-md border border-t-border bg-t-surface px-1.5 text-xs text-t-ink focus-visible:outline-2 focus-visible:outline-t-primary"
+                >
+                  {PAGE_SIZES.map((size) => (
+                    <option key={size} value={size}>
+                      {formatNumber(size)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {pageCount > 1 && <Pager page={currentPage} pages={pageCount} onPage={goToPage} />}
               <button
                 type="button"
                 onClick={() => void refetch()}
@@ -478,6 +497,7 @@ function ListingCards({
                 <span className="tabular-nums text-t-ink">{formatNumber(row.inquiries)}</span>
               </span>
             </span>
+            <QuotationCountLine row={row} />
           </button>
           <div className="flex items-center justify-between gap-2 border-t border-t-border px-4 py-2.5">
             <span className="text-xs text-t-muted">{formatDashDate(row.postedAt)}</span>
@@ -600,12 +620,8 @@ function ListingDrawer({
                   className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900"
                 >
                   <p className="font-semibold">{t("ml.notApproved")}</p>
-                  <p className="mt-1">
-                    {listing.review_note ?? t("ml.notApprovedDefault")}
-                  </p>
-                  <p className="mt-2 text-xs text-red-800">
-                    {t("ml.notApprovedHint")}
-                  </p>
+                  <p className="mt-1">{listing.review_note ?? t("ml.notApprovedDefault")}</p>
+                  <p className="mt-2 text-xs text-red-800">{t("ml.notApprovedHint")}</p>
                 </div>
               )}
               {listing.status === "Pending Review" && (
@@ -642,6 +658,7 @@ function ListingDrawer({
                   </p>
                 </section>
               )}
+              {listing.intent === "buy" && <RequestQuotationsCallout listing={listing} />}
               <section>
                 <h3 className="mb-2 flex items-center gap-2 text-sm font-semibold">
                   <MessageSquare className="h-4 w-4 text-t-primary" aria-hidden />
@@ -753,9 +770,7 @@ function ListingDrawer({
                     {confirming === "delete" ? t("ml.deleteTitle") : t("ml.closeTitle")}
                   </AlertDialogTitle>
                   <AlertDialogDescription>
-                    {confirming === "delete"
-                      ? t("ml.deleteText")
-                      : t("ml.closeText")}
+                    {confirming === "delete" ? t("ml.deleteText") : t("ml.closeText")}
                   </AlertDialogDescription>
                 </AlertDialogHeader>
                 <AlertDialogFooter>
@@ -775,4 +790,92 @@ function ListingDrawer({
       </SheetContent>
     </Sheet>
   );
+}
+
+/**
+ * Page buttons: previous, the page numbers (the first, the last and those around
+ * the current one, with "…" between), and next. Phones show just the arrows and
+ * "Page X of Y".
+ */
+function Pager({
+  page,
+  pages,
+  onPage,
+}: {
+  page: number;
+  pages: number;
+  onPage: (page: number) => void;
+}) {
+  const { t } = useLanguage();
+  const box =
+    "grid h-8 min-w-8 place-items-center rounded-md border px-2 transition-colors disabled:cursor-not-allowed disabled:opacity-50";
+  return (
+    <nav aria-label={t("ml.pagination")} className="flex items-center gap-1.5">
+      <button
+        type="button"
+        onClick={() => onPage(page - 1)}
+        disabled={page === 1}
+        aria-label={t("ml.previousPage")}
+        className={cn(box, "border-t-border hover:text-t-primary")}
+      >
+        <ChevronLeft className="h-4 w-4" aria-hidden />
+      </button>
+      <ul className="hidden items-center gap-1.5 sm:flex">
+        {pageNumbers(page, pages).map((number, index) =>
+          number === null ? (
+            <li key={`gap-${index}`} aria-hidden className="px-1">
+              …
+            </li>
+          ) : (
+            <li key={number}>
+              <button
+                type="button"
+                onClick={() => onPage(number)}
+                aria-label={t("ml.goToPage", { page: formatNumber(number) })}
+                aria-current={number === page ? "page" : undefined}
+                className={cn(
+                  box,
+                  "tabular-nums",
+                  number === page
+                    ? "border-t-primary bg-t-primary font-semibold text-white"
+                    : "border-t-border text-t-ink hover:border-t-primary hover:text-t-primary",
+                )}
+              >
+                {formatNumber(number)}
+              </button>
+            </li>
+          ),
+        )}
+      </ul>
+      <span aria-live="polite" className="px-1 sm:hidden">
+        {t("common.page", { page: formatNumber(page), pages: formatNumber(pages) })}
+      </span>
+      <button
+        type="button"
+        onClick={() => onPage(page + 1)}
+        disabled={page === pages}
+        aria-label={t("ml.nextPage")}
+        className={cn(box, "border-t-border hover:text-t-primary")}
+      >
+        <ChevronRight className="h-4 w-4" aria-hidden />
+      </button>
+    </nav>
+  );
+}
+
+/** 1 … 4 5 [6] 7 8 … 20: the first, the last and two either side of the current page. */
+function pageNumbers(page: number, pages: number): (number | null)[] {
+  const wanted = new Set([1, pages]);
+  for (let number = page - 2; number <= page + 2; number++) {
+    if (number >= 1 && number <= pages) wanted.add(number);
+  }
+  const sorted = [...wanted].sort((a, b) => a - b);
+  const out: (number | null)[] = [];
+  sorted.forEach((number, index) => {
+    const before = sorted[index - 1];
+    if (before !== undefined && number - before > 1)
+      out.push(number - before === 2 ? before + 1 : null);
+    out.push(number);
+  });
+  return out;
 }

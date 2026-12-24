@@ -51,7 +51,7 @@ const valuesOf = (listing: ListingRecord): Values => ({
   product: listing.product,
   quantity: listing.quantity ?? "",
   price_amount: listing.price_amount == null ? "" : String(listing.price_amount),
-  price_currency: listing.price_currency || "USD",
+  price_currency: listing.price_currency || "ETB",
   available_from: listing.available_from ?? "",
   expires_at: listing.expires_at ?? "",
   region: listing.region ?? "",
@@ -305,7 +305,8 @@ export function EditListingDialog({
                   onChange={(event) => set("price_currency")(event.target.value)}
                   className={wsInput}
                 >
-                  {["USD", "ETB", "EUR"].map((currency) => (
+                  {/* ETB or USD; an older listing keeps its own currency as a choice. */}
+                  {[...new Set(["ETB", "USD", listing.price_currency || "ETB"])].map((currency) => (
                     <option key={currency}>{currency}</option>
                   ))}
                 </select>

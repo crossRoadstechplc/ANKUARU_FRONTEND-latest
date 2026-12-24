@@ -1,9 +1,12 @@
 import { useId } from "react";
 
 import { getProductsForCategory, localName } from "@/features/marketplace/data/commodity-taxonomy";
+import { unitLabel } from "@/features/marketplace/lib/commodity-labels";
 import {
   latestExpiryKey,
+  PRICE_CURRENCIES,
   todayKey,
+  type PriceCurrency,
   type ProductLine,
 } from "@/features/marketplace/schemas/listing.schema";
 import { Switch } from "@/shared/components/ui/switch";
@@ -86,24 +89,35 @@ function PriceFields({
           {t("post.buyersWillAsk")}
         </p>
       ) : (
-        <div className="relative min-w-0 flex-1">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-sm text-t-muted">
-            $
-          </span>
-          <input
-            type="number"
-            inputMode="decimal"
-            min={0}
-            value={line.priceAmount}
-            aria-label={t("post.price")}
-            aria-invalid={invalid}
-            onChange={(e) => onChange("priceAmount", e.target.value)}
-            placeholder="2,450"
-            className={`${fieldClass} pl-7 pr-20 tabular-nums`}
-          />
-          <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-t-muted">
-            USD / MT
-          </span>
+        <div className="flex min-w-0 flex-1 gap-2">
+          <select
+            value={line.priceCurrency}
+            aria-label={t("post.currency")}
+            onChange={(e) => onChange("priceCurrency", e.target.value as PriceCurrency)}
+            className={`${fieldClass} w-24 shrink-0`}
+          >
+            {PRICE_CURRENCIES.map((currency) => (
+              <option key={currency} value={currency}>
+                {currency}
+              </option>
+            ))}
+          </select>
+          <div className="relative min-w-0 flex-1">
+            <input
+              type="number"
+              inputMode="decimal"
+              min={0}
+              value={line.priceAmount}
+              aria-label={t("post.price")}
+              aria-invalid={invalid}
+              onChange={(e) => onChange("priceAmount", e.target.value)}
+              placeholder="2,450"
+              className={`${fieldClass} pr-24 tabular-nums`}
+            />
+            <span className="pointer-events-none absolute inset-y-0 right-3 flex items-center text-xs font-medium text-t-muted">
+              {t("post.perUnit", { unit: unitLabel(line.quantityUnit) })}
+            </span>
+          </div>
         </div>
       )}
       <label

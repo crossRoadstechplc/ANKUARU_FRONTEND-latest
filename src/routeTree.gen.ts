@@ -21,13 +21,17 @@ import { Route as ForexRouteImport } from './routes/forex'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as NewsRouteImport } from './routes/news'
 import { Route as PostRouteImport } from './routes/post'
+import { Route as PricesRouteImport } from './routes/prices'
 import { Route as ResourcesRouteImport } from './routes/resources'
 import { Route as TendersRouteImport } from './routes/tenders'
 import { Route as ThemesRouteImport } from './routes/themes'
 import { Route as TradeRouteImport } from './routes/trade'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminActivityRouteImport } from './routes/admin.activity'
+import { Route as AdminAlertsRouteImport } from './routes/admin.alerts'
 import { Route as AdminAnnouncementsRouteImport } from './routes/admin.announcements'
+import { Route as AdminConsumerPricesRouteImport } from './routes/admin.consumer-prices'
+import { Route as AdminDealsRouteImport } from './routes/admin.deals'
 import { Route as AdminInquiriesRouteImport } from './routes/admin.inquiries'
 import { Route as AdminInteractionsRouteImport } from './routes/admin.interactions'
 import { Route as AdminListingsRouteImport } from './routes/admin.listings'
@@ -46,14 +50,17 @@ import { Route as DashboardIoisRouteImport } from './routes/dashboard.iois'
 import { Route as DashboardMyEventsRouteImport } from './routes/dashboard.my-events'
 import { Route as DashboardMyResourcesRouteImport } from './routes/dashboard.my-resources'
 import { Route as DashboardMyTendersRouteImport } from './routes/dashboard.my-tenders'
+import { Route as DashboardOrdersRouteImport } from './routes/dashboard.orders'
 import { Route as DashboardPostListingRouteImport } from './routes/dashboard.post-listing'
 import { Route as DashboardProfileRouteImport } from './routes/dashboard.profile'
+import { Route as DashboardQuotationsRouteImport } from './routes/dashboard.quotations'
 import { Route as DashboardSavedRouteImport } from './routes/dashboard.saved'
 import { Route as DashboardSettingsRouteImport } from './routes/dashboard.settings'
 import { Route as EventsEventIdRouteImport } from './routes/events_.$eventId'
 import { Route as ExploreOffersRouteImport } from './routes/explore.offers'
 import { Route as ForexBankRouteImport } from './routes/forex_.$bank'
 import { Route as NewsNewsIdRouteImport } from './routes/news_.$newsId'
+import { Route as PricesItemIdRouteImport } from './routes/prices_.$itemId'
 import { Route as ResourcesResourceIdRouteImport } from './routes/resources_.$resourceId'
 import { Route as TendersTenderIdRouteImport } from './routes/tenders_.$tenderId'
 import { Route as AdminAnalyticsIndexRouteImport } from './routes/admin.analytics.index'
@@ -84,10 +91,12 @@ import { Route as AdminUsersUnclaimedRouteImport } from './routes/admin.users.un
 import { Route as DashboardAlertsAlertIdRouteImport } from './routes/dashboard.alerts_.$alertId'
 import { Route as DashboardAlertsNewRouteImport } from './routes/dashboard.alerts_.new'
 import { Route as DashboardInquiriesInquiryIdRouteImport } from './routes/dashboard.inquiries_.$inquiryId'
+import { Route as DashboardOrdersOrderIdRouteImport } from './routes/dashboard.orders_.$orderId'
 import { Route as ExploreOffersIndexRouteImport } from './routes/explore.offers.index'
 import { Route as ExploreOffersPostIdRouteImport } from './routes/explore.offers.$postId'
 import { Route as AdminContentResourcesIndexRouteImport } from './routes/admin.content.resources.index'
 import { Route as AdminContentResourcesRequestsRouteImport } from './routes/admin.content.resources.requests'
+import { Route as DashboardIoisListingIdQuotationsRouteImport } from './routes/dashboard.iois_.$listingId.quotations'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -149,6 +158,11 @@ const PostRoute = PostRouteImport.update({
   path: '/post',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PricesRoute = PricesRouteImport.update({
+  id: '/prices',
+  path: '/prices',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResourcesRoute = ResourcesRouteImport.update({
   id: '/resources',
   path: '/resources',
@@ -179,9 +193,24 @@ const AdminActivityRoute = AdminActivityRouteImport.update({
   path: '/activity',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminAlertsRoute = AdminAlertsRouteImport.update({
+  id: '/alerts',
+  path: '/alerts',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminAnnouncementsRoute = AdminAnnouncementsRouteImport.update({
   id: '/announcements',
   path: '/announcements',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminConsumerPricesRoute = AdminConsumerPricesRouteImport.update({
+  id: '/consumer-prices',
+  path: '/consumer-prices',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminDealsRoute = AdminDealsRouteImport.update({
+  id: '/deals',
+  path: '/deals',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminInquiriesRoute = AdminInquiriesRouteImport.update({
@@ -274,6 +303,11 @@ const DashboardMyTendersRoute = DashboardMyTendersRouteImport.update({
   path: '/my-tenders',
   getParentRoute: () => DashboardRoute,
 } as any)
+const DashboardOrdersRoute = DashboardOrdersRouteImport.update({
+  id: '/orders',
+  path: '/orders',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const DashboardPostListingRoute = DashboardPostListingRouteImport.update({
   id: '/post-listing',
   path: '/post-listing',
@@ -282,6 +316,11 @@ const DashboardPostListingRoute = DashboardPostListingRouteImport.update({
 const DashboardProfileRoute = DashboardProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
+  getParentRoute: () => DashboardRoute,
+} as any)
+const DashboardQuotationsRoute = DashboardQuotationsRouteImport.update({
+  id: '/quotations',
+  path: '/quotations',
   getParentRoute: () => DashboardRoute,
 } as any)
 const DashboardSavedRoute = DashboardSavedRouteImport.update({
@@ -312,6 +351,11 @@ const ForexBankRoute = ForexBankRouteImport.update({
 const NewsNewsIdRoute = NewsNewsIdRouteImport.update({
   id: '/news_/$newsId',
   path: '/news/$newsId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PricesItemIdRoute = PricesItemIdRouteImport.update({
+  id: '/prices_/$itemId',
+  path: '/prices/$itemId',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ResourcesResourceIdRoute = ResourcesResourceIdRouteImport.update({
@@ -465,6 +509,11 @@ const DashboardInquiriesInquiryIdRoute =
     path: '/inquiries/$inquiryId',
     getParentRoute: () => DashboardRoute,
   } as any)
+const DashboardOrdersOrderIdRoute = DashboardOrdersOrderIdRouteImport.update({
+  id: '/orders_/$orderId',
+  path: '/orders/$orderId',
+  getParentRoute: () => DashboardRoute,
+} as any)
 const ExploreOffersIndexRoute = ExploreOffersIndexRouteImport.update({
   id: '/',
   path: '/',
@@ -487,6 +536,12 @@ const AdminContentResourcesRequestsRoute =
     path: '/content/resources/requests',
     getParentRoute: () => AdminRoute,
   } as any)
+const DashboardIoisListingIdQuotationsRoute =
+  DashboardIoisListingIdQuotationsRouteImport.update({
+    id: '/iois_/$listingId/quotations',
+    path: '/iois/$listingId/quotations',
+    getParentRoute: () => DashboardRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -501,12 +556,16 @@ export interface FileRoutesByFullPath {
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
+  '/prices': typeof PricesRoute
   '/resources': typeof ResourcesRoute
   '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/alerts': typeof AdminAlertsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/consumer-prices': typeof AdminConsumerPricesRoute
+  '/admin/deals': typeof AdminDealsRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/interactions': typeof AdminInteractionsRoute
   '/admin/listings': typeof AdminListingsRoute
@@ -524,14 +583,17 @@ export interface FileRoutesByFullPath {
   '/dashboard/my-events': typeof DashboardMyEventsRoute
   '/dashboard/my-resources': typeof DashboardMyResourcesRoute
   '/dashboard/my-tenders': typeof DashboardMyTendersRoute
+  '/dashboard/orders': typeof DashboardOrdersRoute
   '/dashboard/post-listing': typeof DashboardPostListingRoute
   '/dashboard/profile': typeof DashboardProfileRoute
+  '/dashboard/quotations': typeof DashboardQuotationsRoute
   '/dashboard/saved': typeof DashboardSavedRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/explore/offers': typeof ExploreOffersRouteWithChildren
   '/forex/$bank': typeof ForexBankRoute
   '/news/$newsId': typeof NewsNewsIdRoute
+  '/prices/$itemId': typeof PricesItemIdRoute
   '/resources/$resourceId': typeof ResourcesResourceIdRoute
   '/tenders/$tenderId': typeof TendersTenderIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -559,6 +621,7 @@ export interface FileRoutesByFullPath {
   '/dashboard/alerts/$alertId': typeof DashboardAlertsAlertIdRoute
   '/dashboard/alerts/new': typeof DashboardAlertsNewRoute
   '/dashboard/inquiries/$inquiryId': typeof DashboardInquiriesInquiryIdRoute
+  '/dashboard/orders/$orderId': typeof DashboardOrdersOrderIdRoute
   '/explore/offers/$postId': typeof ExploreOffersPostIdRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
   '/admin/content/': typeof AdminContentIndexRoute
@@ -567,6 +630,7 @@ export interface FileRoutesByFullPath {
   '/admin/users/': typeof AdminUsersIndexRoute
   '/explore/offers/': typeof ExploreOffersIndexRoute
   '/admin/content/resources/requests': typeof AdminContentResourcesRequestsRoute
+  '/dashboard/iois/$listingId/quotations': typeof DashboardIoisListingIdQuotationsRoute
   '/admin/content/resources/': typeof AdminContentResourcesIndexRoute
 }
 export interface FileRoutesByTo {
@@ -580,12 +644,16 @@ export interface FileRoutesByTo {
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
+  '/prices': typeof PricesRoute
   '/resources': typeof ResourcesRoute
   '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/alerts': typeof AdminAlertsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/consumer-prices': typeof AdminConsumerPricesRoute
+  '/admin/deals': typeof AdminDealsRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/interactions': typeof AdminInteractionsRoute
   '/admin/listings': typeof AdminListingsRoute
@@ -603,13 +671,16 @@ export interface FileRoutesByTo {
   '/dashboard/my-events': typeof DashboardMyEventsRoute
   '/dashboard/my-resources': typeof DashboardMyResourcesRoute
   '/dashboard/my-tenders': typeof DashboardMyTendersRoute
+  '/dashboard/orders': typeof DashboardOrdersRoute
   '/dashboard/post-listing': typeof DashboardPostListingRoute
   '/dashboard/profile': typeof DashboardProfileRoute
+  '/dashboard/quotations': typeof DashboardQuotationsRoute
   '/dashboard/saved': typeof DashboardSavedRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/events/$eventId': typeof EventsEventIdRoute
   '/forex/$bank': typeof ForexBankRoute
   '/news/$newsId': typeof NewsNewsIdRoute
+  '/prices/$itemId': typeof PricesItemIdRoute
   '/resources/$resourceId': typeof ResourcesResourceIdRoute
   '/tenders/$tenderId': typeof TendersTenderIdRoute
   '/admin': typeof AdminIndexRoute
@@ -637,6 +708,7 @@ export interface FileRoutesByTo {
   '/dashboard/alerts/$alertId': typeof DashboardAlertsAlertIdRoute
   '/dashboard/alerts/new': typeof DashboardAlertsNewRoute
   '/dashboard/inquiries/$inquiryId': typeof DashboardInquiriesInquiryIdRoute
+  '/dashboard/orders/$orderId': typeof DashboardOrdersOrderIdRoute
   '/explore/offers/$postId': typeof ExploreOffersPostIdRoute
   '/admin/analytics': typeof AdminAnalyticsIndexRoute
   '/admin/content': typeof AdminContentIndexRoute
@@ -645,6 +717,7 @@ export interface FileRoutesByTo {
   '/admin/users': typeof AdminUsersIndexRoute
   '/explore/offers': typeof ExploreOffersIndexRoute
   '/admin/content/resources/requests': typeof AdminContentResourcesRequestsRoute
+  '/dashboard/iois/$listingId/quotations': typeof DashboardIoisListingIdQuotationsRoute
   '/admin/content/resources': typeof AdminContentResourcesIndexRoute
 }
 export interface FileRoutesById {
@@ -661,12 +734,16 @@ export interface FileRoutesById {
   '/login': typeof LoginRoute
   '/news': typeof NewsRoute
   '/post': typeof PostRoute
+  '/prices': typeof PricesRoute
   '/resources': typeof ResourcesRoute
   '/tenders': typeof TendersRoute
   '/themes': typeof ThemesRoute
   '/trade': typeof TradeRoute
   '/admin/activity': typeof AdminActivityRoute
+  '/admin/alerts': typeof AdminAlertsRoute
   '/admin/announcements': typeof AdminAnnouncementsRoute
+  '/admin/consumer-prices': typeof AdminConsumerPricesRoute
+  '/admin/deals': typeof AdminDealsRoute
   '/admin/inquiries': typeof AdminInquiriesRoute
   '/admin/interactions': typeof AdminInteractionsRoute
   '/admin/listings': typeof AdminListingsRoute
@@ -684,14 +761,17 @@ export interface FileRoutesById {
   '/dashboard/my-events': typeof DashboardMyEventsRoute
   '/dashboard/my-resources': typeof DashboardMyResourcesRoute
   '/dashboard/my-tenders': typeof DashboardMyTendersRoute
+  '/dashboard/orders': typeof DashboardOrdersRoute
   '/dashboard/post-listing': typeof DashboardPostListingRoute
   '/dashboard/profile': typeof DashboardProfileRoute
+  '/dashboard/quotations': typeof DashboardQuotationsRoute
   '/dashboard/saved': typeof DashboardSavedRoute
   '/dashboard/settings': typeof DashboardSettingsRoute
   '/events_/$eventId': typeof EventsEventIdRoute
   '/explore/offers': typeof ExploreOffersRouteWithChildren
   '/forex_/$bank': typeof ForexBankRoute
   '/news_/$newsId': typeof NewsNewsIdRoute
+  '/prices_/$itemId': typeof PricesItemIdRoute
   '/resources_/$resourceId': typeof ResourcesResourceIdRoute
   '/tenders_/$tenderId': typeof TendersTenderIdRoute
   '/admin/': typeof AdminIndexRoute
@@ -719,6 +799,7 @@ export interface FileRoutesById {
   '/dashboard/alerts_/$alertId': typeof DashboardAlertsAlertIdRoute
   '/dashboard/alerts_/new': typeof DashboardAlertsNewRoute
   '/dashboard/inquiries_/$inquiryId': typeof DashboardInquiriesInquiryIdRoute
+  '/dashboard/orders_/$orderId': typeof DashboardOrdersOrderIdRoute
   '/explore/offers/$postId': typeof ExploreOffersPostIdRoute
   '/admin/analytics/': typeof AdminAnalyticsIndexRoute
   '/admin/content/': typeof AdminContentIndexRoute
@@ -727,6 +808,7 @@ export interface FileRoutesById {
   '/admin/users/': typeof AdminUsersIndexRoute
   '/explore/offers/': typeof ExploreOffersIndexRoute
   '/admin/content/resources/requests': typeof AdminContentResourcesRequestsRoute
+  '/dashboard/iois_/$listingId/quotations': typeof DashboardIoisListingIdQuotationsRoute
   '/admin/content/resources/': typeof AdminContentResourcesIndexRoute
 }
 export interface FileRouteTypes {
@@ -744,12 +826,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/news'
     | '/post'
+    | '/prices'
     | '/resources'
     | '/tenders'
     | '/themes'
     | '/trade'
     | '/admin/activity'
+    | '/admin/alerts'
     | '/admin/announcements'
+    | '/admin/consumer-prices'
+    | '/admin/deals'
     | '/admin/inquiries'
     | '/admin/interactions'
     | '/admin/listings'
@@ -767,14 +853,17 @@ export interface FileRouteTypes {
     | '/dashboard/my-events'
     | '/dashboard/my-resources'
     | '/dashboard/my-tenders'
+    | '/dashboard/orders'
     | '/dashboard/post-listing'
     | '/dashboard/profile'
+    | '/dashboard/quotations'
     | '/dashboard/saved'
     | '/dashboard/settings'
     | '/events/$eventId'
     | '/explore/offers'
     | '/forex/$bank'
     | '/news/$newsId'
+    | '/prices/$itemId'
     | '/resources/$resourceId'
     | '/tenders/$tenderId'
     | '/admin/'
@@ -802,6 +891,7 @@ export interface FileRouteTypes {
     | '/dashboard/alerts/$alertId'
     | '/dashboard/alerts/new'
     | '/dashboard/inquiries/$inquiryId'
+    | '/dashboard/orders/$orderId'
     | '/explore/offers/$postId'
     | '/admin/analytics/'
     | '/admin/content/'
@@ -810,6 +900,7 @@ export interface FileRouteTypes {
     | '/admin/users/'
     | '/explore/offers/'
     | '/admin/content/resources/requests'
+    | '/dashboard/iois/$listingId/quotations'
     | '/admin/content/resources/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -823,12 +914,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/news'
     | '/post'
+    | '/prices'
     | '/resources'
     | '/tenders'
     | '/themes'
     | '/trade'
     | '/admin/activity'
+    | '/admin/alerts'
     | '/admin/announcements'
+    | '/admin/consumer-prices'
+    | '/admin/deals'
     | '/admin/inquiries'
     | '/admin/interactions'
     | '/admin/listings'
@@ -846,13 +941,16 @@ export interface FileRouteTypes {
     | '/dashboard/my-events'
     | '/dashboard/my-resources'
     | '/dashboard/my-tenders'
+    | '/dashboard/orders'
     | '/dashboard/post-listing'
     | '/dashboard/profile'
+    | '/dashboard/quotations'
     | '/dashboard/saved'
     | '/dashboard/settings'
     | '/events/$eventId'
     | '/forex/$bank'
     | '/news/$newsId'
+    | '/prices/$itemId'
     | '/resources/$resourceId'
     | '/tenders/$tenderId'
     | '/admin'
@@ -880,6 +978,7 @@ export interface FileRouteTypes {
     | '/dashboard/alerts/$alertId'
     | '/dashboard/alerts/new'
     | '/dashboard/inquiries/$inquiryId'
+    | '/dashboard/orders/$orderId'
     | '/explore/offers/$postId'
     | '/admin/analytics'
     | '/admin/content'
@@ -888,6 +987,7 @@ export interface FileRouteTypes {
     | '/admin/users'
     | '/explore/offers'
     | '/admin/content/resources/requests'
+    | '/dashboard/iois/$listingId/quotations'
     | '/admin/content/resources'
   id:
     | '__root__'
@@ -903,12 +1003,16 @@ export interface FileRouteTypes {
     | '/login'
     | '/news'
     | '/post'
+    | '/prices'
     | '/resources'
     | '/tenders'
     | '/themes'
     | '/trade'
     | '/admin/activity'
+    | '/admin/alerts'
     | '/admin/announcements'
+    | '/admin/consumer-prices'
+    | '/admin/deals'
     | '/admin/inquiries'
     | '/admin/interactions'
     | '/admin/listings'
@@ -926,14 +1030,17 @@ export interface FileRouteTypes {
     | '/dashboard/my-events'
     | '/dashboard/my-resources'
     | '/dashboard/my-tenders'
+    | '/dashboard/orders'
     | '/dashboard/post-listing'
     | '/dashboard/profile'
+    | '/dashboard/quotations'
     | '/dashboard/saved'
     | '/dashboard/settings'
     | '/events_/$eventId'
     | '/explore/offers'
     | '/forex_/$bank'
     | '/news_/$newsId'
+    | '/prices_/$itemId'
     | '/resources_/$resourceId'
     | '/tenders_/$tenderId'
     | '/admin/'
@@ -961,6 +1068,7 @@ export interface FileRouteTypes {
     | '/dashboard/alerts_/$alertId'
     | '/dashboard/alerts_/new'
     | '/dashboard/inquiries_/$inquiryId'
+    | '/dashboard/orders_/$orderId'
     | '/explore/offers/$postId'
     | '/admin/analytics/'
     | '/admin/content/'
@@ -969,6 +1077,7 @@ export interface FileRouteTypes {
     | '/admin/users/'
     | '/explore/offers/'
     | '/admin/content/resources/requests'
+    | '/dashboard/iois_/$listingId/quotations'
     | '/admin/content/resources/'
   fileRoutesById: FileRoutesById
 }
@@ -985,6 +1094,7 @@ export interface RootRouteChildren {
   LoginRoute: typeof LoginRoute
   NewsRoute: typeof NewsRoute
   PostRoute: typeof PostRoute
+  PricesRoute: typeof PricesRoute
   ResourcesRoute: typeof ResourcesRoute
   TendersRoute: typeof TendersRoute
   ThemesRoute: typeof ThemesRoute
@@ -992,6 +1102,7 @@ export interface RootRouteChildren {
   EventsEventIdRoute: typeof EventsEventIdRoute
   ForexBankRoute: typeof ForexBankRoute
   NewsNewsIdRoute: typeof NewsNewsIdRoute
+  PricesItemIdRoute: typeof PricesItemIdRoute
   ResourcesResourceIdRoute: typeof ResourcesResourceIdRoute
   TendersTenderIdRoute: typeof TendersTenderIdRoute
 }
@@ -1082,6 +1193,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PostRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/prices': {
+      id: '/prices'
+      path: '/prices'
+      fullPath: '/prices'
+      preLoaderRoute: typeof PricesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/resources': {
       id: '/resources'
       path: '/resources'
@@ -1124,11 +1242,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminActivityRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/alerts': {
+      id: '/admin/alerts'
+      path: '/alerts'
+      fullPath: '/admin/alerts'
+      preLoaderRoute: typeof AdminAlertsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/announcements': {
       id: '/admin/announcements'
       path: '/announcements'
       fullPath: '/admin/announcements'
       preLoaderRoute: typeof AdminAnnouncementsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/consumer-prices': {
+      id: '/admin/consumer-prices'
+      path: '/consumer-prices'
+      fullPath: '/admin/consumer-prices'
+      preLoaderRoute: typeof AdminConsumerPricesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/deals': {
+      id: '/admin/deals'
+      path: '/deals'
+      fullPath: '/admin/deals'
+      preLoaderRoute: typeof AdminDealsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/inquiries': {
@@ -1257,6 +1396,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardMyTendersRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/orders': {
+      id: '/dashboard/orders'
+      path: '/orders'
+      fullPath: '/dashboard/orders'
+      preLoaderRoute: typeof DashboardOrdersRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/dashboard/post-listing': {
       id: '/dashboard/post-listing'
       path: '/post-listing'
@@ -1269,6 +1415,13 @@ declare module '@tanstack/react-router' {
       path: '/profile'
       fullPath: '/dashboard/profile'
       preLoaderRoute: typeof DashboardProfileRouteImport
+      parentRoute: typeof DashboardRoute
+    }
+    '/dashboard/quotations': {
+      id: '/dashboard/quotations'
+      path: '/quotations'
+      fullPath: '/dashboard/quotations'
+      preLoaderRoute: typeof DashboardQuotationsRouteImport
       parentRoute: typeof DashboardRoute
     }
     '/dashboard/saved': {
@@ -1311,6 +1464,13 @@ declare module '@tanstack/react-router' {
       path: '/news/$newsId'
       fullPath: '/news/$newsId'
       preLoaderRoute: typeof NewsNewsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/prices_/$itemId': {
+      id: '/prices_/$itemId'
+      path: '/prices/$itemId'
+      fullPath: '/prices/$itemId'
+      preLoaderRoute: typeof PricesItemIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/resources_/$resourceId': {
@@ -1523,6 +1683,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DashboardInquiriesInquiryIdRouteImport
       parentRoute: typeof DashboardRoute
     }
+    '/dashboard/orders_/$orderId': {
+      id: '/dashboard/orders_/$orderId'
+      path: '/orders/$orderId'
+      fullPath: '/dashboard/orders/$orderId'
+      preLoaderRoute: typeof DashboardOrdersOrderIdRouteImport
+      parentRoute: typeof DashboardRoute
+    }
     '/explore/offers/': {
       id: '/explore/offers/'
       path: '/'
@@ -1551,12 +1718,22 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminContentResourcesRequestsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/dashboard/iois_/$listingId/quotations': {
+      id: '/dashboard/iois_/$listingId/quotations'
+      path: '/iois/$listingId/quotations'
+      fullPath: '/dashboard/iois/$listingId/quotations'
+      preLoaderRoute: typeof DashboardIoisListingIdQuotationsRouteImport
+      parentRoute: typeof DashboardRoute
+    }
   }
 }
 
 interface AdminRouteChildren {
   AdminActivityRoute: typeof AdminActivityRoute
+  AdminAlertsRoute: typeof AdminAlertsRoute
   AdminAnnouncementsRoute: typeof AdminAnnouncementsRoute
+  AdminConsumerPricesRoute: typeof AdminConsumerPricesRoute
+  AdminDealsRoute: typeof AdminDealsRoute
   AdminInquiriesRoute: typeof AdminInquiriesRoute
   AdminInteractionsRoute: typeof AdminInteractionsRoute
   AdminListingsRoute: typeof AdminListingsRoute
@@ -1598,7 +1775,10 @@ interface AdminRouteChildren {
 
 const AdminRouteChildren: AdminRouteChildren = {
   AdminActivityRoute: AdminActivityRoute,
+  AdminAlertsRoute: AdminAlertsRoute,
   AdminAnnouncementsRoute: AdminAnnouncementsRoute,
+  AdminConsumerPricesRoute: AdminConsumerPricesRoute,
+  AdminDealsRoute: AdminDealsRoute,
   AdminInquiriesRoute: AdminInquiriesRoute,
   AdminInteractionsRoute: AdminInteractionsRoute,
   AdminListingsRoute: AdminListingsRoute,
@@ -1649,14 +1829,18 @@ interface DashboardRouteChildren {
   DashboardMyEventsRoute: typeof DashboardMyEventsRoute
   DashboardMyResourcesRoute: typeof DashboardMyResourcesRoute
   DashboardMyTendersRoute: typeof DashboardMyTendersRoute
+  DashboardOrdersRoute: typeof DashboardOrdersRoute
   DashboardPostListingRoute: typeof DashboardPostListingRoute
   DashboardProfileRoute: typeof DashboardProfileRoute
+  DashboardQuotationsRoute: typeof DashboardQuotationsRoute
   DashboardSavedRoute: typeof DashboardSavedRoute
   DashboardSettingsRoute: typeof DashboardSettingsRoute
   DashboardIndexRoute: typeof DashboardIndexRoute
   DashboardAlertsAlertIdRoute: typeof DashboardAlertsAlertIdRoute
   DashboardAlertsNewRoute: typeof DashboardAlertsNewRoute
   DashboardInquiriesInquiryIdRoute: typeof DashboardInquiriesInquiryIdRoute
+  DashboardOrdersOrderIdRoute: typeof DashboardOrdersOrderIdRoute
+  DashboardIoisListingIdQuotationsRoute: typeof DashboardIoisListingIdQuotationsRoute
 }
 
 const DashboardRouteChildren: DashboardRouteChildren = {
@@ -1668,14 +1852,18 @@ const DashboardRouteChildren: DashboardRouteChildren = {
   DashboardMyEventsRoute: DashboardMyEventsRoute,
   DashboardMyResourcesRoute: DashboardMyResourcesRoute,
   DashboardMyTendersRoute: DashboardMyTendersRoute,
+  DashboardOrdersRoute: DashboardOrdersRoute,
   DashboardPostListingRoute: DashboardPostListingRoute,
   DashboardProfileRoute: DashboardProfileRoute,
+  DashboardQuotationsRoute: DashboardQuotationsRoute,
   DashboardSavedRoute: DashboardSavedRoute,
   DashboardSettingsRoute: DashboardSettingsRoute,
   DashboardIndexRoute: DashboardIndexRoute,
   DashboardAlertsAlertIdRoute: DashboardAlertsAlertIdRoute,
   DashboardAlertsNewRoute: DashboardAlertsNewRoute,
   DashboardInquiriesInquiryIdRoute: DashboardInquiriesInquiryIdRoute,
+  DashboardOrdersOrderIdRoute: DashboardOrdersOrderIdRoute,
+  DashboardIoisListingIdQuotationsRoute: DashboardIoisListingIdQuotationsRoute,
 }
 
 const DashboardRouteWithChildren = DashboardRoute._addFileChildren(
@@ -1720,6 +1908,7 @@ const rootRouteChildren: RootRouteChildren = {
   LoginRoute: LoginRoute,
   NewsRoute: NewsRoute,
   PostRoute: PostRoute,
+  PricesRoute: PricesRoute,
   ResourcesRoute: ResourcesRoute,
   TendersRoute: TendersRoute,
   ThemesRoute: ThemesRoute,
@@ -1727,6 +1916,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsEventIdRoute: EventsEventIdRoute,
   ForexBankRoute: ForexBankRoute,
   NewsNewsIdRoute: NewsNewsIdRoute,
+  PricesItemIdRoute: PricesItemIdRoute,
   ResourcesResourceIdRoute: ResourcesResourceIdRoute,
   TendersTenderIdRoute: TendersTenderIdRoute,
 }

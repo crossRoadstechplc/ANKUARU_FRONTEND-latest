@@ -106,7 +106,11 @@ function DraftSummary({ draft, showIntent }: { draft: ListingDraft; showIntent: 
         <dd className="font-semibold text-t-ink">
           {draft.priceOnRequest
             ? t("post.priceOnRequest")
-            : formatPrice(draft.priceAmount ? Number(draft.priceAmount) : null, "MT")}
+            : formatPrice(
+                draft.priceAmount ? Number(draft.priceAmount) : null,
+                draft.quantityUnit,
+                draft.priceCurrency,
+              )}
         </dd>
       </div>
     </dl>

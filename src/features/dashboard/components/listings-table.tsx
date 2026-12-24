@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { IntentTag, StatusTag } from "@/features/dashboard/components/ui/workspace";
 import { formatDashDate, type UserIoiRow } from "@/features/dashboard/data/dashboard";
+import { QuotationCountLine } from "@/features/negotiation/components/request-quotation-counts";
 import { formatNumber } from "@/shared/i18n/translate";
 import { useLanguage } from "@/shared/i18n/use-language";
 
@@ -68,6 +69,11 @@ export function ListingsTable({
               )}
               <td data-label={t("common.status")} className="px-3 py-3 sm:py-2.5">
                 <StatusTag status={row.status} />
+                {row.fulfillment && row.fulfillment !== "open" && (
+                  <span className="mt-1 block text-xs font-medium text-emerald-700">
+                    {t(`order.fulfillment.${row.fulfillment}`)}
+                  </span>
+                )}
               </td>
               <td
                 data-label={t("common.views")}
@@ -80,6 +86,7 @@ export function ListingsTable({
                 className="px-3 py-3 text-right tabular-nums text-t-ink sm:py-2.5"
               >
                 {formatNumber(row.inquiries)}
+                <QuotationCountLine row={row} />
               </td>
               {!compact && (
                 <td

@@ -15,7 +15,13 @@ type Preferences = {
   recentSearches: string[];
   /** Interface language: English, Amharic, Afaan Oromoo or Tigrinya. */
   language: "en" | "am" | "om" | "ti";
+  /** The Prices page: the currency prices are shown in, and the city last chosen. */
+  priceCurrency: PriceCurrency;
+  priceCity: string;
 };
+
+export const PRICE_CURRENCIES = ["ETB", "USD", "EUR", "AED"] as const;
+export type PriceCurrency = (typeof PRICE_CURRENCIES)[number];
 
 type PreferencesState = Hydratable &
   Preferences & {
@@ -23,6 +29,8 @@ type PreferencesState = Hydratable &
     toggleTheme: () => void;
     addRecentSearch: (query: string) => void;
     setLanguage: (language: Preferences["language"]) => void;
+    setPriceCurrency: (currency: PriceCurrency) => void;
+    setPriceCity: (city: string) => void;
   };
 
 /** Reads the separate keys each preference used before the store existed. */
@@ -46,10 +54,14 @@ export const usePreferencesStore = registerPersistedStore(
         theme: "light",
         recentSearches: [],
         language: "en",
+        priceCurrency: "ETB",
+        priceCity: "addis-ababa",
         hydrated: false,
         toggleShowPrices: () => set(({ showPrices }) => ({ showPrices: !showPrices })),
         toggleTheme: () => set(({ theme }) => ({ theme: theme === "dark" ? "light" : "dark" })),
         setLanguage: (language) => set({ language }),
+        setPriceCurrency: (priceCurrency) => set({ priceCurrency }),
+        setPriceCity: (priceCity) => set({ priceCity }),
         addRecentSearch: (query) =>
           set(({ recentSearches }) => ({
             recentSearches: [query, ...recentSearches.filter((item) => item !== query)].slice(
@@ -63,11 +75,20 @@ export const usePreferencesStore = registerPersistedStore(
         storage: browserStorage<Preferences>((raw) =>
           raw === null ? legacyPreferences() : undefined,
         ),
-        partialize: ({ showPrices, theme, recentSearches, language }) => ({
+        partialize: ({
           showPrices,
           theme,
           recentSearches,
           language,
+          priceCurrency,
+          priceCity,
+        }) => ({
+          showPrices,
+          theme,
+          recentSearches,
+          language,
+          priceCurrency,
+          priceCity,
         }),
         // Stored values are only trusted when they have the expected shape.
         merge: (persisted, current) => {
@@ -80,6 +101,13 @@ export const usePreferencesStore = registerPersistedStore(
             language: ["en", "am", "om", "ti"].includes(saved.language as string)
               ? (saved.language as Preferences["language"])
               : current.language,
+            priceCurrency: PRICE_CURRENCIES.includes(saved.priceCurrency as PriceCurrency)
+              ? (saved.priceCurrency as PriceCurrency)
+              : current.priceCurrency,
+            priceCity:
+              typeof saved.priceCity === "string" && /^[a-z0-9-]{1,60}$/.test(saved.priceCity)
+                ? saved.priceCity
+                : current.priceCity,
             recentSearches: Array.isArray(saved.recentSearches)
               ? saved.recentSearches
                   .filter((item) => typeof item === "string")

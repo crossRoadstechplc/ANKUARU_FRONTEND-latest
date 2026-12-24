@@ -40,6 +40,10 @@ export type UserIoiRow = {
   inquiries: number;
   views: number;
   postedAt: string;
+  /** Buy requests: live quotations and how many are new to the owner. */
+  quotations?: number;
+  newQuotations?: number;
+  fulfillment?: "open" | "partially_fulfilled" | "fulfilled";
 };
 
 export type AdminUserRow = {

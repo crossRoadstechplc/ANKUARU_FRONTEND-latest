@@ -20,6 +20,24 @@ export type InquiryWithContext = InquiryRecord & {
   listing_product: string | null;
   buyer_name: string | null;
   seller_name: string | null;
+  /** Conversation fields: present on every list row since Phase 5. */
+  kind?: "contact" | "quotation";
+  last_message_at?: string | null;
+  listing_intent?: "buy" | "sell";
+  my_role?: "buyer" | "seller";
+  archived?: boolean;
+  unread_count?: number;
+  last_entry?: {
+    kind: string;
+    body: string | null;
+    sender_id: string | null;
+    created_at: string;
+  } | null;
+  quotation_status?: string | null;
+  /** The newest order made in the conversation, once a deal is agreed. */
+  order_status?: string | null;
+  /** The newest message a person wrote; the list previews it rather than a system note. */
+  last_text?: { body: string | null; sender_id: string | null; created_at: string } | null;
 };
 
 export type InquiryCreatedEvent = {
@@ -39,7 +57,37 @@ export type NotificationCreatedEvent = {
   occurred_at: string;
 };
 
-export type RealtimeEvent = InquiryCreatedEvent | NotificationCreatedEvent;
+/** A new entry in one of the trader's conversations, written by the other side. */
+export type MessageCreatedEvent = {
+  id: string;
+  event_type: "message.created";
+  recipient_user_id: string;
+  inquiry_id: string;
+  message: {
+    id: string;
+    inquiry_id: string;
+    sender_id: string | null;
+    kind: string;
+    body: string | null;
+    quotation_id: string | null;
+    offer_id: string | null;
+    order_id: string | null;
+    created_at: string;
+  };
+  occurred_at: string;
+};
+
+/** The other side read the conversation up to `read_at`. */
+export type ConversationReadEvent = {
+  id: string;
+  event_type: "conversation.read";
+  recipient_user_id: string;
+  inquiry_id: string;
+  read_at: string;
+};
+
+export type RealtimeEvent =
+  InquiryCreatedEvent | NotificationCreatedEvent | MessageCreatedEvent | ConversationReadEvent;
 
 export type ListingRecord = {
   id: string;
@@ -74,6 +122,12 @@ export type ListingRecord = {
   /** Available in owner listing records. */
   views?: number;
   inquiries_count?: number;
+  /** Buy requests, owner records: live quotations, those new to the owner, the shortlist. */
+  quotation_count?: number;
+  new_quotation_count?: number;
+  shortlisted_count?: number;
+  /** How much of the quantity is agreed: partially fulfilled listings stay on the market. */
+  fulfillment?: "open" | "partially_fulfilled" | "fulfilled";
 };
 
 export type CreateListingInput = Pick<ListingRecord, "intent" | "category" | "product"> & {
@@ -104,7 +158,7 @@ const PAGE_LIMIT = 100;
  * Follows the API's `X-Next-Cursor` header until there are no more pages, or
  * until `maxPages`, so a busy market does not load without bound.
  */
-async function fetchAllPages<T>(
+export async function fetchAllPages<T>(
   load: (query: string) => Promise<Response>,
   fallback: string,
   maxPages = 5,
@@ -274,7 +328,12 @@ function handleEventFrame(frame: string, onEvent: (event: RealtimeEvent) => void
   if (!data) return;
   try {
     const event = JSON.parse(data) as RealtimeEvent;
-    if (event.event_type === "inquiry.created" || event.event_type === "notification.created")
+    if (
+      event.event_type === "inquiry.created" ||
+      event.event_type === "notification.created" ||
+      event.event_type === "message.created" ||
+      event.event_type === "conversation.read"
+    )
       onEvent(event);
   } catch {
     // Ignore malformed events and keep the realtime connection alive.

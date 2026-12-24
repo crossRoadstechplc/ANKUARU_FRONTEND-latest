@@ -3,6 +3,7 @@ import {
   BarChart3,
   Calculator,
   FilePlus2,
+  Fuel,
   PackagePlus,
   Tag,
   Handshake,
@@ -127,6 +128,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         permission: "moderation.manage",
       },
       {
+        label: "Quotations and orders",
+        to: "/admin/deals",
+        permission: "moderation.manage",
+      },
+      {
         label: "Announcements",
         to: "/admin/announcements",
         permission: "content.manage",
@@ -238,6 +244,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
         permission: "content.manage",
       },
       {
+        label: "Consumer prices",
+        to: "/admin/consumer-prices",
+        permission: "prices.manage",
+      },
+      {
         label: "Resources",
         to: "/admin/content/resources",
         exact: true,
@@ -299,6 +310,11 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       {
         label: "Settings",
         to: "/admin/settings",
+        permission: "settings.manage",
+      },
+      {
+        label: "Alerts",
+        to: "/admin/alerts",
         permission: "settings.manage",
       },
     ],
@@ -378,6 +394,12 @@ export const QUICK_ACTIONS: QuickAction[] = [
   { label: "Add product", to: "/admin/products", icon: PackagePlus, permission: "catalog.manage" },
   { label: "Record price", to: "/admin/products/prices", icon: Tag, permission: "catalog.manage" },
   { label: "New post", to: "/admin/content", icon: FilePlus2, permission: "content.manage" },
+  {
+    label: "Enter consumer prices",
+    to: "/admin/consumer-prices",
+    icon: Fuel,
+    permission: "prices.manage",
+  },
   {
     label: "Add exchange rate",
     to: "/admin/content/rates",

@@ -40,6 +40,10 @@ import {
   DropdownMenuTrigger,
 } from "@/shared/components/ui/dropdown-menu";
 import { cn } from "@/shared/lib/utils";
+import {
+  isDealNotification,
+  notificationTitle,
+} from "@/features/negotiation/lib/notification-title";
 import { useLanguage } from "@/shared/i18n/use-language";
 import { LanguageMenu } from "@/shared/components/layout/language-menu";
 
@@ -56,7 +60,7 @@ export function TraderTopbar({
   onOpenMenu: () => void;
   onSignOut: () => void;
 }) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const { dark, toggleTheme } = useMarketplaceTheme();
   const { inquiries } = useMyInquiries();
   const fresh = inquiries.filter(
@@ -128,20 +132,32 @@ export function TraderTopbar({
               <DropdownMenuItem key={item.id} asChild className="rounded-none px-4 py-3">
                 <Link
                   to={
-                    item.kind === "resource_access"
-                      ? "/dashboard/my-resources"
-                      : item.kind === "announcement"
-                        ? "/dashboard/announcements"
-                        : item.kind === "listing_viewed"
-                          ? "/dashboard/iois"
-                          : item.listing_id
-                            ? "/explore/offers/$postId"
-                            : "/dashboard/alerts"
+                    item.kind === "order_updated" && item.order_id
+                      ? "/dashboard/orders/$orderId"
+                      : item.kind === "quotations_waiting" && item.listing_id
+                        ? "/dashboard/iois/$listingId/quotations"
+                        : item.inquiry_id
+                          ? "/dashboard/inquiries/$inquiryId"
+                          : item.kind === "resource_access"
+                            ? "/dashboard/my-resources"
+                            : item.kind === "announcement"
+                              ? "/dashboard/announcements"
+                              : item.kind === "listing_viewed"
+                                ? "/dashboard/iois"
+                                : item.listing_id
+                                  ? "/explore/offers/$postId"
+                                  : "/dashboard/alerts"
                   }
                   params={
-                    item.kind !== "listing_viewed" && item.listing_id
-                      ? { postId: item.listing_id }
-                      : {}
+                    item.kind === "order_updated" && item.order_id
+                      ? { orderId: item.order_id }
+                      : item.kind === "quotations_waiting" && item.listing_id
+                        ? { listingId: item.listing_id }
+                        : item.inquiry_id
+                          ? { inquiryId: item.inquiry_id }
+                          : item.kind !== "listing_viewed" && item.listing_id
+                            ? { postId: item.listing_id }
+                            : {}
                   }
                   search={
                     item.kind === "listing_viewed" && item.listing_id
@@ -161,9 +177,21 @@ export function TraderTopbar({
                     )}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm text-t-ink">{item.title}</span>
+                    <span className="block truncate text-sm text-t-ink">
+                      {notificationTitle(item, language, t)}
+                    </span>
                     <span className="block truncate text-xs text-t-muted">
-                      {item.body ? `${item.body} · ` : ""}
+                      {item.body ? (
+                        <>
+                          {/* Written in English by the server; marked so screen readers read it as English. */}
+                          <span lang={language !== "en" && isDealNotification(item) ? "en" : undefined}>
+                            {item.body}
+                          </span>
+                          {" · "}
+                        </>
+                      ) : (
+                        ""
+                      )}
                       {formatDashDate(item.created_at)}
                     </span>
                   </span>

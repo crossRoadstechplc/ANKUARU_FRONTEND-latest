@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 
 import { DashPanel } from "@/features/dashboard/components/dash-shell";
 import { fetchAdminSettings, updateAdminSetting } from "@/features/admin/api/admin.api";
+import { NegotiationSettingsPanel } from "@/features/admin/components/negotiation-settings-panel";
 import { AdminPageHeader } from "@/features/admin/components/page/admin-page";
 import { useAdminAccess } from "@/features/admin/hooks/use-admin-access";
 
@@ -138,6 +139,7 @@ export function AdminSettingsPage() {
             ))}
           </div>
         </DashPanel>
+        <NegotiationSettingsPanel />
         <DashPanel title="Categories">
           <div className="flex flex-wrap gap-2">
             {["Coffee", "Oil seeds", "Pulses", "Spices", "Grains"].map((category) => (

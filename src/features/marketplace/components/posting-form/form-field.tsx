@@ -56,15 +56,19 @@ export function FormSection({
   title,
   description,
   children,
+  level = 4,
 }: {
   title: string;
   description?: string;
   children: ReactNode;
+  /** The heading level: one below the heading it sits under (a dialog title is h2, so 3). */
+  level?: 3 | 4;
 }) {
+  const Heading = level === 3 ? "h3" : "h4";
   return (
     <section className="space-y-4 border-t border-t-border pt-5 first:border-t-0 first:pt-0">
       <div>
-        <h4 className="text-sm font-semibold text-t-ink">{title}</h4>
+        <Heading className="text-sm font-semibold text-t-ink">{title}</Heading>
         {description && <p className="mt-0.5 text-xs leading-5 text-t-muted">{description}</p>}
       </div>
       {children}
