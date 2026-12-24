@@ -13,6 +13,7 @@ export const PRICE_GROUPS = [
   "personal_care",
   "health",
   "clothing",
+  "goods",
   "transport",
   "utilities",
   "communication",
@@ -41,6 +42,7 @@ export const PRICE_UNITS = [
   "km",
   "m3",
   "visit",
+  "gram",
 ] as const;
 export type PriceUnit = (typeof PRICE_UNITS)[number];
 export type PriceKind = "official" | "observed";
@@ -55,6 +57,7 @@ export const GROUP_LABELS: Record<PriceGroup, string> = {
   personal_care: "Personal care",
   health: "Health",
   clothing: "Clothing",
+  goods: "Goods and electronics",
   transport: "Transport",
   utilities: "Utilities",
   communication: "Phone and internet",

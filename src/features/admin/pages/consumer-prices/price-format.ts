@@ -25,6 +25,7 @@ export const UNIT_LABELS: Record<PriceUnit, string> = {
   km: "km",
   m3: "m³",
   visit: "visit",
+  gram: "gram",
 };
 
 /** Today in Addis Ababa ("2026-12-24"), the day prices are dated by. */

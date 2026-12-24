@@ -7,6 +7,7 @@ import {
 } from "@/features/marketplace/components/simple-home/home-tenders-events";
 import { MarketBrowser } from "@/features/marketplace/components/simple-home/market-browser";
 import { ShowcaseHero } from "@/features/marketplace/components/simple-home/showcase-hero";
+import { HomePrices } from "@/features/prices/components/home-prices";
 
 /**
  * The hero introduces ANKUARU, then the newest listings and the public sections.
@@ -24,6 +25,8 @@ export function HomePage() {
         <HomeTendersEvents />
         {/* Each bank's USD/ETB rate as carousel cards, at the bottom of the page. */}
         <HomeBankForex />
+        {/* Everyday prices (fuel, food, goods) as a carousel; hidden until there are prices. */}
+        <HomePrices />
         <div className="h-14 sm:h-20" />
       </main>
       <SiteFooter />

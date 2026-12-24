@@ -10,6 +10,7 @@ export type PriceGroup =
   | "personal_care"
   | "health"
   | "clothing"
+  | "goods"
   | "transport"
   | "utilities"
   | "communication"
@@ -35,7 +36,8 @@ export type PriceUnit =
   | "minute"
   | "km"
   | "m3"
-  | "visit";
+  | "visit"
+  | "gram";
 
 export type Names = {
   name: string;

@@ -12,6 +12,7 @@ import {
   formatDay,
   formatEtb,
   localName,
+  percentChange,
   unitKey,
   useCurrency,
 } from "@/features/prices/lib/price-display";
@@ -76,6 +77,12 @@ export function ItemPricePage({ itemId }: { itemId: string }) {
     ]),
   );
   const name = data ? localName(data.item, language) : "";
+  // The headline price: the visitor's city, else the national price, else the first place.
+  const here =
+    data?.locations.find((place) => place.id === city) ??
+    data?.locations.find((place) => place.national) ??
+    data?.locations[0];
+  const hereChange = here ? percentChange(here.history.at(-2)?.price, here.latest.price) : null;
 
   return (
     <MarketplaceShell breadcrumbs={false}>
@@ -119,6 +126,30 @@ export function ItemPricePage({ itemId }: { itemId: string }) {
                     {t(unitKey(data.item.unit))}
                     {data.item.note ? ` · ${data.item.note}` : ""}
                   </p>
+                  {here && (
+                    <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                      <span className="text-3xl font-semibold tabular-nums text-t-ink">
+                        {money.format(here.latest.price)}
+                      </span>
+                      {hereChange !== null && hereChange !== 0 && (
+                        <span
+                          className={
+                            hereChange > 0
+                              ? "text-sm font-medium text-orange-800 dark:text-orange-300"
+                              : "text-sm font-medium text-blue-800 dark:text-blue-300"
+                          }
+                        >
+                          {t(hereChange > 0 ? "cprice.up" : "cprice.down", {
+                            pct: Math.abs(hereChange).toFixed(1),
+                            since: "",
+                          }).trim()}
+                        </span>
+                      )}
+                      <span className="text-sm text-t-muted">
+                        {localName(here, language)} · {formatDay(here.latest.observed_on)}
+                      </span>
+                    </p>
+                  )}
                 </div>
                 <CurrencySwitch
                   value={money.currency}

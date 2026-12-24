@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { RefreshCw, Search } from "lucide-react";
+import { MapPin, RefreshCw, Search } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 
 import { MarketplaceShell } from "@/features/marketplace/components/shell/marketplace-shell";
@@ -91,18 +91,29 @@ export function PricesPage() {
     <MarketplaceShell>
       <main id="main-content" className="pb-24 sm:pb-32">
         <div className="page-container max-w-4xl pt-4 sm:pt-6">
-          <h1 className="font-display text-3xl font-semibold tracking-tight text-t-ink sm:text-4xl">
-            {t("cprice.title")}
-          </h1>
-          <p className="mt-2 max-w-2xl text-t-muted">{t("cprice.intro")}</p>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+            <h1 className="font-display text-3xl font-semibold tracking-tight text-t-ink sm:text-4xl">
+              {t("cprice.title")}
+            </h1>
+            {data?.updated_on && (
+              <p className="text-sm text-t-muted">
+                {t("cprice.updated", { date: formatDay(data.updated_on) })}
+              </p>
+            )}
+          </div>
 
-          <div className="mt-6 flex flex-wrap items-end gap-x-6 gap-y-3">
-            <label className="block">
-              <span className="mb-1 block text-sm font-medium text-t-ink">{t("cprice.city")}</span>
+          {/* City and currency on one line; the rate shows only when converting. */}
+          <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+            <label className="relative">
+              <span className="sr-only">{t("cprice.city")}</span>
+              <MapPin
+                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-t-muted"
+                aria-hidden
+              />
               <select
                 value={data?.location.id ?? city}
                 onChange={(event) => setCity(event.target.value)}
-                className="h-10 min-w-48 rounded-lg border border-t-border bg-t-surface px-3 text-sm text-t-ink outline-none focus-visible:ring-2 focus-visible:ring-t-primary"
+                className="h-10 min-w-44 rounded-lg border border-t-border bg-t-surface pl-9 pr-3 text-sm font-medium text-t-ink outline-none focus-visible:ring-2 focus-visible:ring-t-primary"
               >
                 {(data?.locations ?? []).map((place) => (
                   <option key={place.id} value={place.id}>
@@ -112,31 +123,23 @@ export function PricesPage() {
                 {!data && <option value={city}>…</option>}
               </select>
             </label>
-            <div>
-              <span className="mb-1 block text-sm font-medium text-t-ink" aria-hidden>
-                {t("cprice.currency")}
-              </span>
-              <CurrencySwitch
-                value={money.currency}
-                options={money.options}
-                onChange={setCurrency}
-              />
-            </div>
-            {data?.updated_on && (
-              <p className="pb-2 text-sm text-t-muted">
-                {t("cprice.updated", { date: formatDay(data.updated_on) })}
+            <CurrencySwitch value={money.currency} options={money.options} onChange={setCurrency} />
+            {money.rate && (
+              <p
+                className="text-xs text-t-muted"
+                title={t("cprice.rateNote", {
+                  code: money.currency,
+                  rate: rateNumber.format(money.rate.rate),
+                  date: rateDay.format(new Date(money.rate.effective_at)),
+                })}
+              >
+                {t("cprice.rate", {
+                  code: money.currency,
+                  rate: rateNumber.format(money.rate.rate),
+                })}
               </p>
             )}
           </div>
-          {money.rate && (
-            <p className="mt-3 text-xs text-t-muted">
-              {t("cprice.rateNote", {
-                code: money.currency,
-                rate: rateNumber.format(money.rate.rate),
-                date: rateDay.format(new Date(money.rate.effective_at)),
-              })}
-            </p>
-          )}
 
           {!needle && <PriceGlance items={headline} money={money} />}
 
@@ -181,7 +184,7 @@ export function PricesPage() {
                       <span
                         className={cn(
                           "text-xs font-medium tabular-nums",
-                          value === active ? "text-white/85" : "text-t-muted",
+                          value === active ? "text-white" : "text-t-muted",
                         )}
                       >
                         {value === "all" ? priced.length : counts.get(value)}
@@ -249,14 +252,15 @@ export function PricesPage() {
             )}
           </section>
 
-          <footer className="mt-6 space-y-1 text-xs text-t-muted">
-            <p>{t("cprice.disclaimer")}</p>
+          <footer className="mt-6 text-xs text-t-muted">
+            {t("cprice.disclaimer")}
             {sources.length > 0 && (
-              <p>
+              <>
+                {" "}
                 {t("cprice.source")}:{" "}
                 {sources.map(([name, url], index) => (
                   <span key={name}>
-                    {index > 0 && " · "}
+                    {index > 0 && ", "}
                     {url ? (
                       <a
                         href={url}
@@ -271,7 +275,8 @@ export function PricesPage() {
                     )}
                   </span>
                 ))}
-              </p>
+                .
+              </>
             )}
           </footer>
         </div>
