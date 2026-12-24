@@ -19,7 +19,9 @@ export function Sparkline({ points }: { points: number[] }) {
     })
     .join(" ");
   const last = points.at(-1)!;
-  const rising = last > points[0]!;
+  // Like the change pills: a rise (dearer) in red, a fall (cheaper) in green, flat in grey.
+  const tone = last > points[0]! ? "#dc2626" : last < points[0]! ? "#15803d" : "#8a8f98";
+  const endY = HEIGHT - 3 - ((last - low) / span) * (HEIGHT - 6);
   return (
     <svg
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -32,11 +34,12 @@ export function Sparkline({ points }: { points: number[] }) {
       <path
         d={path}
         fill="none"
+        stroke={tone}
         strokeWidth={1.75}
         strokeLinecap="round"
         strokeLinejoin="round"
-        className={rising ? "stroke-[#c2410c]" : "stroke-[#2a62c9]"}
       />
+      <circle cx={WIDTH} cy={endY} r={2.5} fill={tone} />
     </svg>
   );
 }

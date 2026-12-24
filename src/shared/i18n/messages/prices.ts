@@ -6,12 +6,7 @@ import { defineMessages } from "../core";
  * review by native speakers before launch.
  */
 export const prices = defineMessages({
-  "cprice.title": [
-    "Prices in Ethiopia",
-    "ዋጋዎች በኢትዮጵያ",
-    "Gatiiwwan Itoophiyaa keessatti",
-    "ዋጋታት ኣብ ኢትዮጵያ",
-  ],
+  "cprice.title": ["Consumer prices", "የሸማቾች ዋጋዎች", "Gatii fayyadamtootaa", "ዋጋታት ሸመትቲ"],
   "cprice.city": ["City", "ከተማ", "Magaalaa", "ከተማ"],
   "cprice.currency": ["Currency", "ገንዘብ", "Maallaqa", "ገንዘብ"],
   "cprice.currencyOff": [
@@ -34,6 +29,42 @@ export const prices = defineMessages({
   ],
   "cprice.groups": ["Groups", "ምድቦች", "Gareewwan", "ጉጅለታት"],
   "cprice.all": ["All", "ሁሉም", "Hunda", "ኩሉ"],
+  "cprice.allProducts": ["All products", "ሁሉም ምርቶች", "Oomishaalee hunda", "ኩሉ ፍርያት"],
+  "cprice.categories": ["Categories", "ምድቦች", "Ramaddiiwwan", "ምድባት"],
+  "cprice.favorites": ["Favorites", "ተወዳጆች", "Filatamoo", "ዝተፈተዉ"],
+  "cprice.favorite": [
+    "Add {item} to favorites",
+    "{item}ን ወደ ተወዳጆች ያክሉ",
+    "{item} filatamoo irratti dabali",
+    "{item} ናብ ዝተፈተዉ ወስኹ",
+  ],
+  "cprice.unfavorite": [
+    "Remove {item} from favorites",
+    "{item}ን ከተወዳጆች ያስወግዱ",
+    "{item} filatamoo irraa haqi",
+    "{item} ካብ ዝተፈተዉ ኣውጽኡ",
+  ],
+  "cprice.noFavorites": [
+    "Tap the star on a price to keep it here.",
+    "እዚህ ለማስቀመጥ በዋጋው ላይ ያለውን ኮከብ ይጫኑ።",
+    "Asitti kaa'uuf urjii gatii irra jiru tuqi.",
+    "ኣብዚ ንምቕማጥ ኣብ ዋጋ ዘሎ ኮኾብ ጠውቑ።",
+  ],
+  "cprice.statProducts": ["Products", "ምርቶች", "Oomishaalee", "ፍርያት"],
+  "cprice.statUp": ["Increased", "የጨመሩ", "Kan dabalan", "ዝወሰኹ"],
+  "cprice.statDown": ["Decreased", "የቀነሱ", "Kan hir'atan", "ዝጎደሉ"],
+  "cprice.statSame": ["Unchanged", "ያልተለወጡ", "Kan hin jijjiiramne", "ዘይተቐየሩ"],
+  "cprice.product": ["Product", "ምርት", "Oomisha", "ፍርያት"],
+  "cprice.unit": ["Unit", "መለኪያ", "Safartuu", "መለክዒ"],
+  "cprice.previous": ["Previous", "ያለፈው", "Kan duraa", "ዝሓለፈ"],
+  "cprice.change": ["Change", "ለውጥ", "Jijjiirama", "ለውጢ"],
+  "cprice.trend": ["Trend", "አዝማሚያ", "Adeemsa", "ኣንፈት"],
+  "cprice.layout": ["Layout", "አቀማመጥ", "Qindaa'ina", "ኣቀማምጣ"],
+  "cprice.layoutList": ["List", "ዝርዝር", "Tarree", "ዝርዝር"],
+  "cprice.layoutGrid": ["Cards", "ካርዶች", "Kaardii", "ካርድታት"],
+  "cprice.pages": ["Pages", "ገጾች", "Fuulota", "ገጻት"],
+  "cprice.prevPage": ["Previous page", "ያለፈው ገጽ", "Fuula duraa", "ዝሓለፈ ገጽ"],
+  "cprice.nextPage": ["Next page", "ቀጣይ ገጽ", "Fuula itti aanu", "ዝቕጽል ገጽ"],
   "cprice.popular": ["Popular", "ተፈላጊ", "Beekamoo", "ተደላዪ"],
   "cprice.search": ["Search prices", "ዋጋ ይፈልጉ", "Gatii barbaadi", "ዋጋ ድለዩ"],
   "cprice.searchPlaceholder": [
@@ -48,8 +79,6 @@ export const prices = defineMessages({
     "{city} keessatti gatiin “{query}” waliin walsimu hin jiru.",
     "ኣብ {city} ምስ “{query}” ዝሰማማዕ ዋጋ የለን።",
   ],
-  "cprice.results": ["{count} prices", "{count} ዋጋዎች", "Gatii {count}", "{count} ዋጋታት"],
-  "cprice.glance": ["At a glance", "በጨረፍታ", "Ilaalcha gabaabaa", "ብሓጺሩ"],
   "cprice.group.fuel": ["Fuel", "ነዳጅ", "Boba'aa", "ነዳዲ"],
   "cprice.group.food": ["Food", "ምግብ", "Nyaata", "መግቢ"],
   "cprice.group.household": ["Household", "የቤት ውስጥ", "Manaa", "ናይ ገዛ"],
@@ -101,12 +130,6 @@ export const prices = defineMessages({
     "Mootummaan kan murtaa'e",
     "ብመንግስቲ ዝተወሰነ",
   ],
-  "cprice.fromNational": [
-    "National price; no {city} price yet",
-    "የሀገር አቀፍ ዋጋ፤ የ{city} ዋጋ ገና የለም",
-    "Gatii biyyaalessaa; gatiin {city} ammaaf hin jiru",
-    "ሃገራዊ ዋጋ፤ ዋጋ {city} ገና የለን",
-  ],
   "cprice.stale": [
     "May be out of date",
     "ጊዜው ያለፈበት ሊሆን ይችላል",
@@ -138,6 +161,12 @@ export const prices = defineMessages({
     "ናይ መወከሲ ዋጋታት እዮም፤ ሓቀኛ ዋጋ ብድኳን ይፈላለ።",
   ],
   "cprice.national": ["National price", "የሀገር አቀፍ ዋጋ", "Gatii biyyaalessaa", "ሃገራዊ ዋጋ"],
+  "cprice.nationalNote": [
+    "Where {city} has no price yet, the national price is shown.",
+    "{city} ገና ዋጋ በሌለበት የሀገር አቀፍ ዋጋ ይታያል።",
+    "Bakka gatiin {city} ammaaf hin jirretti gatiin biyyaalessaa ni mul'ata.",
+    "ዋጋ {city} ገና ኣብ ዘየለሉ ሃገራዊ ዋጋ ይርአ።",
+  ],
   "cprice.outdated": ["Outdated", "ጊዜው ያለፈበት", "Yeroon darbe", "ግዜኡ ዝሓለፎ"],
   "cprice.rate": [
     "1 {code} = {rate} ETB",
@@ -178,7 +207,7 @@ export const prices = defineMessages({
     "{pct}% gad bu'e {since}",
     "{pct}% ጐዲሉ {since}",
   ],
-  "nav.prices": ["Prices", "ዋጋዎች", "Gatiiwwan", "ዋጋታት"],
+  "nav.prices": ["Consumer prices", "የሸማቾች ዋጋዎች", "Gatii fayyadamtootaa", "ዋጋታት ሸመትቲ"],
   "nav.pricesText": [
     "Fuel, food and everyday prices by city",
     "የነዳጅ፣ የምግብና የዕለት ተዕለት ዋጋ በከተማ",

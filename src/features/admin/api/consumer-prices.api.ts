@@ -78,6 +78,7 @@ export type PriceItem = Names & {
   unit: PriceUnit;
   unit_size: number | null;
   note: string | null;
+  image_url: string | null;
   active: boolean;
   sort_order: number;
   updated_at: string;
@@ -154,6 +155,7 @@ export type ItemInput = Partial<Omit<Names, "name">> & {
   unit: PriceUnit;
   unit_size?: number | null;
   note?: string | null;
+  image_url?: string | null;
   active?: boolean;
   sort_order?: number;
 };

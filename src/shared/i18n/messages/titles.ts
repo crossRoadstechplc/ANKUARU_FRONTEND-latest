@@ -63,7 +63,7 @@ export const titles = defineMessages({
   "ptitle.valueCalc": ["Value calculator", "የዋጋ ማስያ", "Herregaa gatii", "መሕሰቢ ዋጋ"],
   "ptitle.valueTrend": ["Value trend", "የዋጋ አዝማሚያ", "Adeemsa gatii", "ኣንፈት ዋጋ"],
   "ptitle.viewTrend": ["View trend", "የእይታ አዝማሚያ", "Adeemsa ilaalchaa", "ኣንፈት ምርኣይ"],
-  "ptitle.prices": ["Fuel and food prices in Ethiopia", "በኢትዮጵያ የነዳጅና የምግብ ዋጋዎች", "Gatii boba'aa fi nyaataa Itoophiyaa keessatti", "ዋጋታት ነዳዲን መግብን ኣብ ኢትዮጵያ"],
+  "ptitle.prices": ["Consumer prices in Ethiopia", "በኢትዮጵያ የሸማቾች ዋጋዎች", "Gatii fayyadamtootaa Itoophiyaa keessatti", "ዋጋታት ሸመትቲ ኣብ ኢትዮጵያ"],
   "ptitle.itemPrice": ["{item} price in Ethiopia", "የ{item} ዋጋ በኢትዮጵያ", "Gatii {item} Itoophiyaa keessatti", "ዋጋ {item} ኣብ ኢትዮጵያ"],
   "ptitle.forexRates": ["{bank} forex rates", "የ{bank} የውጭ ምንዛሪ ተመኖች", "Gatii sharafa alaa {bank}", "ዋጋታት ወጻኢ ሸርፊ {bank}"],
 });

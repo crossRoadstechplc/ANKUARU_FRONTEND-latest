@@ -18,7 +18,12 @@ type Preferences = {
   /** The Prices page: the currency prices are shown in, and the city last chosen. */
   priceCurrency: PriceCurrency;
   priceCity: string;
+  /** Prices page: starred items (ids) and the list or grid layout. */
+  priceFavorites: string[];
+  priceView: "list" | "grid";
 };
+
+const FAVORITES_LIMIT = 100;
 
 export const PRICE_CURRENCIES = ["ETB", "USD", "EUR", "AED"] as const;
 export type PriceCurrency = (typeof PRICE_CURRENCIES)[number];
@@ -31,6 +36,8 @@ type PreferencesState = Hydratable &
     setLanguage: (language: Preferences["language"]) => void;
     setPriceCurrency: (currency: PriceCurrency) => void;
     setPriceCity: (city: string) => void;
+    togglePriceFavorite: (itemId: string) => void;
+    setPriceView: (view: Preferences["priceView"]) => void;
   };
 
 /** Reads the separate keys each preference used before the store existed. */
@@ -56,12 +63,21 @@ export const usePreferencesStore = registerPersistedStore(
         language: "en",
         priceCurrency: "ETB",
         priceCity: "addis-ababa",
+        priceFavorites: [],
+        priceView: "list",
         hydrated: false,
         toggleShowPrices: () => set(({ showPrices }) => ({ showPrices: !showPrices })),
         toggleTheme: () => set(({ theme }) => ({ theme: theme === "dark" ? "light" : "dark" })),
         setLanguage: (language) => set({ language }),
         setPriceCurrency: (priceCurrency) => set({ priceCurrency }),
         setPriceCity: (priceCity) => set({ priceCity }),
+        togglePriceFavorite: (itemId) =>
+          set(({ priceFavorites }) => ({
+            priceFavorites: priceFavorites.includes(itemId)
+              ? priceFavorites.filter((id) => id !== itemId)
+              : [...priceFavorites, itemId].slice(-FAVORITES_LIMIT),
+          })),
+        setPriceView: (priceView) => set({ priceView }),
         addRecentSearch: (query) =>
           set(({ recentSearches }) => ({
             recentSearches: [query, ...recentSearches.filter((item) => item !== query)].slice(
@@ -82,6 +98,8 @@ export const usePreferencesStore = registerPersistedStore(
           language,
           priceCurrency,
           priceCity,
+          priceFavorites,
+          priceView,
         }) => ({
           showPrices,
           theme,
@@ -89,6 +107,8 @@ export const usePreferencesStore = registerPersistedStore(
           language,
           priceCurrency,
           priceCity,
+          priceFavorites,
+          priceView,
         }),
         // Stored values are only trusted when they have the expected shape.
         merge: (persisted, current) => {
@@ -108,6 +128,12 @@ export const usePreferencesStore = registerPersistedStore(
               typeof saved.priceCity === "string" && /^[a-z0-9-]{1,60}$/.test(saved.priceCity)
                 ? saved.priceCity
                 : current.priceCity,
+            priceFavorites: Array.isArray(saved.priceFavorites)
+              ? saved.priceFavorites
+                  .filter((id) => typeof id === "string" && /^[a-z0-9-]{1,60}$/.test(id))
+                  .slice(-FAVORITES_LIMIT)
+              : current.priceFavorites,
+            priceView: saved.priceView === "grid" ? "grid" : current.priceView,
             recentSearches: Array.isArray(saved.recentSearches)
               ? saved.recentSearches
                   .filter((item) => typeof item === "string")

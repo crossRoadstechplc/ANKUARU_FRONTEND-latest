@@ -21,14 +21,6 @@ export function localName(names: Names, language: Language) {
   return local || names.name;
 }
 
-/** The prices most visitors look for first; shown "at a glance" when they have a price. */
-export const HEADLINE_ITEMS = [
-  "fuel-benzine",
-  "food-teff-white",
-  "household-lpg",
-  "transport-minibus",
-] as const;
-
 export const groupKey = (group: PriceGroup) => `cprice.group.${group}` as MessageKey;
 export const unitKey = (unit: PriceUnit) => `cprice.unit.${unit}` as MessageKey;
 
@@ -53,6 +45,10 @@ function money(currency: string, digits: number) {
   return formatter;
 }
 
+/** A bare number for table cells: "145", "12.50", "1,900". */
+const bare = numberFormat({ minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const bareWhole = numberFormat({ maximumFractionDigits: 0 });
+
 /** Birr amounts always with cents; converted ones lose them above 1,000. */
 export const formatEtb = (amount: number) => money("ETB", 2).format(amount);
 
@@ -72,11 +68,18 @@ export function useCurrency(rates: DisplayRate[] | undefined, chosen: PriceCurre
       const value = convert(etb);
       return `≈ ${money(currency, value >= 1000 ? 0 : 2).format(value)}`;
     };
+    /** The number alone, in the chosen currency, for a column headed with the currency code. */
+    const amount = (etb: number) => {
+      const value = convert(etb);
+      const text = (value >= 1000 && rate ? bareWhole : bare).format(value);
+      return rate ? `≈ ${text}` : text;
+    };
     return {
       currency,
       rate,
       convert,
       format,
+      amount,
       options: PRICE_CURRENCIES.map((code) => ({ code, available: available.has(code) })),
     };
   }, [rates, chosen]);

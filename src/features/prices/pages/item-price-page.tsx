@@ -8,6 +8,7 @@ import { MarketplaceShell } from "@/features/marketplace/components/shell/market
 import { usePreferencesStore } from "@/features/marketplace/stores/preferences-store";
 import { fetchItemPrices, type ItemPrices } from "@/features/prices/api/prices.api";
 import { CurrencySwitch } from "@/features/prices/components/currency-switch";
+import { ItemImage } from "@/features/prices/components/item-image";
 import {
   formatDay,
   formatEtb,
@@ -118,38 +119,46 @@ export function ItemPricePage({ itemId }: { itemId: string }) {
           ) : (
             <>
               <div className="mt-4 flex flex-wrap items-end justify-between gap-4">
-                <div>
-                  <h1 className="font-display text-3xl font-semibold tracking-tight text-t-ink">
-                    {name}
-                  </h1>
-                  <p className="mt-1 text-t-muted">
-                    {t(unitKey(data.item.unit))}
-                    {data.item.note ? ` · ${data.item.note}` : ""}
-                  </p>
-                  {here && (
-                    <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-                      <span className="text-3xl font-semibold tabular-nums text-t-ink">
-                        {money.format(here.latest.price)}
-                      </span>
-                      {hereChange !== null && hereChange !== 0 && (
-                        <span
-                          className={
-                            hereChange > 0
-                              ? "text-sm font-medium text-orange-800 dark:text-orange-300"
-                              : "text-sm font-medium text-blue-800 dark:text-blue-300"
-                          }
-                        >
-                          {t(hereChange > 0 ? "cprice.up" : "cprice.down", {
-                            pct: Math.abs(hereChange).toFixed(1),
-                            since: "",
-                          }).trim()}
-                        </span>
-                      )}
-                      <span className="text-sm text-t-muted">
-                        {localName(here, language)} · {formatDay(here.latest.observed_on)}
-                      </span>
+                <div className="flex items-start gap-4">
+                  <ItemImage
+                    src={data.item.image_url}
+                    group={data.item.group_id}
+                    className="h-20 w-20 rounded-2xl sm:h-24 sm:w-24"
+                    iconClassName="h-8 w-8"
+                  />
+                  <div>
+                    <h1 className="font-display text-3xl font-semibold tracking-tight text-t-ink">
+                      {name}
+                    </h1>
+                    <p className="mt-1 text-t-muted">
+                      {t(unitKey(data.item.unit))}
+                      {data.item.note ? ` · ${data.item.note}` : ""}
                     </p>
-                  )}
+                    {here && (
+                      <p className="mt-3 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                        <span className="text-3xl font-semibold tabular-nums text-t-ink">
+                          {money.format(here.latest.price)}
+                        </span>
+                        {hereChange !== null && hereChange !== 0 && (
+                          <span
+                            className={
+                              hereChange > 0
+                                ? "text-sm font-medium text-orange-800 dark:text-orange-300"
+                                : "text-sm font-medium text-blue-800 dark:text-blue-300"
+                            }
+                          >
+                            {t(hereChange > 0 ? "cprice.up" : "cprice.down", {
+                              pct: Math.abs(hereChange).toFixed(1),
+                              since: "",
+                            }).trim()}
+                          </span>
+                        )}
+                        <span className="text-sm text-t-muted">
+                          {localName(here, language)} · {formatDay(here.latest.observed_on)}
+                        </span>
+                      </p>
+                    )}
+                  </div>
                 </div>
                 <CurrencySwitch
                   value={money.currency}

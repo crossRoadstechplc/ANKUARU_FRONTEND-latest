@@ -27,7 +27,7 @@ export const marketplaceMeta = {
       "Contact the ANKUARU team about account support, business verification, partnerships or advertising. We typically respond within one working day.",
   },
   prices: {
-    title: "Fuel and food prices in Ethiopia",
+    title: "Consumer prices in Ethiopia",
     description:
       "Today's fuel, food and everyday prices in Addis Ababa and other Ethiopian cities, in birr, US dollars, euros or dirhams, with sources.",
   },

@@ -8,6 +8,8 @@ import { usePreferencesStore } from "@/features/marketplace/stores/preferences-s
 import { fetchPriceBoard, type BoardItem, type PriceGroup } from "@/features/prices/api/prices.api";
 import { CurrencySwitch } from "@/features/prices/components/currency-switch";
 import { GroupIcon } from "@/features/prices/components/group-icon";
+import { ChangePill } from "@/features/prices/components/change-pill";
+import { ItemImage } from "@/features/prices/components/item-image";
 import {
   formatDay,
   groupKey,
@@ -43,23 +45,6 @@ const POPULAR = [
 const TABS = ["popular", "fuel", "food", "goods"] as const;
 type Tab = (typeof TABS)[number];
 const MAX_CARDS = 12;
-
-/** Each group's badge colours, so a fuel card and a food card read apart at a glance. */
-const GROUP_TINT: Record<PriceGroup, string> = {
-  fuel: "bg-orange-100 text-orange-800 dark:bg-orange-500/15 dark:text-orange-300",
-  food: "bg-green-100 text-green-800 dark:bg-green-500/15 dark:text-green-300",
-  drinks: "bg-amber-100 text-amber-900 dark:bg-amber-500/15 dark:text-amber-300",
-  household: "bg-sky-100 text-sky-800 dark:bg-sky-500/15 dark:text-sky-300",
-  personal_care: "bg-pink-100 text-pink-800 dark:bg-pink-500/15 dark:text-pink-300",
-  health: "bg-red-100 text-red-800 dark:bg-red-500/15 dark:text-red-300",
-  clothing: "bg-violet-100 text-violet-800 dark:bg-violet-500/15 dark:text-violet-300",
-  goods: "bg-yellow-100 text-yellow-900 dark:bg-yellow-500/15 dark:text-yellow-300",
-  transport: "bg-blue-100 text-blue-800 dark:bg-blue-500/15 dark:text-blue-300",
-  utilities: "bg-lime-100 text-lime-900 dark:bg-lime-500/15 dark:text-lime-300",
-  communication: "bg-indigo-100 text-indigo-800 dark:bg-indigo-500/15 dark:text-indigo-300",
-  housing: "bg-stone-200 text-stone-800 dark:bg-stone-500/20 dark:text-stone-300",
-  education: "bg-teal-100 text-teal-800 dark:bg-teal-500/15 dark:text-teal-300",
-};
 
 /**
  * The home page's prices section: everyday prices as a carousel of tiles, with
@@ -187,7 +172,7 @@ export function HomePrices() {
             {[0, 1, 2, 3, 4].map((key) => (
               <div
                 key={key}
-                className="h-16 shrink-0 basis-[80%] animate-pulse rounded-2xl bg-t-surface sm:basis-[48%] lg:basis-[25%]"
+                className="h-32 shrink-0 basis-[85%] animate-pulse rounded-2xl bg-t-surface sm:basis-1/2 lg:basis-1/3 xl:basis-1/4"
               />
             ))}
           </div>
@@ -200,13 +185,13 @@ export function HomePrices() {
             aria-label={active === "popular" ? t("cprice.popular") : t(groupKey(active!))}
             className="mt-4 cursor-grab touch-pan-y active:cursor-grabbing"
           >
-            <CarouselContent className="-ml-3 py-2">
+            <CarouselContent className="-ml-4 py-2">
               {cards.map((item) => (
                 <CarouselItem
                   key={item.id}
-                  className="basis-[80%] pl-3 sm:basis-[48%] md:basis-[36%] lg:basis-[25%]"
+                  className="basis-[85%] pl-4 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4"
                 >
-                  <PriceTile item={item} money={money} />
+                  <HomeTile item={item} money={money} />
                 </CarouselItem>
               ))}
             </CarouselContent>
@@ -219,24 +204,23 @@ export function HomePrices() {
   );
 }
 
-/** One price as a compact card, like the forex cards: group badge, name and unit, price and change. */
-function PriceTile({ item, money }: { item: BoardItem; money: ReturnType<typeof useCurrency> }) {
+/** A carousel card: the item's photo (or group icon), name and unit, then the price and its change. */
+function HomeTile({ item, money }: { item: BoardItem; money: ReturnType<typeof useCurrency> }) {
   const { t, language } = useLanguage();
   const latest = item.latest!;
-  const change = percentChange(item.previous?.price, latest.price);
+  const since = item.previous
+    ? t("cprice.since", { date: formatDay(item.previous.observed_on) })
+    : "";
   return (
-    <article className="relative flex h-full items-center gap-3 rounded-2xl border border-t-border bg-t-surface p-3 shadow-[var(--ank-elev)] transition-[border-color,box-shadow] duration-300 hover:border-t-primary/40 hover:shadow-[var(--ank-elev-hover)]">
-      <span
-        className={cn(
-          "grid h-10 w-10 shrink-0 place-items-center rounded-full",
-          GROUP_TINT[item.group_id],
-        )}
-        aria-hidden
-      >
-        <GroupIcon group={item.group_id} className="h-4.5 w-4.5" />
-      </span>
+    <article className="relative flex h-full items-center gap-4 rounded-2xl border border-t-border bg-t-surface p-4 shadow-[var(--ank-elev)] transition-[border-color,box-shadow] duration-300 hover:border-t-primary/40 hover:shadow-[var(--ank-elev-hover)]">
+      <ItemImage
+        src={item.image_url}
+        group={item.group_id}
+        className="h-20 w-20 rounded-xl"
+        iconClassName="h-8 w-8"
+      />
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-sm font-bold leading-snug text-t-ink">
+        <h3 className="truncate text-base font-bold leading-snug text-t-ink">
           {/* The whole card opens the item's page; a drag of the carousel does not count as a click. */}
           <Link
             to="/prices/$itemId"
@@ -246,24 +230,13 @@ function PriceTile({ item, money }: { item: BoardItem; money: ReturnType<typeof 
             {localName(item, language)}
           </Link>
         </h3>
-        <p className="truncate text-xs text-t-muted">{t(unitKey(item.unit))}</p>
-      </div>
-      <div className="shrink-0 text-right">
-        <p className="text-base font-bold tabular-nums leading-tight text-t-ink">
-          {money.format(latest.price)}
+        <p className="truncate text-sm text-t-muted">{t(unitKey(item.unit))}</p>
+        <p className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1">
+          <span className="text-lg font-bold tabular-nums leading-none text-t-ink">
+            {money.format(latest.price)}
+          </span>
+          <ChangePill change={percentChange(item.previous?.price, latest.price)} since={since} />
         </p>
-        {change !== null && change !== 0 && (
-          <p
-            className={cn(
-              "text-xs font-semibold tabular-nums",
-              change > 0
-                ? "text-orange-800 dark:text-orange-300"
-                : "text-blue-800 dark:text-blue-300",
-            )}
-          >
-            {change > 0 ? "▲" : "▼"} {Math.abs(change).toFixed(1)}%
-          </p>
-        )}
       </div>
     </article>
   );

@@ -64,6 +64,8 @@ export type BoardItem = Names & {
   unit: PriceUnit;
   unit_size: number | null;
   note: string | null;
+  /** The item's photo, when staff added one. */
+  image_url: string | null;
   location_id: string | null;
   /** The city has no price of its own; this is the national one. */
   from_national: boolean;

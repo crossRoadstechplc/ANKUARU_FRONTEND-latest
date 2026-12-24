@@ -28,6 +28,8 @@ import {
   usePriceLocations,
 } from "@/features/admin/hooks/use-consumer-prices";
 import { FormAlert } from "@/features/auth/components/form-alert";
+
+import { ItemPhotoField } from "./item-photo-field";
 import { cn } from "@/shared/lib/utils";
 
 import { UNIT_LABELS } from "./price-format";
@@ -287,6 +289,7 @@ function ItemDialog({
     name_ti: item?.name_ti ?? "",
   });
   const [note, setNote] = useState(item?.note ?? "");
+  const [photo, setPhoto] = useState(item?.image_url ?? "");
   const [order, setOrder] = useState(String(item?.sort_order ?? 0));
   const [active, setActive] = useState(item?.active ?? true);
   const [error, setError] = useState("");
@@ -300,6 +303,8 @@ function ItemDialog({
     const size = unitSize.trim() ? Number(unitSize) : null;
     if (size !== null && !(size > 0)) return setError("The unit size must be a number above 0.");
     if (!/^\d+$/.test(order.trim())) return setError("The order is a whole number.");
+    if (photo.trim() && !/^https?:\/\/\S+$/.test(photo.trim()))
+      return setError("The photo link must start with https://.");
     const input: ItemInput = {
       name: names.name.trim(),
       name_am: blank(names.name_am),
@@ -309,6 +314,7 @@ function ItemDialog({
       unit,
       unit_size: size,
       note: blank(note),
+      image_url: blank(photo),
       active,
       sort_order: Number(order),
     };
@@ -397,6 +403,7 @@ function ItemDialog({
             />
           )}
         </Field>
+        <ItemPhotoField value={photo} onChange={setPhoto} />
         <div className="grid grid-cols-2 gap-2">
           {!item && (
             <Field label="Id (optional)" hint="Made from the group and name when empty.">
