@@ -49,8 +49,8 @@ const PAGE_SIZE = 12;
 const rateNumber = numberFormat({ maximumFractionDigits: 2 });
 const rateDay = dateFormat({ day: "numeric", month: "short", timeZone: "Africa/Addis_Ababa" });
 
-/** "all", "favorites" or one group. */
-type Category = PriceGroup | "all" | "favorites";
+/** "favorites" or one group. */
+type Category = PriceGroup | "favorites";
 
 /**
  * The public Prices page: counts of rising, falling and unchanged prices, a
@@ -67,7 +67,8 @@ export function PricesPage() {
   const toggleFavorite = usePreferencesStore((state) => state.togglePriceFavorite);
   const view = usePreferencesStore((state) => state.priceView);
   const setView = usePreferencesStore((state) => state.setPriceView);
-  const [category, setCategory] = useState<Category>("all");
+  // Null until the visitor picks one: the page opens on the first category with prices.
+  const [category, setCategory] = useState<Category | null>(null);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(1);
 
@@ -106,7 +107,9 @@ export function PricesPage() {
   }, [priced]);
   const groups = (data?.groups ?? []).filter((value) => counts.has(value));
   const active: Category =
-    category === "all" || category === "favorites" || groups.includes(category) ? category : "all";
+    category === "favorites" || (category && groups.includes(category))
+      ? category
+      : (groups[0] ?? "favorites");
 
   const needle = query.trim().toLowerCase();
   // A search looks through every category, in every language's name and the note.
@@ -116,11 +119,9 @@ export function PricesPage() {
           text?.toLowerCase().includes(needle),
         ),
       )
-    : active === "all"
-      ? priced
-      : active === "favorites"
-        ? priced.filter((item) => favorites.includes(item.id))
-        : priced.filter((item) => item.group_id === active);
+    : active === "favorites"
+      ? priced.filter((item) => favorites.includes(item.id))
+      : priced.filter((item) => item.group_id === active);
   const pages = Math.max(1, Math.ceil(shown.length / PAGE_SIZE));
   const current = Math.min(page, pages);
   const rows = shown.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
@@ -260,14 +261,12 @@ export function PricesPage() {
                   {t("cprice.categories")}
                 </h2>
                 <ul className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] lg:mx-0 lg:flex-col lg:gap-0.5 lg:overflow-visible lg:px-0 lg:pb-0">
-                  {(["all", "favorites", ...groups] as Category[]).map((value) => {
+                  {(["favorites", ...groups] as Category[]).map((value) => {
                     const selected = value === active && !needle;
                     const count =
-                      value === "all"
-                        ? priced.length
-                        : value === "favorites"
-                          ? priced.filter((item) => favorites.includes(item.id)).length
-                          : counts.get(value);
+                      value === "favorites"
+                        ? priced.filter((item) => favorites.includes(item.id)).length
+                        : counts.get(value);
                     return (
                       <li key={value} className="shrink-0">
                         <button
@@ -284,19 +283,13 @@ export function PricesPage() {
                               : "bg-t-surface text-t-ink ring-1 ring-inset ring-t-border hover:bg-t-bg lg:bg-transparent lg:ring-0",
                           )}
                         >
-                          {value === "all" ? (
-                            <LayoutGrid className="h-4 w-4 shrink-0" aria-hidden />
-                          ) : value === "favorites" ? (
+                          {value === "favorites" ? (
                             <Star className="h-4 w-4 shrink-0" aria-hidden />
                           ) : (
                             <GroupIcon group={value} className="h-4 w-4 shrink-0" />
                           )}
                           <span className="flex-1 text-left">
-                            {value === "all"
-                              ? t("cprice.allProducts")
-                              : value === "favorites"
-                                ? t("cprice.favorites")
-                                : t(groupKey(value))}
+                            {value === "favorites" ? t("cprice.favorites") : t(groupKey(value))}
                           </span>
                           <span
                             className={cn(

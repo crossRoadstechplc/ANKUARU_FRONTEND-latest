@@ -29,7 +29,6 @@ export const prices = defineMessages({
   ],
   "cprice.groups": ["Groups", "ምድቦች", "Gareewwan", "ጉጅለታት"],
   "cprice.all": ["All", "ሁሉም", "Hunda", "ኩሉ"],
-  "cprice.allProducts": ["All products", "ሁሉም ምርቶች", "Oomishaalee hunda", "ኩሉ ፍርያት"],
   "cprice.categories": ["Categories", "ምድቦች", "Ramaddiiwwan", "ምድባት"],
   "cprice.favorites": ["Favorites", "ተወዳጆች", "Filatamoo", "ዝተፈተዉ"],
   "cprice.favorite": [
