@@ -172,7 +172,7 @@ export function HomePrices() {
             {[0, 1, 2, 3, 4].map((key) => (
               <div
                 key={key}
-                className="h-[5.5rem] shrink-0 basis-[70%] animate-pulse rounded-xl bg-t-surface sm:basis-1/3 lg:basis-1/4 xl:basis-1/5"
+                className="h-[4.5rem] shrink-0 basis-[80%] animate-pulse rounded-xl bg-t-surface sm:basis-1/2 lg:basis-1/3 xl:basis-1/4"
               />
             ))}
           </div>
@@ -189,7 +189,7 @@ export function HomePrices() {
               {cards.map((item) => (
                 <CarouselItem
                   key={item.id}
-                  className="basis-[70%] pl-3 sm:basis-1/3 lg:basis-1/4 xl:basis-1/5"
+                  className="basis-[80%] pl-3 sm:basis-1/2 lg:basis-1/3 xl:basis-1/4"
                 >
                   <HomeTile item={item} money={money} />
                 </CarouselItem>
@@ -212,26 +212,26 @@ function HomeTile({ item, money }: { item: BoardItem; money: ReturnType<typeof u
     ? t("cprice.since", { date: formatDay(item.previous.observed_on) })
     : "";
   return (
-    <article className="relative flex h-full items-center gap-3 rounded-xl border border-t-border bg-t-surface p-3 shadow-[var(--ank-elev)] transition-[border-color,box-shadow] duration-300 hover:border-t-primary/40 hover:shadow-[var(--ank-elev-hover)]">
+    <article className="relative flex h-full items-center gap-3 rounded-xl border border-t-border bg-t-surface px-3.5 py-2.5 shadow-[var(--ank-elev)] transition-[border-color,box-shadow] duration-300 hover:border-t-primary/40 hover:shadow-[var(--ank-elev-hover)]">
       <ItemImage
         src={item.image_url}
         group={item.group_id}
-        className="h-14 w-14 rounded-lg"
+        className="h-12 w-12 rounded-lg"
         iconClassName="h-6 w-6"
       />
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-sm font-bold leading-snug text-t-ink">
+        <h3 className="flex items-baseline gap-1.5 text-sm leading-snug">
           {/* The whole card opens the item's page; a drag of the carousel does not count as a click. */}
           <Link
             to="/prices/$itemId"
             params={{ itemId: item.id }}
-            className="after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-t-primary"
+            className="truncate font-bold text-t-ink after:absolute after:inset-0 after:rounded-xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-t-primary"
           >
             {localName(item, language)}
           </Link>
+          <span className="shrink-0 text-xs font-normal text-t-muted">{t(unitKey(item.unit))}</span>
         </h3>
-        <p className="truncate text-xs text-t-muted">{t(unitKey(item.unit))}</p>
-        <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1">
+        <p className="mt-1 flex items-center gap-2 whitespace-nowrap">
           <span className="text-base font-bold tabular-nums leading-none text-t-ink">
             {money.format(latest.price)}
           </span>
