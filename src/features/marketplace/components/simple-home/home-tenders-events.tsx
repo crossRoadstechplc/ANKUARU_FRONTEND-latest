@@ -125,9 +125,10 @@ function CardFacts({ item, kind }: { item: NewsItem; kind: "tender" | "event" })
   const upcoming = date !== null && !Number.isNaN(date.getTime()) && date.getTime() > Date.now();
   const label =
     kind === "tender"
-      ? t("content.closingDate", {
-          date: formatContentDate(item.deadlineAt) || t("content.notSpecified"),
-        })
+      ? // No closing date: no pill.
+        formatContentDate(item.deadlineAt)
+        ? t("content.closingDate", { date: formatContentDate(item.deadlineAt) })
+        : ""
       : item.startsAt
         ? formatEventWhen(item.startsAt, item.endsAt)
         : "";

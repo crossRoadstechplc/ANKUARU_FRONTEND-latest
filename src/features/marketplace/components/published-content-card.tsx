@@ -125,9 +125,10 @@ export function PublishedContentCard({
           {
             icon: CalendarClock,
             label: "cd.closingDate" as const,
-            value: t("content.closingDate", {
-              date: formatContentDate(item.deadlineAt) || t("content.notSpecified"),
-            }),
+            // No closing date: no pill (an empty value is left out below).
+            value: formatContentDate(item.deadlineAt)
+              ? t("content.closingDate", { date: formatContentDate(item.deadlineAt) })
+              : "",
             href: calendarHref,
             hint: t("cd.addDeadline"),
           },
